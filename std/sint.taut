@@ -79,17 +79,29 @@ pub fn SInt::of_int8(v: Int): Option(SInt(8)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn SInt::add8(a: SInt(8), b: SInt(8), h: SInt::fits8(Int::add(SInt::val8(a), SInt::val8(b))) = true): SInt(8) {
+pub fn SInt::add8(
+  a: SInt(8),
+  b: SInt(8),
+  h: SInt::fits8(Int::add(SInt::val8(a), SInt::val8(b))) = true
+): SInt(8) {
   SInt::mk8(Int::add(SInt::val8(a), SInt::val8(b)), h)
 }
 
 // Mapped: `a - b`, which `h` says fits.
-pub fn SInt::sub8(a: SInt(8), b: SInt(8), h: SInt::fits8(Int::sub(SInt::val8(a), SInt::val8(b))) = true): SInt(8) {
+pub fn SInt::sub8(
+  a: SInt(8),
+  b: SInt(8),
+  h: SInt::fits8(Int::sub(SInt::val8(a), SInt::val8(b))) = true
+): SInt(8) {
   SInt::mk8(Int::sub(SInt::val8(a), SInt::val8(b)), h)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn SInt::mul8(a: SInt(8), b: SInt(8), h: SInt::fits8(Int::mul(SInt::val8(a), SInt::val8(b))) = true): SInt(8) {
+pub fn SInt::mul8(
+  a: SInt(8),
+  b: SInt(8),
+  h: SInt::fits8(Int::mul(SInt::val8(a), SInt::val8(b))) = true
+): SInt(8) {
   SInt::mk8(Int::mul(SInt::val8(a), SInt::val8(b)), h)
 }
 
@@ -349,17 +361,29 @@ pub fn SInt::of_int16(v: Int): Option(SInt(16)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn SInt::add16(a: SInt(16), b: SInt(16), h: SInt::fits16(Int::add(SInt::val16(a), SInt::val16(b))) = true): SInt(16) {
+pub fn SInt::add16(
+  a: SInt(16),
+  b: SInt(16),
+  h: SInt::fits16(Int::add(SInt::val16(a), SInt::val16(b))) = true
+): SInt(16) {
   SInt::mk16(Int::add(SInt::val16(a), SInt::val16(b)), h)
 }
 
 // Mapped: `a - b`, which `h` says fits.
-pub fn SInt::sub16(a: SInt(16), b: SInt(16), h: SInt::fits16(Int::sub(SInt::val16(a), SInt::val16(b))) = true): SInt(16) {
+pub fn SInt::sub16(
+  a: SInt(16),
+  b: SInt(16),
+  h: SInt::fits16(Int::sub(SInt::val16(a), SInt::val16(b))) = true
+): SInt(16) {
   SInt::mk16(Int::sub(SInt::val16(a), SInt::val16(b)), h)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn SInt::mul16(a: SInt(16), b: SInt(16), h: SInt::fits16(Int::mul(SInt::val16(a), SInt::val16(b))) = true): SInt(16) {
+pub fn SInt::mul16(
+  a: SInt(16),
+  b: SInt(16),
+  h: SInt::fits16(Int::mul(SInt::val16(a), SInt::val16(b))) = true
+): SInt(16) {
   SInt::mk16(Int::mul(SInt::val16(a), SInt::val16(b)), h)
 }
 
@@ -584,7 +608,6 @@ pub theorem SInt::mul_val16(
   Refl
 }
 
-
 pub fn SInt::fits32(v: Int): Bool {
   Int::le(-2147483648, v) && Int::lt(v, 2147483648)
 }
@@ -620,17 +643,29 @@ pub fn SInt::of_int32(v: Int): Option(SInt(32)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn SInt::add32(a: SInt(32), b: SInt(32), h: SInt::fits32(Int::add(SInt::val32(a), SInt::val32(b))) = true): SInt(32) {
+pub fn SInt::add32(
+  a: SInt(32),
+  b: SInt(32),
+  h: SInt::fits32(Int::add(SInt::val32(a), SInt::val32(b))) = true
+): SInt(32) {
   SInt::mk32(Int::add(SInt::val32(a), SInt::val32(b)), h)
 }
 
 // Mapped: `a - b`, which `h` says fits.
-pub fn SInt::sub32(a: SInt(32), b: SInt(32), h: SInt::fits32(Int::sub(SInt::val32(a), SInt::val32(b))) = true): SInt(32) {
+pub fn SInt::sub32(
+  a: SInt(32),
+  b: SInt(32),
+  h: SInt::fits32(Int::sub(SInt::val32(a), SInt::val32(b))) = true
+): SInt(32) {
   SInt::mk32(Int::sub(SInt::val32(a), SInt::val32(b)), h)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn SInt::mul32(a: SInt(32), b: SInt(32), h: SInt::fits32(Int::mul(SInt::val32(a), SInt::val32(b))) = true): SInt(32) {
+pub fn SInt::mul32(
+  a: SInt(32),
+  b: SInt(32),
+  h: SInt::fits32(Int::mul(SInt::val32(a), SInt::val32(b))) = true
+): SInt(32) {
   SInt::mk32(Int::mul(SInt::val32(a), SInt::val32(b)), h)
 }
 
@@ -855,7 +890,6 @@ pub theorem SInt::mul_val32(
   Refl
 }
 
-
 pub fn SInt::fits64(v: Int): Bool {
   Int::le(-9223372036854775808, v) && Int::lt(v, 9223372036854775808)
 }
@@ -891,17 +925,29 @@ pub fn SInt::of_int64(v: Int): Option(SInt(64)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn SInt::add64(a: SInt(64), b: SInt(64), h: SInt::fits64(Int::add(SInt::val64(a), SInt::val64(b))) = true): SInt(64) {
+pub fn SInt::add64(
+  a: SInt(64),
+  b: SInt(64),
+  h: SInt::fits64(Int::add(SInt::val64(a), SInt::val64(b))) = true
+): SInt(64) {
   SInt::mk64(Int::add(SInt::val64(a), SInt::val64(b)), h)
 }
 
 // Mapped: `a - b`, which `h` says fits.
-pub fn SInt::sub64(a: SInt(64), b: SInt(64), h: SInt::fits64(Int::sub(SInt::val64(a), SInt::val64(b))) = true): SInt(64) {
+pub fn SInt::sub64(
+  a: SInt(64),
+  b: SInt(64),
+  h: SInt::fits64(Int::sub(SInt::val64(a), SInt::val64(b))) = true
+): SInt(64) {
   SInt::mk64(Int::sub(SInt::val64(a), SInt::val64(b)), h)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn SInt::mul64(a: SInt(64), b: SInt(64), h: SInt::fits64(Int::mul(SInt::val64(a), SInt::val64(b))) = true): SInt(64) {
+pub fn SInt::mul64(
+  a: SInt(64),
+  b: SInt(64),
+  h: SInt::fits64(Int::mul(SInt::val64(a), SInt::val64(b))) = true
+): SInt(64) {
   SInt::mk64(Int::mul(SInt::val64(a), SInt::val64(b)), h)
 }
 

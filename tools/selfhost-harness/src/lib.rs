@@ -179,8 +179,12 @@ fn run_tote_here(dir: &Path, args: &[String], steps: u64, run: &[String]) -> Run
 /// The inputs of a differential test, in this order: the files of the language, then the totes' own code, then the
 /// sources of the cases. A name is a path from the repository, or
 /// `path#case` for a case.
+///
+/// The corpus is read once for a test binary: its tests run on threads of one
+/// process, and several of them read the whole corpus.
 pub fn corpus() -> Vec<(String, String)> {
-    corpus_all()
+    static CORPUS: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+    CORPUS.get_or_init(corpus_all).clone()
 }
 
 fn corpus_all() -> Vec<(String, String)> {

@@ -129,6 +129,33 @@ pub theorem siblings_separate(
   AndIntro((s, b) => Refl, AndIntro((s, a) => Refl, (s, a, b) => Refl))
 }
 
+// Descending independently through separate roots preserves separation, including write order.
+pub theorem separate_fields<S: Type, A: Type, B: Type, X: Type, Y: Type>(
+  p: Place(S, A),
+  q: Place(S, B),
+  x: Place(A, X),
+  y: Place(B, Y),
+  sep: Separate(S, A, B, p, q)
+): Separate(S, X, Y, field(p, x), field(q, y)) {
+  AndIntro(
+    (s, b) => Eq::congr(v => read(x, v), And::left(sep)(s, write(y, read(q, s), b))),
+    AndIntro(
+      (s, a) => Eq::congr(v => read(y, v), And::left(And::right(sep))(s, write(x, read(p, s), a))),
+      (s, a, b) => {
+        let px: A := write(x, read(p, s), a)
+        let qy: B := write(y, read(q, s), b)
+        Eq::trans(
+          Eq::congr(v => write(p, write(q, s, qy), write(x, v, a)), And::left(sep)(s, qy)),
+          Eq::trans(
+            And::right(And::right(sep))(s, px, qy),
+            Eq::sym(Eq::congr(v => write(q, write(p, s, px), write(y, v, b)), And::left(And::right(sep))(s, px)))
+          )
+        )
+      }
+    )
+  )
+}
+
 pub(open) inductive Prog(S: Type, Op: Type, Res: Type, R: Type): Type {
   Done(r: R): Prog(S, Op, Res, R)
   Get(k: (S) -> Prog(S, Op, Res, R)): Prog(S, Op, Res, R)
@@ -155,6 +182,21 @@ pub ghost fn store<S: Type, Op: Type, Res: Type, R: Type, A: Type>(
   rest: Prog(S, Op, Res, R)
 ): Prog(S, Op, Res, R) {
   Get(s => Put(write(p, s, a), rest))
+}
+
+pub theorem translate_store_swap<S: Type, Op: Type, Res: Type, R: Type, A: Type, B: Type>(
+  p: Place(S, A),
+  q: Place(S, B),
+  a: A,
+  b: B,
+  state: S,
+  rest: Prog(S, Op, Res, R),
+  sep: Separate(S, A, B, p, q)
+): translate(
+  store(q, b, store(p, a, rest)),
+  state
+) = translate(store(p, a, store(q, b, rest)), state) {
+  Eq::congr(s => translate(rest, s), And::right(And::right(sep))(state, a, b))
 }
 
 pub ghost fn then<S: Type, Op: Type, Res: Type, A: Type, B: Type>(
@@ -353,6 +395,67 @@ pub theorem execution_preserved<S: Type, Op: Type, Res: Type, R: Type, p: Prog(
       Cons(PairOf(o, answer), trace),
       PairOf(value, last)
     ) from TOp(answer, execution_preserved(step))
+  }
+}
+
+ghost fn TraceStep<Op: Type, Res: Type, A: Type>(
+  tree: Comp(Op, (op: Op) => Res, A),
+  events: List(Pair(Op, Res)),
+  out: A
+): Prop {
+  match tree {
+    CompPure(value) => (events = Nil) ∧ (value = out)
+    CompOp(o, next) => ∃ answer: Res, tail: List(
+      Pair(Op, Res)
+    ). (events = Cons(PairOf(o, answer), tail)) ∧ TreeRuns(Op, Res, A, next(answer), tail, out)
+  }
+}
+
+theorem trace_step<Op: Type, Res: Type, A: Type, tree: Comp(
+  Op,
+  (op: Op) => Res,
+  A
+), events: List(
+  Pair(Op, Res)
+), out: A>(run: TreeRuns(Op, Res, A, tree, events, out)): TraceStep(tree, events, out) {
+  match run {
+    TPure(value) => ⊢ TraceStep(
+      <Res: Res>,
+      CompPure(<Op: Op, Res: (op: Op) => Res>, value),
+      Nil,
+      value
+    ) from AndIntro(Refl, Refl)
+    TOp(o, next, trace, value, answer, step) => ⊢ TraceStep(
+      <Res: Res>,
+      CompOp(o, next),
+      Cons(PairOf(o, answer), trace),
+      value
+    ) from ExIntro(answer, ExIntro(trace, AndIntro(Refl, step)))
+  }
+}
+
+pub theorem execution_reflected<S: Type, Op: Type, Res: Type, R: Type>(
+  p: Prog(S, Op, Res, R),
+  s: S,
+  events: List(Pair(Op, Res)),
+  out: Pair(R, S),
+  run: TreeRuns(Op, Res, Pair(R, S), translate(p, s), events, out)
+): Runs(S, Op, Res, R, p, s, events, first(out), second(out)) {
+  match p {
+    Done(r) => match run {
+      TPure(value) => ⊢ Runs(S, Op, Res, R, Done(r), s, Nil, r, s) from RDone(r, s)
+    }
+    Get(k) => RGet(execution_reflected(k(s), s, events, out, run))
+    Put(t, rest) => RPut(execution_reflected(rest, t, events, out, run))
+    Perform(o, k) => match trace_step(run) {
+      ExIntro(answer, rest) => match rest {
+        ExIntro(trace, facts) => Eq::subst(
+          es => Runs(S, Op, Res, R, Perform(o, k), s, es, first(out), second(out)),
+          Eq::sym(And::left(facts)),
+          ROp(answer, execution_reflected(k(answer), s, trace, out, And::right(facts)))
+        )
+      }
+    }
   }
 }
 

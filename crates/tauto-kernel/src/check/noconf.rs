@@ -281,6 +281,7 @@ impl Kernel {
             .iter()
             .map(|(name, ty, value)| {
                 crate::surface::Stmt::Def(crate::surface::TheoremDecl {
+                    copy_generics: Vec::new(),
                     name: (*name).clone(),
                     ty: ty.clone(),
                     body: Some(value.clone()),

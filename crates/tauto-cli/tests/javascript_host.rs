@@ -55,26 +55,81 @@ javascript { extern { get = "host/http.mjs#get" } sources = ["host"] }
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern { fn get(url: Text): Text ! {wait} }
 effect http_get(url: Text): Text resume 1
-let text := handle { perform http_get("data:text/plain,hello") } with { http_get(url), k => k(get(url)) }
-show(&text)"#,
+perform main(() => {
+  let text := handle { perform http_get("data:text/plain,hello") } with { http_get(url), k => k(get(url)) }
+  show(&text)
+})"#,
     );
     write(
         &d,
         "host/http.mjs",
         "export async function get(url) { const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.text(); }",
     );
-    for target in ["node", "browser"] {
-        success(&cli(&d, target));
-        let out = run(&d);
-        success(&out);
-        assert_eq!(
-            String::from_utf8_lossy(&out.stdout),
-            "\"hello\"\n"
-        );
-    }
+    success(&cli(&d, "node"));
+    let out = run(&d);
+    success(&out);
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "\"hello\"\n"
+    );
+    // A browser build has no `main` (it has no `Os::status`): the same effect
+    // and host binding sit behind an exported function.
+    write(
+        &d,
+        "Tauto.eure",
+        r#"package { name = "http-demo" }
+exports = ["fetched"]
+javascript { extern { get = "host/http.mjs#get" } sources = ["host"] }
+"#,
+    );
+    write(
+        &d,
+        "src/main.taut",
+        r#"import std::builtin::host
+extern { fn get(url: Text): Text ! {wait} }
+effect http_get(url: Text): Text resume 1
+fn fetched(): Text ! {wait} {
+  handle { perform http_get("data:text/plain,hello") } with { http_get(url), k => k(get(url)) }
+}
+"#,
+    );
+    success(&cli(&d, "browser"));
+    write(
+        &d,
+        "out/use.mjs",
+        r#"import { instantiate } from './program.mjs';
+import * as h from './host/host/http.mjs';
+const i = instantiate({get: h.get});
+console.log(JSON.stringify(await i.fetched()));
+"#,
+    );
+    let out = Command::new("node")
+        .arg(d.join("out/use.mjs"))
+        .output()
+        .unwrap();
+    success(&out);
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "\"hello\"\n");
+    write(
+        &d,
+        "Tauto.eure",
+        r#"package { name = "http-demo" }
+javascript { extern { get = "host/http.mjs#get" } sources = ["host"] }
+"#,
+    );
+    write(
+        &d,
+        "src/main.taut",
+        r#"import std::builtin::host
+extern { fn get(url: Text): Text ! {wait} }
+effect http_get(url: Text): Text resume 1
+perform main(() => {
+  let text := handle { perform http_get("data:text/plain,hello") } with { http_get(url), k => k(get(url)) }
+  show(&text)
+})"#,
+    );
     write(
         &d,
         "host/http.mjs",
@@ -99,9 +154,9 @@ javascript { node { wait = "host.mjs#wait" } }"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern { fn wait(): i64 ! {wait} }
-show(&wait())"#,
+perform main(() => { show(&wait()) })"#,
     );
     let out = cli(&d, "browser");
     assert!(!out.status.success());
@@ -109,11 +164,13 @@ show(&wait())"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern { fn wait(): i64 ! {wait} }
 effect ask(): i64 direct
-let n := handle { perform ask() } with { ask(), k => k(wait()) }
-show(&n)"#,
+perform main(() => {
+  let n := handle { perform ask() } with { ask(), k => k(wait()) }
+  show(&n)
+})"#,
     );
     let out = cli(&d, "node");
     assert!(!out.status.success());
@@ -163,15 +220,17 @@ extern {
  fn append(v: &mut Vec(i64)): Unit
  fn maybe(n: i64): Option(i64)
 }
-show(&twice(9007199254740993))
-show(&hello("世界"))
-var values := Vec::new()
-append(&mut values)
-show(&values)
-show(&maybe(9))
-var c := make(40)
-show(&bump(&mut c))
-show(&consume(c))
+perform main(() => {
+  show(&twice(9007199254740993))
+  show(&hello("世界"))
+  var values := Vec::new()
+  append(&mut values)
+  show(&values)
+  show(&maybe(9))
+  var c := make(40)
+  show(&bump(&mut c))
+  show(&consume(c))
+})
 "#,
     );
     success(&cli(&d, "node"));
@@ -182,6 +241,11 @@ show(&consume(c))
         "18014398509481986\n\"hello 世界\"\nVec[42]\nSome(10)\n41\n41\n"
     );
     assert!(d.join("out/externs.wasm").exists());
+    // Unsafe code of the bridge stays in its runtime (`mod abi`) and the
+    // lifetime erasure (`mod erase`); the generated codecs deny it.
+    let lib = fs::read_to_string(d.join("out/wasm-build/src/lib.rs")).unwrap();
+    assert!(lib.starts_with("#![deny(unsafe_code)]"));
+    assert_eq!(lib.matches("#[allow(unsafe_code)]").count(), 2);
     fs::remove_dir_all(d).unwrap();
 }
 #[test]
@@ -201,11 +265,13 @@ javascript { extern { apply = "host.mjs#apply" } }"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 effect ask(n: i64): i64 resume 1
 extern { fn apply(f: &((n: i64) -> i64)): i64 ! {wait} }
-let r := handle { apply((n) => perform ask(n)) + 1 } with { ask(n), k => k(n * 10) }
-show(&r)"#,
+perform main(() => {
+  let r := handle { apply((n) => perform ask(n)) + 1 } with { ask(n), k => k(handle { n * 10 } with { overflow() => 0 }) }
+  show(&r)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -230,11 +296,13 @@ javascript { extern { apply = "host.mjs#apply" } }"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 effect ask(n: i64): i64 resume <=1
 extern { fn apply(f: &((n: i64) -> i64)): i64 ! {wait} }
-let r := handle { apply((n) => perform ask(n)) + 1 } with { ask(n), k => 7 }
-show(&r)"#,
+perform main(() => {
+  let r := handle { apply((n) => perform ask(n)) + 1 } with { ask(n), k => 7 }
+  show(&r)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -272,13 +340,15 @@ extern { fn make(n: i64): Probe
 effect stop(): Never resume 0
 fn scope(): Unit { let a := make(10); let b := make(20); #() }
 fn leave(): Unit ! {stop} { let a := make(4); let b := make(8); perform stop() }
-scope()
-show(&dropped())
-handle { leave() } with { stop() => #() }
-show(&dropped())
-let p := Some(make(9))
-match p { Some(value) => #(), None => #() }
-show(&dropped())
+perform main(() => {
+  scope()
+  show(&dropped())
+  handle { leave() } with { stop() => #() }
+  show(&dropped())
+  let p := Some(make(9))
+  match p { Some(value) => #(), None => #() }
+  show(&dropped())
+})
 "#,
     );
     success(&cli(&d, "node"));
@@ -308,11 +378,13 @@ javascript { extern { apply = "host.mjs#apply" } }"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 effect choose(): i64 resume ω
 extern { fn apply(f: &((n: i64) -> i64)): i64 ! {wait} }
-let n := handle { apply((n) => perform choose()) } with { choose(), k => k(1) + k(2) }
-show(&n)"#,
+perform main(() => {
+  let n := handle { apply((n) => perform choose()) } with { choose(), k => k(1) + k(2) }
+  show(&n)
+})"#,
     );
     let out = cli(&d, "node");
     assert!(!out.status.success());
@@ -337,9 +409,11 @@ javascript { extern { remember = "host.mjs#remember" inspect = "host.mjs#inspect
         "src/main.taut",
         r#"extern { fn remember(n: &i64): Unit
 fn inspect(): i64 }
-let n := 3
-remember(&n)
-show(&inspect())"#,
+perform main(() => {
+  let n := 3
+  remember(&n)
+  show(&inspect())
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -373,8 +447,10 @@ rust { bridge = "bridge" types { Probe = "shared_demo_bridge::Probe" } }"#,
 extern { fn make(n: i64): Probe
 fn inspect(p: Probe, n: i64): i64 }
 effect choose(): i64 resume ω
-let result := handle { inspect(make(10), perform choose()) } with { choose(), k => k(1) + k(2) }
-show(&result)"#,
+perform main(() => {
+  let result := handle { inspect(make(10), perform choose()) } with { choose(), k => k(1) + k(2) }
+  show(&result)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -412,12 +488,14 @@ extern {
  fn reverse<A>(xs: Vec(A)): Vec(A)
 }
 fn indirect<A>(x: A): A { identity(x) }
-show(&indirect(42))
-show(&indirect("hello"))
-var xs := Vec::new()
-Vec::push(&mut xs, 1)
-Vec::push(&mut xs, 2)
-show(&reverse(xs))"#,
+perform main(() => {
+  show(&indirect(42))
+  show(&indirect("hello"))
+  var xs := Vec::new()
+  Vec::push(&mut xs, 1)
+  Vec::push(&mut xs, 2)
+  show(&reverse(xs))
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -460,11 +538,13 @@ pub fn number(n:i64)->i64{n*10}
  fn number(n: i64): i64
 }
 effect adjust(n: i64): i64 direct
-let result := handle { twice((n) => number(n) + perform adjust(n)) } with { adjust(n), k => k(n) }
-show(&result)
-let f := add(40)
-show(&f(2))
-show(&twice(&f))"#,
+perform main(() => {
+  let result := handle { twice((n) => number(n) + perform adjust(n)) } with { adjust(n), k => k(n) }
+  show(&result)
+  let f := add(40)
+  show(&f(2))
+  show(&twice(&f))
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -520,21 +600,23 @@ extern {
  fn slice(v: &Vec(i64)): &Slice(i64)
  fn bump(n: &mut i64): Unit
 }
-var c := make(40)
-{ let n := count(&c); show(&n) }
-{ let n := count_mut(&mut c); *n := n + 1; bump(&mut n) }
-show(&consume(c))
-var values := Vec::new()
-Vec::push(&mut values, 10)
-match first(&mut values) { Some(n) => bump(&mut n), None => #() }
-{ let list := numbers(&mut values)
-  Vec::push(&mut list, 20)
-  handle { Vec::swap(&mut list, 0, 1) } with { out_of_bounds() => #() }
-  match Vec::get_mut(&mut list, 0) { Some(n) => bump(&mut n), None => #() }
-  show(&Vec::pop(&mut list))
-}
-{ let s := slice(&values); show(&Slice::len(&s)) }
-show(&values)"#,
+perform main(() => {
+  var c := make(40)
+  { let n := count(&c); show(&n) }
+  { let n := count_mut(&mut c); *n := n + 1; bump(&mut n) }
+  show(&consume(c))
+  var values := Vec::new()
+  Vec::push(&mut values, 10)
+  match first(&mut values) { Some(n) => bump(&mut n), None => #() }
+  { let list := numbers(&mut values)
+    Vec::push(&mut list, 20)
+    handle { Vec::swap(&mut list, 0, 1) } with { out_of_bounds() => #() }
+    match Vec::get_mut(&mut list, 0) { Some(n) => bump(&mut n), None => #() }
+    show(&Vec::pop(&mut list))
+  }
+  { let s := slice(&values); show(&Slice::len(&s)) }
+  show(&values)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -575,17 +657,19 @@ pub fn number(n:i64)->i64{n*10}"#,
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern {
  fn twice(f: &((n: i64) -> i64)): i64
  fn number(n: i64): i64
  fn get(): i64 ! {wait}
 }
 effect ask(n: i64): i64 resume 1
-let result := handle { twice((n) => perform ask(n)) } with {
- ask(n), k => k(number(n) + get())
-}
-show(&result)"#,
+perform main(() => {
+  let result := handle { twice((n) => perform ask(n)) } with {
+   ask(n), k => k(handle { number(n) + get() } with { overflow() => 0 })
+  }
+  show(&result)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -617,9 +701,11 @@ rust { bridge = "bridge" }"#,
         &d,
         "src/main.taut",
         r#"extern { fn edit(f: &((n: &mut i64) -> Unit)): i64 }
-fn change(value: &mut i64): Unit { *value := value + 2 }
-let n := edit(&change)
-show(&n)"#,
+fn change(value: &mut i64): Unit ! {overflow} { *value := value + 2 }
+perform main(() => {
+  let n := edit(&change)
+  show(&n)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -659,14 +745,16 @@ extern {
  fn cursor(v: &Vec(i64)): Cursor
  fn next(c: &mut Cursor): Option(&i64)
 }
-var values := Vec::new()
-Vec::push(&mut values, 10)
-Vec::push(&mut values, 20)
-{ var it := cursor(&values)
-  match next(&mut it) { Some(n) => show(&n), None => #() }
-  match next(&mut it) { Some(n) => show(&n), None => #() }
-}
-show(&values)"#,
+perform main(() => {
+  var values := Vec::new()
+  Vec::push(&mut values, 10)
+  Vec::push(&mut values, 20)
+  { var it := cursor(&values)
+    match next(&mut it) { Some(n) => show(&n), None => #() }
+    match next(&mut it) { Some(n) => show(&n), None => #() }
+  }
+  show(&values)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -709,8 +797,10 @@ rust { bridge = "bridge" }"#,
                 r#"{}
 extern {{ fn apply(f: &((i64) -> i64)): i64 }}
 fn callback(n:i64): i64 ! {{ {} }} {{ {} }}
-let result := handle {{ apply(&callback) }} with {{ {} }}
-show(&result)"#,
+perform main(() => {{
+  let result := handle {{ apply(&callback) }} with {{ {} }}
+  show(&result)
+}})"#,
                 declaration, effect, body, arm
             ),
         );
@@ -754,10 +844,12 @@ extern {
  fn save(f: (i64) -> i64): Saved
  fn use_saved(s: &Saved, n: i64): i64
 }
-let offset := 40
-let saved := save((n) => offset + n)
-show(&use_saved(&saved, 2))
-show(&use_saved(&saved, 3))"#,
+perform main(() => {
+  let offset := 40
+  let saved := save((n) => offset + n)
+  show(&use_saved(&saved, 2))
+  show(&use_saved(&saved, 3))
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -795,16 +887,18 @@ rust { bridge = "bridge" }"#,
 extern { fn view<A>(value: &mut A): &mut A }
 fn through<A>(value: &mut A): &mut A { view(&mut value) }
 fn forward(point: &mut Point): &mut Point { &mut point }
-fn bump(n: &mut i64): Unit { *n := n + 1 }
+fn bump(n: &mut i64): Unit ! {overflow} { *n := n + 1 }
 fn set(n: &mut i64, value:i64): Unit { *n := value }
-var point := Point { x: 10, y: 20 }
-{ let borrowed := through(&mut point)
-  set(&mut borrowed.x, 40)
-  bump(&mut borrowed.x)
-  { let again := forward(&mut borrowed); set(&mut again.y, 50) }
-  show(&borrowed.x)
-}
-show(&point)"#,
+perform main(() => {
+  var point := Point { x: 10, y: 20 }
+  { let borrowed := through(&mut point)
+    set(&mut borrowed.x, 40)
+    bump(&mut borrowed.x)
+    { let again := forward(&mut borrowed); set(&mut again.y, 50) }
+    show(&borrowed.x)
+  }
+  show(&point)
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -844,14 +938,14 @@ javascript { extern { parallel = "host.mjs#parallel" wait = "host.mjs#wait" } }"
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern {
  fn twice(f: &((i64) -> i64)): i64
  fn parallel(f: &((i64) -> i64)): i64 ! {wait}
  fn wait(n: i64): i64 ! {wait}
 }
-fn task(n: i64): i64 { twice((value) => n + wait(value)) }
-show(&parallel(&task))"#,
+fn task(n: i64): i64 ! {overflow, wait} { twice((value) => n + wait(value)) }
+perform main(() => { show(&parallel(&task)) })"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -896,12 +990,14 @@ extern {
  fn update(s: &mut State, n: i64): Unit
  fn copies(): i64
 }
-var original := make(1)
-let copied := original
-update(&mut original, 2)
-show(&read(&copied))
-show(&read(&original))
-show(&copies())"#,
+perform main(() => {
+  var original := make(1)
+  let copied := original
+  update(&mut original, 2)
+  show(&read(&copied))
+  show(&read(&original))
+  show(&copies())
+})"#,
     );
     success(&cli(&d, "node"));
     let out = run(&d);
@@ -944,13 +1040,15 @@ javascript {
   fn label(n: &Node): Text
   fn consume(n: Node): Text
 }
-let a := make("a")
-show(&label(&a))
-show(&consume(a))
-{ let b := make("b") }
-let s := make("s")
-let t := s
-show(&label(&t))
+perform main(() => {
+  let a := make("a")
+  show(&label(&a))
+  show(&consume(a))
+  { let b := make("b") }
+  let s := make("s")
+  let t := s
+  show(&label(&t))
+})
 "#,
     );
     write(
@@ -972,7 +1070,7 @@ show(&label(&t))
   type(affine) Node
   fn make(name: Text): Node
 }
-let n := Node {}
+perform main(() => { let n := Node {} })
 "#,
     );
     let out = cli(&d, "node");
@@ -1002,7 +1100,7 @@ javascript {
     write(
         &d,
         "src/main.taut",
-        "import std::builtin::os\nimport \"native.taut\"\nimport \"other.taut\"\nperform main(() => {\n  let a := make(\"a\")\n  perform stdout(label(&a))\n  perform stdout(\"\\n\")\n  if weight() == 7 { perform stdout(\"seven\\n\") } else { () }\n})\n",
+        "import std::builtin::host\nimport \"native.taut\"\nimport \"other.taut\"\nperform main(() => {\n  let a := make(\"a\")\n  perform stdout(label(&a))\n  perform stdout(\"\\n\")\n  if weight() == 7 { perform stdout(\"seven\\n\") } else { () }\n})\n",
     );
     write(
         &d,
@@ -1037,7 +1135,7 @@ fn instances_export_named_functions_without_running_the_program() {
         r#"package { name = "exports" }
 exports = ["add", "greet", "fetch_len", "count"]
 javascript {
-  extern { get = "host/h.mjs#get" }
+  extern { get = "host/h.mjs#get" note = "host/h.mjs#note" }
   sources = ["host"]
 }
 "#,
@@ -1045,23 +1143,26 @@ javascript {
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
-extern { fn get(url: Text): Text ! {wait} }
+        r#"import std::builtin::host
+extern {
+  fn get(url: Text): Text ! {wait}
+  fn note(n: i64): Unit
+}
 enum Shape { Circle(i64), Square(i64) }
-fn add(a: i64, b: i64): i64 { a + b }
+fn add(a: i64, b: i64): i64 { handle { a + b } with { overflow() => 0 } }
 fn greet(s: Shape): Text { match s { Circle(r) => "circle", Square(n) => "square" } }
-fn fetch_len(u: Text): i64 { if get(u) == "x" { 1 } else { 2 } }
+fn fetch_len(u: Text): i64 ! {wait} { if get(u) == "x" { 1 } else { 2 } }
 fn count(n: i64): i64 {
-  show(&n)
+  note(n)
   n
 }
-show(&1)
+perform main(() => { show(&1) })
 "#,
     );
     write(
         &d,
         "host/h.mjs",
-        "export async function get(u){return u;}\n",
+        "export async function get(u){return u;}\nexport function note(n){console.log('shown n = '+n);}\n",
     );
     success(&cli(&d, "node"));
     write(
@@ -1069,12 +1170,12 @@ show(&1)
         "out/use.mjs",
         r#"import { instantiate } from './program.mjs';
 import * as h from './host/host/h.mjs';
-const i = instantiate({get: h.get}, {show: t => console.log('shown ' + t)});
+const i = instantiate({get: h.get, note: h.note});
 console.log(i.add(2n, 3n));
 console.log(i.greet({owner:"Shape",tag:"Square",names:[null],fields:[4n],struct:false}));
 const pending = i.fetch_len("x");
 console.log(pending instanceof Promise, await pending);
-console.log(i.count(7n));
+console.log(await i.count(7n));
 i.dispose();
 try { i.add(1n, 1n); } catch (e) { console.log(e.message); }
 "#,
@@ -1099,7 +1200,7 @@ exports = ["ask_twice"]
         &d,
         "src/main.taut",
         r#"effect ask(): i64
-fn ask_twice(): i64 { perform ask() + perform ask() }
+fn ask_twice(): i64 ! {ask} { perform ask() }
 "#,
     );
     let out = cli(&d, "node");
@@ -1126,7 +1227,7 @@ javascript {
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern {
   fn next(): i64 ! {wait}
   fn report(v: i64): Unit
@@ -1205,7 +1306,7 @@ fn kept_callbacks_live_as_long_as_their_host_owner() {
         r#"package { name = "callbacks" }
 exports = ["setup", "teardown"]
 javascript {
-  extern { emitter = "host/h.mjs#emitter" listen = "host/h.mjs#listen" stash = "host/h.mjs#stash" take = "host/h.mjs#take" }
+  extern { emitter = "host/h.mjs#emitter" listen = "host/h.mjs#listen" stash = "host/h.mjs#stash" take = "host/h.mjs#take" note = "host/h.mjs#note" }
   types { Emitter = "host/h.mjs#close" }
   retain = ["listen"]
   sources = ["host"]
@@ -1221,13 +1322,14 @@ javascript {
   fn listen(e: &Emitter, f: (n: i64) -> i64): Unit
   fn stash(e: Emitter): Unit
   fn take(): Emitter
+  fn note(n: i64): Unit
 }
 fn setup(base: i64): Unit {
   let e := emitter()
-  let offset := base * 10
+  let offset := handle { base * 10 } with { overflow() => 0 }
   listen(&e, (n) => {
-    show(&n)
-    n + offset
+    note(n)
+    handle { n + offset } with { overflow() => 0 }
   })
   stash(e)
 }
@@ -1237,7 +1339,7 @@ fn teardown(): Unit { let e := take() }
     write(
         &d,
         "host/h.mjs",
-        "let saved;\nexport function emitter(){return {listeners:[]};}\nexport function listen(e,f){e.listeners.push(f);}\nexport function stash(e){saved=e;}\nexport function take(){return saved;}\nexport function close(){console.log('close');}\nexport function fire(n){return saved.listeners.map(f=>f(n));}\n",
+        "let saved;\nexport function emitter(){return {listeners:[]};}\nexport function listen(e,f){e.listeners.push(f);}\nexport function stash(e){saved=e;}\nexport function take(){return saved;}\nexport function close(){console.log('close');}\nexport function note(n){console.log(String(n));}\nexport function fire(n){return saved.listeners.map(f=>f(n));}\n",
     );
     success(&cli(&d, "node"));
     write(
@@ -1271,6 +1373,7 @@ extern {
   fn listen(e: &Emitter, f: (n: i64) -> i64 ! {ask}): Unit
   fn stash(e: Emitter): Unit
   fn take(): Emitter
+  fn note(n: i64): Unit
 }
 fn setup(base: i64): Unit { #() }
 fn teardown(): Unit { #() }
@@ -1290,7 +1393,7 @@ fn a_running_kept_callback_holds_its_owner_until_it_finishes() {
         r#"package { name = "callbacks" }
 exports = ["setup", "teardown"]
 javascript {
-  extern { emitter = "host/h.mjs#emitter" listen = "host/h.mjs#listen" stash = "host/h.mjs#stash" take = "host/h.mjs#take" wait = "host/h.mjs#wait" }
+  extern { emitter = "host/h.mjs#emitter" listen = "host/h.mjs#listen" stash = "host/h.mjs#stash" take = "host/h.mjs#take" wait = "host/h.mjs#wait" note = "host/h.mjs#note" }
   types { Emitter = "host/h.mjs#close" }
   retain = ["listen"]
   sources = ["host"]
@@ -1300,7 +1403,7 @@ javascript {
     write(
         &d,
         "src/main.taut",
-        r#"import std::builtin::par
+        r#"import std::builtin::host
 extern {
   type(affine) Emitter
   fn emitter(): Emitter
@@ -1308,12 +1411,13 @@ extern {
   fn stash(e: Emitter): ()
   fn take(): Emitter
   fn wait(n: i64): i64 ! {wait}
+  fn note(n: i64): Unit
 }
-fn setup(): () {
+fn setup(): () ! {wait} {
   let e := emitter()
   listen(&e, (n) => {
     let m := wait(n)
-    show(&m)
+    note(m)
     m
   })
   stash(e)
@@ -1330,6 +1434,7 @@ export function listen(e,f){e.listeners.push(f);}
 export function stash(e){saved=e;}
 export function take(){return saved;}
 export function close(){console.log('close');}
+export function note(n){console.log(String(n));}
 export function wait(n){return new Promise(r=>{gate=()=>r(n);});}
 export function open(){gate();}
 export function fire(n){return saved.listeners.map(f=>f(n));}
@@ -1389,7 +1494,7 @@ fn name_of(n: &Node): Text { label(&n) }
 fn rename(n: Node): Text { label(&n) }
 fn make(name: Text): Node { fresh(name) }
 fn twice(f: &((n: i64) -> i64), x: i64): i64 { f(f(x)) }
-fn adder(k: i64): (n: i64) -> i64 { (n) => n + k }
+fn adder(k: i64): (n: i64) -> i64 { (n) => handle { n + k } with { overflow() => 0 } }
 "#,
     );
     write(
@@ -1436,7 +1541,7 @@ console.log(add(5n));
             "a function taken by value",
         ),
         (
-            "effect ask(): i64\nfn keep(): (n: i64) -> i64 ! {ask} { (n) => n + perform ask() }\n",
+            "effect ask(): i64\nfn keep(): (n: i64) -> i64 ! {ask} { (n) => perform ask() }\n",
             "a function result that performs an effect but show",
         ),
     ] {
@@ -1476,11 +1581,13 @@ extern {
   type(affine) Node
   fn make(name: Text): Node
 }
-let r := handle {
-  let a := make("aborted")
-  perform stop()
-} with { stop() => 0 }
-show(&r)
+perform main(() => {
+  let r := handle {
+    let a := make("aborted")
+    perform stop()
+  } with { stop() => 0 }
+  show(&r)
+})
 "#,
     );
     write(
@@ -1520,12 +1627,8 @@ rust { bridge = "bridge" }"#,
 fn choose<B: Shared, A: Shared>(first: B, second: A, pick: Bool): (B | A) {
   if pick { native_identity(first) } else { native_identity(second) }
 }
-show(&choose("known", 7, true))
-show(&choose("known", 7, false))
-let alias := choose
-show(&alias("other", 8, false))
-fn outer<C: Shared>(captured: C): Unit {
-  fn captured_choose<B: Shared, A: Shared>(known: B, witness: A, input: B | A, first: Bool): (B | A) {
+fn outer<C: Shared>(captured: C): Unit ! {Show} where Debug(C) {
+  fn captured_choose<B: Shared, A: Shared>(known: B, witness: A, input: B | A, first: Bool): (B | A) ! {Show} {
     show(&captured)
     if first { known } else { input }
   }
@@ -1535,8 +1638,14 @@ fn outer<C: Shared>(captured: C): Unit {
   show(&captured_choose("known", number, input, false))
   show(&alias("known", number, input, true))
 }
-outer("kept")
-show(&native_identity(11))"#;
+perform main(() => {
+  show(&choose("known", 7, true))
+  show(&choose("known", 7, false))
+  let alias := choose
+  show(&alias("other", 8, false))
+  outer("kept")
+  show(&native_identity(11))
+})"#;
     let package = tauto::nir::compile_javascript(source).unwrap();
     assert!(package.externs.iter().any(
         |external| external.name.as_str() == "native_identity" && !external.generics.is_empty()
@@ -1593,12 +1702,14 @@ javascript { chunks { settings = ["settings"] } }
     write(
         &d,
         "src/main.taut",
-        r#"fn square(n: i64): i64 { n * n }
-fn doubled_square(n: i64): i64 { square(n) * 2 }
-fn settings(n: i64): i64 { doubled_square(n) + 1 }
-show(&square(3))
-show(&settings(2))
-show(&settings(3))
+        r#"fn square(n: i64): i64 { handle { n * n } with { overflow() => 0 } }
+fn doubled_square(n: i64): i64 { handle { square(n) * 2 } with { overflow() => 0 } }
+fn settings(n: i64): i64 { handle { doubled_square(n) + 1 } with { overflow() => 0 } }
+perform main(() => {
+  show(&square(3))
+  show(&settings(2))
+  show(&settings(3))
+})
 "#,
     );
     success(&cli(&d, "node"));
@@ -1671,9 +1782,11 @@ rust { bridge = "bridge" }
   fn label(n: &Node): Text
   fn double(n: i64): i64
 }
-let a := make("a")
-show(&label(&a))
-show(&double(21))
+perform main(() => {
+  let a := make("a")
+  show(&label(&a))
+  show(&double(21))
+})
 "#,
     );
     write(
@@ -1705,10 +1818,10 @@ exports = ["make", "size"]
         &d,
         "src/main.taut",
         r#"struct Bag { items: List(i64), name: Text }
-fn make(n: i64): Option(Bag) { Some(Bag { items: Cons(n, Cons(n + 1, Nil)), name: "bag" }) }
-fn total(l: List(i64)): i64 { match l { Nil => 0, Cons(x, rest) => x + total(rest) } }
-fn size(b: Option(Bag)): i64 {
-  show(&0)
+fn make(n: i64): Option(Bag) { Some(Bag { items: Cons(n, Cons(wrap_add(n, 1), Nil)), name: "bag" }) }
+fn wrap_add(a: i64, b: i64): i64 { handle { a + b } with { overflow() => 0 } }
+fn total(l: List(i64)): i64 ! {div} { match l { Nil => 0, Cons(x, rest) => wrap_add(x, total(rest)) } }
+fn size(b: Option(Bag)): i64 ! {div} {
   match b { None => 0, Some(x) => total(x.items) }
 }
 "#,
@@ -1718,7 +1831,7 @@ fn size(b: Option(Bag)): i64 {
         &d,
         "out/use.mjs",
         r#"import { instantiate } from './program.mjs';
-const i = instantiate({}, {show: t => {}});
+const i = instantiate({});
 const s = i.make(4n);
 console.log(i.size(s), i.size(s));
 "#,

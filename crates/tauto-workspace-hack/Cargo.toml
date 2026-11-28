@@ -11,12 +11,15 @@ description = "Turns on, in every build, the features of a few dependencies that
 # `tauto` crate and what it depends on), and so does the `tauto` command. Cargo
 # resolves the features of build-script dependencies apart from the others, and
 # where a dependency ends up with different features on the two sides it, and
-# every crate above it up to `tauto`, is compiled twice. `tauto` depends on this
+# every crate above it up to `tauto`, is compiled twice. indexmap is here for
+# the tests: the test suite turns on its `serde` feature on the normal side
+# only, which compiled the whole compiler twice. `tauto` depends on this
 # crate, which asks for the union, so both sides agree. Check with
 # `cargo build -p tauto-cli -Zunstable-options --unit-graph`: no library of the
 # workspace should appear twice.
 [dependencies]
 fnv = { version = "1", features = ["default", "std"] }
+indexmap = { version = "2", features = ["serde"] }
 hashbrown = { version = "0.17", default-features = false, features = ["default-hasher"] }
 rustc-hash = { version = "2", features = ["default", "std"] }
 serde_core = { version = "1", features = ["rc", "result", "std"] }

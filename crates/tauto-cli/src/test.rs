@@ -141,9 +141,21 @@ pub fn command(args: &[String]) -> ExitCode {
             detail,
         };
         // A file whose text performs no `test` holds no test and is not run.
+        // A filter none of the file's tests can match skips it too, when its
+        // text names every test it performs: nothing it runs could be
+        // selected, so it is not run just to find that out.
         match performs_test(&file) {
-            Ok(true) => {}
-            Ok(false) => continue,
+            Ok(Some(written)) if written.is_empty() => continue,
+            Ok(Some(written))
+                if !list
+                    && filter.is_some_and(|f| {
+                        !name.contains(f)
+                            && !written.iter().any(|t| format!("{name}::{t}").contains(f))
+                    }) =>
+            {
+                continue;
+            }
+            Ok(_) => {}
             Err(detail) => {
                 if filter.is_none_or(|f| name.contains(f)) {
                     results.push(error(detail));
@@ -313,31 +325,102 @@ fn discover(path: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
     Ok(())
 }
 
-/// Whether the file's statements perform the `test` effect anywhere they run.
-fn performs_test(path: &Path) -> Result<bool, String> {
-    use tauto::surface::walk::{Node, values_stmt};
+/// The names of the tests the file's statements perform, as written: empty
+/// when they perform the `test` effect nowhere, and `None` when one of them
+/// names its test with something other than a text literal, so which tests
+/// the file holds is known only by running it.
+fn performs_test(path: &Path) -> Result<Option<Vec<String>>, String> {
+    // The file as written is read first: what it performs is in its text,
+    // and loading it (its imports, and the library its macros run with) for
+    // each test file is most of what finding the tests costs. A file with
+    // something that writes statements or terms when the file is loaded (a
+    // macro, a syntax, an attribute) is loaded: what that writes may perform
+    // a test.
+    let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    if let Ok(program) = tauto_parse::parse_program_as_written(&text)
+        && program.errors.is_empty()
+        && !program.stmts.iter().any(writes_on_load)
+    {
+        return Ok(tests_performed(&program.stmts));
+    }
     let loaded = tauto::program::load(path)?;
     if let Some((error, _)) = loaded.program.errors.first() {
         return Err(error.to_string());
     }
     let own = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
-    let mut found = false;
+    let mut found = Some(Vec::new());
     for (file, stmts) in loaded.files.iter().zip(&loaded.per_file) {
         if std::fs::canonicalize(&file.path).ok().as_ref() != Some(&own) {
             continue;
         }
-        for stmt in stmts {
-            values_stmt(stmt, &mut |node| {
-                if let Node::Term(term) = node
-                    && let tauto::surface::TermKind::Perform { effect, .. } = &*term.kind
-                    && tauto::bindings::is_library(effect, "test")
-                {
-                    found = true;
+        match tests_performed(stmts) {
+            Some(names) => {
+                if let Some(all) = found.as_mut() {
+                    all.extend(names)
                 }
-            });
+            }
+            None => found = None,
         }
     }
     Ok(found)
+}
+
+/// The tests `stmts` perform, by the names written ([`performs_test`]).
+fn tests_performed(stmts: &[tauto::surface::Stmt]) -> Option<Vec<String>> {
+    use tauto::surface::walk::{Node, values_stmt};
+    let mut found = Some(Vec::new());
+    for stmt in stmts {
+        values_stmt(stmt, &mut |node| {
+            if let Node::Term(term) = node
+                && let tauto::surface::TermKind::Perform { effect, args } = &*term.kind
+                && tauto::bindings::is_library(effect, "test")
+            {
+                let written = match args.first().map(|a| &*a.kind) {
+                    Some(tauto::surface::TermKind::Text(text)) if !text.contains('\\') => {
+                        Some(text.clone())
+                    }
+                    _ => None,
+                };
+                match (written, found.as_mut()) {
+                    (Some(text), Some(names)) => names.push(text),
+                    _ => found = None,
+                }
+            }
+        });
+    }
+    found
+}
+
+/// Whether `stmt` holds something that, as the file is loaded, writes what
+/// the text does not show: a macro's call or declaration, a syntax or its
+/// literal, an attribute.
+fn writes_on_load(stmt: &tauto::surface::Stmt) -> bool {
+    use tauto::surface::{Stmt, TermKind, walk::Node};
+    let mut writes = false;
+    let mut look = |node: Node<'_>| match node {
+        Node::Term(term) => {
+            if matches!(
+                &*term.kind,
+                TermKind::MacroCall { .. } | TermKind::SyntaxLit(_)
+            ) {
+                writes = true;
+            }
+        }
+        Node::Stmt(stmt) => {
+            if matches!(
+                stmt,
+                Stmt::Attributed { .. }
+                    | Stmt::Called { .. }
+                    | Stmt::Syntax { .. }
+                    | Stmt::Macro { .. }
+                    | Stmt::Other(..)
+            ) {
+                writes = true;
+            }
+        }
+    };
+    tauto::surface::walk::values_stmt(stmt, &mut look);
+    writes
 }
 
 /// Runs `path` as `tauto run` does, for its tests (`what`: `list` names them,

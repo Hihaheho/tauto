@@ -6,7 +6,7 @@ import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
 import "../../unicode/src/unicode.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 pub fn fmt_main_each(tables: &SyntaxTables, classes: UnicodeClasses, paths: List(Text)): Unit ! {div, fs_read, overflow, stdout} {
   match paths {

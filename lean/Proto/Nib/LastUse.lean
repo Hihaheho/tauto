@@ -27,11 +27,11 @@ namespace Proto.Nib
 /-- `{ let h := e; A; B }`: `B` under the binders of `h` and of `A`'s value,
 and not using `h` (it is `B` renamed past `h`). -/
 def letSeq (T U : Ty) (e A B : Tm) : Tm :=
-  .app (.lam [T] (.app (.lam [U] (B.ren (upR Nat.succ))) [A])) [e]
+  .app (.lam .shared [T] (.app (.lam .shared [U] (B.ren (upR Nat.succ))) [A])) [e]
 
 /-- `{ { let h := e; A }; B }`: the block of `h` ends after `A`. -/
 def letSunk (T U : Ty) (e A B : Tm) : Tm :=
-  .app (.lam [U] B) [.app (.lam [T] A) [e]]
+  .app (.lam .shared [U] B) [.app (.lam .shared [T] A) [e]]
 
 theorem sink_var (v : Tm) :
     (fun n => up (consAll [v] .var) (upR Nat.succ n)) = Tm.var := by
@@ -42,20 +42,20 @@ theorem sink_var (v : Tm) :
 
 /-- Once `e` is a value, the two forms step to the same program. -/
 theorem sink_value {sg : Sig} {T U : Ty} {v A B : Tm} (hv : Value v) :
-    Step sg (letSeq T U v A B) (.app (.lam [U] B) [A.subst (consAll [v] .var)]) ∧
-    Step sg (letSunk T U v A B) (.app (.lam [U] B) [A.subst (consAll [v] .var)]) := by
+    Step sg (letSeq T U v A B) (.app (.lam .shared [U] B) [A.subst (consAll [v] .var)]) ∧
+    Step sg (letSunk T U v A B) (.app (.lam .shared [U] B) [A.subst (consAll [v] .var)]) := by
   constructor
-  · have h := Step.beta (sg := sg) (ps := [T])
-      (b := .app (.lam [U] (B.ren (upR Nat.succ))) [A]) (vs := [v])
+  · have h := Step.beta (sg := sg) (κ := .shared) (ps := [T])
+      (b := .app (.lam .shared [U] (B.ren (upR Nat.succ))) [A]) (vs := [v])
       (by intro w hw; simp at hw; subst hw; exact hv) rfl
     have hB : (B.ren (upR Nat.succ)).subst (up (consAll [v] .var)) = B := by
       rw [Tm.subst_ren]
       have : (up (consAll [v] .var) ∘ upR Nat.succ) = Tm.var := sink_var v
       rw [this, Tm.subst_var]
     simpa [letSeq, Tm.subst, upN, hB] using h
-  · have inner := Step.beta (sg := sg) (ps := [T]) (b := A) (vs := [v])
+  · have inner := Step.beta (sg := sg) (κ := .shared) (ps := [T]) (b := A) (vs := [v])
       (by intro w hw; simp at hw; subst hw; exact hv) rfl
-    have h := Step.frame (F := .argF (.lam [U] B) [] []) (F' := .argF (.lam [U] B) [] [])
+    have h := Step.frame (F := .argF (.lam .shared [U] B) [] []) (F' := .argF (.lam .shared [U] B) [] [])
       (by simp [Frame.Ok]; exact .lam) rfl inner
     simpa [letSunk, Frame.plug] using h
 
@@ -65,13 +65,13 @@ theorem sink_step {sg : Sig} {T U : Ty} {e e' A B : Tm}
     Step sg (letSeq T U e A B) (letSeq T U e' A B) ∧
     Step sg (letSunk T U e A B) (letSunk T U e' A B) := by
   constructor
-  · have := Step.frame (F := .argF (.lam [T] (.app (.lam [U] (B.ren (upR Nat.succ))) [A])) [] [])
-      (F' := .argF (.lam [T] (.app (.lam [U] (B.ren (upR Nat.succ))) [A])) [] [])
+  · have := Step.frame (F := .argF (.lam .shared [T] (.app (.lam .shared [U] (B.ren (upR Nat.succ))) [A])) [] [])
+      (F' := .argF (.lam .shared [T] (.app (.lam .shared [U] (B.ren (upR Nat.succ))) [A])) [] [])
       (by simp [Frame.Ok]; exact .lam) rfl h
     simpa [letSeq, Frame.plug] using this
-  · have inner := Step.frame (F := .argF (.lam [T] A) [] []) (F' := .argF (.lam [T] A) [] [])
+  · have inner := Step.frame (F := .argF (.lam .shared [T] A) [] []) (F' := .argF (.lam .shared [T] A) [] [])
       (by simp [Frame.Ok]; exact .lam) rfl h
-    have := Step.frame (F := .argF (.lam [U] B) [] []) (F' := .argF (.lam [U] B) [] [])
+    have := Step.frame (F := .argF (.lam .shared [U] B) [] []) (F' := .argF (.lam .shared [U] B) [] [])
       (by simp [Frame.Ok]; exact .lam) rfl inner
     simpa [letSunk, Frame.plug] using this
 
@@ -89,7 +89,7 @@ both forms come to one program, in the same state. -/
 theorem sink_same {sg : Sig} {T U : Ty} {e v A B : Tm}
     (h : Steps sg e v) (hv : Value v) :
     ∃ t, Steps sg (letSeq T U e A B) t ∧ Steps sg (letSunk T U e A B) t := by
-  refine ⟨.app (.lam [U] B) [A.subst (consAll [v] .var)], ?_, ?_⟩
+  refine ⟨.app (.lam .shared [U] B) [A.subst (consAll [v] .var)], ?_, ?_⟩
   · exact steps_append (sink_steps h).1 (.step (sink_value hv).1 .refl)
   · exact steps_append (sink_steps h).2 (.step (sink_value hv).2 .refl)
 where
@@ -125,11 +125,11 @@ inside the loop body is a `let` of that body, run once per iteration. -/
 
 /-- `{ let h := v; if c { P } else { Q } }` with `c` not reading `h`. -/
 def letIte (T : Ty) (e c P Q : Tm) : Tm :=
-  .app (.lam [T] (.ite (c.ren Nat.succ) P Q)) [e]
+  .app (.lam .shared [T] (.ite (c.ren Nat.succ) P Q)) [e]
 
 /-- `if c { { let h := v; P } } else { { let h := v; Q } }`. -/
 def iteLet (T : Ty) (v c P Q : Tm) : Tm :=
-  .ite c (.app (.lam [T] P) [v]) (.app (.lam [T] Q) [v])
+  .ite c (.app (.lam .shared [T] P) [v]) (.app (.lam .shared [T] Q) [v])
 
 theorem float_var (v : Tm) : (consAll [v] .var ∘ Nat.succ) = Tm.var := by
   funext n; rfl
@@ -149,14 +149,14 @@ is the value `v` and `c` runs to `b`, both forms come to the arm taken with
 theorem float_ite_same {sg : Sig} {T : Ty} {v c P Q : Tm} {b : Bool}
     (hv : Value v) (hc : Steps sg c (.bool b)) :
     ∃ t, Steps sg (letIte T v c P Q) t ∧ Steps sg (iteLet T v c P Q) t := by
-  have hb : ∀ X : Tm, Step sg (.app (.lam [T] X) [v]) (X.subst (consAll [v] .var)) :=
+  have hb : ∀ X : Tm, Step sg (.app (.lam .shared [T] X) [v]) (X.subst (consAll [v] .var)) :=
     fun X => Step.beta (by intro w hw; simp at hw; subst hw; exact hv) rfl
   have hcs : (c.ren Nat.succ).subst (consAll [v] .var) = c := by
     rw [Tm.subst_ren, float_var, Tm.subst_var]
   refine ⟨(if b then P else Q).subst (consAll [v] .var), ?_, ?_⟩
   · have h0 : Step sg (letIte T v c P Q)
         (.ite c (P.subst (consAll [v] .var)) (Q.subst (consAll [v] .var))) := by
-      have := Step.beta (sg := sg) (ps := [T]) (b := .ite (c.ren Nat.succ) P Q)
+      have := Step.beta (sg := sg) (κ := .shared) (ps := [T]) (b := .ite (c.ren Nat.succ) P Q)
         (vs := [v]) (by intro w hw; simp at hw; subst hw; exact hv) rfl
       simpa [letIte, Tm.subst, hcs] using this
     refine .step h0 (Proto.Nib.sink_same.steps_append (ite_steps hc) ?_)
@@ -180,13 +180,13 @@ block of `h`'s value too. -/
 
 /-- `{ let h := e; let y := h; B }`: `B` reads `y` and not `h`. -/
 def letMove (T : Ty) (e B : Tm) : Tm :=
-  .app (.lam [T] (.app (.lam [T] (B.ren (upR Nat.succ))) [.var 0])) [e]
+  .app (.lam .shared [T] (.app (.lam .shared [T] (B.ren (upR Nat.succ))) [.var 0])) [e]
 
 /-- Once `h` is the value `v`, moving it into `y` is binding `y` to `v`. -/
 theorem move_let_same {sg : Sig} {T : Ty} {v B : Tm} (hv : Value v) :
-    Step sg (letMove T v B) (.app (.lam [T] B) [v]) := by
-  have h := Step.beta (sg := sg) (ps := [T])
-    (b := .app (.lam [T] (B.ren (upR Nat.succ))) [.var 0]) (vs := [v])
+    Step sg (letMove T v B) (.app (.lam .shared [T] B) [v]) := by
+  have h := Step.beta (sg := sg) (κ := .shared) (ps := [T])
+    (b := .app (.lam .shared [T] (B.ren (upR Nat.succ))) [.var 0]) (vs := [v])
     (by intro w hw; simp at hw; subst hw; exact hv) rfl
   have hB : (B.ren (upR Nat.succ)).subst (up (consAll [v] .var)) = B := by
     rw [Tm.subst_ren]

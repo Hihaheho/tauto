@@ -47,6 +47,9 @@ pub struct Loaded {
     /// The same before the classes are expanded for running: what the
     /// kernel reads, which has classes of its own.
     pub kernel_files: Vec<Vec<Stmt>>,
+    /// `kernel_files` before the `&A` of type variables are read as lent types
+    /// (`read::lend`): what extraction writes back as source. Empty until then.
+    pub unlent_kernel_files: Vec<Vec<Stmt>>,
     /// The statements the top levels of the imported files would run. An
     /// import brings declarations, so they are not in the program and never
     /// run; they are checked all the same ([`Loaded::program_with_imports`]).
@@ -76,6 +79,10 @@ pub struct Loaded {
     /// The functions that run only while the program is expanded
     /// (`macros::expand::expansion_only`): no backend writes them.
     pub expansion_only: std::collections::HashSet<crate::surface::Name>,
+    /// The file each function was written in, by its name, when the program
+    /// is the extraction of the files and the functions are no longer in
+    /// them: for one a macro made, the file that holds the attribute.
+    pub(crate) extracted_from: std::collections::HashMap<String, PathBuf>,
     /// The methods of the instances the program writes, read before the
     /// class expansion makes them functions: what `TOTE::*` exports of them.
     pub instance_methods: Vec<tauto_nibcheck::types::InstanceMethod>,
@@ -113,12 +120,29 @@ pub(crate) fn runs_at_top_level(s: &Stmt) -> bool {
     }
 }
 
-/// The effects the statements `top` would ask of the host, with where each
-/// is asked: all but `div` and the entries (`main`, `test`). The statements
-/// are read with the declarations of `program`.
-fn top_asks(program: &Program, top: &[Stmt]) -> Vec<(String, Span)> {
-    if top.is_empty() {
-        return Vec::new();
+/// Whether running the statements performs nothing whatever the program declares: each is
+/// a name or a literal on its own (`#()`), which calls nothing.
+fn performs_nothing(top: &[Stmt]) -> bool {
+    top.iter().all(|s| {
+        matches!(
+            s,
+            Stmt::Expr(t) if matches!(
+                &*t.kind,
+                crate::surface::TermKind::Var(_)
+                    | crate::surface::TermKind::Nat(_)
+                    | crate::surface::TermKind::Float(_)
+                    | crate::surface::TermKind::Text(_)
+                    | crate::surface::TermKind::Bool(_)
+            )
+        )
+    })
+}
+
+/// The rows of the statements `top`, read with the declarations of `program`; none when the
+/// statements perform nothing.
+fn top_rows(program: &Program, top: &[Stmt]) -> Option<crate::rows::RowReport> {
+    if performs_nothing(top) {
+        return None;
     }
     let mut stmts: Vec<Stmt> = program
         .stmts
@@ -127,12 +151,17 @@ fn top_asks(program: &Program, top: &[Stmt]) -> Vec<(String, Span)> {
         .cloned()
         .collect();
     stmts.extend(top.iter().cloned());
-    let with = Program {
+    Some(crate::rows::check_program_rows(&Program {
         stmts,
         errors: Vec::new(),
-    };
+    }))
+}
+
+/// The effects the statements whose rows are `rows` ([`top_rows`]) would ask of the host,
+/// with where each is asked: all but `div` and the entries (`main`, `test`).
+fn top_asks(rows: Option<&crate::rows::RowReport>) -> Vec<(String, Span)> {
     let mut asks = Vec::new();
-    for (row, span) in &crate::rows::check_program_rows(&with).top_rows {
+    for (row, span) in rows.iter().flat_map(|rows| &rows.top_rows) {
         for effect in row.iter().filter(|e| {
             !["div", "budget", "budget_memory", "overflow", "divzero", "test", "main"]
                 .iter()
@@ -148,22 +177,6 @@ fn top_asks(program: &Program, top: &[Stmt]) -> Vec<(String, Span)> {
         }
     }
     asks
-}
-
-/// Whether the top level of `top` performs an entry (`main` or `test`).
-fn performs_entry(program: &Program, top: &[Stmt]) -> bool {
-    let mut stmts: Vec<Stmt> = program
-        .stmts
-        .iter()
-        .filter(|s| !runs_at_top_level(s))
-        .cloned()
-        .collect();
-    stmts.extend(top.iter().cloned());
-    crate::rows::check_program_rows(&Program {
-        stmts,
-        errors: Vec::new(),
-    })
-    .entries
 }
 
 /// Whether the file at `path` is a module by where it is: a file of a
@@ -243,6 +256,15 @@ fn same_wrapping(program: &Program, wrapped: &Program) -> bool {
 }
 
 impl Loaded {
+    /// The files as the kernel reads them, before lent types are read in.
+    pub fn source_kernel_files(&self) -> &Vec<Vec<Stmt>> {
+        if self.unlent_kernel_files.len() == self.kernel_files.len() {
+            &self.unlent_kernel_files
+        } else {
+            &self.kernel_files
+        }
+    }
+
     /// The origins of each standard effect `rows` says the top level asks
     /// of the host, spelled with their modules (`app::store::save`): what a
     /// run's permissions are granted to (`docs/design/host-effects.md`
@@ -477,12 +499,7 @@ fn load_with_bindings(
     bindings: Option<tauto_surface::resolve::Resolver>,
 ) -> Result<Loaded, LoadError> {
     crate::surface::parsed::begin_reading();
-    let mut order = Order {
-        done: HashSet::new(),
-        stack: Vec::new(),
-        files: Vec::new(),
-        source,
-    };
+    let mut order = Order::new(source);
     order.visit(entry)?;
     crate::phases::mark("read");
     let stage = expand_stage(
@@ -600,25 +617,37 @@ fn load_roots_with_source_in(
     entry: Option<&Path>,
     source: &Source<'_>,
 ) -> Result<Loaded, Message> {
-    let mut order = Order {
-        done: HashSet::new(),
-        stack: Vec::new(),
-        files: Vec::new(),
-        source,
-    };
+    let mut order = Order::new(source);
     for entry in entries {
         order.visit(entry)?;
     }
+    let before_users = order.macro_files();
     // The standard library first, as one entry that imports it reads it: a
     // tote's files are read in the same order whichever of them names the
     // library, so `run DIR` and `run FILE` check the same program. A file of
     // `std` imports only files of `std`, so their order among themselves
     // holds.
+    //
+    // Then the files that declare a macro, with the files they import: the
+    // program a macro runs in is the files before the one that calls it, made
+    // when a macro is first called and kept while it holds the macros called
+    // after. Read before the files that only call them, the macros of the
+    // program are all in the one made first. These files import none of the
+    // others, so every file still follows the ones it imports.
     let std_root = Path::new(crate::stdlib::ROOT);
-    let (mut files, rest): (Vec<_>, Vec<_>) = order
-        .files
-        .into_iter()
-        .partition(|(path, _)| path.starts_with(std_root));
+    let mut files = Vec::new();
+    let mut macros = Vec::new();
+    let mut rest = Vec::new();
+    for (file, early) in order.files.into_iter().zip(before_users) {
+        if file.0.starts_with(std_root) {
+            files.push(file);
+        } else if early {
+            macros.push(file);
+        } else {
+            rest.push(file);
+        }
+    }
+    files.extend(macros);
     files.extend(rest);
     let stage = expand_stage(files, None, true, source, None, None, entry)?;
     finish(stage, &HashMap::new(), None)
@@ -684,7 +713,23 @@ struct Order<'a> {
     done: HashSet<PathBuf>,
     stack: Vec<PathBuf>,
     files: Vec<(PathBuf, String)>,
+    /// What tells each of `files` apart from the others.
+    keys: Vec<PathBuf>,
+    /// The files each of `files` imports, by their keys.
+    imports: Vec<Vec<PathBuf>>,
+    /// Whether each of `files` declares a macro.
+    macros: Vec<bool>,
     source: &'a Source<'a>,
+}
+
+/// Whether the statements declare a macro (`macro fn`).
+fn declares_macro(stmts: &[Stmt]) -> bool {
+    stmts.iter().any(|s| match s {
+        Stmt::Macro { .. } => true,
+        Stmt::Module { items, .. } => declares_macro(items),
+        Stmt::Attributed { stmt, .. } => declares_macro(std::slice::from_ref(&**stmt)),
+        _ => false,
+    })
 }
 
 /// The canonical path of a file, or, when it is not on disk, the path made
@@ -728,10 +773,22 @@ pub fn canonicalize(path: &Path) -> std::io::Result<PathBuf> {
     }
 }
 
-impl Order<'_> {
+impl<'a> Order<'a> {
+    fn new(source: &'a Source<'a>) -> Self {
+        Order {
+            done: HashSet::new(),
+            stack: Vec::new(),
+            files: Vec::new(),
+            keys: Vec::new(),
+            imports: Vec::new(),
+            macros: Vec::new(),
+            source,
+        }
+    }
+
     /// `shown` is the path as written (the one messages use); the file is
     /// told apart from others by its canonical path.
-    fn visit(&mut self, shown: &Path) -> Result<(), LoadError> {
+    fn visit(&mut self, shown: &Path) -> Result<PathBuf, LoadError> {
         let given = match crate::stdlib::text(shown) {
             Some(text) => Some(Ok(text.to_string())),
             None => (self.source)(&canonical_path(shown)),
@@ -742,7 +799,7 @@ impl Order<'_> {
             None => canonicalize(shown).map_err(|e| failed_at(shown.display(), e))?,
         };
         if self.done.contains(&path) {
-            return Ok(());
+            return Ok(path);
         }
         if self.stack.contains(&path) {
             return Err(msg!(
@@ -758,8 +815,9 @@ impl Order<'_> {
         let program = parse_program_located_at(&text, 0)
             .map_err(|e| parse_error(&path, &shown.display().to_string(), &text, 0, e))?;
         self.stack.push(path.clone());
+        let mut imports = Vec::new();
         for target in proof_literal_imports(&path, &text, &program.stmts) {
-            self.visit(&target)?;
+            imports.push(self.visit(&target)?);
         }
         // What a file depends on is every import it writes, those at the head of a
         // declaration's body included.
@@ -780,15 +838,42 @@ impl Order<'_> {
                         why = e
                     )
                 })?;
-                self.visit(&target)?;
+                imports.push(self.visit(&target)?);
             }
         }
         self.stack.pop();
-        self.done.insert(path);
+        self.done.insert(path.clone());
         self.files.push((shown.to_path_buf(), text));
-        Ok(())
+        self.keys.push(path.clone());
+        self.imports.push(imports);
+        self.macros.push(declares_macro(&program.stmts));
+        Ok(path)
+    }
+
+    /// Whether each file is one a macro of another file runs in: a file that declares a macro
+    /// and is not the last one read, or a file such a file imports, directly or through others.
+    fn macro_files(&self) -> Vec<bool> {
+        let at: HashMap<&PathBuf, usize> =
+            self.keys.iter().enumerate().map(|(i, k)| (k, i)).collect();
+        let mut held = vec![false; self.files.len()];
+        let last = self.files.len().saturating_sub(1);
+        // A file follows the ones it imports, so one pass from the last file reaches them all.
+        for i in (0..self.files.len()).rev() {
+            if self.macros[i] && i != last {
+                held[i] = true;
+            }
+            if held[i] {
+                for target in &self.imports[i] {
+                    if let Some(&j) = at.get(target) {
+                        held[j] = true;
+                    }
+                }
+            }
+        }
+        held
     }
 }
+
 
 /// Why a program did not load, and where in which file when that is known:
 /// a file that does not parse has its place, a missing import has none.
@@ -922,7 +1007,6 @@ struct Stage {
     imports: Option<Vec<Vec<usize>>>,
     /// Each file's imports with what their lists bring.
     lists: Vec<Vec<crate::surface::qualify::ImportList>>,
-    below: Vec<HashSet<usize>>,
     /// The names the quotes of each file write, read before the macros.
     quoted: crate::surface::qualify::Quoted,
     /// What the files write and may not see, found before the macros run.
@@ -1115,11 +1199,14 @@ fn expand_stage(
         })
         .collect();
     let _alone = crate::surface::qualify::StandaloneFiles::of(standalone_flags(&paths));
-    let unseen = if imports_given {
+    let (unseen, unimported) = if imports_given {
         let standard: Vec<bool> = files.iter().map(SourceFile::is_standard).collect();
-        unseen_files(&paths, &imports, &standard)
+        (
+            unseen_files(&paths, &imports, &standard),
+            unimported_files(&imports, &standard),
+        )
     } else {
-        Vec::new()
+        (Vec::new(), Vec::new())
     };
     let imports = imports_given.then_some(imports.as_slice());
     // The files read again to run (`graph`) are held to the lists where they were checked.
@@ -1141,7 +1228,6 @@ fn expand_stage(
         })
         .collect();
     let mut per_file = per_file;
-    let below = totes_below(&files);
     let bare = without_prelude(&files);
     let quoted = crate::surface::qualify::Quoted::default();
     let (mut qualified, seeing, missing, module_warnings, scopes) = {
@@ -1150,7 +1236,6 @@ fn expand_stage(
             &mut per_file,
             &modules,
             imports,
-            Some(&below),
             Some(&spell),
             &lists,
             &bare,
@@ -1212,6 +1297,7 @@ fn expand_stage(
             bindings,
             files.iter().map(SourceFile::is_standard).collect(),
             unseen,
+            unimported,
         )
     });
     tauto_kernel::check::Kernel::new().set_file_limit(None);
@@ -1244,7 +1330,6 @@ fn expand_stage(
         quoted,
         written_visibility,
         effect_set_declarations,
-        below,
         bare,
         out,
         syntax_dirs,
@@ -1272,7 +1357,6 @@ fn finish(
         quoted,
         written_visibility,
         effect_set_declarations,
-        below,
         bare,
         mut out,
         syntax_dirs,
@@ -1300,7 +1384,6 @@ fn finish(
             &mut out.files,
             &modules,
             imports,
-            Some(&below),
             Some(&import_spellings(&files, &modules)),
             &lists,
             &bare,
@@ -1665,15 +1748,23 @@ fn finish(
     crate::phases::mark("sealed");
     // The entry's own top level, when it performs an entry, is held to the
     // same by the row check (`rows-entry-top-level`).
-    if !entry_top.is_empty() && !performs_entry(&program, &entry_top) {
+    // The rows of the entry's top level say both whether it performs an entry and, when it
+    // does not, what it asks: they are read once when it is the only module top level.
+    let entry_rows = top_rows(&program, &entry_top);
+    let module_rows = if entry_rows.as_ref().is_some_and(|rows| rows.entries) {
+        top_rows(&program, &module_top)
+    } else if module_top.is_empty() {
+        entry_rows
+    } else {
         module_top.extend(entry_top);
-    }
-    for (effect, span) in top_asks(&program, &module_top) {
+        top_rows(&program, &module_top)
+    };
+    for (effect, span) in top_asks(module_rows.as_ref()) {
         program
             .errors
             .push((msg!("rows-module-top-level", effect = effect), span));
     }
-    for (effect, span) in top_asks(&program, &imported_top) {
+    for (effect, span) in top_asks(top_rows(&program, &imported_top).as_ref()) {
         program
             .errors
             .push((msg!("rows-import-top-level", effect = effect), span));
@@ -1689,6 +1780,7 @@ fn finish(
         files,
         per_file,
         kernel_files,
+        unlent_kernel_files: Vec::new(),
         imported_top: checked_top,
         generated_executable: out.generated_executable,
         tentative: HashSet::new(),
@@ -1702,6 +1794,7 @@ fn finish(
         literals: out.literals,
         registrations: out.registrations,
         expansion_only: out.expansion_only,
+        extracted_from: Default::default(),
         instance_methods,
         included: included.files,
         include_inputs: included.inputs,
@@ -1712,56 +1805,6 @@ fn finish(
         bindings,
         source_names,
     })
-}
-
-/// Of each file, the files of the totes its tote depends on directly, by the
-/// dependencies of its tote's `Tauto.eure`. A tote a dependency depends on
-/// is that dependency's business: its names do not reach this tote.
-fn totes_below(files: &[SourceFile]) -> Vec<HashSet<usize>> {
-    let std_root = Path::new(crate::stdlib::ROOT);
-    let manifests: Vec<Option<crate::manifest::Manifest>> = files
-        .iter()
-        .map(|f| {
-            if f.path.starts_with(std_root) {
-                return None;
-            }
-            canonical_path(&f.path)
-                .ancestors()
-                .skip(1)
-                .find(|d| d.join("Tauto.eure").is_file())
-                .and_then(|d| crate::manifest::read(d).ok())
-        })
-        .collect();
-    let mut deps: HashMap<&str, Vec<&str>> = HashMap::new();
-    for m in manifests.iter().flatten() {
-        deps.entry(m.package.name.as_str())
-            .or_insert_with(|| m.dependencies.iter().map(|(n, _)| n.as_str()).collect());
-    }
-    manifests
-        .iter()
-        .map(|m| {
-            let Some(m) = m else {
-                return HashSet::new();
-            };
-            let own = m.package.name.as_str();
-            let seen: HashSet<&str> = deps
-                .get(own)
-                .into_iter()
-                .flatten()
-                .copied()
-                .filter(|&t| t != own)
-                .collect();
-            manifests
-                .iter()
-                .enumerate()
-                .filter(|(_, o)| {
-                    o.as_ref()
-                        .is_some_and(|o| seen.contains(o.package.name.as_str()))
-                })
-                .map(|(j, _)| j)
-                .collect()
-        })
-        .collect()
 }
 
 /// Whether each file sees the library's prelude only through its imports: a file of the
@@ -1807,6 +1850,26 @@ fn sees_prelude_only_by_imports(path: &Path, text: &str) -> bool {
 /// `import std::float`; a file without the prelude writes the import itself.
 /// The runtime meaning of the literal never needs the model, so a file with no
 /// such theorem reads nothing more.
+/// Whether the file names a signed (`i64`), unsigned (`u64`) or host-sized
+/// (`uhost`) fixed-width integer.
+fn machine_integers(stmts: &[Stmt]) -> [bool; 3] {
+    let mut found = [false; 3];
+    for s in stmts {
+        let mut s = s.clone();
+        tauto_surface::surface::walk::stmt(&mut s, &mut |t| {
+            if let crate::surface::TermKind::Var(n) = &*t.kind {
+                match crate::surface::qualify::short(n) {
+                    "i8" | "i16" | "i32" | "i64" => found[0] = true,
+                    "u8" | "u16" | "u32" | "u64" => found[1] = true,
+                    "uhost" => found[2] = true,
+                    _ => {}
+                }
+            }
+        });
+    }
+    found
+}
+
 fn proof_literal_imports(path: &Path, text: &str, stmts: &[Stmt]) -> Vec<PathBuf> {
     fn literals(stmts: &[Stmt], found: &mut (bool, bool)) {
         for s in stmts {
@@ -1831,7 +1894,15 @@ fn proof_literal_imports(path: &Path, text: &str, stmts: &[Stmt]) -> Vec<PathBuf
     let mut found = (false, false);
     literals(stmts, &mut found);
     let for_loop = tauto_surface::surface::loops::has_for(stmts);
-    if (found == (false, false) && !for_loop) || sees_prelude_only_by_imports(path, text) {
+    // A `.nib` file is a program of Nib, whose `i64` is Nib's own.
+    let machine = if path.extension().is_some_and(|e| e == "nib") {
+        [false; 3]
+    } else {
+        machine_integers(stmts)
+    };
+    if (found == (false, false) && !for_loop && machine == [false; 3])
+        || sees_prelude_only_by_imports(path, text)
+    {
         return Vec::new();
     }
     // A file that already imports the model by its path (`import "../std/text.taut"`) reads it.
@@ -1848,6 +1919,15 @@ fn proof_literal_imports(path: &Path, text: &str, stmts: &[Stmt]) -> Vec<PathBuf
         (found.1, "std::float", "float.taut"),
         (for_loop, "std::iterator", "iterator.taut"),
         (for_loop, "std::finite_iteration", "finite_iteration.taut"),
+        // `i64` is `SInt(64)` and `u64` is `UInt(64)` in every file, as the
+        // same type whether or not the file imports the module that declares it.
+        (machine[0], "std::sint", "sint.taut"),
+        // The order of `i64` is read with it.
+        (machine[0], "std::sint_ord", "sint_ord.taut"),
+        (machine[1], "std::uint", "uint.taut"),
+        // The order of `u64` is read with it.
+        (machine[1], "std::uint_ord", "uint_ord.taut"),
+        (machine[2], "std::uhost", "uhost.taut"),
     ]
     .into_iter()
     .filter(|(wanted, _, file)| *wanted && !written(file))
@@ -2134,9 +2214,11 @@ pub fn load_extracted(entry: &Path) -> Result<Loaded, String> {
 }
 
 pub(crate) fn load_extracted_in(entry: &Path) -> Result<Loaded, Message> {
+    // A Nib file is extracted too: it runs as written, and the source files
+    // it imports are what the kernel checked of them.
     if !entry
         .extension()
-        .is_some_and(|e| e == "taut" || e == "tauto")
+        .is_some_and(|e| e == "taut" || e == "tauto" || e == "nib")
     {
         return load_in(entry);
     }
@@ -2145,27 +2227,36 @@ pub(crate) fn load_extracted_in(entry: &Path) -> Result<Loaded, Message> {
     // declare is checked all the same, as `tauto check` checks it: a program
     // `check` rejects is not one `run` runs.
     let extracted = on_deep_stack(
-        move || {
-            crate::extract::extract_tote_in_checking_imports(&roots, |all| {
-                match first_error(&load_extracted_tote(all)?) {
-                    Some(error) => Err(error),
-                    None => Ok(()),
-                }
-            })
-        },
+        move || crate::extract::extract_tote_in_checking_imports(&roots, check_extracted_imports),
         || msg!("tauto-checking-panicked"),
     )??;
     load_extracted_tote(extracted)
 }
 
+fn check_extracted_imports(all: crate::extract::Extracted) -> Result<(), Message> {
+    match first_error(&load_extracted_tote(all)?) {
+        Some(error) => Err(error),
+        None => Ok(()),
+    }
+}
+
 /// The first type, effect or use error of `loaded`, in the order `tauto check`
 /// reports them, at the place it is written.
-fn first_error(loaded: &Loaded) -> Option<Message> {
+pub(crate) fn first_error(loaded: &Loaded) -> Option<Message> {
     let mut loaded = loaded.clone();
     loaded.resolve_runtime();
     let types = crate::types::check_program(&loaded.program_with_imports());
     if let Some(e) = types.errors.first() {
-        return Some(Message::from(e.to_string()));
+        // The span may be one the class expansion made, which `locate`
+        // follows to the written occurrence; a bare `(byte N)` is never shown.
+        return Some(match loaded.locate(e.span.start) {
+            Some((file, line, col)) => Message::from(format!(
+                "{}:{line}:{col}: {}",
+                file.display(),
+                e.message
+            )),
+            None => Message::from(e.to_string()),
+        });
     }
     let rows = loaded.check_rows_with_types(crate::rows::Target::Rust, &types);
     let (message, at, used) = match rows.errors.first() {
@@ -2205,13 +2296,17 @@ pub(crate) fn load_extracted_with_source_in(
     entry: &Path,
     source: &Source<'_>,
 ) -> Result<Loaded, Message> {
-    if !is_source_file(entry) {
-        return load_with_source_in(entry, source).map_err(Message::from);
-    }
     // Run on the caller's thread, as `check_file_sourced` is: `source` need
     // not be shared with another, and a target without threads has none.
     let input = crate::read::check_file_for_extraction_sourced(entry, source)?;
-    load_extracted_input(input, entry)
+    let roots = vec![entry.to_path_buf()];
+    let extracted = on_deep_stack(
+        move || {
+            crate::extract::extract_input_checking_imports(input, &roots, check_extracted_imports)
+        },
+        || msg!("tauto-checking-panicked"),
+    )??;
+    load_extracted_tote(extracted)
 }
 
 /// Runs `f` on a thread with a deep stack. A thread that keeps what it expands
@@ -2279,6 +2374,38 @@ fn standalone_flags(paths: &[PathBuf]) -> Vec<bool> {
     })
 }
 
+/// The files each file reaches through its imports, itself included.
+fn reached_files(imports: &[Vec<usize>]) -> Vec<Vec<bool>> {
+    (0..imports.len())
+        .map(|i| {
+            let mut seen = vec![false; imports.len()];
+            let mut stack = vec![i];
+            while let Some(f) = stack.pop() {
+                if std::mem::replace(&mut seen[f], true) {
+                    continue;
+                }
+                stack.extend(imports.get(f).into_iter().flatten().copied());
+            }
+            seen
+        })
+        .collect()
+}
+
+/// For each file, the files before it that it does not import, even through the files it
+/// imports (`Limits::unimported_files`). A file of the standard library is not one of them:
+/// a file reads the prelude without importing it.
+fn unimported_files(imports: &[Vec<usize>], standard: &[bool]) -> Vec<Vec<usize>> {
+    reached_files(imports)
+        .into_iter()
+        .enumerate()
+        .map(|(i, seen)| {
+            (0..i)
+                .filter(|&j| !seen[j] && !standard.get(j).copied().unwrap_or(true))
+                .collect()
+        })
+        .collect()
+}
+
 /// For each file, the files before it that it does not import, even through the files it
 /// imports, and that it would not be read with if it were checked alone: of a standalone file
 /// (`StandaloneFiles`), every such file but those of the standard library; of any other file,
@@ -2290,16 +2417,10 @@ fn unseen_files(paths: &[PathBuf], imports: &[Vec<usize>], standard: &[bool]) ->
             return Vec::new();
         };
         let alone: Vec<bool> = paths.iter().map(|p| standalone.contains(p)).collect();
-        (0..paths.len())
-            .map(|i| {
-                let mut seen = vec![false; paths.len()];
-                let mut stack = vec![i];
-                while let Some(f) = stack.pop() {
-                    if std::mem::replace(&mut seen[f], true) {
-                        continue;
-                    }
-                    stack.extend(imports.get(f).into_iter().flatten().copied());
-                }
+        reached_files(imports)
+            .into_iter()
+            .enumerate()
+            .map(|(i, seen)| {
                 (0..i)
                     .filter(|&j| {
                         !seen[j]
@@ -2330,6 +2451,19 @@ impl Drop for KeepExpansions {
 /// is what the check reports). `entry` that is not a source file reads as [`load`] does.
 pub fn load_extracted_for_check(entry: &Path) -> Result<Loaded, String> {
     tauto_parse::install();
+    if entry.extension().is_some_and(|e| e == "nib") {
+        // A Nib file runs as written; the source files it imports are what
+        // the kernel checked of them, extracted, and the errors of that
+        // program are the check's to report, as for a source file.
+        let roots = vec![entry.to_path_buf()];
+        let extracted = on_deep_stack(
+            move || crate::extract::extract_tote_in_checking_imports(&roots, |_| Ok(())),
+            || msg!("tauto-checking-panicked"),
+        )
+        .and_then(|r| r)
+        .map_err(|e| e.to_string())?;
+        return load_extracted_tote(extracted).map_err(|e| e.to_string());
+    }
     if !is_source_file(entry) {
         return load(entry);
     }
@@ -3237,4 +3371,28 @@ pub fn load_extracted_exporting(entry: &Path, added: &[String]) -> Result<Loaded
     .and_then(load_extracted_tote)
     .map_err(|e| e.to_string())?;
     Ok(extracted)
+}
+
+/// Starts making, on threads of their own, what every build of a tote keeps
+/// of the prelude for the life of the process (`tauto_nibcheck::prepare_prelude`,
+/// and the prelude read as a program of its own), while the caller reads the
+/// tote. Each is made once; a thread that needs one being made waits for it,
+/// so a build gives the same result with or without this, only sooner.
+pub fn prepare_prelude() {
+    fn start(name: &str, f: impl FnOnce() + Send + 'static) {
+        // The checks recurse as deep as the terms they read.
+        let _ = std::thread::Builder::new()
+            .name(name.to_string())
+            .stack_size(256 << 20)
+            .spawn(f);
+    }
+    start("prelude-checks", || {
+        tauto_parse::install();
+        tauto_nibcheck::prepare_prelude();
+    });
+    start("prelude-program", || {
+        tauto_parse::install();
+        tauto_nibcheck::types::prelude();
+        crate::read::prepare_builtin();
+    });
 }

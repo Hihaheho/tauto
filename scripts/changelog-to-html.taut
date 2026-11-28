@@ -1,5 +1,5 @@
 import std::prelude::collections
-import std::builtin::os {
+import std::builtin::host {
   argv,
   eprint,
   fs_read,

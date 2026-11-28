@@ -29,7 +29,7 @@ pub macro fn get(e: SynExpr): SynExpr { quote { hidden() } }
 ```
 files."main.nib" = ```tauto
 import "lib.taut"
-import std::builtin::os
+import std::builtin::host
 print(Text::of_i64(get!(0)))
 ```
 stdout = "7"
@@ -110,7 +110,7 @@ pub fn with_session(f: () -> i64 ! {session}): i64 {
 ```
 files."main.nib" = ```tauto
 import "lib.taut"
-import std::builtin::os
+import std::builtin::host
 fn sum(p: Point): i64 ! {overflow} {
   match p {
     Point { x, y } => x + y
@@ -129,7 +129,7 @@ stdout = "ok13"
 
 @ cases.a-pub-prelude-type-cannot-be-built
 files."main.nib" = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 fn f(): Atomic { Atomic {} }
 ```
@@ -151,7 +151,7 @@ pub fn first(xs: List(i64)): i64 {
 files."main.nib" = ```tauto
 import "http.taut"
 import "view.taut"
-import std::builtin::os
+import std::builtin::host
 print(Text::of_i64(first([4, 5])))
 ```
 stdout = "4"
@@ -255,7 +255,6 @@ instance Size(Bool) {
   fn size(a: Bool): i64 { 1 }
 }
 ```
-checks.Size = "skipped"
 checks."Size(Bool)" = "skipped"
 checks_all = "ok"
 
@@ -269,9 +268,10 @@ import "a.taut"
 struct Open { name: i64 }
 fn b_name(o: Open): i64 { o.name }
 ```
-checks.a_name = "skipped"
+checks.a_name = "ok"
 checks.b_name = "skipped"
 checks_all = "ok"
+checks."Debug::debug@a::Open" = "skipped"
 
 @ cases.a-field-of-a-type-a-macro-declares-is-not-taken-for-a-private-one-of-the-same-name
 files."math.taut" = ````tauto
@@ -303,6 +303,12 @@ import "held.taut"
 fn inner(p: math::Paren): math::Sum { p.sum }
 ```
 checks."math::parse" = "skipped"
-checks.held_sum = "skipped"
+checks.held_sum = "ok"
 checks.inner = "skipped"
 checks_all = "ok"
+checks."Debug::debug@Held" = "skipped"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"

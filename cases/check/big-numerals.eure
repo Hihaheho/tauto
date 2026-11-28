@@ -106,3 +106,13 @@ theorem named_sum(g: Nat, e: g = add(4503599627370496, Nat::sub(g, 4503599627370
 ```
 
 checks_all = "ok"
+
+@ cases.compare-across-the-most-significant-limb
+source = ```tauto
+fn high(): Nat { 340282366920938463463374607431768211456 * 18446744073709551616 }
+theorem crosses_limb(): Nat::lt(Nat::sub(high(), 1), high()) = true { Refl }
+theorem crosses_limb_reverse(): Nat::lt(high(), Nat::sub(high(), 1)) = false { Refl }
+theorem high_digit_differs(): Nat::eq(high() + 1, 1) = false { Refl }
+theorem high_digit_equal(): Nat::eq(high() + 1, 1 + high()) = true { Refl }
+```
+checks_all = "ok"

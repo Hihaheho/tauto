@@ -285,7 +285,7 @@ pub fn surface_key_data_ctors(e: SurfaceKeyEnv, owner: Text, cs: List(SurfaceDat
 
 pub fn surface_key_data_name(e: SurfaceKeyEnv, d: SurfaceData): SurfaceData {
   match d {
-    SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, visibility, unused_generics, rows) => SurfaceDataMk(kind, surface_key_text(e, name), generics, surface_key_data_ctors(e, name, constructors), start, end, coerce_level, coerce_field, visibility, unused_generics, rows)
+    SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, visibility, unused_generics, rows, bounds) => SurfaceDataMk(kind, surface_key_text(e, name), generics, surface_key_data_ctors(e, name, constructors), start, end, coerce_level, coerce_field, visibility, unused_generics, rows, bounds)
   }
 }
 
@@ -572,9 +572,9 @@ mutual {
 
   pub fn surface_key_surfacedata(value: SurfaceData, uses: SurfaceKeyEnv): SurfaceData {
     match value {
-      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_key_list_surfacedatactor_from(
+      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_key_list_surfacedatactor_from(
           slot_constructors,
-          uses), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows)
+          uses), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds)
     }
   }
 

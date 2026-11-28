@@ -1,0 +1,110 @@
+// The host's step limit outside any `budget` (`docs/design/semantics.md`): a
+// round of a `while` and a call of a function with `div` are one step each,
+// and the run stops at the first step past the limit.
+
+@ cases.a-loop-stops-at-the-first-round-past-the-limit
+source = ```tauto
+var i: u64 := 0
+while i < 5 {
+  show(&i)
+  i := U64::wrapping_add(i, 1)
+}
+```
+budget = 4
+stdout = ```
+0
+1
+2
+3
+```
+run_error = "interrupted: the step limit ran out"
+
+@ cases.a-loop-of-as-many-rounds-as-the-limit-runs
+source = ```tauto
+var i: u64 := 0
+while i < 5 {
+  show(&i)
+  i := U64::wrapping_add(i, 1)
+}
+show(&"done")
+```
+budget = 5
+stdout = ```
+0
+1
+2
+3
+4
+"done"
+```
+
+@ cases.calls-and-rounds-count-against-one-limit
+source = ```tauto
+fn rounds(n: u64): u64 ! {div} {
+  var i: u64 := 0
+  while i < n {
+    i := U64::wrapping_add(i, 1)
+  }
+  i
+}
+show(&rounds(2))
+show(&rounds(2))
+show(&rounds(2))
+```
+budget = 8
+run_error = "interrupted: the step limit ran out"
+
+@ cases.calls-and-rounds-within-the-limit-run
+source = ```tauto
+fn rounds(n: u64): u64 ! {div} {
+  var i: u64 := 0
+  while i < n {
+    i := U64::wrapping_add(i, 1)
+  }
+  i
+}
+show(&rounds(2))
+show(&rounds(2))
+show(&rounds(2))
+```
+budget = 9
+stdout = ```
+2
+2
+2
+```
+
+@ cases.a-call-of-a-function-value-counts
+source = ```tauto
+fn rounds(n: u64): u64 ! {div} {
+  var i: u64 := 0
+  while i < n {
+    i := U64::wrapping_add(i, 1)
+  }
+  i
+}
+fn apply(f: (n: u64) -> u64 ! {div}, n: u64): u64 ! {div} { f(n) }
+show(&apply(rounds, 2))
+show(&apply(rounds, 2))
+```
+budget = 7
+run_error = "interrupted: the step limit ran out"
+
+@ cases.calls-of-a-function-value-within-the-limit-run
+source = ```tauto
+fn rounds(n: u64): u64 ! {div} {
+  var i: u64 := 0
+  while i < n {
+    i := U64::wrapping_add(i, 1)
+  }
+  i
+}
+fn apply(f: (n: u64) -> u64 ! {div}, n: u64): u64 ! {div} { f(n) }
+show(&apply(rounds, 2))
+show(&apply(rounds, 2))
+```
+budget = 8
+stdout = ```
+2
+2
+```

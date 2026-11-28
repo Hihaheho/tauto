@@ -524,7 +524,16 @@ fn text(
     let binders = if generics.is_empty() {
         String::new()
     } else {
-        format!("<{}>", generics.join(", "))
+        // A generic bounded by `NoBorrow` in the type is so in its `Debug`.
+        let bounded: Vec<String> = generics
+            .iter()
+            .enumerate()
+            .map(|(i, g)| match d.no_borrow.get(i) {
+                Some(true) => format!("{g}: NoBorrow"),
+                _ => g.to_string(),
+            })
+            .collect();
+        format!("<{}>", bounded.join(", "))
     };
     let constraints: Vec<String> = generics
         .iter()

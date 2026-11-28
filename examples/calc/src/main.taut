@@ -1,6 +1,6 @@
 import "calc.taut"
 import "../../compiler/src/compiler.taut"
-import std::builtin::os
+import std::builtin::host
 import std::builtin::macro { SynArg, SynDiag }
 
 pub fn show_stack(r: Option(List(nat))): Unit ! {stdout} {

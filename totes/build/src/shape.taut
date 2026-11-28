@@ -340,7 +340,7 @@ pub fn bss_w_SurfaceCtor(x: SurfaceCtor, acc: List(Text)): List(Text) ! {div} {
 
 pub fn bss_w_SurfaceData(x: SurfaceData, acc: List(Text)): List(Text) ! {div} {
   match x {
-    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows) => bss_w_SurfaceVis(f8, bss_w_List_SurfaceDataCtor(f3, bss_w_List_Text(f2, bss_w_Text(f1, bss_w_Option_Text(f0, Cons(field("SurfaceDataMk"), acc))))))
+    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows, slot_bounds) => bss_w_SurfaceVis(f8, bss_w_List_SurfaceDataCtor(f3, bss_w_List_Text(f2, bss_w_Text(f1, bss_w_Option_Text(f0, Cons(field("SurfaceDataMk"), acc))))))
   }
 }
 
@@ -721,7 +721,7 @@ pub fn bsv_SurfaceCtor(x: SurfaceCtor, acc: List(Text)): List(Text) ! {div} {
 
 pub fn bsv_SurfaceData(x: SurfaceData, acc: List(Text)): List(Text) ! {div} {
   match x {
-    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows) => bsv_List_SurfaceDataCtor(f3, acc)
+    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows, slot_bounds) => bsv_List_SurfaceDataCtor(f3, acc)
   }
 }
 

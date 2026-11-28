@@ -98,6 +98,20 @@ impl Kernel {
     /// with effects read as a computation (`effects.rs`).
     pub(super) fn wf_expand(&mut self, f: &FnDecl, fixed: usize) -> Result<Vec<Stmt>, Diagnostic> {
         let sp = f.span;
+        // The records of a `where` the computation takes after its row (the
+        // `Lent` ones of `tauto::read::lend`): passed along unchanged too, and
+        // a recursive call, which does not write them, is given them.
+        let mut end = 0;
+        let mut others = 0;
+        while end < f.params.len() && (others < fixed || super::classes::is_dict(&f.params[end])) {
+            if !super::classes::is_dict(&f.params[end]) {
+                others += 1;
+            }
+            end += 1;
+        }
+        let record_at: Vec<usize> = (0..end).filter(|i| super::classes::is_dict(&f.params[*i])).collect();
+        let records = record_at.len();
+        let fixed = end;
         let fail = |m: Message| Err(Diagnostic::new(m, Some(sp)));
         let Some(w) = &f.decreasing_by else {
             unreachable!("only a function with `decreasing_by` is expanded")
@@ -219,6 +233,11 @@ impl Kernel {
                 function,
                 arguments,
             } if matches!(&*function.kind, TermKind::Var(n) if *n == f.name) => {
+                if records > 0 && arguments.len() + records == arity {
+                    for &i in &record_at {
+                        arguments.insert(i, var(f.params[i].clone(), sp));
+                    }
+                }
                 if arguments.len() != arity {
                     bad.get_or_insert_with(|| {
                         Diagnostic::new(
@@ -403,6 +422,7 @@ impl Kernel {
         eq_params.push((x.clone(), a.clone()));
         eq_params.extend(rest.iter().cloned());
         let eq = TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: Default::default(),
             decreasing_by: None,

@@ -144,3 +144,19 @@ fn f(y: &mut i64) {
 }
 ```
 types = "error: `var x: &mut T`: a `&mut` binding cannot be `var`"
+
+@ cases.storing-a-bare-borrow-through-a-nested-reference
+source = ```nib
+struct(affine) Item { n: Nat }
+fn save(k: &Item, v: &mut &Item): Unit { *v := k }
+```
+types = "error: `*v := …` writes through a `&mut` borrow, and `v` is not one"
+
+@ cases.a-callback-can-store-its-input-in-a-borrowed-field
+source = ```nib
+struct(affine) Item { n: Nat }
+struct Holder { r: &Item }
+fn save(k: &Item, v: &mut Holder): Unit { *v := Holder { r: &k } }
+```
+types = "ok"
+lin = "ok"

@@ -3,7 +3,7 @@ description = "`std::hashmap::HashMap`: a hash map on the slots table, keyed by 
 @ cases.hashmap-insert-replace-get-remove
 description = "An insert replaces the entry of an equal key and gives it back; `get` and `remove` find it."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 import std::prelude::std { Option }
 
@@ -24,7 +24,7 @@ stdout = "42100051\n"
 @ cases.hashmap-grows-and-keeps-every-entry
 description = "Forty inserts pass the first capacities; every entry is still found afterwards."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 import std::prelude::std { Option }
 
@@ -57,7 +57,7 @@ stdout = "#(40, 2340)\n"
 @ cases.debug-shows-every-entry
 description = "`Debug` of a `HashMap` prints each entry once, in the order the map walks them."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed, print }
+import std::builtin::host { hash_seed, HashSeed, print }
 import std::hashmap { HashMap }
 import std::prelude::debug { Debug }
 

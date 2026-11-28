@@ -43,7 +43,10 @@ pub theorem Nat::divmod_succ(
         b,
         Succ(q),
         Zero
-      ) = Nat::dm_step(b, Nat::divmod(a2, b, Succ(q), Zero)) from Nat::divmod_succ(a2, b, Succ(q), Zero)
+      ) = Nat::dm_step(
+        b,
+        Nat::divmod(a2, b, Succ(q), Zero)
+      ) from Nat::divmod_succ(a2, b, Succ(q), Zero)
     }
   }
 }
@@ -77,7 +80,9 @@ pub theorem Nat::snd_dm_step(
   p: Nat × Nat
 ): Nat::dm_snd(Nat::dm_step(b, p)) = Nat::wrap_succ(Succ(Nat::dm_snd(p)) == b, Nat::dm_snd(p)) {
   match p {
-    #(q, r) => ⊢ Nat::dm_snd(Nat::dm_step(b, #(q, r))) = Nat::wrap_succ(Succ(r) == b, r) from match Succ(r) == b {
+    #(q, r) => ⊢ Nat::dm_snd(
+      Nat::dm_step(b, #(q, r))
+    ) = Nat::wrap_succ(Succ(r) == b, r) from match Succ(r) == b {
       false => ⊢ Nat::dm_snd(#(q, Succ(r))) = Nat::wrap_succ(false, r) from Refl
       true => ⊢ Nat::dm_snd(#(Succ(q), Zero)) = Nat::wrap_succ(true, r) from Refl
     }
@@ -88,7 +93,11 @@ pub theorem Nat::mod_succ(
   n: Nat,
   b: Nat,
   h: ¬(b = 0)
-): Nat::rem_nz(Succ(n), b, h) = Nat::wrap_succ(Succ(Nat::rem_nz(n, b, h)) == b, Nat::rem_nz(n, b, h)) {
+): Nat::rem_nz(
+  Succ(n),
+  b,
+  h
+) = Nat::wrap_succ(Succ(Nat::rem_nz(n, b, h)) == b, Nat::rem_nz(n, b, h)) {
   Eq::trans(
     Eq::congr(Nat::dm_snd, Nat::divmod_succ(n, b, Zero, Zero)),
     Nat::snd_dm_step(b, Nat::divmod(n, b, Zero, Zero))
@@ -253,7 +262,12 @@ pub theorem Nat::dm_step_shift(
   }
 }
 
-pub theorem Nat::divmod_self(b: Nat): Nat::divmod(Succ(b), Succ(b), Zero, Zero) = #(Succ(Zero), Zero) {
+pub theorem Nat::divmod_self(b: Nat): Nat::divmod(
+  Succ(b),
+  Succ(b),
+  Zero,
+  Zero
+) = #(Succ(Zero), Zero) {
   Eq::trans(
     Nat::divmod_succ(b, Succ(b), Zero, Zero),
     Eq::trans(
@@ -309,7 +323,9 @@ pub theorem Nat::add_mul_regroup(
   k: Nat,
   r: Nat
 ): Nat::add(Nat::mul(Succ(b), Succ(k)), r) = Nat::add(Nat::add(Nat::mul(Succ(b), k), r), Succ(b)) {
-  by nat_norm!(#()): (Nat::add(Nat::mul(Succ(b), Succ(k)), r) = Nat::add(Nat::add(Nat::mul(Succ(b), k), r), Succ(b))) {}
+  by nat_norm!(#()): (
+    Nat::add(Nat::mul(Succ(b), Succ(k)), r) = Nat::add(Nat::add(Nat::mul(Succ(b), k), r), Succ(b))
+  ) {}
 }
 
 pub theorem Nat::divmod_of(
@@ -372,8 +388,16 @@ pub theorem Nat::mul_regroup(
   a: Nat,
   k: Nat,
   q: Nat
-): Nat::mul(Nat::mul(Succ(a), Succ(k)), q) = Nat::add(Nat::mul(Succ(a), Nat::mul(Succ(k), q)), Zero) {
-  by nat_norm!(#()): (Nat::mul(Nat::mul(Succ(a), Succ(k)), q) = Nat::add(Nat::mul(Succ(a), Nat::mul(Succ(k), q)), Zero)) {}
+): Nat::mul(
+  Nat::mul(Succ(a), Succ(k)),
+  q
+) = Nat::add(Nat::mul(Succ(a), Nat::mul(Succ(k), q)), Zero) {
+  by nat_norm!(#()): (
+    Nat::mul(Nat::mul(Succ(a), Succ(k)), q) = Nat::add(
+      Nat::mul(Succ(a), Nat::mul(Succ(k), q)),
+      Zero
+    )
+  ) {}
 }
 
 pub theorem Nat::mod_zero_of_mul(
@@ -409,7 +433,11 @@ pub theorem Nat::mod_zero_of_mul(
         Nat::mod_of(
           Nat::mul(
             Succ(k),
-            Nat::div_nz(n, Nat::mul(Succ(a), Succ(k)), Nat::ne_zero(Nat::mul(Succ(a), Succ(k)), Refl))
+            Nat::div_nz(
+              n,
+              Nat::mul(Succ(a), Succ(k)),
+              Nat::ne_zero(Nat::mul(Succ(a), Succ(k)), Refl)
+            )
           ),
           Zero,
           a,
@@ -424,12 +452,19 @@ pub theorem Nat::mod_zero_of_mul(
 pub theorem Nat::fst_dm_step(
   b: Nat,
   p: Nat × Nat
-): Nat::dm_fst(Nat::dm_step(b, p)) = Nat::add(Nat::dm_fst(p), Nat::bool_ind(Nat::dm_snd(Nat::dm_step(b, p)) == Zero)) {
+): Nat::dm_fst(
+  Nat::dm_step(b, p)
+) = Nat::add(Nat::dm_fst(p), Nat::bool_ind(Nat::dm_snd(Nat::dm_step(b, p)) == Zero)) {
   match p {
     #(q, r) => ⊢ Nat::dm_fst(
       Nat::dm_step(b, #(q, r))
-    ) = Nat::add(q, Nat::bool_ind(Nat::dm_snd(Nat::dm_step(b, #(q, r))) == Zero)) from match Succ(r) == b {
-      false => ⊢ Nat::dm_fst(#(q, Succ(r))) = Nat::add(q, Nat::bool_ind(Nat::dm_snd(#(q, Succ(r))) == Zero)) from Refl
+    ) = Nat::add(
+      q,
+      Nat::bool_ind(Nat::dm_snd(Nat::dm_step(b, #(q, r))) == Zero)
+    ) from match Succ(r) == b {
+      false => ⊢ Nat::dm_fst(
+        #(q, Succ(r))
+      ) = Nat::add(q, Nat::bool_ind(Nat::dm_snd(#(q, Succ(r))) == Zero)) from Refl
       true => ⊢ Nat::dm_fst(
         #(Succ(q), Zero)
       ) = Nat::add(q, Nat::bool_ind(Nat::dm_snd(#(Succ(q), Zero)) == Zero)) from Refl
@@ -447,7 +482,10 @@ pub theorem Nat::div_succ(
   h
 ) = Nat::add(Nat::div_nz(n, b, h), Nat::bool_ind(Nat::rem_nz(Succ(n), b, h) == Zero)) {
   Eq::subst(
-    (p: Nat × Nat) => Nat::dm_fst(p) = Nat::add(Nat::div_nz(n, b, h), Nat::bool_ind(Nat::dm_snd(p) == Zero)),
+    (p: Nat × Nat) => Nat::dm_fst(p) = Nat::add(
+      Nat::div_nz(n, b, h),
+      Nat::bool_ind(Nat::dm_snd(p) == Zero)
+    ),
     Eq::sym(Nat::divmod_succ(n, b, Zero, Zero)),
     Nat::fst_dm_step(b, Nat::divmod(n, b, Zero, Zero))
   )

@@ -1250,7 +1250,7 @@ fn m_builtin_run(ctors: Array(MCtor), cx: MCx, b: Nat, a: List(MVal)): MOut {
   } else if Bool::and(Nat::le(179, b), Nat::le(b, 181)) {
     // `U64::wrapping_add`, `wrapping_sub` and `wrapping_mul`: modulo `2^64`.
     m_val(m_int(m_wrapping(Nat::sub(b, 179), m_as_nat(v0), m_as_nat(v1))), cx)
-  } else if Nat::eq(b, 197) {
+  } else if Bool::or(Nat::eq(b, 197), Nat::eq(b, 198)) {
     m_builtin_slots(ctors, cx, b, a)
   } else if Nat::le(191, b) {
     m_builtin_width(cx, b, v0)
@@ -1925,7 +1925,7 @@ pub fn m_slots_held(v: MVal, i: Nat): Bool {
 pub fn m_builtin_names_width(): List(Text) {
   Cons(
     "I64::of_i8",
-    Cons("I64::of_i16", Cons("I8::of_i64", Cons("I16::of_i64", Cons("U64::of_u16", Cons("U16::of_u64", Cons("Slots::copy", Nil))))))
+    Cons("I64::of_i16", Cons("I8::of_i64", Cons("I16::of_i64", Cons("U64::of_u16", Cons("U16::of_u64", Cons("Slots::copy", Cons("Slots::part", Nil)))))))
   )
 }
 
@@ -1943,6 +1943,72 @@ pub fn m_builtin_width(cx: MCx, b: Nat, v0: MVal): MOut {
   }
 }
 
+// The `n` slots of `xs` from `lo`.
+fn m_slots_range(xs: MSeq(MVal), lo: Nat, n: Nat): MSeq(MVal) {
+  m_slots_range_onto(ms_empty(), xs, lo, n)
+}
+
+fn m_slots_range_onto(acc: MSeq(MVal), xs: MSeq(MVal), lo: Nat, n: Nat): MSeq(MVal) {
+  match n {
+    Zero => acc
+    Succ(k) => m_slots_range_onto(ms_push(acc, ms_get_or(MvMoved, xs, lo)), xs, Succ(lo), k)
+  }
+}
+
+// The borrow a borrow of a `Slots` is, through the borrows that hold it: the one
+// `Slots::part` made, else the one of the whole slots. `fuel` bounds the chain.
+pub fn m_lent_ref(fuel: Nat, ctors: Array(MCtor), cx: MCx, v: MVal): MVal {
+  match fuel {
+    Zero => v
+    Succ(f) => match v {
+      MvRef(cell, path) => match mr_reversed(path) {
+        Cons(s, ^rest) => match s {
+          MpathPart(^lo, ^n) => v
+          _ => {
+            let inner := m_ref_at(ctors, cx, cell, path)
+            if m_is_ref(inner) { m_lent_ref(f, ctors, cx, inner) } else { v }
+          }
+        }
+        Nil => {
+          let inner := m_ref_at(ctors, cx, cell, path)
+          if m_is_ref(inner) { m_lent_ref(f, ctors, cx, inner) } else { v }
+        }
+      }
+      _ => v
+    }
+  }
+}
+
+// What a binding that does not borrow holds: the value, except that a borrow
+// `Slots::part` made stays that borrow, which carries the range it lends.
+pub fn m_bound(ctors: Array(MCtor), cx: MCx, v: MVal): MVal {
+  match m_lent_ref(1000, ctors, cx, v) {
+    MvRef(cell, path) => match mr_reversed(path) {
+      Cons(s, ^rest) => match s {
+        MpathPart(^lo, ^n) => MvRef(cell, path)
+        _ => m_get(ctors, cx, v)
+      }
+      Nil => m_get(ctors, cx, v)
+    }
+    _ => m_get(ctors, cx, v)
+  }
+}
+
+// The first slot and the number of slots a borrow of `Slots` lends, `len` of
+// them unless `Slots::part` made it.
+fn m_lent_range(ctors: Array(MCtor), cx: MCx, v: MVal, len: Nat): Nat × Nat {
+  match m_lent_ref(1000, ctors, cx, v) {
+    MvRef(^cell, path) => match mr_reversed(path) {
+      Cons(s, ^rest) => match s {
+        MpathPart(lo, n) => #(lo, n)
+        _ => #(0, len)
+      }
+      Nil => #(0, len)
+    }
+    _ => #(0, len)
+  }
+}
+
 pub fn m_builtin_slots(ctors: Array(MCtor), cx: MCx, b: Nat, a: List(MVal)): MOut {
   let a0 := m_nth_or_unit(a, 0)
   let v0 := m_get(ctors, cx, a0)
@@ -1952,9 +2018,27 @@ pub fn m_builtin_slots(ctors: Array(MCtor), cx: MCx, b: Nat, a: List(MVal)): MOu
     // `copy` (197): a new `Slots` of the lent range's capacity, its filled
     // elements copied (they are `Copy`), every mark the given one.
     match v0 {
-      MvSlots(^s, ^vac, ^ms, xs) => {
-        let m0 := m_nth_or_unit(a, 2)
-        m_val(MvSlots(m_nth_or_unit(a, 1), m0, ms_grow(ms_empty(), ms_len(xs), m0), xs), cx)
+      MvSlots(^s, ^vac, ^ms, xs) => match m_lent_range(ctors, cx, a0, ms_len(xs)) {
+        #(lo, n) => {
+          let m0 := m_nth_or_unit(a, 2)
+          m_val(MvSlots(m_nth_or_unit(a, 1), m0, ms_grow(ms_empty(), n, m0), m_slots_range(xs, lo, n)), cx)
+        }
+      }
+      _ => MoutErr(m_internal())
+    }
+  } else if Nat::eq(b, 198) {
+    // `part` (198): the `n` slots from `lo` of those the borrow lends, borrowed
+    // with the range; nothing is copied.
+    match v0 {
+      MvSlots(^s, ^vac, ^ms, xs) => match m_lent_range(ctors, cx, a0, ms_len(xs)) {
+        #(at, len) => {
+          let n := m_as_nat(m_get(ctors, cx, m_nth_or_unit(a, 2)))
+          if Nat::le(Nat::add(i, n), len) {
+            match m_child(cx, m_lent_ref(1000, ctors, cx, a0), MpathPart(Nat::add(at, i), n)) {
+              #(x, cx2) => m_val(x, cx2)
+            }
+          } else { MoutErr(m_internal()) }
+        }
       }
       _ => MoutErr(m_internal())
     }
@@ -1971,7 +2055,9 @@ pub fn m_builtin_slots(ctors: Array(MCtor), cx: MCx, b: Nat, a: List(MVal)): MOu
     }
   } else if Nat::eq(b, 185) {
     match v0 {
-      MvSlots(^s, ^vac, ^ms, xs) => m_val(m_int(ms_len(xs)), cx)
+      MvSlots(^s, ^vac, ^ms, xs) => match m_lent_range(ctors, cx, a0, ms_len(xs)) {
+        #(^lo, n) => m_val(m_int(n), cx)
+      }
       _ => MoutErr(m_internal())
     }
   } else if Nat::eq(b, 190) {
@@ -1989,11 +2075,14 @@ pub fn m_builtin_slots(ctors: Array(MCtor), cx: MCx, b: Nat, a: List(MVal)): MOu
   } else if Bool::or(m_is_neg(v1), not(m_slots_in(v0, i))) {
     MoutErr(m_internal())
   } else if Bool::or(Nat::eq(b, 186), Nat::eq(b, 187)) {
-    if m_slots_held(v0, i) {
-      match m_item_ref(ctors, cx, a0, MpathItem(i)) {
-        #(x, cx2) => m_val(x, cx2)
-      }
-    } else { MoutErr(m_internal()) }
+    // Slot `i` of those the borrow lends.
+    match m_lent_range(ctors, cx, a0, Nat::add(i, 1)) {
+      #(lo, n) => if Bool::and(Nat::lt(i, n), m_slots_held(v0, Nat::add(lo, i))) {
+        match m_item_ref(ctors, cx, m_lent_ref(1000, ctors, cx, a0), MpathItem(Nat::add(lo, i))) {
+          #(x, cx2) => m_val(x, cx2)
+        }
+      } else { MoutErr(m_internal()) }
+    }
   } else if Nat::eq(b, 188) {
     m_update(
       ctors,

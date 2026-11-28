@@ -353,7 +353,7 @@ impl<'a> Machine<'a> {
             let outside = OUTSIDE.with(|o| o.borrow().iter().any(|s| !s.is_raised()));
             let first = match (first, outside) {
                 (None, true) => {
-                    Some(std::time::Instant::now() + std::time::Duration::from_millis(10))
+                    Some(tauto_rt::clock::Instant::now() + std::time::Duration::from_millis(10))
                 }
                 (f, _) => f,
             };
@@ -361,9 +361,9 @@ impl<'a> Machine<'a> {
                 let Some(first) = first else {
                     return Ok(false);
                 };
-                let now = std::time::Instant::now();
+                let now = tauto_rt::clock::Instant::now();
                 if first > now {
-                    std::thread::sleep(first - now);
+                    std::thread::sleep(first.saturating_duration_since(now));
                 }
             } else {
                 // A reply, or the end of the first sleep.
@@ -371,7 +371,7 @@ impl<'a> Machine<'a> {
                     Some(at) => self
                         .channel
                         .1
-                        .recv_timeout(at.saturating_duration_since(std::time::Instant::now()))
+                        .recv_timeout(at.saturating_duration_since(tauto_rt::clock::Instant::now()))
                         .ok(),
                     None => self.channel.1.recv().ok(),
                 };
@@ -567,7 +567,8 @@ impl<'a> Machine<'a> {
                     } else {
                         env.borrow()[slot as usize].clone()
                     };
-                    let v = if deref { v.get()? } else { v };
+                    // A borrow `Slots::part` made is read as itself: it carries its range.
+                    let v = if deref { crate::builtins::bound(&v)? } else { v };
                     self.stack.push(v);
                 }
                 Op::Clear { slot } => {
@@ -913,7 +914,7 @@ impl<'a> Machine<'a> {
                         v => temp_ref(v.clone()),
                     }
                 } else {
-                    v.get()?
+                    crate::builtins::bound(v)?
                 };
                 binds.push((*slot, b));
                 true
@@ -1105,6 +1106,7 @@ impl<'a> Machine<'a> {
             match &*op {
                 "overflow" => return fail(TOO_LARGE),
                 "divzero" => return fail(messages::DIVISION_BY_ZERO),
+                "extract_internal_error" => return fail(messages::EXTRACT_INTERNAL_ERROR),
                 _ => {}
             }
         }
@@ -1272,7 +1274,8 @@ impl<'a> Machine<'a> {
             UnaryOp::Field(s) => v.get()?.at(s)?.get()?,
             UnaryOp::Shown => Value::Shown(Rc::from(show(&v)?)),
             UnaryOp::TempRef => temp_ref(v),
-            UnaryOp::Deref => v.get()?,
+            // A borrow `Slots::part` made is read as itself: it carries its range.
+            UnaryOp::Deref => crate::builtins::bound(&v)?,
             UnaryOp::Inject(u, i) => Value::Inject(*u, *i, Rc::new(v)),
             UnaryOp::Remap(to, table) => match v.get()? {
                 Value::Inject(_, i, x) => match to {

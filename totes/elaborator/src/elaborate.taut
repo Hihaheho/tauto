@@ -3254,6 +3254,83 @@ pub fn elab_levels(k: Nat, env: List(ElabBinding), ts: List(SurfaceTerm)): Optio
   }
 }
 
+// Fixed-width numerals use the visible family's constructor and its checked
+// range proof. Signed constructor arguments are numerals at Int.
+pub fn elab_integer_reading(
+  k: Nat,
+  core: &mut KernelCore,
+  env: List(ElabBinding),
+  term: SurfaceTerm,
+  expected: KernelTerm,
+  digits: Text,
+  negative: Bool
+): Option(SurfaceTerm) {
+  let span := SurfaceSpan { start: term.start, end: term.end }
+  match kernel_whnf(k, &mut core, expected, true, false) {
+    KernelApp(KernelConst(family), KernelLit(width), _) => {
+      let name: Text := if family == elab_resolve(env, core, "SInt") { "SInt" } else {
+        if family == elab_resolve(env, core, "UInt") { "UInt" } else { "" }
+      }
+      if name == "" { None } else {
+        let constructor := elab_resolve(env, core, Text::concat_all([name, "::mk", Text::of_nat(width)]))
+        if elab_has_global(core, constructor) {
+          Some(surface_app(constructor, [term, surface_var("Eq::Refl", span)], span))
+        } else { None }
+      }
+    }
+    KernelConst(family) => if family == "Nat" || family != elab_resolve(env, core, "Int") { None } else {
+      ⊢ Option(SurfaceTerm) from match kernel_ind_get(core, family) {
+        Some(info) => match info.constructors {
+          Cons(first, Cons(second, Nil)) => {
+            let pos := elab_resolve(env, core, "IntOfNat")
+            let neg := elab_resolve(env, core, "IntNegSucc")
+            if info.params == 0 && first.nargs == 1 && second.nargs == 1 &&
+              ((first.name == pos && second.name == neg) || (first.name == neg && second.name == pos)) {
+              ⊢ Option(SurfaceTerm) from match elab_parse_nat(digits) {
+                None => None
+                Some(n) => {
+                  let below := negative && n != 0
+                  let arg := surface_term_at(SkNat(if below { Text::of_nat(Nat::pred(n)) } else { digits }), span)
+                  Some(surface_app(if below { neg } else { pos }, [arg], span))
+                }
+              }
+            } else { None }
+          }
+          _ => None
+        }
+        None => None
+      }
+    }
+    _ => None
+  }
+}
+
+pub fn elab_expected_literal(k: Nat, core: &mut KernelCore, env: List(ElabBinding), term: SurfaceTerm, expected: Option(KernelTerm)): Option(SurfaceTerm) {
+  match expected {
+    None => None
+    Some(ty) => match term.kind {
+      SkNat(digits) => elab_integer_reading(k, &mut core, env, term, ty, digits, false)
+      SkApp(head, Cons(arg, Nil)) => match head.kind {
+        SkVar(op) => if surface_name_text(op) == "-" && elab_unbound(env, "-") {
+          ⊢ Option(SurfaceTerm) from match arg.kind {
+            SkNat(digits) => elab_integer_reading(k, &mut core, env, term, ty, digits, true)
+            _ => None
+          }
+        } else { None }
+        _ => None
+      }
+      _ => None
+    }
+  }
+}
+
+pub fn elab_read_term(k: Nat, core: &mut KernelCore, env: List(ElabBinding), term: SurfaceTerm, expected: Option(KernelTerm)): Option(SurfaceTerm) {
+  match elab_expected_literal(k, &mut core, env, term, expected) {
+    Some(reading) => Some(reading)
+    None => elab_resolved(env, core, term)
+  }
+}
+
 mutual {
   pub fn elab_term(
     k: Nat,
@@ -3265,7 +3342,7 @@ mutual {
     match k {
       Zero => { kernel_set_to(&mut core.exhausted, true)
         ElabErr("elaboration exhausted") }
-      Succ(j) => ⊢ ElabResult(ElabTyped) from match elab_resolved(env, core, term) {
+      Succ(j) => ⊢ ElabResult(ElabTyped) from match elab_read_term(j, &mut core, env, term, expected) {
        Some(t) => elab_term(j, &mut core, env, t, expected)
        None => ⊢ ElabResult(ElabTyped) from match term.kind {
         SkVar(name) => ⊢ ElabResult(ElabTyped) from match elab_lookup(env, surface_name_text(name)) {
@@ -3346,22 +3423,22 @@ mutual {
             elab_annotation(j, &mut core, env, args, expected)
           } else if surface_name_text(name) == "the" {
             ⊢ ElabResult(ElabTyped) from match elab_lookup(env, surface_name_text(name)) {
-              Some(^local) => elab_application(j, &mut core, env, head, args, expected)
+              Some(^local) => elab_application(j, &mut core, env, env, head, args, expected)
               None => ⊢ ElabResult(ElabTyped) from match kernel_global_get(core, surface_name_text(name)) {
-                Some(^global) => elab_application(j, &mut core, env, head, args, expected)
+                Some(^global) => elab_application(j, &mut core, env, env, head, args, expected)
                 None => elab_annotation(j, &mut core, env, args, expected)
               }
             }
           } else {
             if elab_in_group(env, surface_name_text(name)) { elab_recursive_call(j, &mut core, env, surface_name_text(name), args, expected) } else { ⊢ ElabResult(ElabTyped) from match elab_self(env) {
               Some(me) => if me.fst == surface_name_text(name) { elab_recursive_call(j, &mut core, env, surface_name_text(name), args, expected) } else {
-                if elab_wants_implicit(env, core, surface_name_text(name)) { elab_implicit_application(j, &mut core, env, surface_name_text(name), args, expected) } else { elab_application(j, &mut core, env, head, args, expected) }
+                if elab_wants_implicit(env, core, surface_name_text(name)) { elab_implicit_application(j, &mut core, env, surface_name_text(name), args, expected) } else { elab_application(j, &mut core, env, env, head, args, expected) }
               }
-              None => if elab_wants_implicit(env, core, surface_name_text(name)) { elab_implicit_application(j, &mut core, env, surface_name_text(name), args, expected) } else { elab_application(j, &mut core, env, head, args, expected) }
+              None => if elab_wants_implicit(env, core, surface_name_text(name)) { elab_implicit_application(j, &mut core, env, surface_name_text(name), args, expected) } else { elab_application(j, &mut core, env, env, head, args, expected) }
             } }
           }
           }
-          _ => elab_application(j, &mut core, env, head, args, expected)
+          _ => elab_application(j, &mut core, env, env, head, args, expected)
         }
         SkBlock(stmts) => elab_block(j, &mut core, env, stmts, expected)
         SkMatch(scrutinee, motive, arms, binder, _) => ⊢ ElabResult(ElabTyped) from match motive {
@@ -3599,7 +3676,8 @@ mutual {
   pub fn elab_application(
     k: Nat,
     core: &mut KernelCore,
-    env: List(ElabBinding),
+    caller: List(ElabBinding),
+    scope: List(ElabBinding),
     head: SurfaceTerm,
     args: List(SurfaceTerm),
     expected: Option(KernelTerm)
@@ -3607,12 +3685,55 @@ mutual {
     match k {
       Zero => { kernel_set_to(&mut core.exhausted, true)
         ElabErr("elaboration exhausted") }
-      Succ(j) => ⊢ ElabResult(ElabTyped) from match elab_term(j, &mut core, env, head, None) {
-        ElabErr(e) => ElabErr(e)
-        ElabOk(t) => ⊢ ElabResult(ElabTyped) from match elab_arguments(j, &mut core, env, t, args) {
+      Succ(j) => ⊢ ElabResult(ElabTyped) from match elab_direct_lambda(head, args) {
+        Some(parts) => elab_applied_lambda(j, &mut core, caller, scope, parts.fst, parts.snd.snd, parts.snd.fst, args, expected)
+        None => ⊢ ElabResult(ElabTyped) from match elab_term(j, &mut core, scope, head, None) {
           ElabErr(e) => ElabErr(e)
-          // A name `let` bound to a λ stands for it: the call is the λ's body.
-          ElabOk(v) => elab_known(j, &mut core, if elab_let_lambda(env, head) { ElabTyped::Mk(elab_beta(j, v.value), v.ty) } else { v }, expected)
+          ElabOk(t) => ⊢ ElabResult(ElabTyped) from match elab_arguments(j, &mut core, caller, t, args) {
+            ElabErr(e) => ElabErr(e)
+            ElabOk(v) => elab_known(j, &mut core, if elab_let_lambda(scope, head) { ElabTyped::Mk(elab_beta(j, v.value), v.ty) } else { v }, expected)
+          }
+        }
+      }
+    }
+  }
+
+  // The argument lives at the call site. Later parameter types and the body
+  // see the checked values of the earlier arguments.
+  pub fn elab_applied_lambda(
+    k: Nat, core: &mut KernelCore, caller: List(ElabBinding), scope: List(ElabBinding),
+    params: List(Text), types: List(SurfaceTerm), body: SurfaceTerm,
+    args: List(SurfaceTerm), expected: Option(KernelTerm)
+  ): ElabResult(ElabTyped) {
+    match k {
+      Zero => { kernel_set_to(&mut core.exhausted, true)
+        ElabErr("elaboration exhausted") }
+      Succ(j) => ⊢ ElabResult(ElabTyped) from match args {
+        Nil => ⊢ ElabResult(ElabTyped) from match params {
+          Nil => elab_term(j, &mut core, scope, body, expected)
+          Cons(^p, ^rest) => ⊢ ElabResult(ElabTyped) from match expected {
+            Some(ty) => elab_lambda(j, &mut core, scope, params, types, body, ty)
+            None => elab_infer_lambda(j, &mut core, scope, params, types, body)
+          }
+        }
+        Cons(arg, rest) => ⊢ ElabResult(ElabTyped) from match params {
+          Nil => elab_application(j, &mut core, caller, scope, body, args, expected)
+          Cons(name, more) => {
+            let value: ElabResult(ElabTyped) := match elab_first_type(types) {
+              None => ⊢ ElabResult(ElabTyped) from match elab_term(j, &mut core, caller, arg, None) {
+                ElabErr(e) => ElabErr(e)
+                ElabOk(t) => elab_result(j, &mut core, t.value, None)
+              }
+              Some(w) => ⊢ ElabResult(ElabTyped) from match elab_type(j, &mut core, scope, w) {
+                ElabErr(e) => ElabErr(e)
+                ElabOk(domain) => elab_term(j, &mut core, caller, arg, Some(domain))
+              }
+            }
+            ⊢ ElabResult(ElabTyped) from match value {
+              ElabErr(e) => ElabErr(e)
+              ElabOk(t) => elab_applied_lambda(j, &mut core, caller, Cons(ElabBinding::Mk(name, t.value, t.ty), scope), more, elab_rest_types(types), body, rest, expected)
+            }
+          }
         }
       }
     }
@@ -5267,7 +5388,7 @@ mutual {
           Cons(name, Nil) => {
             let body := parts.snd.fst
             // The type written on the parameter, else the parameter's own.
-            let written: Option(KernelTerm) := ⊢ Option(KernelTerm) from match parts.snd.snd {
+            let written: Option(KernelTerm) := ⊢ Option(KernelTerm) from match elab_first_type(parts.snd.snd) {
               Some(w) => ⊢ Option(KernelTerm) from match elab_type(j, &mut core, env, w) {
                 ElabOk(wt) => Some(wt)
                 ElabErr(^e) => None
@@ -5613,19 +5734,32 @@ pub fn elab_is_lambda(t: SurfaceTerm): Bool {
   }
 }
 
-// A lambda's parameters, body, and the type written on its first parameter:
-// `x => b`, or `(x: T) => b` as `#typed_lam(λ, T…)` or with its types.
-pub fn elab_lambda_parts(t: SurfaceTerm): Option(List(Text) × (SurfaceTerm × Option(SurfaceTerm))) {
-  match t.kind {
-    SkLam(ps, b, ts, _) => Some(#(ps, #(b, ⊢ Option(SurfaceTerm) from match ts {
-      Cons(Some(w), ^more) => Some(w)
+// Parameter annotations use the same missing-type marker as #typed_lam.
+pub fn elab_written_types(types: List(Option(SurfaceTerm))): List(SurfaceTerm) {
+  match types {
+    Nil => Nil
+    Cons(w, rest) => Cons(match w { Some(t) => t, None => surface_term_mk(SkHole("#untyped"), 0, 0) }, elab_written_types(rest))
+  }
+}
+
+pub fn elab_direct_lambda(head: SurfaceTerm, args: List(SurfaceTerm)): Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) {
+  match args {
+    Nil => None
+    Cons(^a, ^rest) => ⊢ Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) from match elab_lambda_parts(head) {
+      Some(#(Cons(name, more), body)) => Some(#(Cons(name, more), body))
       _ => None
-    })))
-    SkApp(h, args) => ⊢ Option(List(Text) × (SurfaceTerm × Option(SurfaceTerm))) from match h.kind {
+    }
+  }
+}
+
+pub fn elab_lambda_parts(t: SurfaceTerm): Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) {
+  match t.kind {
+    SkLam(ps, b, ts, _) => Some(#(ps, #(b, elab_written_types(ts))))
+    SkApp(h, args) => ⊢ Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) from match h.kind {
       SkVar(n) => if surface_name_text(n) == "#typed_lam" {
-        ⊢ Option(List(Text) × (SurfaceTerm × Option(SurfaceTerm))) from match args {
-          Cons(lam, types) => ⊢ Option(List(Text) × (SurfaceTerm × Option(SurfaceTerm))) from match lam.kind {
-            SkLam(ps, b, ^ts, _) => Some(#(ps, #(b, elab_first_type(types))))
+        ⊢ Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) from match args {
+          Cons(lam, types) => ⊢ Option(List(Text) × (SurfaceTerm × List(SurfaceTerm))) from match lam.kind {
+            SkLam(ps, b, ^ts, _) => Some(#(ps, #(b, types)))
             _ => None
           }
           Nil => None

@@ -23,12 +23,12 @@ perform test("bad", () => expect(bad(1) == 1, "bad"))
 ```
 
 @ cases.a-declaration-of-a-name-of-an-imported-prelude-file-is-the-files-own-in-the-program
-description = "A file imports std::builtin::par and declares Polled itself: the program runs with the file's Polled named apart from the prelude's."
+description = "A file imports std::builtin::host and declares Polled itself: the program runs with the file's Polled named apart from the prelude's."
 files_tote = "app"
 tote_errors = []
 files."app/Tauto.eure" = 'package { name = "app" }'
 files."app/src/main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 pub(open) enum Polled {
   PollA
@@ -40,12 +40,12 @@ perform test("get", () => expect(Nat::eq(get(1), 1), "one"))
 ```
 
 @ cases.a-use-of-a-name-the-file-and-an-imported-prelude-file-declare-is-ambiguous
-description = "Where the file writes Polled, its own declaration and the one of std::builtin::par are both seen."
+description = "Where the file writes Polled, its own declaration and the one of std::builtin::host are both seen."
 files_tote = "app"
 tote_errors = ["`Polled` is ambiguous: it is declared as `app::src::main::Polled` and `std::prelude::Polled`"]
 files."app/Tauto.eure" = 'package { name = "app" }'
 files."app/src/main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 pub(open) enum Polled {
   PollA
@@ -59,9 +59,9 @@ perform test("get", () => expect(Nat::eq(get(1), 1), "one"))
 ```
 
 @ cases.a-library-alone-is-checked-as-a-program-reads-it
-description = "A tote without a program is checked as Nib all the same: `nat` and `u64` are two types, and a function the kernel does not check, written with `u64`, gets the type error a program depending on the library gets."
+description = "A tote without a program is checked as a program reads it all the same: `Nat` and `u64` are two types, and a function over `u64` gets the type error a program depending on the library gets."
 files_tote = "lib"
-tote_errors = ["the result of `size`: expected u64, found nat, a different type; for a number the proofs see too, write `UInt(64)` of `std::uint`"]
+tote_errors = ["type mismatch: expected `u64`, found `Nat`"]
 files."lib/Tauto.eure" = 'package { name = "lib" }'
 files."lib/src/lib.taut" = ```tauto
 import std::text { Text }
@@ -402,7 +402,7 @@ package {
   prelude = false
 }
 ```
-files."lib/builtin/par.taut" = real`../../std/builtin/par.taut`
+files."lib/builtin/host.taut" = real`../../std/builtin/host.taut`
 files."lib/Small.taut" = ```tauto
 pub inductive Two: Type {
   One: Two

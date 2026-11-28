@@ -6,10 +6,7 @@
 //! `(term, type)` pairs, most of them well typed and some mutated, and ask both
 //! sides whether `term : type`.
 //!
-//! * the model says no, the Rust kernel says yes: the Rust kernel accepts
-//!   something the proved model does not, which fails the test;
-//! * the model says yes, the Rust kernel says no: expected only where the Rust
-//!   kernel is deliberately stricter than the model, which is reported.
+//! Acceptance must agree in both directions for the generated fragment.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -131,7 +128,7 @@ fn uses(t: &Tm, i: usize) -> bool {
 
 /// The surface syntax of the Rust kernel; `depth` binders are in scope, named
 /// `x0, x1, …` from the outside in. `None` for forms this test printer omits,
-/// including `Pi` terms and applications without a named head.
+/// including applications of non-function constructors.
 fn surface(t: &Tm, depth: usize) -> Option<String> {
     Some(match t {
         Var(i) if *i < depth => format!("x{}", depth - 1 - i),
@@ -139,10 +136,10 @@ fn surface(t: &Tm, depth: usize) -> Option<String> {
         Sort(0) => "Prop".into(),
         Sort(1) => "Type".into(),
         Sort(n) => format!("Type{}", n - 1),
-        Pi(..) => return None,
+        Pi(..) => ty(t, depth)?,
         Lam(x) => format!("(x{depth} => {})", surface(x, depth + 1)?),
         App(f, a) => {
-            if !matches!(**f, Var(_) | App(..)) {
+            if !matches!(**f, Var(_) | App(..) | Lam(_)) {
                 return None;
             }
             format!("{}({})", surface(f, depth)?, surface(a, depth)?)
@@ -151,7 +148,7 @@ fn surface(t: &Tm, depth: usize) -> Option<String> {
         Zero => "Zero".into(),
         Succ(n) => format!("Succ({})", surface(n, depth)?),
         Rec(p, z, s, n) => format!(
-            "Nat::ind({}, {}, {}, {})",
+            "Nat::rec({}, {}, {}, {})",
             surface(p, depth)?,
             surface(z, depth)?,
             surface(s, depth)?,
@@ -162,11 +159,14 @@ fn surface(t: &Tm, depth: usize) -> Option<String> {
     })
 }
 
-/// A type position, the only place a `Pi` can be written. Only the type formers
-/// the surface syntax can place there are supported.
+/// The generated fragment of type expressions.
 fn ty(t: &Tm, depth: usize) -> Option<String> {
     Some(match t {
         Var(_) | Sort(_) | Nat => surface(t, depth)?,
+        // A beta-redex exposing the expected type.
+        App(f, a) if matches!(&**f, Lam(body) if **body == Var(0)) => {
+            format!("{}({})", surface(f, depth)?, ty(a, depth)?)
+        }
         Pi(a, c) if uses(c, 0) => format!("(∀ x{depth}: {}. {})", ty(a, depth)?, ty(c, depth + 1)?),
         Pi(a, c) => format!("(({}) -> {})", ty(a, depth)?, ty(c, depth + 1)?),
         _ => return None,
@@ -367,10 +367,21 @@ fn mutate(r: &mut Rng, t: &Tm) -> Tm {
 }
 
 fn accepted(entries: &[tauto::check::FileEntry], name: &str) -> bool {
-    entries
+    let entry = entries
         .iter()
         .find(|e| e.entry.name.as_str() == name)
-        .is_some_and(|e| matches!(e.entry.verdict, Verdict::Checked { .. }))
+        .unwrap_or_else(|| panic!("checker produced no verdict for {name}"));
+    match &entry.entry.verdict {
+        Verdict::Checked { .. } => true,
+        Verdict::Failed(error)
+            if !error.message.id.starts_with("kernel-file-time-limit")
+                && !error.message.id.starts_with("kernel-out-of-steps")
+                && error.message.id != "kernel-universe-budget" =>
+        {
+            false
+        }
+        other => panic!("no typing verdict for {name}: {other:?}"),
+    }
 }
 
 #[test]
@@ -396,83 +407,95 @@ fn rust_kernel_agrees_with_the_model() {
         }
     }
 
+    // In the context f : Nat → Nat, zero, successor and application of f
+    // all yield Nat. Exercise both ways to expose the expected Pi and
+    // the mismatched codomain from the formal fragment.
+    let random_pairs = pairs.len();
+    let mut bodies = vec![Zero];
+    let mut expected = Vec::new();
+    for _ in 0..=3 {
+        let mut next = Vec::new();
+        for body in bodies {
+            let fun = Lam(b(body.clone()));
+            let function_goal = |result| Pi(b(Pi(b(Nat), b(Nat))), b(result));
+            for (goal, ok) in [
+                (function_goal(Nat), true),
+                (App(b(Lam(b(Var(0)))), b(function_goal(Nat))), true),
+                (function_goal(Sort(1)), false),
+            ] {
+                pairs.push((fun.clone(), goal));
+                expected.push(ok);
+            }
+            next.push(Succ(b(body.clone())));
+            next.push(App(b(Var(0)), b(body)));
+        }
+        bodies = next;
+    }
+
+    let id = Lam(b(Var(0)));
+    for (term, goal, ok) in [
+        (App(b(id.clone()), b(Sort(0))), Sort(1), true),
+        (App(b(id.clone()), b(id)), Pi(b(Nat), b(Nat)), false),
+        (Pi(b(Sort(0)), b(Pi(b(Var(0)), b(Var(1))))), Sort(0), true),
+    ] {
+        pairs.push((term, goal));
+        expected.push(ok);
+    }
+
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../meta");
-    let dir = std::env::temp_dir().join("tauto-kernel-diff");
+    let dir = std::env::temp_dir().join(format!("tauto-kernel-diff-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
 
-    let mut model_src = format!("import \"{}\"\n", root.join("kernel.taut").display());
-    let mut rust_src = String::new();
-    for (i, (t, a)) in pairs.iter().enumerate() {
-        writeln!(
-            model_src,
-            "theorem m{i}(): check_ok({}, {}) = 1 {{ Refl(<A: Nat, a: 1>) }}",
-            model(t),
-            model(a)
-        )
-        .unwrap();
-        writeln!(
-            rust_src,
-            "theorem r{i}(): {} {{ {} }}",
-            ty(a, 0).unwrap(),
-            surface(t, 0).unwrap()
-        )
-        .unwrap();
-    }
     let model_file = dir.join("model.taut");
     let rust_file = dir.join("rust.taut");
-    std::fs::write(&model_file, model_src).unwrap();
-    std::fs::write(&rust_file, rust_src).unwrap();
-    let model_entries = check_file(&model_file).unwrap();
-    let rust_entries = check_file(&rust_file).unwrap();
-
-    let (mut both, mut neither, mut model_only, mut rust_only) = (0, 0, Vec::new(), Vec::new());
-    for (i, (t, a)) in pairs.iter().enumerate() {
-        let m = accepted(&model_entries, &format!("m{i}"));
-        let r = accepted(&rust_entries, &format!("r{i}"));
-        match (m, r) {
-            (true, true) => both += 1,
-            (false, false) => neither += 1,
-            (true, false) => model_only.push((t, a)),
-            (false, true) => rust_only.push((t, a)),
+    // The checker has a time limit per source file. Keep each batch bounded
+    // when KERNEL_DIFF_CASES is raised.
+    const BATCH_SIZE: usize = 100;
+    for (batch, group) in pairs.chunks(BATCH_SIZE).enumerate() {
+        let mut rust_src = String::new();
+        for (i, (t, a)) in group.iter().enumerate() {
+            writeln!(
+                rust_src,
+                "theorem r{i}(): {} {{ {} }}",
+                ty(a, 0).unwrap(),
+                surface(t, 0).unwrap()
+            )
+            .unwrap();
+        }
+        std::fs::write(&rust_file, rust_src).unwrap();
+        let rust_entries = check_file(&rust_file).unwrap();
+        let mut model_src = format!("import \"{}\"\n", root.join("kernel.taut").display());
+        for (i, (t, a)) in group.iter().enumerate() {
+            let verdict = accepted(&rust_entries, &format!("r{i}"));
+            let index = batch * BATCH_SIZE + i;
+            if index >= random_pairs {
+                assert_eq!(
+                    verdict,
+                    expected[index - random_pairs],
+                    "fragment verdict for {t:?} : {a:?}"
+                );
+            }
+            // Prove the model computed the same answer even for rejected
+            // terms. A failure to check the proof cannot count as rejection.
+            let n = u8::from(verdict);
+            writeln!(
+                model_src,
+                "theorem m{i}(): check_ok({}, {}) = {n} {{ Refl(<A: Nat, a: {n}>) }}",
+                model(t),
+                model(a)
+            )
+            .unwrap();
+        }
+        std::fs::write(&model_file, model_src).unwrap();
+        let model_entries = check_file(&model_file).unwrap();
+        for (i, (t, a)) in group.iter().enumerate() {
+            assert!(
+                accepted(&model_entries, &format!("m{i}")),
+                "model verdict did not verify the Rust answer for {t:?} : {a:?}"
+            );
         }
     }
-    println!(
-        "cases {}: both accept {both}, both reject {neither}, model only {}, rust only {}",
-        pairs.len(),
-        model_only.len(),
-        rust_only.len()
-    );
-    for (t, a) in &model_only {
-        println!(
-            "model only: {} : {}",
-            surface(t, 0).unwrap(),
-            ty(a, 0).unwrap()
-        );
-    }
-    for (t, a) in &rust_only {
-        println!(
-            "RUST ONLY:  {} : {}",
-            surface(t, 0).unwrap(),
-            ty(a, 0).unwrap()
-        );
-    }
-    // The one deliberate difference: the Rust `Nat::ind` eliminates into `Prop`
-    // only, the model's `natRec` into any sort.
-    fn has_rec(t: &Tm) -> bool {
-        match t {
-            Rec(..) => true,
-            Pi(a, c) => has_rec(a) || has_rec(c),
-            Lam(x) | Succ(x) => has_rec(x),
-            App(f, a) | Op(_, f, a) => has_rec(f) || has_rec(a),
-            _ => false,
-        }
-    }
-    assert!(
-        model_only.iter().all(|(t, _)| has_rec(t)),
-        "the model accepts a term without a recursor that the Rust kernel rejects"
-    );
-    assert!(
-        rust_only.is_empty(),
-        "the Rust kernel accepts terms the model rejects"
-    );
+    std::fs::remove_file(model_file).unwrap();
+    std::fs::remove_file(rust_file).unwrap();
+    std::fs::remove_dir(dir).unwrap();
 }

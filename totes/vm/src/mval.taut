@@ -65,6 +65,8 @@ pub(open) inductive MPath: Type {
   MpathItem(i: Nat): MPath
   // What a union's value holds.
   MpathPayload: MPath
+  // The `n` slots from `lo` of a `Slots`, lent (`Slots::part`): the same slots.
+  MpathPart(lo: Nat, n: Nat): MPath
 }
 
 mutual {
@@ -467,6 +469,10 @@ pub fn m_no_arm(): Text {
   "no arm of the match fits"
 }
 
+pub fn m_extract_internal_error(): Text {
+  "internal error: the extracted program reached a match with no arm (a bug in extraction)"
+}
+
 pub fn m_step_limit(): Text {
   "interrupted: the step limit ran out"
 }
@@ -857,6 +863,7 @@ pub fn m_step_index(ctors: Array(MCtor), v: MVal, s: MPath): Option(Nat) {
     MpathIndex(i) => Some(i)
     MpathItem(i) => Some(i)
     MpathPayload => None
+    MpathPart(^lo, ^n) => None
     MpathName(n) => match v {
       MvData(c, ^fs) => match m_ctor_of(ctors, c) {
         Mctor(^name, ^named, names) => m_index_of(names, n, 0)
@@ -900,6 +907,7 @@ pub fn m_payload(v: MVal): MVal {
 pub fn m_at(ctors: Array(MCtor), v: MVal, s: MPath): MVal {
   match s {
     MpathPayload => m_payload(v)
+    MpathPart(^lo, ^n) => v
     MpathIndex(i) => m_at_index(v, i)
     MpathItem(i) => m_at_index(v, i)
     MpathName(n) => m_at_name(ctors, v, n)
@@ -913,7 +921,11 @@ pub fn m_with(ctors: Array(MCtor), v: MVal, s: MPath, x: MVal): MVal {
       _ => MvInject(u, j, m_with(ctors, inner, s, x))
     }
     _ => match m_step_index(ctors, v, s) {
-      None => v
+      // A `Slots::part` names the same slots.
+      None => match s {
+        MpathPart(^lo, ^n) => x
+        _ => v
+      }
       Some(i) => match v {
         MvData(c, fs) => MvData(c, m_set(fs, i, x))
         MvProduct(ms) => MvProduct(m_set(ms, i, x))
@@ -941,6 +953,7 @@ pub fn m_at_reversed(ctors: Array(MCtor), v: MVal, reversed: List(MPath)): MVal 
       MpathIndex(i) => m_at_index(m_at_reversed(ctors, v, rest), i)
       MpathItem(i) => m_at_index(m_at_reversed(ctors, v, rest), i)
       MpathPayload => m_payload(m_at_reversed(ctors, v, rest))
+      MpathPart(^lo, ^n) => m_at_reversed(ctors, v, rest)
       MpathName(n) => m_at_name(ctors, m_at_reversed(ctors, v, rest), n)
     }
   }

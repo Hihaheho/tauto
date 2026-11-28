@@ -41,7 +41,7 @@ lin = "error: b is used after move"
 @ cases.a-body-is-not-made-outside
 description = "A program cannot make a body of a number: outside the prelude the type shows only its name."
 source = ```nib
-import std::builtin::os { ResponseBody }
+import std::builtin::host { ResponseBody }
 
 let b := ResponseBody { id: 3 }
 ```

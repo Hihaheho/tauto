@@ -16,6 +16,65 @@ namespace Proto.Kernel
 
 open Tm
 
+inductive HeadView (t : Tm) where
+  | stopped : Whnf t → HeadView t
+  | step (u : Tm) : HRed t u → HeadView t
+
+private def appView (f a : Tm) : HeadView f → HeadView (app f a)
+  | .step g h => .step _ (.appL h)
+  | .stopped hf => by
+    cases f with
+    | lam b => exact .step _ (.beta b a)
+    | _ => exact .stopped (fun _ h => by cases h with | appL r => exact hf _ r)
+
+private def recView (P z s n : Tm) : HeadView n → HeadView (natRec P z s n)
+  | .step m h => .step _ (.recN h)
+  | .stopped hn => by
+    cases n with
+    | zero => exact .step _ (.iotaZ P z s)
+    | succ m => exact .step _ (.iotaS P z s m)
+    | _ => exact .stopped (fun _ h => by cases h with | recN r => exact hn _ r)
+
+def headView : (t : Tm) → HeadView t
+  | .app f a => appView f a (headView f)
+  | .natRec P z s n => recView P z s n (headView n)
+  | .var _ | .sort _ | .pi .. | .lam _ | .nat | .zero | .succ _ =>
+    .stopped (fun _ h => by cases h)
+
+/-- A completed run returns a weak-head normal form. Exhaustion carries a
+reachable term with a further head step, even when the fuel is zero. -/
+inductive HeadRun (t : Tm) where
+  | done (w : Tm) : WhnfOf t w → HeadRun t
+  | exhausted (u : Tm) : Star HRed t u → (∃ v, HRed u v) → HeadRun t
+
+def HeadRun.prepend {t u : Tm} (step : HRed t u) : HeadRun u → HeadRun t
+  | .done w h => .done w ⟨Star.trans (Star.single step) h.1, h.2⟩
+  | .exhausted v path more => .exhausted v (Star.trans (Star.single step) path) more
+
+def runHead (fuel : Nat) (t : Tm) : HeadRun t :=
+  match headView t with
+  | .stopped hn => .done t ⟨.refl _, hn⟩
+  | .step u step =>
+    match fuel with
+    | 0 => .exhausted t (.refl _) ⟨u, step⟩
+    | n + 1 => (runHead n u).prepend step
+
+def HeadRun.finished {t : Tm} : HeadRun t → Bool
+  | .done .. => true
+  | .exhausted .. => false
+
+theorem HeadRun.finished_prepend {t u : Tm} (s : HRed t u) (r : HeadRun u) :
+    (r.prepend s).finished = r.finished := by cases r <;> rfl
+
+theorem runHead_complete {t : Tm} (h : SN t) : ∃ fuel, (runHead fuel t).finished = true := by
+  induction h with
+  | intro t _ ih =>
+    cases hv : headView t with
+    | stopped hn => exact ⟨0, by simp [runHead, hv, HeadRun.finished]⟩
+    | step u step =>
+      obtain ⟨n, enough⟩ := ih u step.red1
+      exact ⟨n + 1, by rw [runHead, hv]; exact (HeadRun.finished_prepend step _).trans enough⟩
+
 /-- The head constructor. -/
 def hd : Tm → Nat
   | .var _ => 0
@@ -277,13 +336,10 @@ theorem exists_nf {t : Tm} (h : SN t) : ∃ u, Reds t u ∧ ∀ v, ¬ Red1 u v :
       · exact ⟨t, Star.refl _, fun v r => hs ⟨v, r⟩⟩
 
 theorem exists_whnf {t : Tm} (h : SN t) : ∃ w, WhnfOf t w := by
-  induction h with
-  | intro t _ ih =>
-      by_cases hs : ∃ v, HRed t v
-      · obtain ⟨v, r⟩ := hs
-        obtain ⟨w, hw⟩ := ih v r.red1
-        exact ⟨w, Star.trans (Star.single r) hw.1, hw.2⟩
-      · exact ⟨t, Star.refl _, fun v r => hs ⟨v, r⟩⟩
+  obtain ⟨fuel, done⟩ := runHead_complete h
+  cases hr : runHead fuel t with
+  | done w hw => exact ⟨w, hw⟩
+  | exhausted => simp [hr, HeadRun.finished] at done
 
 theorem normal_reds {n c : Tm} (hn : NormalT n) (r : Reds n c) : c = n := by
   rcases Reds.head r with rfl | ⟨u, r1, _⟩
@@ -295,5 +351,15 @@ confluence (inside `Conv`) and that a normal term reduces only to itself. -/
 theorem normal_unique {n m : Tm} (hn : NormalT n) (hm : NormalT m) (c : Conv n m) : n = m := by
   obtain ⟨d, h1, h2⟩ := c
   exact (normal_reds hn h1).symm.trans (normal_reds hm h2)
+
+/-- Once one side has a normal form, conversion is exactly reduction of the
+other side to that form. The other side may have nonterminating paths. -/
+theorem conv_iff_reds_nf {t u n : Tm} (r : Reds t n) (hn : NormalT n) :
+    Conv t u ↔ Reds u n := by
+  constructor
+  · rintro ⟨m, ht, hu⟩
+    obtain ⟨d, hd, hm⟩ := Reds.confluent r ht
+    exact (normal_reds hn hd) ▸ Star.trans hu hm
+  · exact fun hu => ⟨n, r, hu⟩
 
 end Proto.Kernel

@@ -729,9 +729,7 @@ pub(crate) fn command_with(
                 Err(code) => return code,
             }
         };
-        if let Some(file) = ws.files.iter_mut().find(|(p, _)| p == "src/permissions.txt") {
-            file.1 = baked.join("\n");
-        }
+        ws.bake_permissions(&baked);
         if command == "build" {
             eprint!("{trusted}");
         }

@@ -3,7 +3,7 @@
 
 @ cases.the-host-answers-the-operations-on-a-ref
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 let a := perform ref_new(1)
 perform ref_set(a, perform ref_get(a) + 10)
 show(&perform ref_get(a))
@@ -14,7 +14,7 @@ stdout = "11\n"
 // makes one: the arm hands the request on.
 @ cases.a-handler-may-watch-the-refs-a-body-makes
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 let n: Ref(List(Bool)) := perform ref_new(Nil)
 let r := handle {
   let a := perform ref_new(1)
@@ -39,7 +39,7 @@ stdout = ```
 @ cases.a-program-does-not-call-the-constructor-of-a-ref
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 let a := Ref::new(1)
 ```
 macro_error = "`Ref::new` is not `pub` in the standard library"
@@ -47,7 +47,7 @@ macro_error = "`Ref::new` is not `pub` in the standard library"
 // A function that makes a `Ref` says so in its row.
 @ cases.a-function-that-makes-a-ref-writes-it-in-its-row
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 fn make(): Ref(i64) { perform ref_new(1) }
 ```
 rows = "error: `make` may perform ref_new but its row is {}"
@@ -56,9 +56,20 @@ rows = "error: `make` may perform ref_new but its row is {}"
 // every instance of them.
 @ cases.a-row-names-an-operation-on-a-ref-alone
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 fn make(): Ref(i64) ! {ref_new} { perform ref_new(1) }
 fn read(r: Ref(Text)): Text ! {ref_get} { perform ref_get(r) }
 ```
 rows = "ok"
 types = "ok"
+
+// A `Ref` of a value that owns something, given whole to the arm that reads
+// it, ends with its binding: what it holds is dropped once, from blocks too.
+@ cases.a-ref-of-a-list-given-to-the-host-is-dropped-with-what-it-holds
+source = ```nib
+import std::builtin::host
+let r: Ref(List(i64)) := perform ref_new(Cons(1, Nil))
+let xs := perform ref_get(r)
+show(&xs)
+```
+stdout = "[1]\n"

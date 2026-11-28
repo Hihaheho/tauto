@@ -1,12 +1,25 @@
 // Private Wasm ABI. Addresses never leave the instance. Every escaped view
 // retains the loans of all borrowed arguments, following Nib's single lifetime.
+//
+// This is the one module of the bridge that writes unsafe code; the generated
+// code around it denies it, except the lifetime erasure of `type(borrow)`
+// values (`mod erase`). What makes its safe API sound: a `Frame<'b>` exists only
+// inside `Frame::with` or `Frame::with_scoped`, for a lifetime `'b` the caller
+// cannot name outside, so a `&'b T` is a reference that `read`, `write` or
+// `slice` handed out (into an allocation this frame holds a loan on), one
+// derived from such a reference, or a `'static` one. `view` takes only such a
+// reference and keeps the frame's loans with it. In `with_scoped` `'b` is also
+// within the anchored lifetime of a callback's arguments, whose views the frame
+// retires before the callback returns.
 use serde_json::{Value, json};
 use std::{
     any::Any,
     cell::{Cell as AbiCount, RefCell as AbiCell, UnsafeCell},
     collections::BTreeMap,
+    marker::PhantomData,
     rc::Rc as HandleRc,
 };
+use super::{access_value, dispatch};
 struct Entry {
     // Drop the referent (including opaque view destructors) before its parents.
     id: u32,
@@ -21,7 +34,7 @@ struct Pointer<T: ?Sized>(*mut T);
 struct Allocation<T> {
     value: UnsafeCell<Option<T>>,
 }
-struct Loan {
+pub(crate) struct Loan {
     entry: HandleRc<Entry>,
     mutable: bool,
 }
@@ -34,13 +47,30 @@ impl Drop for Loan {
         });
     }
 }
-#[derive(Default)]
-struct Frame {
+/// The loans and views of one call, at a lifetime `'b` that only
+/// [`Frame::with`] and [`Frame::with_scoped`] choose. `'b` is invariant.
+pub(crate) struct Frame<'b> {
     loans: AbiCell<Vec<HandleRc<Loan>>>,
     scoped: bool,
     views: AbiCell<Vec<u32>>,
+    brand: PhantomData<fn(&'b ()) -> &'b ()>,
 }
-impl Drop for Frame {
+/// A lifetime that the arguments of a callback outlive.
+#[derive(Clone, Copy)]
+pub(crate) struct Anchor<'x>(PhantomData<&'x ()>);
+impl<'x> Anchor<'x> {
+    pub(crate) fn any() -> Anchor<'static> {
+        Anchor(PhantomData)
+    }
+    pub(crate) fn and(self, _other: Anchor<'x>) -> Anchor<'x> {
+        self
+    }
+}
+/// The anchor of a value: every lifetime in its type outlives `'x`.
+pub(crate) fn anchor<'x, T: ?Sized + 'x>(_value: &T) -> Anchor<'x> {
+    Anchor(PhantomData)
+}
+impl Drop for Frame<'_> {
     fn drop(&mut self) {
         if self.scoped {
             for id in self.views.get_mut().drain(..).rev() {
@@ -49,14 +79,30 @@ impl Drop for Frame {
         }
     }
 }
-impl Frame {
-    fn scoped() -> Self {
-        {
-            let mut frame = Self::default();
-            frame.scoped = true;
-            frame
+impl Frame<'_> {
+    fn new(scoped: bool) -> Self {
+        Frame {
+            loans: AbiCell::new(Vec::new()),
+            scoped,
+            views: AbiCell::new(Vec::new()),
+            brand: PhantomData,
         }
     }
+    /// Runs `f` with a frame at a lifetime of its own.
+    pub(crate) fn with<R>(f: impl for<'b> FnOnce(Frame<'b>) -> R) -> R {
+        f(Frame::new(false))
+    }
+    /// Runs `f` with a frame whose lifetime is within `'x`, the anchored
+    /// lifetime of a callback's arguments; the frame's views are retired when
+    /// `f` returns.
+    pub(crate) fn with_scoped<'x, R>(
+        _anchor: Anchor<'x>,
+        f: impl for<'b> FnOnce(Frame<'b>, PhantomData<&'b &'x ()>) -> R,
+    ) -> R {
+        f(Frame::new(true), PhantomData)
+    }
+}
+impl<'b> Frame<'b> {
     fn acquire(&self, v: &Value, mutable: bool) -> HandleRc<Entry> {
         let entry = handle(v);
         assert!(
@@ -79,19 +125,20 @@ impl Frame {
         }));
         entry
     }
-    fn read<T: 'static>(&self, v: &Value) -> &T {
+    pub(crate) fn read<T: 'static>(&self, v: &Value) -> &'b T {
         let h = self.acquire(v, false);
         // SAFETY: this frame owns the shared loan until all returned references
         // are dead. Owned allocations cannot move while loaned; view allocations
         // retain their ancestors. Only this module can manufacture Pointer<T>.
         unsafe { &*pointer::<T>(&h) }
     }
-    fn write<T: 'static>(&self, v: &Value) -> &mut T {
+    #[allow(clippy::mut_from_ref)]
+    pub(crate) fn write<T: 'static>(&self, v: &Value) -> &'b mut T {
         let h = self.acquire(v, true);
         // SAFETY: acquire granted the only mutable loan; see read above.
         unsafe { &mut *pointer::<T>(&h) }
     }
-    fn slice<T: 'static>(&self, v: &Value) -> &[T] {
+    pub(crate) fn slice<T: 'static>(&self, v: &Value) -> &'b [T] {
         let h = self.acquire(v, false);
         unsafe {
             if let Some(p) = h.address.downcast_ref::<Pointer<[T]>>() {
@@ -101,7 +148,8 @@ impl Frame {
             }
         }
     }
-    fn slice_mut<T: 'static>(&self, v: &Value) -> &mut [T] {
+    #[allow(clippy::mut_from_ref)]
+    pub(crate) fn slice_mut<T: 'static>(&self, v: &Value) -> &'b mut [T] {
         let h = self.acquire(v, true);
         unsafe {
             if let Some(p) = h.address.downcast_ref::<Pointer<[T]>>() {
@@ -156,7 +204,7 @@ fn insert_entry(
     });
     id
 }
-fn insert<T: 'static>(value: Box<T>, parents: Vec<HandleRc<Loan>>, mutable: bool) -> u32 {
+pub(crate) fn insert<T: 'static>(value: Box<T>, parents: Vec<HandleRc<Loan>>, mutable: bool) -> u32 {
     // The allocation is stable before its pointer is taken. Moving an Rc never
     // moves or retags its referent. All subsequent access goes through this
     // UnsafeCell, guarded by the entry's loans.
@@ -184,7 +232,7 @@ fn retire(id: u32) {
     });
     drop(removed);
 }
-fn store<T: 'static>(value: T, name: &str) -> Value {
+pub(crate) fn store<T: 'static>(value: T, name: &str) -> Value {
     json!({"kind":"Opaque","handle":insert(Box::new(value),vec![],true),"name":name,"resource":true})
 }
 /// A handle number from the host; one past `u32` is refused, not cut to another handle.
@@ -202,7 +250,7 @@ fn handle(v: &Value) -> HandleRc<Entry> {
             .clone()
     })
 }
-fn take<T: 'static>(v: &Value, frame: &Frame) -> T {
+pub(crate) fn take<T: 'static>(v: &Value, frame: &Frame<'_>) -> T {
     let h = handle(v);
     assert_eq!(h.loans.get(), 0, "cannot move a borrowed wasm value");
     assert!(!h.is_view, "cannot move out of a wasm view");
@@ -219,31 +267,50 @@ fn take<T: 'static>(v: &Value, frame: &Frame) -> T {
     release(handle_id(v));
     value
 }
-fn shared<T: Clone + 'static>(v: &Value, frame: &Frame) -> T {
+pub(crate) fn shared<T: Clone + 'static>(v: &Value, frame: &Frame<'_>) -> T {
     frame.read::<T>(v).clone()
 }
-// SAFETY: generated call sites only pass references derived from stable input
-// allocations or 'static data. Callback references use scoped views instead.
-unsafe fn view<T: ?Sized + 'static>(
-    ptr: *mut T,
-    mutable: bool,
-    codec: u32,
-    opaque: bool,
-    frame: &Frame,
-) -> Value {
-    let id = insert_entry(
-        Box::new(()),
-        Box::new(Pointer(ptr)),
-        frame.loans.borrow().clone(),
-        mutable,
-        true,
-    );
-    if frame.scoped {
-        frame.views.borrow_mut().push(id);
+impl<'b> Frame<'b> {
+    /// A shared view of `r` for the host, keeping this frame's loans.
+    pub(crate) fn view<T: ?Sized + 'static>(&self, r: &'b T, codec: u32, opaque: bool) -> Value {
+        // SAFETY: `r` lives for `'b`, so it points into an allocation this
+        // frame holds a loan on, or is `'static` (see the top of this module).
+        unsafe { self.view_raw(r as *const T as *mut T, false, codec, opaque) }
     }
-    json!({"kind":"View","handle":id,"mutable":mutable,"codec":codec,"opaque":opaque,"resource":true})
+    /// A mutable view of `r` for the host, keeping this frame's loans.
+    pub(crate) fn view_mut<T: ?Sized + 'static>(&self, r: &'b mut T, codec: u32, opaque: bool) -> Value {
+        // SAFETY: as `view`; `r` is unique for `'b`.
+        unsafe { self.view_raw(r as *mut T, true, codec, opaque) }
+    }
+    /// The loans of this frame, for a value that keeps them (`mod erase`).
+    pub(crate) fn loans(&self) -> Vec<HandleRc<Loan>> {
+        self.loans.borrow().clone()
+    }
+    /// # Safety
+    /// `ptr` points into an allocation this frame holds a loan on, or to
+    /// `'static` data, with a lifetime of at least `'b` erased; mutable only
+    /// when the frame's loan on it is unique.
+    pub(crate) unsafe fn view_raw<T: ?Sized + 'static>(
+        &self,
+        ptr: *mut T,
+        mutable: bool,
+        codec: u32,
+        opaque: bool,
+    ) -> Value {
+        let id = insert_entry(
+            Box::new(()),
+            Box::new(Pointer(ptr)),
+            self.loans.borrow().clone(),
+            mutable,
+            true,
+        );
+        if self.scoped {
+            self.views.borrow_mut().push(id);
+        }
+        json!({"kind":"View","handle":id,"mutable":mutable,"codec":codec,"opaque":opaque,"resource":true})
+    }
 }
-fn ctor(owner: &str, tag: &str, names: Value, fields: Value, is_struct: bool) -> Value {
+pub(crate) fn ctor(owner: &str, tag: &str, names: Value, fields: Value, is_struct: bool) -> Value {
     json!({"owner":owner,"tag":tag,"names":names,"fields":fields,"struct":is_struct})
 }
 fn input() -> Value {
@@ -266,9 +333,9 @@ unsafe fn callback(_: u32, _: u32) {
 unsafe fn callback_drop(_: u32) {
     unreachable!("host callback in arena test")
 }
-struct Callback(u32);
+pub(crate) struct Callback(pub(crate) u32);
 impl Callback {
-    fn call(&self, args: Value) -> Value {
+    pub(crate) fn call(&self, args: Value) -> Value {
         host_call(self.0, args)
     }
 }

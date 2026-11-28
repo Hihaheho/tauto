@@ -556,3 +556,24 @@ theorem t(): allowed({editor}) = true {{\n  ?goal\n}}\n"
     );
     same(&Ok::<_, LoadError>(report), &batch(&main, Some(&edited)));
 }
+
+#[test]
+fn editing_an_effect_row_hole_changes_the_runtime_verdict() {
+    let dir = Dir::new();
+    let original = "effect ask(): i64\nfn answer(): i64 !? { perform ask() }\n";
+    let path = dir.write("row.taut", original);
+    let mut ws = workspace();
+    let before = ws.report(&path);
+    same(&before, &batch(&path, Some(original)));
+    assert!(before.unwrap().entries.iter().any(|e| {
+        e.entry.name.as_str() == "answer" && e.entry.failed()
+    }));
+
+    let fixed = original.replace("!?", "! {ask}");
+    ws.set_text(&path, fixed.clone());
+    let after = ws.report(&path);
+    same(&after, &batch(&path, Some(&fixed)));
+    assert!(after.unwrap().entries.iter().any(|e| {
+        e.entry.name.as_str() == "answer" && !e.entry.failed()
+    }));
+}

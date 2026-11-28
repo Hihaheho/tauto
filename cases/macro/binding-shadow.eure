@@ -4,7 +4,7 @@
 @ cases.a-parameter-hides-a-global-function-of-the-same-name
 files."binding-defs.taut" = ````taut
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 fn first(): Unit ! {ref_new, ref_set} {
   let cell := perform ref_new(false)
@@ -25,7 +25,7 @@ stdout = "42\n"
 @ cases.a-let-hides-a-global-function-of-the-same-name
 files."binding-defs.taut" = ````taut
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 fn first(): Unit ! {ref_new, ref_set} {
   let cell := perform ref_new(false)
@@ -47,7 +47,7 @@ stdout = "42\n"
 @ cases.a-match-variable-hides-a-global-function-of-the-same-name
 files."binding-defs.taut" = ````taut
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 fn first(): Unit ! {ref_new, ref_set} {
   let cell := perform ref_new(false)
@@ -71,7 +71,7 @@ stdout = "42\n"
 @ cases.a-macro-function-may-use-a-shared-cell
 files."binding-defs.taut" = ````taut
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 fn first(): Unit ! {ref_new, ref_set} {
   let cell := perform ref_new(false)

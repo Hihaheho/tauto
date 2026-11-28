@@ -1,6 +1,6 @@
 import std::base
 import std::data
-import std::builtin::par
+import std::builtin::host
 
 // Where `save` and `load` keep the runtime (`docs/design/query-flow.md`「Storage」): named
 // entries of bytes, each read whole and replaced whole. A handler gives them a place: a

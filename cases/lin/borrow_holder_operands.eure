@@ -1,0 +1,90 @@
+// A value that holds a borrow keeps it while the rest of a tuple or of a
+// call's arguments run: a later operand that borrows the same place
+// mutably would change what the earlier one still points at, as two `let`s
+// in a row would. Disjoint fields of one owner stay free.
+
+@ cases.holder-operands-tuple-shared-then-mut
+description = "`Vec::get(&v, 0)` holds `&v` while `Vec::get_mut(&mut v, 0)` runs in the same tuple."
+source = ```tauto
+fn assign(x: &i64, y: &mut i64): Unit { *y := x }
+fn u(v: &mut Vec(i64)): Unit {
+  match #(Vec::get(&v, 0), Vec::get_mut(&mut v, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+```
+lin = "error: v is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+differential = "lin"
+
+@ cases.holder-operands-tuple-mut-then-mut
+description = "Two `&mut` holders of one place in one tuple are two live `&mut`."
+source = ```tauto
+fn swap(x: &mut i64, y: &mut i64): Unit { let t: i64 := x; *x := y; *y := t }
+fn u(v: &mut Vec(i64)): Unit {
+  match #(Vec::get_mut(&mut v, 0), Vec::get_mut(&mut v, 0)) {
+    #(Some(x), Some(y)) => swap(x, y)
+    _ => #()
+  }
+}
+```
+lin = "error: v is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+differential = "lin"
+
+@ cases.holder-operands-call-shared-then-mut
+description = "The same holds for a call's arguments passed by value."
+source = ```tauto
+fn pair(a: Option(&i64), b: Option(&mut i64)): Unit { #() }
+fn u(v: &mut Vec(i64)): Unit { pair(Vec::get(&v, 0), Vec::get_mut(&mut v, 0)) }
+```
+lin = "error: v is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+differential = "lin"
+
+@ cases.holder-operands-same-field
+description = "Holders of the same field conflict."
+source = ```tauto
+struct S { left: Vec(i64), right: Vec(i64) }
+fn assign(x: &i64, y: &mut i64): Unit { *y := x }
+fn u(s: &mut S): Unit {
+  match #(Vec::get(&s.left, 0), Vec::get_mut(&mut s.left, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+```
+lin = "error: s is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+differential = "lin"
+
+@ cases.holder-operands-disjoint-fields
+description = "Holders of disjoint fields of one owner are accepted."
+source = ```tauto
+struct S { left: Vec(i64), right: Vec(i64) }
+fn assign(x: &i64, y: &mut i64): Unit { *y := x }
+fn u(s: &mut S): Unit {
+  match #(Vec::get(&s.left, 0), Vec::get_mut(&mut s.right, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+fn w(s: &mut S): Unit {
+  match #(Vec::get_mut(&mut s.left, 0), Vec::get_mut(&mut s.right, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+```
+lin = "ok"
+differential = "lin"
+
+@ cases.holder-operands-shared-twice
+description = "Two shared holders of one place are fine."
+source = ```tauto
+fn u(v: &Vec(i64)): i64 {
+  match #(Vec::get(&v, 0), Vec::get(&v, 0)) {
+    #(Some(x), Some(y)) => x + y
+    _ => 0
+  }
+}
+```
+lin = "ok"
+differential = "lin"

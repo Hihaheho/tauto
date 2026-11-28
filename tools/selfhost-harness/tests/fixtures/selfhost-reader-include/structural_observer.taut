@@ -1,4 +1,4 @@
-import std::builtin::os
+import std::builtin::host
 fn observe(): Unit {
   if reader_test_class_fields() { print("class\n") } else { perform exit(1) }
   if reader_test_instance_fields() { print("instance\n") } else { perform exit(2) }

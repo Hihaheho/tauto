@@ -5,7 +5,7 @@
 use std::fs;
 use std::process::Command;
 
-const PROGRAM: &str = r#"import std::builtin::os
+const PROGRAM: &str = r#"import std::builtin::host
 fn first<A>(p: A × List(Nat)): A {
   p.fst
 }

@@ -1,6 +1,6 @@
 import std::base
 import std::data
-import std::builtin::par
+import std::builtin::host
 import std::builtin::ord
 import whale::revision
 import whale::graph

@@ -67,6 +67,7 @@ pub struct Shape {
     pub error: Option<program::LoadError>,
     pub files: Vec<FileShape>,
     pub stmts: Vec<StmtShape>,
+    pub warnings: Vec<tauto::report::FileWarning>,
     /// What went wrong reading the macros and syntaxes.
     pub macro_failures: Vec<FileEntry>,
     pub expansions: Vec<ExpansionInfo>,
@@ -130,6 +131,7 @@ impl Query for LoadShape {
                     error: Some(error),
                     files: Vec::new(),
                     stmts: Vec::new(),
+                    warnings: Vec::new(),
                     macro_failures: Vec::new(),
                     expansions: Vec::new(),
                 }));
@@ -173,7 +175,9 @@ impl Query for LoadShape {
                 index.push((fi, si));
             }
         }
+        let warnings = tauto::report::loaded_file_warnings(&ctx.entry, &loaded);
         let shape = Shape {
+            warnings,
             error: None,
             files,
             macro_failures: check::macro_failures_of(&loaded),

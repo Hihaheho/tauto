@@ -1,5 +1,4 @@
-import std::builtin::par
-import std::builtin::os
+import std::builtin::host
 
 // Runs until Ctrl-C (or SIGTERM), then cleans up and returns normally. A
 // second Ctrl-C ends the run at once.

@@ -1,5 +1,5 @@
 //! HTTP whose bodies go a piece at a time (`net_open` and its companions in
-//! `std/builtin/os.taut`). A request being sent and a response being read
+//! `std/builtin/host.taut`). A request being sent and a response being read
 //! are numbers into a table of this process, as `tcp` keeps streams, so a
 //! task on another thread reaches the same exchange.
 //!

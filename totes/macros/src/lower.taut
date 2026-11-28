@@ -1378,7 +1378,8 @@ pub fn lw_data(c: LwCtx, lw: &mut Lw, n: Node): SurfaceData ! {div, out_of_bound
     coerce_field: 0,
     visibility: VisPrivate,
     unused_generics: lw_decl_unused_generics(&mut lw, n),
-    rows: lw_row_flags(written.snd)
+    rows: lw_row_flags(written.snd),
+    bounds: Nil
   }
 }
 

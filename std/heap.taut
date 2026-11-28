@@ -294,7 +294,11 @@ pub fn Heap::above<A: Shared>(cmp: (A, A) -> Ordering, o: Option(A), x: A): Prop
 pub fn Heap::ok<A: Shared>(cmp: (A, A) -> Ordering, o: Option(A), h: Heap(A)): Prop {
   match h {
     HeapLeaf => True
-    HeapNode(k, x, l, r) => Heap::above(cmp, o, x) ∧ Heap::ok(cmp, Some(x), l) ∧ Heap::ok(cmp, Some(x), r)
+    HeapNode(k, x, l, r) => Heap::above(
+      cmp,
+      o,
+      x
+    ) ∧ Heap::ok(cmp, Some(x), l) ∧ Heap::ok(cmp, Some(x), r)
   }
 }
 
@@ -355,8 +359,16 @@ pub theorem Heap::make_ok<A: Type>(
   hb: Heap::ok(cmp, Some(x), b)
 ): Heap::ok(cmp, o, Heap::make(x, a, b)) {
   match Heap::rank(b) <= Heap::rank(a) {
-    true => ⊢ Heap::ok(cmp, o, HeapNode(Succ(Heap::rank(b)), x, a, b)) from AndIntro(hx, AndIntro(ha, hb))
-    false => ⊢ Heap::ok(cmp, o, HeapNode(Succ(Heap::rank(a)), x, b, a)) from AndIntro(hx, AndIntro(hb, ha))
+    true => ⊢ Heap::ok(
+      cmp,
+      o,
+      HeapNode(Succ(Heap::rank(b)), x, a, b)
+    ) from AndIntro(hx, AndIntro(ha, hb))
+    false => ⊢ Heap::ok(
+      cmp,
+      o,
+      HeapNode(Succ(Heap::rank(a)), x, b, a)
+    ) from AndIntro(hx, AndIntro(hb, ha))
   }
 }
 

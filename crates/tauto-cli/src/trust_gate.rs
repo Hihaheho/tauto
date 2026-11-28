@@ -15,7 +15,10 @@
 //! A snapshot is of what the run would be trusted with, not of the file's
 //! bytes: a comment or a reordering that grants nothing new asks nothing.
 //! Every key of `trust` is shown and compared, so a key added later is
-//! covered without a change here.
+//! covered without a change here. A key wider than the formatter's width is
+//! broken onto several lines when it is shown, one field of a record (or one
+//! item of a list) a line; the line that is saved and compared stays flat, so
+//! the break changes no grant.
 
 use std::path::{Path, PathBuf};
 
@@ -105,10 +108,10 @@ fn describe(pending: &[(Source, Option<Vec<String>>)]) -> String {
         let before = before.clone().unwrap_or_default();
         for line in &s.lines {
             let mark = if before.contains(line) { ' ' } else { '+' };
-            out.push_str(&format!("  {mark} {line}\n"));
+            push_marked(&mut out, mark, &wrap_trust_line(line));
         }
         for line in before.iter().filter(|l| !s.lines.contains(l)) {
-            out.push_str(&format!("  - {line}\n"));
+            push_marked(&mut out, '-', &wrap_trust_line(line));
         }
         if s.lines.is_empty() {
             out.push_str(&format!(
@@ -245,6 +248,161 @@ fn render(doc: &EureDocument, id: eure_document::document::NodeId) -> String {
     }
 }
 
+/// Writes `text` with `mark` before each of its lines, as `describe` shows a grant.
+fn push_marked(out: &mut String, mark: char, text: &str) {
+    for physical in text.lines() {
+        out.push_str(&format!("  {mark} {physical}\n"));
+    }
+}
+
+/// `line` as it is shown. A record or a list wider than [`tauto::fmt::WIDTH`]
+/// breaks the way `tauto fmt` breaks a group that does not fit: the opening
+/// stays with what precedes it, then one field or item a line. A line that
+/// fits is returned unchanged.
+fn wrap_trust_line(line: &str) -> String {
+    layout_at(line, 0)
+}
+
+fn fits(indent: usize, text: &str) -> bool {
+    indent + text.chars().count() <= tauto::fmt::WIDTH
+}
+
+/// Lays `text` out on a line that already uses `indent` columns. The first
+/// line of the result has no indent of its own; a later line is indented
+/// from column 0.
+fn layout_at(text: &str, indent: usize) -> String {
+    if fits(indent, text) {
+        return text.to_string();
+    }
+    if let Some((prefix, inner, suffix)) = outer_record(text) {
+        let fields = split_sep(inner, "; ");
+        if fields.len() > 1 {
+            let laid: Vec<String> = fields
+                .into_iter()
+                .map(|field| layout_at(&field, indent + 2))
+                .collect();
+            return block(prefix, &laid, suffix, indent);
+        }
+        if fields.len() == 1 {
+            let laid = layout_at(&fields[0], indent + 2);
+            if laid.contains('\n') {
+                return block(prefix, &[laid], suffix, indent);
+            }
+        }
+    }
+    if let Some(broken) = break_commas(text, indent) {
+        return broken;
+    }
+    text.to_string()
+}
+
+fn block(prefix: &str, fields: &[String], suffix: &str, indent: usize) -> String {
+    let mut out = String::new();
+    out.push_str(prefix);
+    out.push_str("{\n");
+    for (i, field) in fields.iter().enumerate() {
+        write_field(&mut out, field, indent + 2, i + 1 < fields.len());
+    }
+    out.push_str(&" ".repeat(indent));
+    out.push('}');
+    out.push_str(suffix);
+    out
+}
+
+fn write_field(out: &mut String, field: &str, indent: usize, semi: bool) {
+    let lines: Vec<&str> = field.lines().collect();
+    for (i, line) in lines.iter().enumerate() {
+        if i == 0 {
+            out.push_str(&" ".repeat(indent));
+        }
+        out.push_str(line);
+        if semi && i + 1 == lines.len() {
+            out.push(';');
+        }
+        out.push('\n');
+    }
+}
+
+/// The outermost `{ … }` of `text`, as the text before it, inside it, and after it.
+fn outer_record(text: &str) -> Option<(&str, &str, &str)> {
+    let bytes = text.as_bytes();
+    let open = bytes.iter().position(|b| *b == b'{')?;
+    let mut depth = 0usize;
+    for (i, byte) in bytes.iter().enumerate().skip(open) {
+        match byte {
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((&text[..open], &text[open + 1..i], &text[i + 1..]));
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Pieces of `text` separated by `sep` outside `{ }`.
+fn split_sep(text: &str, sep: &str) -> Vec<String> {
+    let bytes = text.as_bytes();
+    let sep_bytes = sep.as_bytes();
+    let mut out = Vec::new();
+    let mut depth = 0usize;
+    let mut start = 0usize;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'{' {
+            depth += 1;
+        } else if bytes[i] == b'}' && depth > 0 {
+            depth -= 1;
+        } else if depth == 0 && bytes[i..].starts_with(sep_bytes) {
+            let piece = text[start..i].trim();
+            if !piece.is_empty() {
+                out.push(piece.to_string());
+            }
+            i += sep.len();
+            start = i;
+            continue;
+        }
+        i += 1;
+    }
+    let last = text[start..].trim();
+    if !last.is_empty() {
+        out.push(last.to_string());
+    }
+    out
+}
+
+/// A comma-separated list that does not fit, one item a line, as an argument
+/// list. `None` when there is nothing to break.
+fn break_commas(text: &str, indent: usize) -> Option<String> {
+    let items = split_sep(text, ", ");
+    if items.len() < 2 {
+        return None;
+    }
+    let mut out = String::new();
+    for (i, item) in items.iter().enumerate() {
+        let child = if i == 0 { indent } else { indent + 2 };
+        let laid = layout_at(item, child);
+        let lines: Vec<&str> = laid.lines().collect();
+        for (j, line) in lines.iter().enumerate() {
+            if i > 0 && j == 0 {
+                out.push_str(&" ".repeat(indent + 2));
+            }
+            out.push_str(line);
+            let end = j + 1 == lines.len();
+            if end && i + 1 < items.len() {
+                out.push(',');
+            }
+            if i + 1 < items.len() || !end {
+                out.push('\n');
+            }
+        }
+    }
+    Some(out)
+}
+
 fn absolute(path: &Path) -> PathBuf {
     std::fs::canonicalize(path).unwrap_or_else(|_| {
         std::env::current_dir()
@@ -338,5 +496,116 @@ mod tests {
             ]
         );
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    const WIDE_RUN: &str = "run: { read = ., ../other/totes/other-html/dom/host/dom.mjs; write = target, dist, host/dom.mjs; run = tauto, rm, pnpm; env = PORT, TAUTO_HOME, PATH; net = 127.0.0.1 }";
+
+    #[test]
+    fn a_wide_run_record_breaks_into_fields() {
+        assert!(WIDE_RUN.chars().count() > tauto::fmt::WIDTH);
+        let shown = wrap_trust_line(WIDE_RUN);
+        assert_eq!(
+            shown,
+            "\
+run: {
+  read = ., ../other/totes/other-html/dom/host/dom.mjs;
+  write = target, dist, host/dom.mjs;
+  run = tauto, rm, pnpm;
+  env = PORT, TAUTO_HOME, PATH;
+  net = 127.0.0.1
+}"
+        );
+        assert_eq!(record_fields(WIDE_RUN), record_fields(&shown));
+        assert!(
+            shown
+                .lines()
+                .all(|l| l.chars().count() <= tauto::fmt::WIDTH)
+        );
+    }
+
+    #[test]
+    fn a_record_that_fits_stays_on_one_line() {
+        let line = "run: { env = HOME }";
+        assert_eq!(wrap_trust_line(line), line);
+    }
+
+    #[test]
+    fn a_wide_list_breaks_like_an_argument_list() {
+        let item = "abcdefghij";
+        let items = vec![item; 12];
+        let line = format!("extern: {}", items.join(", "));
+        assert!(line.chars().count() > tauto::fmt::WIDTH);
+        let mut expect = format!("extern: {item},\n");
+        for (i, it) in items.iter().enumerate().skip(1) {
+            expect.push_str("  ");
+            expect.push_str(it);
+            if i + 1 < items.len() {
+                expect.push(',');
+                expect.push('\n');
+            }
+        }
+        let shown = wrap_trust_line(&line);
+        assert_eq!(shown, expect);
+        assert!(
+            shown
+                .lines()
+                .all(|line| line.chars().count() <= tauto::fmt::WIDTH)
+        );
+    }
+
+    #[test]
+    fn showing_a_wide_run_keeps_the_grant_and_the_approval() {
+        let text = "\
+trust {
+  run {
+    read = [\".\", \"../other/totes/other-html/dom/host/dom.mjs\"]
+    write = [\"target\", \"dist\", \"host/dom.mjs\"]
+    run = [\"tauto\", \"rm\", \"pnpm\"]
+    env = [\"PORT\", \"TAUTO_HOME\", \"PATH\"]
+    net = [\"127.0.0.1\"]
+  }
+}
+";
+        let lines = trust_lines(text).unwrap();
+        assert_eq!(lines, vec![WIDE_RUN.to_string()]);
+        let fresh = describe(&[(
+            Source {
+                title: "T".into(),
+                path: PathBuf::new(),
+                lines: lines.clone(),
+            },
+            None,
+        )]);
+        assert!(fresh.contains("  + run: {\n"), "{fresh}");
+        assert!(fresh.contains("  +   read = ., ../other/totes/other-html/dom/host/dom.mjs;\n"));
+        assert!(
+            fresh
+                .lines()
+                .all(|l| l.chars().count() <= tauto::fmt::WIDTH),
+            "{fresh}"
+        );
+        let again = describe(&[(
+            Source {
+                title: "T".into(),
+                path: PathBuf::new(),
+                lines: lines.clone(),
+            },
+            Some(lines),
+        )]);
+        assert!(again.contains("   run: {\n"), "{again}");
+        assert!(
+            !again
+                .lines()
+                .any(|l| l.starts_with("  +") || l.starts_with("  -")),
+            "{again}"
+        );
+    }
+
+    /// The fields of the outermost record, with the line breaks of a wrapped
+    /// record read as spaces.
+    fn record_fields(text: &str) -> Vec<String> {
+        let flat = text.replace('\n', " ");
+        let (_, inner, _) = outer_record(&flat).unwrap();
+        split_sep(inner, "; ")
     }
 }

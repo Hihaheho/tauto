@@ -7,7 +7,7 @@ use tauto_rustgen::{Bindings, Options, Sources, workspace};
 #[test]
 fn declared_function_arguments_are_called_directly() {
     let source = r#"
-fn all_from(t: Text, i: u64, n: u64, p: (u8) -> Bool): Bool {
+fn all_from(t: Text, i: u64, n: u64, p: (u8) -> Bool): Bool ! {overflow} {
   if n == 0 {
     true
   } else {
@@ -20,7 +20,7 @@ fn all_from(t: Text, i: u64, n: u64, p: (u8) -> Bool): Bool {
 
 fn small(c: u8): Bool { U64::of_u8(c) < 100 }
 
-fn below(t: Text, k: u64): Bool {
+fn below(t: Text, k: u64): Bool ! {overflow} {
   all_from(t, 0, Text::len(t), (c: u8) => U64::of_u8(c) < k)
 }
 

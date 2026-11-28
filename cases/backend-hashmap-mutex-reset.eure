@@ -6,11 +6,11 @@
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```tauto
 import std::hashmap { HashMap }
-import std::builtin::par
+import std::builtin::host
 
 effect keep(m: HashMap(u64, u64)): Unit
 
-fn alone_with<A, R>(m: Mutex(A), f: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
+fn alone_with<A: NoBorrow, R>(m: Mutex(A), f: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
   var guard := Mutex::lock(m)
   f(MutexGuard::get_mut(&mut guard))
 }

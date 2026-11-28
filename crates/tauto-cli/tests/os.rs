@@ -1,4 +1,4 @@
-//! The standard effects (`std/builtin/os.taut`, `docs/design/host-effects.md`).
+//! The standard effects (`std/builtin/host.taut`, `docs/design/host-effects.md`).
 
 use std::fs;
 
@@ -17,10 +17,10 @@ fn run_with(source: &str, args: &[&str], flags: &[&str]) -> Result<tauto::exec::
     };
     // A program is read as `tauto run` reads a file: what it uses of the
     // standard effects it imports.
-    let source = if source.contains("import std::builtin::os") {
+    let source = if source.contains("import std::builtin::host") {
         source.to_string()
     } else {
-        format!("import std::builtin::os\n{source}")
+        format!("import std::builtin::host\n{source}")
     };
     run_source_with(&source, 1_000_000, options)
 }
@@ -84,7 +84,7 @@ fn the_cli_prints_and_exits() {
     let d = temp("cli");
     fs::write(
         d.join("main.nib"),
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 
 print("out")
 eprint("err")
@@ -105,7 +105,7 @@ fn a_backend_flag_after_the_separator_goes_to_the_program() {
     let d = temp("cli-backend-arg");
     fs::write(
         d.join("main.nib"),
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 
 print("out")
 eprint("err")
@@ -176,7 +176,7 @@ fn the_cli_asks_for_what_the_effects_need() {
     fs::write(
         d.join("main.nib"),
         format!(
-            r#"import std::builtin::os
+            r#"import std::builtin::host
 
 match read_file("{}") {{
   Ok(t) => print(t)
@@ -225,8 +225,8 @@ fn a_shutdown_from_another_task_wakes_a_read_in_the_rust_backend() {
     fs::create_dir_all(&d).unwrap();
     fs::write(
         d.join("main.taut"),
-        r#"import std::builtin::os
-import std::builtin::par
+        r#"import std::builtin::host
+import std::builtin::host
 import std::prelude::collections
 
 fn read_woken(s: TcpStream): Result(Bytes, IoError) ! {∀ T. spawn(() -> T ! {tcp_read, wait, mutex_claim, mutex_take_claimed}), sleep, tcp_read, tcp_shutdown, tcp_close, wait, mutex_new} {
@@ -305,7 +305,7 @@ fn a_large_file_is_read_as_bytes() {
     let main = d.join("main.taut");
     fs::write(
         &main,
-        "import std::builtin::os\nimport std::prelude::collections\n\nmatch perform fs_read_bytes(\"big.bin\") {\n  Ok(b) => print(Text::of_u64(Bytes::len(b)))\n  Err(e) => print(io_message(e))\n}\n",
+        "import std::builtin::host\nimport std::prelude::collections\n\nmatch perform fs_read_bytes(\"big.bin\") {\n  Ok(b) => print(Text::of_u64(Bytes::len(b)))\n  Err(e) => print(io_message(e))\n}\n",
     )
     .unwrap();
     for backend in [
@@ -346,7 +346,7 @@ fn net_addr_connects_to_the_address_it_names() {
         String::from_utf8_lossy(&seen).to_ascii_lowercase()
     });
     let src = format!(
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 import std::prelude::collections
 
 let r := Request {{ method: "GET", url: "http://pinned.invalid:{port}/", headers: Nil, body: Bytes::of_list(Nil) }}
@@ -408,7 +408,7 @@ fn serve_pieces(listener: std::net::TcpListener) -> std::thread::JoinHandle<Vec<
 
 fn pieces_source(port: u16) -> String {
     format!(
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 import std::prelude::collections
 
 fn header(hs: List(Text × Text)): Text {{
@@ -525,7 +525,7 @@ fn tls_pem(name: &str) -> Vec<u8> {
 }
 
 fn tls_client_source(port: u16, roots: &str, name: &str) -> String {
-    r#"import std::builtin::os
+    r#"import std::builtin::host
 import std::builtin::secret
 import std::prelude::collections
 
@@ -645,7 +645,7 @@ fn a_program_refuses_a_server_its_roots_do_not_sign() {
 }
 
 fn tls_server_source(port: u16) -> String {
-    r#"import std::builtin::os
+    r#"import std::builtin::host
 import std::builtin::secret
 import std::prelude::collections
 
@@ -905,7 +905,7 @@ fn a_run_that_is_not_allowed_builds_nothing() {
         let target = d.join("target-dir");
         fs::write(
             d.join("main.taut"),
-            "import std::builtin::os\n\nmatch perform fs_read_bytes(\"x\") {\n  Ok(b) => print(\"ok\")\n  Err(e) => print(io_message(e))\n}\n",
+            "import std::builtin::host\n\nmatch perform fs_read_bytes(\"x\") {\n  Ok(b) => print(\"ok\")\n  Err(e) => print(io_message(e))\n}\n",
         )
         .unwrap();
         let out = std::process::Command::new(env!("CARGO_BIN_EXE_tauto"))

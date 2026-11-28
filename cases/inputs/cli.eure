@@ -2,5 +2,5 @@
 
 @ cases.os-host-function-called
 entry = "main.taut"
-files."main.taut" = "import std::builtin::os\nOs::print(\"x\")"
+files."main.taut" = "import std::builtin::host\nOs::print(\"x\")"
 macro_error = "`Os::print` is not `pub` in the standard library"

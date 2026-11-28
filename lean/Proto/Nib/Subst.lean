@@ -51,7 +51,7 @@ mutual
     | .flt _, _, _ => by simp [Tm.ren]
     | .flt32 _, _, _ => by simp [Tm.ren]
     | .prim _ _ _, _, _ => by simp [Tm.ren]
-    | .lam ps b, ξ, ζ => by
+    | .lam κ ps b, ξ, ζ => by
         simp only [Tm.ren]; rw [Tm.ren_ren b, upRN_comp]
     | .app f args, ξ, ζ => by
         simp only [Tm.ren]; rw [Tm.ren_ren f, Tms.ren_ren args]
@@ -112,7 +112,7 @@ mutual
     | .flt _, _, _ => by simp [Tm.ren, Tm.subst]
     | .flt32 _, _, _ => by simp [Tm.ren, Tm.subst]
     | .prim _ _ _, _, _ => by simp [Tm.ren, Tm.subst]
-    | .lam ps b, ξ, σ => by
+    | .lam κ ps b, ξ, σ => by
         simp only [Tm.ren, Tm.subst]; rw [Tm.subst_ren b, upN_upRN]
     | .app f args, ξ, σ => by
         simp only [Tm.ren, Tm.subst]; rw [Tm.subst_ren f, Tms.subst_ren args]
@@ -199,7 +199,7 @@ mutual
     | .flt _, _, _ => by simp [Tm.ren, Tm.subst]
     | .flt32 _, _, _ => by simp [Tm.ren, Tm.subst]
     | .prim _ _ _, _, _ => by simp [Tm.ren, Tm.subst]
-    | .lam ps b, σ, ξ => by
+    | .lam κ ps b, σ, ξ => by
         simp only [Tm.ren, Tm.subst]; rw [Tm.ren_subst b, upN_ren]
     | .app f args, σ, ξ => by
         simp only [Tm.ren, Tm.subst]; rw [Tm.ren_subst f, Tms.ren_subst args]
@@ -326,7 +326,7 @@ mutual
     | .flt _, _, _ => by simp [Tm.subst]
     | .flt32 _, _, _ => by simp [Tm.subst]
     | .prim _ _ _, _, _ => by simp [Tm.subst]
-    | .lam ps b, σ, τ => by
+    | .lam κ ps b, σ, τ => by
         simp only [Tm.subst]; rw [Tm.subst_subst b, upN_subst]
     | .app f args, σ, τ => by
         simp only [Tm.subst]; rw [Tm.subst_subst f, Tms.subst_subst args]
@@ -387,7 +387,7 @@ mutual
     | .flt _ => by simp [Tm.subst]
     | .flt32 _ => by simp [Tm.subst]
     | .prim _ _ _ => by simp [Tm.subst]
-    | .lam ps b => by simp only [Tm.subst]; rw [upN_var, Tm.subst_var b]
+    | .lam κ ps b => by simp only [Tm.subst]; rw [upN_var, Tm.subst_var b]
     | .app f args => by simp only [Tm.subst]; rw [Tm.subst_var f, Tms.subst_var args]
     | .ite c t f => by simp only [Tm.subst]; rw [Tm.subst_var c, Tm.subst_var t, Tm.subst_var f]
     | .llam ps b => by simp only [Tm.subst]; rw [upN_var, Tm.subst_var b]

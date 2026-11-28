@@ -154,11 +154,18 @@ fn outcome(case: &RustCase) -> String {
     if !case.expects_runtime() {
         return checked(case, "compile checked");
     }
-    let whole = ended(&tauto_niri::run(&pkg), case);
+    // A case's `budget` is the session's step limit, as `Options::host_steps`
+    // says it. A case without one runs under niri's own count of evaluations,
+    // which is smaller than the default limit.
+    let base = tauto_niri::Options {
+        host_steps: case.budget,
+        ..Default::default()
+    };
+    let whole = ended(&tauto_niri::run_with(&pkg, base), case);
     if pkg.fns.iter().any(|f| f.tier >= tauto_nir::Tier::O) {
         let opts = tauto_niri::Options {
             split: true,
-            ..Default::default()
+            ..base
         };
         let split = ended(&tauto_niri::run_with(&pkg, opts), case);
         let both_unsupported =
@@ -172,7 +179,7 @@ fn outcome(case: &RustCase) -> String {
     }
     let opts = tauto_niri::Options {
         blocks: true,
-        ..Default::default()
+        ..base
     };
     let blocks = ended(&tauto_niri::run_with(&pkg, opts), case);
     let both_unsupported =

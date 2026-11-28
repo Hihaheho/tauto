@@ -60,8 +60,10 @@ pub(open) inductive Binding: Type {
     // `let x` bindings that freeze it: their index, and whether what they
     // borrow is lent `&mut`. The oldest first.
     frozen: List(Nat × Bool × List(Text)),
-    // Not a name but a value moved into a call whose later arguments are still
-    // being evaluated: it lives across them.
+    // Places a reborrow denotes, including its earlier aliases and field paths.
+    alias_places: List(Nat × List(Text)),
+    // An evaluated call operand, including a mutable borrow, held while later
+    // arguments run. Name lookup skips this slot.
     held: Bool,
     // A shared view (`Option(&A)`, a `Pair` of one): it is copied.
     shared_view: Bool,
@@ -121,6 +123,8 @@ pub(open) inductive Frame: Type {
     budgets: Nat,
     bounded: List(Text),
     direct_bounded: List(Text),
+    // Identities of the visible type parameters bounded by NoBorrow.
+    borrow_bounds: List(Text),
     returns_borrow: Bool
   ): Frame
 }
@@ -141,7 +145,10 @@ pub(open) inductive LinUse: Type {
 }
 
 pub(open) inductive Access: Type {
-  AccessMk(root: Nat, path: List(Text), how: LinUse): Access
+  // `held`: a borrow a value already made holds (`Vec::get_mut(&mut v, 0)`
+  // as an operand), not one a parameter of a call not yet run takes: it is
+  // live while the later operands run, `&mut` as much as `&`.
+  AccessMk(root: Nat, path: List(Text), how: LinUse, held: Bool): Access
 }
 
 pub(open) inductive LinError: Type {
@@ -165,6 +172,8 @@ pub(open) inductive Lin: Type {
     // Inside the arm of a `direct` operation: the bindings below the first
     // index are outside the handle, and the arm may not move them.
     arm_direct: Option(Nat × Text),
+    // Bindings that survive evaluation of a computed borrowed operand.
+    operand_base: Nat,
     // What the call a `let x` binds lends.
     lent: List(Nat × Bool × List(Text)),
     // `borrows(…)`: for each function that writes it, whether its result
@@ -240,6 +249,7 @@ pub fn lin_new(types: TypeReport, rows: RowReport, steps: Nat): Lin {
     dead: false,
     arm_floor: None,
     arm_direct: None,
+    operand_base: 0,
     lent: Nil,
     lends: Ordmap::empty(),
     lends_effects: Ordmap::empty(),
@@ -269,6 +279,7 @@ pub fn frame_default(): Frame {
     budgets: 0,
     bounded: Nil,
     direct_bounded: Nil,
+    borrow_bounds: Nil,
     returns_borrow: false
   }
 }
@@ -280,6 +291,7 @@ pub fn binding_dummy(): Binding {
     mode: ModeOwned,
     state: BsOwned,
     frozen: Nil,
+    alias_places: Nil,
     held: false,
     shared_view: false,
     param: false,
@@ -430,6 +442,7 @@ pub fn binding_with_state(b: Binding, s: LinState): Binding {
     mode: b.mode,
     state: s,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -450,6 +463,7 @@ pub fn binding_with_once(b: Binding, once: Option(Bool)): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -470,6 +484,7 @@ pub fn binding_with_ty(b: Binding, ty: Option(Ty)): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -490,6 +505,7 @@ pub fn binding_with_mode(b: Binding, m: LinMode): Binding {
     mode: m,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -510,6 +526,7 @@ pub fn binding_with_class(b: Binding, c: LinClass): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -530,6 +547,7 @@ pub fn binding_with_held(b: Binding, h: Bool): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: h,
     shared_view: b.shared_view,
     param: b.param,
@@ -550,6 +568,28 @@ pub fn binding_with_frozen(b: Binding, f: List(Nat × Bool × List(Text))): Bind
     mode: b.mode,
     state: b.state,
     frozen: f,
+    alias_places: b.alias_places,
+    held: b.held,
+    shared_view: b.shared_view,
+    param: b.param,
+    lam_param: b.lam_param,
+    nll: b.nll,
+    lent_function: b.lent_function,
+    fn_borrow: b.fn_borrow,
+    origins: b.origins,
+    ty: b.ty,
+    once: b.once
+  }
+}
+
+pub fn binding_with_alias_places(b: Binding, owners: List(Nat × List(Text))): Binding {
+  Binding {
+    name: b.name,
+    r#class: b.r#class,
+    mode: b.mode,
+    state: b.state,
+    frozen: b.frozen,
+    alias_places: owners,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -570,6 +610,7 @@ pub fn binding_as_param(b: Binding): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: true,
@@ -590,6 +631,7 @@ pub fn binding_as_lam_param(b: Binding): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: true,
@@ -610,6 +652,7 @@ pub fn binding_with_nll(b: Binding, v: Bool): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -630,6 +673,7 @@ pub fn binding_with_shared_view(b: Binding, v: Bool): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: v,
     param: b.param,
@@ -660,6 +704,7 @@ pub fn binding_lend_function(b: Binding, mutable: Bool): Binding {
     mode: mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -681,6 +726,7 @@ pub fn binding_holding_lent(b: Binding): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -812,6 +858,7 @@ pub fn binding_with_origins(b: Binding, origins: List(Nat)): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,
@@ -870,15 +917,42 @@ pub fn lin_kind(c: Lin, t: Ty): LinClass {
   class_of_kind(datas_kind(c.types.datas, t))
 }
 
+// A `&A` of a duplicable `A` is a borrow too (`&A → A` is a copy only where
+// an `A` is wanted).
 pub fn lin_class_of_borrow(r#class: LinClass, m: Bool): LinClass × Option(Bool) {
-  // A `&mut` of a duplicable value is still a `&mut`: it writes through.
-  if class_is_dup(r#class) && not(m) { #(ClassDup, None) } else { #(r#class, Some(m)) }
+  #(r#class, Some(m))
 }
 
 pub fn lin_class_of_value(c: Lin, t: Ty): LinClass × Option(Bool) {
   ⊢ (LinClass × Option(Bool)) from match datas_view_borrow(c.types.datas, t) {
     Some(m) => #(ClassAffine, Some(m))
-    None => #(lin_kind(c, t), None)
+    // A type whose structure holds only `&` of duplicables (`Option(&Job)`)
+    // still carries a borrow: the binding holds one, while the class stays
+    // duplicable (`&A ≡ A`).
+    None => if lin_carries_borrow(c.types.datas, t) { #(lin_kind(c, t), Some(false)) } else { #(lin_kind(c, t), None) }
+  }
+}
+
+// Whether `t` carries a borrow by structure: `&T` / `&mut T`, a declaration
+// that holds one, or a type applied to one. Includes `&` of duplicables, which
+// `datas_view_borrow` does not.
+mutual {
+  pub fn lin_carries_borrow(d: Datas, t: Ty): Bool {
+    match t {
+      TyBorrow(^x, ^m) => true
+      TyNamed(n, args) => data_is_view(d, surface_name_text(n)) || lin_any_carries_borrow(d, args)
+      TyUnion(ts) => lin_any_carries_borrow(d, ts)
+      TyTagged(^tags, x) => lin_carries_borrow(d, x)
+      TyInfo(x) => lin_carries_borrow(d, x)
+      _ => false
+    }
+  }
+
+  pub fn lin_any_carries_borrow(d: Datas, ts: List(Ty)): Bool {
+    match ts {
+      Nil => false
+      Cons(t, rest) => lin_carries_borrow(d, t) || lin_any_carries_borrow(d, rest)
+    }
   }
 }
 
@@ -907,6 +981,7 @@ pub fn lin_push_binding(c: &mut Lin, name: Text, r#class: LinClass, mode: LinMod
       mode: mode,
       state: BsOwned,
       frozen: Nil,
+      alias_places: Nil,
       held: false,
       shared_view: false,
       param: false,
@@ -1554,6 +1629,7 @@ pub fn binding_as_fn_borrow(b: Binding): Binding {
     mode: b.mode,
     state: b.state,
     frozen: b.frozen,
+    alias_places: b.alias_places,
     held: b.held,
     shared_view: b.shared_view,
     param: b.param,

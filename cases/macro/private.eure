@@ -8,7 +8,7 @@ pub macro fn answer(value: SynExpr): SynExpr { value }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(answer!(1)))
 ````
 stdout = "1\n"
@@ -21,7 +21,7 @@ macro fn answer(value: SynExpr): SynExpr { value }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(answer!(1)))
 ````
 macro_error = "macro.private"

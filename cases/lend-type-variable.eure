@@ -1,0 +1,105 @@
+description = "The `&K` of a type variable that is neither `Copy` nor `Shared` is read by the kernel as a type of its own, the lent type, so that a proof computes what a run computes for a type with `struct &T`."
+
+// `ask` reads `Zero::zero` of the lent `&Bag`, whose `n` is the `m` of the
+// owner. A run lends through `Lend::lend`; the kernel computes the same, so a
+// theorem saying `ask` answers what the owner's `n` would give does not check.
+@ cases.a-proof-of-a-generic-borrow-computes-what-a-run-does
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::prelude::std { List, Option }
+import std::lend { Lend, Clone }
+
+inductive class Zero(K: Type) {
+  fn zero(a: &K): Bool
+  theorem trivial<a: K>(): Zero::zero(a) = Zero::zero(a)
+}
+inductive struct Bag { n: Nat, m: Nat }
+inductive struct &Bag { n: Nat }
+instance Lend(Bag) {
+  fn lend(owned: &orig Bag): &Bag { &Bag { n: owned.m } }
+}
+instance Clone(Bag) {
+  fn clone(lent: &Bag): Bag { Bag { n: 0, m: lent.n } }
+  theorem lend_clone(y: &Bag): Lend::lend(&orig Clone::clone(y)) = y {
+    match y { &Bag { n: k } => Refl }
+  }
+}
+instance Zero(Bag) {
+  fn zero(a: &Bag): Bool { Nat::eq(a.n, 0) }
+  theorem trivial<a: Bag>(): Zero::zero(a) = Zero::zero(a) { Refl }
+}
+fn ask<K>(k: &K): Bool where Zero(K) { Zero::zero(k) }
+fn zero_bag(): Bag { Bag { n: 0, m: 5 } }
+theorem proved(): ask(<K: Bag>, &zero_bag()) = false { Refl }
+let b: Bag := zero_bag()
+show(&ask(<K: Bag>, &b))
+```
+checks_all = "ok"
+stdout = "false\n"
+
+@ cases.a-proof-that-reads-a-generic-borrow-as-the-owner-does-not-check
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::prelude::std { List, Option }
+import std::lend { Lend, Clone }
+
+inductive class Zero(K: Type) {
+  fn zero(a: &K): Bool
+  theorem trivial<a: K>(): Zero::zero(a) = Zero::zero(a)
+}
+inductive struct Bag { n: Nat, m: Nat }
+inductive struct &Bag { n: Nat }
+instance Lend(Bag) {
+  fn lend(owned: &orig Bag): &Bag { &Bag { n: owned.m } }
+}
+instance Clone(Bag) {
+  fn clone(lent: &Bag): Bag { Bag { n: 0, m: lent.n } }
+  theorem lend_clone(y: &Bag): Lend::lend(&orig Clone::clone(y)) = y {
+    match y { &Bag { n: k } => Refl }
+  }
+}
+instance Zero(Bag) {
+  fn zero(a: &Bag): Bool { Nat::eq(a.n, 0) }
+  theorem trivial<a: Bag>(): Zero::zero(a) = Zero::zero(a) { Refl }
+}
+fn ask<K>(k: &K): Bool where Zero(K) { Zero::zero(k) }
+fn zero_bag(): Bag { Bag { n: 0, m: 5 } }
+theorem wrong(): ask(<K: Bag>, &zero_bag()) = true { Refl }
+```
+check_errors = ["differing part: expected `true`, found `false`"]
+
+// A `Shared` type variable keeps reading `&A` as `A`: nothing is added.
+@ cases.a-shared-type-variable-reads-its-borrow-as-itself
+source = ```tauto
+fn same<A: Shared>(x: &A): A { x }
+fn two(): Nat { 2 }
+theorem same_two(): same(&two()) = two() { Refl }
+show(&same(&two()))
+```
+stdout = "2\n"
+
+// A call that names a generic (`<A: Nat>`) leaves out the lent type the
+// generic takes: it is the lent type of the named one, so a λ given to the
+// call gets its parameter's type and a `match` in its body checks.
+@ cases.a-call-naming-a-lent-generic-gives-a-lambda-its-type
+source = ```tauto
+import std::prelude::std { List, Option }
+
+fn count_some<A: Linear>(xs: &List(Option(A)), f: &((x: &Option(A)) -> Nat)): Nat {
+  match xs {
+    Nil => 0
+    Cons(x, rest) => f(&x) + count_some(&rest, f)
+  }
+}
+
+fn somes(xs: &List(Option(Nat))): Nat {
+  count_some(<A: Nat>, xs, x => match x {
+    Some(n) => 1
+    None => 0
+  })
+}
+
+theorem somes_two(): somes(&Cons(Some(3), Cons(None, Cons(Some(4), Nil)))) = 2 { Refl }
+show(&somes(&Cons(Some(3), Cons(None, Cons(Some(4), Nil)))))
+```
+stdout = "2\n"

@@ -1,4 +1,4 @@
-import "renaming.taut" { upR }
+import "renaming.taut" { rr_up, upR }
 import std::prelude::std { List, Option }
 
 // A port of lean/Proto/Core.lean, in tauto, in five parts: terms, renaming and
@@ -38,6 +38,56 @@ pub fn ren(t: Tm, xi: (Nat) -> Nat): Tm {
     Tt => Tt
     Ff => Ff
     Ite(c, t1, e) => Ite(ren(c, xi), ren(t1, xi), ren(e, xi))
+  }
+}
+
+theorem binary_congr<a: Tm, b: Tm, c: Tm, d: Tm>(
+  f: (Tm, Tm) -> Tm,
+  ha: a = b,
+  hc: c = d
+): f(a, c) = f(b, d) {
+  match ha { Refl => Eq::congr(x => f(a, x), hc) }
+}
+
+theorem ternary_congr<a: Tm, b: Tm, c: Tm, d: Tm, e: Tm, g: Tm>(
+  f: (Tm, Tm, Tm) -> Tm,
+  ha: a = b,
+  hc: c = d,
+  he: e = g
+): f(a, c, e) = f(b, d, g) {
+  match ha { Refl => binary_congr(f(a), hc, he) }
+}
+
+pub theorem ren_ren(
+  t: Tm,
+  xi: (Nat) -> Nat,
+  zeta: (Nat) -> Nat,
+  rho: (Nat) -> Nat,
+  h: ∀ i: Nat. rho(i) = xi(zeta(i))
+): ren(ren(t, zeta), xi) = ren(t, rho) {
+  match t {
+    Tvar(i) => Eq::congr(Tvar, Eq::sym(h(i)))
+    Lam(A, b) => Eq::congr(
+      Lam(A),
+      ren_ren(b, upR(xi), upR(zeta), upR(rho), rr_up(xi, zeta, rho, h))
+    )
+    App(f, a) => binary_congr(App, ren_ren(f, xi, zeta, rho, h), ren_ren(a, xi, zeta, rho, h))
+    Tzero => Refl
+    Tsucc(n) => Eq::congr(Tsucc, ren_ren(n, xi, zeta, rho, h))
+    NatRec(A, z, s, n) => ternary_congr(
+      NatRec(A),
+      ren_ren(z, xi, zeta, rho, h),
+      ren_ren(s, xi, zeta, rho, h),
+      ren_ren(n, xi, zeta, rho, h)
+    )
+    Tt => Refl
+    Ff => Refl
+    Ite(c, t1, e) => ternary_congr(
+      Ite,
+      ren_ren(c, xi, zeta, rho, h),
+      ren_ren(t1, xi, zeta, rho, h),
+      ren_ren(e, xi, zeta, rho, h)
+    )
   }
 }
 
@@ -846,5 +896,26 @@ pub theorem type_safety<t: Tm, t2: Tm>(
     <A: HasType(Nil(<A: Ty>), t2, A), B: Prog(t2)>,
     preservation(s, Nil(<A: Ty>), A, h),
     progress(preservation(s, Nil(<A: Ty>), A, h), Refl)
+  )
+}
+
+pub theorem value_no_step<t: Tm>(value: Value(t), u: Tm, step: Step(t, u)): False {
+  match value {
+    Vlam(A, b) => ⊢ False from match step {}
+    Vzero => ⊢ False from match step {}
+    Vsucc(n, vn) => ⊢ False from match step {
+      Sstep(first, next, sn) => ⊢ False from value_no_step(vn, next, sn)
+    }
+    Vtt => ⊢ False from match step {}
+    Vff => ⊢ False from match step {}
+  }
+}
+
+pub theorem stopped_iff_value<t: Tm, A: Ty>(
+  typed: HasType(Nil(<A: Ty>), t, A)
+): (¬Steps(t)) ↔ Value(t) {
+  IffIntro(
+    stopped => Or::elim(progress(typed, Refl), v => v, moving => False::elim(stopped(moving))),
+    v => moving => steps_elim(False, moving, u => step => value_no_step(v, u, step))
   )
 }

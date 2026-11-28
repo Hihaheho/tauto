@@ -346,6 +346,35 @@ impl Kernel {
     }
 
     fn elab_node(&mut self, ctx: &Ctx, t: &T, expected: Option<&T>) -> Result<T, Diagnostic> {
+        // `Lent::lend(e)`, a borrow `&e` of a value (`tauto::read::lend`): `e` itself
+        // where the type of `e` has no lent type of its own, the call where it has one.
+        if let TermKind::App {
+            function,
+            arguments,
+        } = &*t.kind
+            && let TermKind::Var(f) = &*function.kind
+            && tauto_surface::bindings::is_library(f, "Lent::lend")
+            && let [inner] = arguments.as_slice()
+        {
+            let saved = self.metas.clone();
+            let inner_e = self.elab(ctx, inner, None);
+            let inner_ty = inner_e.as_ref().ok().and_then(|i| self.infer(ctx, i).ok());
+            let known = inner_ty.map(|ty| self.resolve(&ty)).filter(|ty| !has_meta(ty));
+            let lends = known.as_ref().is_some_and(|ty| self.lends(ctx, ty));
+            if !lends {
+                // Read once: elaborating it again for each borrow around it
+                // doubles the work at each level.
+                if let (Ok(e), Some(ty)) = (&inner_e, &known)
+                    && !self.term_facts.has_meta(e)
+                    && expected.is_none_or(|want| self.conv(ctx, ty, want))
+                {
+                    return Ok(e.clone());
+                }
+                self.metas = saved;
+                return self.elab(ctx, inner, expected);
+            }
+            self.metas = saved;
+        }
         // `@a e` for a value `e` (the family `@label.a` applied to something that is not a
         // type): the value wrapped, one application of the constructor `@label.a::Mk` with
         // the type of `e` written out.
@@ -374,6 +403,11 @@ impl Kernel {
                 }
                 _ => self.metas = saved,
             }
+        }
+        if let Some(want) = expected
+            && let Some(lent) = self.lent_coercion(ctx, t, want)
+        {
+            return Ok(lent);
         }
         let e = self.elab_inner(ctx, t, expected)?;
         let Some(want) = expected else {
@@ -764,6 +798,9 @@ impl Kernel {
         } else {
             (of_nat, n)
         };
+        // The constructor, at the numeral's occurrence: an extraction that
+        // does not know the types finds there that the numeral is an `Int`.
+        self.note_application(t, 0, &[], &c);
         Some(call(&c, vec![T::new(TermKind::Nat(k.to_string()), sp)], sp))
     }
 
@@ -899,6 +936,7 @@ impl Kernel {
         expected: Option<&T>,
     ) -> Result<T, Diagnostic> {
         let out = self.elab_app_inner(ctx, whole, function, arguments, expected)?;
+        let out = self.lend_method_arguments(ctx, out);
         if self.record_sites {
             let mut head = &out;
             let mut spine = Vec::new();
@@ -968,6 +1006,59 @@ impl Kernel {
                 _ => pi_arity(&ty),
             };
             let k = implicit + dict_count(&ty, implicit);
+            // A call writing every argument by position, the lent types and
+            // their `Lent` records left out (they are added by
+            // `tauto::read::lend`, and the source does not see them): the
+            // generics written are passed by name and the lent ones inferred.
+            if named.is_none()
+                && let Some(names) = lent_left_out(&ty, k)
+                && arguments.len() + (k - names.len()) >= arity
+                && !arguments.iter().any(written_lent)
+                // The generics are written: the first argument is a type, not a
+                // value of the first explicit parameter.
+                && arguments.first().is_some_and(|a| self.names_a_type(ctx, a))
+            {
+                let (written, rest) = arguments.split_at(names.len());
+                let record = T::new(
+                    TermKind::Record {
+                        name: tauto_surface::IMPLICITS.into(),
+                        fields: names.into_iter().map(|n| n.as_str().to_string()).zip(written.iter().cloned()).collect(),
+                        base: None,
+                    },
+                    sp,
+                );
+                let call = T::new(
+                    TermKind::App {
+                        function: Box::new(function.clone()),
+                        arguments: std::iter::once(record).chain(rest.iter().cloned()).collect(),
+                    },
+                    sp,
+                );
+                let saved = self.metas.clone();
+                let app_mark = self.application_sites.len();
+                let args = match &*call.kind {
+                    TermKind::App { arguments, .. } => arguments,
+                    _ => unreachable!(),
+                };
+                if let Ok(t) = self.elab_app_inner(ctx, &call, function, args, expected) {
+                    return Ok(t);
+                }
+                self.application_sites.truncate(app_mark);
+                self.metas = saved;
+            }
+            // A function value with its hidden arguments already filled, of any
+            // arity (`Key::eq(K, K@lent, inst)` of a two-argument method).
+            if explicit.len() == k
+                && explicit.len() + k != arity
+                && named.is_none()
+                && !whole.is_written_call()
+                && let Some(want) = expected
+                && matches!(&*self.whnf(ctx, want).kind, TermKind::Pi { .. })
+                && let Ok(actual) = self.infer_known(ctx, whole)
+                && self.conv(ctx, &actual, want)
+            {
+                return Ok(whole.clone());
+            }
             if explicit.len() + k == arity {
                 // A function value with its hidden arguments already filled
                 // may have the same arity as a source call with those
@@ -1029,6 +1120,36 @@ impl Kernel {
                     }
                     self.application_sites.truncate(app_mark);
                     self.metas = saved.clone();
+                    // A macro that rebuilds a call from a term the checker elaborated
+                    // (`rewrite!`) writes every argument out, the implicit ones and
+                    // the class records included: the call as the checker has it.
+                    // The same call written with the lent types and the `Lent` records of
+                    // the generics (`product(A, A, Lent::Mk(…), op, …)`) where the function
+                    // here has none: they are the arguments after the implicit ones.
+                    let extra = arguments.len().saturating_sub(arity);
+                    if whole.is_macro_call()
+                        && k > 0
+                        && extra == 2 * k
+                        && arguments.len() >= 3 * k
+                        && written_lent(&arguments[2 * k])
+                    {
+                        // The generics each followed by their lent type, then the `Lent`
+                        // records of them, then the explicit arguments.
+                        let mut kept: Vec<T> = (0..k).map(|i| arguments[2 * i].clone()).collect();
+                        kept.extend(arguments[3 * k..].iter().cloned());
+                        if let Ok(t) = self.plain_app(ctx, whole, function, &kept, expected) {
+                            return Ok(t);
+                        }
+                        self.application_sites.truncate(app_mark);
+                        self.metas = saved.clone();
+                    }
+                    if whole.is_macro_call() && arguments.len() == arity {
+                        if let Ok(t) = self.plain_app(ctx, whole, function, arguments, expected) {
+                            return Ok(t);
+                        }
+                        self.application_sites.truncate(app_mark);
+                        self.metas = saved.clone();
+                    }
                     let mut d = Diagnostic::new(
                         msg!("kernel-implicit-positional", name = (g).to_string()),
                         Some(sp),
@@ -1281,15 +1402,17 @@ impl Kernel {
                 // The written argument is what is put in (the result is elaborated as a
                 // whole); its elaboration here is only the check.
                 let saved = self.metas.clone();
-                let checked = self.elab(ctx, &a_in, domain.as_ref()).and_then(|e| {
-                    if matches!(&*e.kind, TermKind::Lam { .. } | TermKind::Hole(_))
-                        || self.term_facts.has_meta(&e)
-                    {
-                        Ok(())
+                let checked = (|| {
+                    if let Some(domain) = domain {
+                        let domain = self.elab(ctx, &domain, None)?;
+                        self.expect_type(ctx, &domain)?;
+                        let value = self.elab(ctx, &a_in, Some(&domain))?;
+                        self.check(ctx, &value, &domain)
                     } else {
-                        self.infer(ctx, &e).map(|_| ())
+                        let value = self.elab(ctx, &a_in, None)?;
+                        self.infer(ctx, &value).map(|_| ())
                     }
-                });
+                })();
                 self.metas = saved;
                 checked?;
                 let mut free = self.term_facts.free_names(&a_in);
@@ -1518,6 +1641,8 @@ impl Kernel {
         // generics are inferred from the arguments alone.
         let start = self.metas.clone();
         let expected_first = self.unify_result_first(ctx, &base, arguments.len(), expected);
+        // What the expected type fixed of a lent type fixes its owner too.
+        self.solve_lent_metas(ctx, &metas, &names, sp);
         let attempts = 1 + usize::from(expected_first);
         let mut outcome = Ok(T::var(g, sp));
         // An argument that failed against a type with no unknowns fails the
@@ -1711,6 +1836,7 @@ impl Kernel {
         let mut ty = base.clone();
         let mut deferred: Vec<(usize, T, T)> = Vec::new();
         for (index, arg) in arguments.iter().enumerate() {
+            self.solve_lent_metas(ctx, metas, names, sp);
             // A function that waited for its type gets it once the
             // arguments so far fix it, and the types of the later ones
             // see it elaborated (a motive applied to a bare `None`).
@@ -1770,6 +1896,13 @@ impl Kernel {
                     continue;
                 };
                 let actual = self.infer(ctx, &arg)?;
+                // A parameter of a lent type `X@lent` whose `X` is not known yet: the
+                // argument's type tells both, and a value of the owner's type is lent.
+                let arg = match self.lent_parameter(ctx, &dom, &arg, &actual, metas, names, arg.span) {
+                    Some(lent) => lent,
+                    None => arg,
+                };
+                let actual = self.infer(ctx, &arg)?;
                 if !self.unify(ctx, &dom, &actual) {
                     // Perhaps the expected type fixes what this cannot
                     // (`?sg(e)` against `askSig(e)`): try again then.
@@ -1797,9 +1930,11 @@ impl Kernel {
             ty = self.subst(result, &name, &arg);
             out.push(arg);
         }
+        self.solve_lent_metas(ctx, metas, names, sp);
         if let Some(expected) = expected {
             self.unify_expected(ctx, base, out, &deferred, expected, sp);
         }
+        self.solve_lent_metas(ctx, metas, names, sp);
         // Resolve deferred arguments that can be elaborated before this
         // call's dictionaries. A successful pass removes an argument;
         // unsuccessful trials restore all checker state.
@@ -1939,7 +2074,21 @@ impl Kernel {
         }
         for (m, wanted) in dicts {
             let wanted = self.resolve(wanted);
-            let found = self.wanted_dictionary(ctx, &wanted, sp)?;
+            let found = match self.wanted_dictionary(ctx, &wanted, sp) {
+                Ok(found) => found,
+                // A class record wanted for a generic that nothing fixed
+                // (`Lent(A, L)` of `nothing(true)`'s `A`) is not what to
+                // fix: the generic is, and the error below names it.
+                Err(_)
+                    if has_meta(&self.resolve(&wanted))
+                        && metas[..implicit]
+                            .iter()
+                            .any(|m| has_meta(&self.resolve(&T::var(m, sp)))) =>
+                {
+                    break;
+                }
+                Err(e) => return Err(e),
+            };
             self.metas.insert(m.clone(), Some(found));
         }
         let mut values = Vec::new();
@@ -1957,8 +2106,10 @@ impl Kernel {
                         "kernel-implicit-generic",
                         generic = (&names[j]).to_string(),
                         name = (g).to_string(),
+                        // The lent types the checker adds (`A@lent`) are not written.
                         generics = names[..implicit]
                             .iter()
+                            .filter(|n| !n.as_str().ends_with("@lent"))
                             .map(|n| format!("{}: …", n.as_str()))
                             .collect::<Vec<_>>()
                             .join(", ")
@@ -2054,6 +2205,462 @@ impl Kernel {
         self.unify(ctx, pattern, actual)
     }
 
+    /// Whether `a` is written as a type: a variable of a sort, or a family
+    /// applied. Told from the context and the declarations, without checking `a`.
+    fn names_a_type(&self, ctx: &Ctx, a: &T) -> bool {
+        let mut head = a;
+        while let TermKind::App { function, .. } = &*head.kind {
+            head = function;
+        }
+        let TermKind::Var(n) = &*head.kind else {
+            return false;
+        };
+        let ty = match ctx.iter().rev().find(|(m, _)| m == n) {
+            Some((_, ty)) => ty.clone(),
+            None => match self.globals.get(n) {
+                Some(g) => g.ty.clone(),
+                None => return false,
+            },
+        };
+        let mut walk = &ty;
+        while let TermKind::Pi { result, .. } = &*walk.kind {
+            walk = result;
+        }
+        super::sort_of(walk).is_some()
+    }
+
+    /// Whether `want` is a lent type: a generic `A@lent` (`tauto::read::lend`), or
+    /// the `struct &T` of an instance of `Lent`.
+    fn lent_type(&self, want: &T) -> bool {
+        match &*want.kind {
+            TermKind::Var(n) if n.as_str().ends_with("@lent") => true,
+            _ => {
+                let Some(class) = tauto_surface::bindings::library_reference("Lent") else {
+                    return false;
+                };
+                let Some(h) = head_name(want) else { return false };
+                self.classes.instances.iter().any(|((owner, _), instance)| {
+                    *owner == class
+                        && instance
+                            .arguments
+                            .first()
+                            .and_then(head_name)
+                            .is_some_and(|l| l == h)
+                })
+            }
+        }
+    }
+
+    /// `t` where a value of a lent type is expected and `t` is a value of the
+    /// owner's type, as a borrow of a place is (a variable a `match` on a borrow
+    /// binds, the result of a call): `Lent::lend(t)`, as the program lends it.
+    fn lent_coercion(&mut self, ctx: &Ctx, t: &T, want: &T) -> Option<T> {
+        let want = self.resolve(want);
+        if has_meta(&want) || !self.lent_type(&want) {
+            return None;
+        }
+        if let TermKind::App { function, .. } = &*t.kind
+            && let TermKind::Var(f) = &*function.kind
+            && tauto_surface::bindings::is_library(f, "Lent::lend")
+        {
+            return None;
+        }
+        let saved = self.clone();
+        let attempt = (|| {
+            let e = self.elab_inner(ctx, t, None).ok()?;
+            let have = self.infer_known(ctx, &e).ok()?;
+            let have = self.resolve(&have);
+            if has_meta(&have) || self.conv(ctx, &have, &want) || !self.lends(ctx, &have) {
+                return None;
+            }
+            let lend = tauto_surface::bindings::library_reference("Lent::lend")?;
+            let call = T::app(&lend, vec![e], t.span);
+            let lent = self.elab(ctx, &call, Some(&want)).ok()?;
+            let lent = self.class_lend(lent);
+            let got = self.infer_known(ctx, &lent).ok()?;
+            self.conv(ctx, &got, &want).then_some(lent)
+        })();
+        if attempt.is_none() {
+            *self = saved;
+        }
+        attempt
+    }
+
+    /// Whether a value of `ty` is lent through `Lent`: `ty` has an instance of it
+    /// (a type with `struct &T`), or is a variable with a `Lent` record in scope.
+    pub(super) fn lends(&mut self, ctx: &Ctx, ty: &T) -> bool {
+        let Some(class) = tauto_surface::bindings::library_reference("Lent") else {
+            return false;
+        };
+        let ty = self.resolve(ty);
+        let ty = self.whnf(ctx, &ty);
+        if let Some(h) = head_name(&ty)
+            && self.classes.instances.iter().any(|((owner, _), instance)| {
+                *owner == class && head_name(&instance.head).is_some_and(|i| i == h)
+            })
+        {
+            return true;
+        }
+        self.lent_in_scope(ctx, &class, &ty).is_some()
+    }
+
+    /// `arg` (of type `actual`) given for a parameter whose type `dom` is an unknown
+    /// generic `X@lent`: `X` is the owner of `actual` when `actual` is a lent type,
+    /// and `actual` itself otherwise, in which case `arg` is lent. Returns the
+    /// argument to use when it was lent.
+    fn lent_parameter(
+        &mut self,
+        ctx: &Ctx,
+        dom: &T,
+        arg: &T,
+        actual: &T,
+        metas: &[Name],
+        names: &[Name],
+        sp: Span,
+    ) -> Option<T> {
+        let dom = self.resolve(dom);
+        let TermKind::Var(m) = &*dom.kind else { return None };
+        let i = metas.iter().position(|x| x == m)?;
+        let owner_name = names.get(i)?.as_str().strip_suffix("@lent")?;
+        let j = names.iter().position(|n| n.as_str() == owner_name)?;
+        let owner_meta = T::var(metas.get(j)?, sp);
+        let actual = self.resolve(actual);
+        if has_meta(&actual) {
+            return None;
+        }
+        if let Some(owner) = self.owner_of_lent(ctx, &actual) {
+            self.unify(ctx, &owner_meta, &owner);
+            return None;
+        }
+        self.unify(ctx, &owner_meta, &actual);
+        let lent = self.lent_type_of(ctx, &actual, sp)?;
+        self.unify(ctx, &dom, &lent);
+        if self.conv(ctx, &lent, &actual) {
+            return None;
+        }
+        // Lent as a borrow of the value is.
+        let lend = tauto_surface::bindings::library_reference("Lent::lend")?;
+        let lent = self.elab(ctx, &T::app(&lend, vec![arg.clone()], sp), Some(&lent)).ok()?;
+        Some(self.class_lend(lent))
+    }
+
+    /// A call of a method of a lending class `K` reads each argument at a `&K`
+    /// position as `lend@K` of it, also where the lent type of `K` is `K`
+    /// itself (a copyable `K`): the class's laws state their `&K` so, whatever
+    /// `K` is. Where the lent type differs the argument is lent already.
+    fn lend_method_arguments(&mut self, ctx: &Ctx, out: T) -> T {
+        let TermKind::App { function, arguments } = &*out.kind else {
+            return out;
+        };
+        let TermKind::Var(g) = &*function.kind else {
+            return out;
+        };
+        let Some(class) = self.classes.member_owners.get(g).cloned() else {
+            return out;
+        };
+        let Some(lend) = self.classes.lend_method(&class) else {
+            return out;
+        };
+        if *g == lend {
+            return out;
+        }
+        let Some((ty, _)) = self.implicit_sig(ctx, g) else {
+            return out;
+        };
+        let mut binders: Vec<(Name, T)> = Vec::new();
+        let mut t = ty;
+        while let TermKind::Pi { params, result, .. } = &*t.kind {
+            for (n, d) in params {
+                binders.push((n.clone().unwrap_or_else(|| "_".into()), d.clone()));
+            }
+            t = (**result).clone();
+        }
+        let ([owner, lent, record, ..], [(_, _), (lent_name, _), ..]) =
+            (arguments.as_slice(), binders.as_slice())
+        else {
+            return out;
+        };
+        if !self.conv(ctx, lent, owner) {
+            return out;
+        }
+        let sp = out.span;
+        let mut changed = false;
+        let mut new_args = arguments.clone();
+        for (i, (_, d)) in binders.iter().enumerate().skip(3) {
+            let Some(arg) = new_args.get(i) else { break };
+            if !matches!(&*d.kind, TermKind::Var(n) if n == lent_name) {
+                continue;
+            }
+            if matches!(&*arg.kind, TermKind::App { function, .. }
+                if matches!(&*function.kind, TermKind::Var(f) if *f == lend))
+            {
+                continue;
+            }
+            new_args[i] = call(
+                &lend,
+                vec![owner.clone(), lent.clone(), record.clone(), arg.clone()],
+                sp,
+            );
+            changed = true;
+        }
+        if !changed {
+            return out;
+        }
+        T::new(
+            TermKind::App { function: function.clone(), arguments: new_args },
+            sp,
+        )
+    }
+
+    /// `Lent::lend` of a record a lending class gave (`lent_of_class_record`) is
+    /// that class's `lend@K` of the value: written so, the lend is the same term
+    /// as the class's laws state theirs in.
+    fn class_lend(&mut self, t: T) -> T {
+        if let TermKind::App { function, arguments } = &*t.kind
+            && let TermKind::Var(f) = &*function.kind
+            && tauto_surface::bindings::is_library(f, "Lent::lend")
+            && let Some(record) = arguments.get(2)
+            && let TermKind::App { function: mk, arguments: fields } = &*record.kind
+            && let TermKind::Var(mk) = &*mk.kind
+            && tauto_surface::bindings::library_reference("Lent")
+                .is_some_and(|l| *mk == super::classes::constructor_name(&l))
+            && let Some(f) = fields.get(2)
+            && let TermKind::Lam { params, body, .. } = &*f.kind
+            && let [x] = params.as_slice()
+            && let Some(value) = arguments.get(3)
+        {
+            return self.subst(body, x, value);
+        }
+        t
+    }
+
+    /// The owner of a lent type: `A` of a generic `A@lent`, or the type a `Lent`
+    /// instance lends to `actual`.
+    fn owner_of_lent(&mut self, ctx: &Ctx, actual: &T) -> Option<T> {
+        if let TermKind::Var(n) = &*actual.kind
+            && let Some(owner) = n.as_str().strip_suffix("@lent")
+        {
+            return ctx
+                .iter()
+                .rev()
+                .find(|(c, _)| c.as_str() == owner)
+                .map(|(c, _)| T::var(c, actual.span));
+        }
+        let class = tauto_surface::bindings::library_reference("Lent")?;
+        let h = head_name(actual)?;
+        let instances: Vec<_> = self
+            .classes
+            .instances
+            .iter()
+            .filter(|((o, _), i)| *o == class && i.arguments.first().and_then(head_name).is_some_and(|l| l == h))
+            .map(|(_, i)| i.clone())
+            .collect();
+        for instance in instances {
+            let saved = self.metas.clone();
+            let mut head = instance.head.clone();
+            let mut lent = instance.arguments.first()?.clone();
+            for g in &instance.generics {
+                let m = self.fresh_name("?");
+                self.metas.insert(m.clone(), None);
+                head = self.subst(&head, g, &T::var(&m, actual.span));
+                lent = self.subst(&lent, g, &T::var(&m, actual.span));
+            }
+            if self.unify_instance_pattern(ctx, &lent, actual) {
+                let head = self.resolve(&head);
+                if !has_meta(&head) {
+                    return Some(head);
+                }
+            }
+            self.metas = saved;
+        }
+        None
+    }
+
+    /// Each unknown generic `A@lent` of a call whose `A` is known: the lent type of
+    /// `A`, which `A` alone decides (`tauto::read::lend`).
+    fn solve_lent_metas(&mut self, ctx: &Ctx, metas: &[Name], names: &[Name], sp: Span) {
+        for (i, n) in names.iter().enumerate() {
+            let Some(owner) = n.as_str().strip_suffix("@lent") else {
+                continue;
+            };
+            let Some(lent_meta) = metas.get(i) else { continue };
+            let lent = self.resolve(&T::var(lent_meta, sp));
+            let Some(j) = names.iter().position(|m| m.as_str() == owner) else {
+                continue;
+            };
+            let Some(owner_meta) = metas.get(j) else { continue };
+            let owner = self.resolve(&T::var(owner_meta, sp));
+            if !has_meta(&lent) {
+                // The lent type of a generic tells its owner (`K@lent` is lent from `K`).
+                if has_meta(&owner)
+                    && matches!(&*lent.kind, TermKind::Var(n) if n.as_str().ends_with("@lent"))
+                    && let Some(found) = self.owner_of_lent(ctx, &lent)
+                {
+                    self.unify(ctx, &owner, &found);
+                }
+                continue;
+            }
+            if has_meta(&owner) {
+                continue;
+            }
+            if let Some(found) = self.lent_type_of(ctx, &owner, sp) {
+                self.unify(ctx, &lent, &found);
+            }
+        }
+    }
+
+    /// The lent type of `ty`: that of its instance of `Lent`, of a record of the
+    /// context, or `ty` itself.
+    pub(super) fn lent_type_of(&mut self, ctx: &Ctx, ty: &T, sp: Span) -> Option<T> {
+        let class = tauto_surface::bindings::library_reference("Lent")?;
+        let ty = self.resolve(ty);
+        let instances: Vec<_> = self
+            .classes
+            .instances
+            .iter()
+            .filter(|((owner, _), _)| *owner == class)
+            .map(|(_, i)| i.clone())
+            .collect();
+        for instance in instances {
+            let saved = self.metas.clone();
+            let mut head = instance.head.clone();
+            let mut lent = instance.arguments.first()?.clone();
+            for g in &instance.generics {
+                let m = self.fresh_name("?");
+                self.metas.insert(m.clone(), None);
+                head = self.subst(&head, g, &T::var(&m, sp));
+                lent = self.subst(&lent, g, &T::var(&m, sp));
+            }
+            if self.unify_instance_pattern(ctx, &head, &ty) {
+                let lent = self.resolve(&lent);
+                if !has_meta(&lent) {
+                    return Some(lent);
+                }
+            }
+            self.metas = saved;
+        }
+        if let Some(lent) = self.lent_in_scope(ctx, &class, &ty) {
+            return Some(lent);
+        }
+        Some(ty)
+    }
+
+    /// The lent type of `ty` that a `Lent(ty, L)` record of the context gives,
+    /// or a record of a lending class over `ty` (`Ord(ty, L)`).
+    fn lent_in_scope(&mut self, ctx: &Ctx, class: &Name, ty: &T) -> Option<T> {
+        for (n, t) in ctx.iter().rev() {
+            if !is_dict(n) {
+                continue;
+            }
+            if let TermKind::App {
+                function,
+                arguments,
+            } = &*t.kind
+                && let TermKind::Var(c) = &*function.kind
+                && (c == class || self.classes.lend_method(c).is_some())
+                && let [owner, lent, ..] = arguments.as_slice()
+                && self.conv(ctx, owner, ty)
+            {
+                return Some(lent.clone());
+            }
+        }
+        None
+    }
+
+    /// The record of `Lent(ty, L)` that a record `d: K(ty, L, …)` of a lending
+    /// class of the context gives: its `lend` is the class's `lend@K` of `d`,
+    /// so a function asking `where K(A)` has one lend of `A`, not two.
+    fn lent_of_class_record(
+        &mut self,
+        ctx: &Ctx,
+        base: &Name,
+        ty: &T,
+        arguments: &[T],
+        sp: Span,
+    ) -> Option<T> {
+        if !tauto_surface::bindings::is_library(base, "Lent") {
+            return None;
+        }
+        let wanted = arguments.get(1).cloned();
+        let candidates: Vec<(Name, Name, Vec<T>)> = ctx
+            .iter()
+            .rev()
+            .filter(|(n, _)| is_dict(n))
+            .filter_map(|(n, t)| match &*t.kind {
+                TermKind::App { function, arguments } => match &*function.kind {
+                    TermKind::Var(c) => {
+                        let lend = self.classes.lend_method(c)?;
+                        (arguments.len() >= 2).then(|| (n.clone(), lend, arguments.clone()))
+                    }
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect();
+        for (record, lend, class_arguments) in candidates {
+            let [owner, lent, ..] = class_arguments.as_slice() else {
+                continue;
+            };
+            if !self.conv(ctx, owner, ty) {
+                continue;
+            }
+            let fits = match &wanted {
+                None => true,
+                Some(wanted) => {
+                    let wanted = self.resolve(wanted);
+                    if has_meta(&wanted) {
+                        self.unify(ctx, &wanted, lent)
+                    } else {
+                        self.conv(ctx, lent, &wanted)
+                    }
+                }
+            };
+            if !fits {
+                continue;
+            }
+            let x = Name::from(tauto_surface::identity::LocalRef::fresh("lent"));
+            // A type lent as itself (a copyable one) is lent as it is: `&e` is `e`.
+            if self.conv(ctx, lent, ty) {
+                return Some(call(
+                    &super::classes::constructor_name(base),
+                    vec![ty.clone(), lent.clone(), lam(&x, T::var(&x, sp))],
+                    sp,
+                ));
+            }
+            let mut args = class_arguments.clone();
+            args.push(T::var(&record, sp));
+            args.push(T::var(&x, sp));
+            return Some(call(
+                &super::classes::constructor_name(base),
+                vec![ty.clone(), lent.clone(), lam(&x, call(&lend, args, sp))],
+                sp,
+            ));
+        }
+        None
+    }
+
+    /// The record of `Lent(ty, ty)` for a type with no lent type of its own: its
+    /// `lend` is the identity.
+    fn identity_lent(&mut self, ctx: &Ctx, base: &Name, ty: &T, arguments: &[T], sp: Span) -> Option<T> {
+        if !tauto_surface::bindings::is_library(base, "Lent") {
+            return None;
+        }
+        let lent = arguments.get(1)?;
+        if !self.conv(ctx, ty, lent) || self.lents_of_scope(ctx, base, ty) {
+            return None;
+        }
+        let x = Name::from(tauto_surface::identity::LocalRef::fresh("lent"));
+        Some(call(
+            &super::classes::constructor_name(base),
+            vec![ty.clone(), ty.clone(), lam(&x, T::var(&x, sp))],
+            sp,
+        ))
+    }
+
+    fn lents_of_scope(&mut self, ctx: &Ctx, class: &Name, ty: &T) -> bool {
+        self.lent_in_scope(ctx, class, ty).is_some()
+    }
+
     fn wanted_dictionary(&mut self, ctx: &Ctx, wanted: &T, sp: Span) -> Result<T, Diagnostic> {
         self.find_dictionary(ctx, wanted, sp, &mut Vec::new())
     }
@@ -2066,6 +2673,21 @@ impl Kernel {
         dicts: &[(Name, T)],
         sp: Span,
     ) -> Result<(), Diagnostic> {
+        // `Lent(T, ?L)` of a `T` that a lending class of the context is asked of:
+        // `L` is that record's lent type, before any instance is chosen for it.
+        for (_, wanted) in dicts {
+            let wanted = self.resolve(wanted);
+            if let TermKind::App { function, arguments } = &*wanted.kind
+                && let TermKind::Var(class) = &*function.kind
+                && tauto_surface::bindings::is_library(class, "Lent")
+                && let [owner, lent] = arguments.as_slice()
+                && !has_meta(owner)
+                && has_meta(lent)
+                && let Some(found) = self.lent_in_scope(ctx, class, owner)
+            {
+                self.unify(ctx, lent, &found);
+            }
+        }
         let mut selected = Vec::new();
         for (_, wanted) in dicts {
             let wanted = self.resolve(wanted);
@@ -2113,6 +2735,8 @@ impl Kernel {
             }
             if let Some(instance) = candidates.into_iter().next() {
                 selected.push((actual.to_vec(), known, instance));
+            } else {
+                self.infer_from_scope(ctx, &base, actual, &known);
             }
         }
         for (actual, known, instance) in selected {
@@ -2151,6 +2775,53 @@ impl Kernel {
             }
         }
         Ok(())
+    }
+
+    /// The unknown arguments of a constraint that no instance can fill, from the
+    /// one record of the context whose known arguments match (a `where` of the
+    /// declaration), or for `Lent(T, L)` of a type with no lent type, `L` as `T`.
+    fn infer_from_scope(&mut self, ctx: &Ctx, base: &Name, actual: &[T], known: &[bool]) {
+        let mut found = Vec::new();
+        for (n, t) in ctx.iter().rev() {
+            if !is_dict(n) {
+                continue;
+            }
+            let TermKind::App {
+                function,
+                arguments,
+            } = &*t.kind
+            else {
+                continue;
+            };
+            let TermKind::Var(c) = &*function.kind else { continue };
+            if c != base || arguments.len() < actual.len() {
+                continue;
+            }
+            let fits = actual
+                .iter()
+                .zip(arguments)
+                .zip(known)
+                .all(|((a, b), k)| !*k || self.conv(ctx, a, b));
+            if fits {
+                found.push(arguments[..actual.len()].to_vec());
+            }
+        }
+        if let [arguments] = found.as_slice() {
+            for ((a, b), k) in actual.iter().zip(arguments).zip(known) {
+                if !*k {
+                    self.unify(ctx, a, b);
+                }
+            }
+            return;
+        }
+        if found.is_empty()
+            && tauto_surface::bindings::is_library(base, "Lent")
+            && let [owner, lent] = actual
+            && known == [true, false]
+        {
+            let owner = owner.clone();
+            self.unify(ctx, lent, &owner);
+        }
     }
 
     fn inference_candidate_matches(
@@ -2246,6 +2917,19 @@ impl Kernel {
                 Message::text(instance)
             }
         };
+        // The lent type of a `Lent(T, L)` left unknown is that of `T`: it follows from `T`
+        // alone, whenever `T` was found.
+        if !has_meta(&ty)
+            && tauto_surface::bindings::is_library(&base, "Lent")
+            && let [_, lent] = arguments.as_slice()
+            && has_meta(&self.resolve(lent))
+            && let Some(found) = self.lent_type_of(ctx, &ty, sp)
+        {
+            let lent = self.resolve(lent);
+            self.unify(ctx, &lent, &found);
+            let wanted = self.resolve(&wanted);
+            return self.wanted_dictionary_inner(ctx, &wanted, sp, pending);
+        }
         if has_meta(&ty) || arguments.iter().any(has_meta) {
             return err(
                 msg!("kernel-implicit-class-type", class = (class).to_string()),
@@ -2257,6 +2941,13 @@ impl Kernel {
             if is_dict(n) && self.conv(ctx, t, &wanted) {
                 return Ok(T::var(n, sp));
             }
+        }
+        // `Lent` of a type variable that a lending class is asked of: that
+        // record's lend (no instance is written for a variable).
+        if matches!(&*ty.kind, TermKind::Var(_))
+            && let Some(record) = self.lent_of_class_record(ctx, &base, &ty, arguments, sp)
+        {
+            return Ok(record);
         }
         let id = match (base.as_str(), head_name(&ty).as_deref()) {
             ("Ord", Some("Nat")) => "kernel-implicit-no-instance-ord",
@@ -2294,6 +2985,9 @@ impl Kernel {
             });
         let Some(instance) = matches.next() else {
             drop(matches);
+            if let Some(record) = self.identity_lent(ctx, &base, &ty, arguments, sp) {
+                return Ok(record);
+            }
             return match self.partial_from_dec(ctx, &base, laws, &ty, arguments, sp, pending) {
                 Some(record) => Ok(record),
                 None => no_instance(),
@@ -2330,6 +3024,31 @@ impl Kernel {
                 .all(|(p, a)| self.unify_instance_pattern(ctx, p, a))
             {
                 return no_instance();
+            }
+            // A generic `A@lent` of the instance, which its head does not show, is the
+            // lent type of `A` (`tauto::read::lend`).
+            // A lending class asked of `A` gives it as well (`where Ord(A, A@lent)`).
+            for (c, t) in &instance.wheres {
+                if !tauto_surface::bindings::is_library(c, "Lent")
+                    && self.classes.lend_method(c).is_none()
+                {
+                    continue;
+                }
+                let [owner, lent, ..] = t.as_slice() else { continue };
+                let mut owner = owner.clone();
+                let mut lent = lent.clone();
+                for (g, m) in instance.generics.iter().zip(&metas) {
+                    owner = self.subst(&owner, g, &T::var(m, sp));
+                    lent = self.subst(&lent, g, &T::var(m, sp));
+                }
+                let owner = self.resolve(&owner);
+                let lent = self.resolve(&lent);
+                if has_meta(&owner) || !has_meta(&lent) {
+                    continue;
+                }
+                if let Some(found) = self.lent_type_of(ctx, &owner, sp) {
+                    self.unify(ctx, &lent, &found);
+                }
             }
             let mut generics = Vec::new();
             for m in &metas {
@@ -2645,13 +3364,32 @@ impl Kernel {
     ) -> Option<Vec<Option<T>>> {
         let sp = function.span;
         let mut implicit_metas = Vec::new();
+        let mut implicit_names: Vec<Name> = Vec::new();
         let ty = match &*function.kind {
             TermKind::Var(g)
                 if !ctx.iter().any(|(n, _)| n == g) && self.globals.contains_key(g) =>
             {
                 let global = &self.globals[g];
                 let (mut ty, implicit) = (global.ty.clone(), global.implicit);
-                let mut k = implicit + dict_count(&ty, implicit);
+                let dicts = dict_count(&ty, implicit);
+                let mut k = implicit + dicts;
+                // Implicit arguments written out without the class records
+                // after them (the generics named by `f(<x: v>, …)` when a
+                // generic's lent type asks for a record of `Lent`): the
+                // records are left to be found, as the rest of the call is.
+                if dicts > 0
+                    && !implicit_kept
+                    && arguments.len() >= implicit
+                    && arguments.len() + dicts == pi_arity(&ty)
+                {
+                    let mut padded = arguments[..implicit].to_vec();
+                    padded.extend(std::iter::repeat_n(None, dicts));
+                    padded.extend(arguments[implicit..].iter().cloned());
+                    let mut goals = self
+                        .argument_goals_in(ctx, function, &padded, expected, false, fitting, found)?;
+                    goals.drain(implicit..implicit + dicts);
+                    return Some(goals);
+                }
                 // The implicit arguments may also be written, as a call
                 // written whole (`List::ind(A, motive, …, xs, b)`, applied
                 // further when the motive gives a Π) has them.
@@ -2678,6 +3416,7 @@ impl Kernel {
                     self.metas.insert(m.clone(), None);
                     ty = self.subst(&result, &name, &T::var(&m, sp));
                     implicit_metas.push(m);
+                    implicit_names.push(name);
                 }
                 ty
             }
@@ -2745,6 +3484,8 @@ impl Kernel {
             {
                 self.unify(ctx, &ty, e);
             }
+            // The lent type of a generic the arguments fixed.
+            self.solve_lent_metas(ctx, &implicit_metas, &implicit_names, sp);
             *found = implicit_metas
                 .iter()
                 .map(|m| {
@@ -2983,4 +3724,51 @@ fn as_written(mut t: T) -> T {
         super::matching::remap_locals(&mut t, &aliases);
     }
     t
+}
+
+/// The names of the first `k` parameters of `ty` that a call writing every
+/// argument by position writes: all but the lent types `A@lent` and their
+/// `Lent` records. `None` when there is no lent one, or another record is
+/// among them (the source writes that one by position too).
+fn lent_left_out(ty: &T, k: usize) -> Option<Vec<Name>> {
+    let mut walk = ty;
+    let mut names = Vec::new();
+    let mut lent = 0;
+    for _ in 0..k {
+        let TermKind::Pi { params, result, .. } = &*walk.kind else { return None };
+        let (name, dom) = (&params[0].0, &params[0].1);
+        let name = name.as_ref()?;
+        let mut head = dom;
+        while let TermKind::App { function, .. } = &*head.kind {
+            head = function;
+        }
+        let lent_record = matches!(&*head.kind, TermKind::Var(c) if tauto_surface::bindings::is_library(c, "Lent"));
+        if name.as_str().ends_with("@lent") || lent_record {
+            lent += 1;
+        } else if is_dict(name) {
+            return None;
+        } else {
+            names.push(name.clone());
+        }
+        walk = result;
+    }
+    (lent > 0).then_some(names)
+}
+
+/// Whether `a` is a lent type or a `Lent` record, which a call writing every
+/// argument out (a class expansion) passes.
+fn written_lent(a: &T) -> bool {
+    let mut head = a;
+    while let TermKind::App { function, .. } = &*head.kind {
+        head = function;
+    }
+    match &*head.kind {
+        TermKind::Var(n) => {
+            n.as_str().ends_with("@lent")
+                || is_dict(n)
+                || n.as_str().starts_with("Lent::")
+                || n.as_str().contains("inst@Lent")
+        }
+        _ => false,
+    }
 }

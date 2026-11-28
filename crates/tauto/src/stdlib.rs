@@ -58,6 +58,7 @@ pub const JAVASCRIPT_BLOCKS: &[&[(&str, &str)]] = &[&[
     ("HashMap::insert_at", "tauto-std/hashmap.mjs#insert_at"),
     ("HashMap::insert_with_at", "tauto-std/hashmap.mjs#insert_with_at"),
     ("HashMap::each_mut", "tauto-std/hashmap.mjs#each_mut"),
+    ("HashMap::each_value_mut", "tauto-std/hashmap.mjs#each_value_mut"),
     ("HashMap::fold", "tauto-std/hashmap.mjs#fold"),
     ("HashMap::into_vec", "tauto-std/hashmap.mjs#into_vec"),
 ]];
@@ -140,6 +141,7 @@ pub const FILES: &[(&str, &str)] = &[
     ("indexed_map.taut", include_str!("../../../std/indexed_map.taut")),
     ("int.taut", include_str!("../../../std/int.taut")),
     ("key.taut", include_str!("../../../std/key.taut")),
+    ("lend.taut", include_str!("../../../std/lend.taut")),
     ("int_laws.taut", include_str!("../../../std/int_laws.taut")),
     ("int_norm.taut", include_str!("../../../std/int_norm.taut")),
     ("int_order.taut", include_str!("../../../std/int_order.taut")),
@@ -186,6 +188,8 @@ pub const FILES: &[(&str, &str)] = &[
     ("text.taut", include_str!("../../../std/text.taut")),
     ("text_ops.taut", include_str!("../../../std/text_ops.taut")),
     ("uint.taut", include_str!("../../../std/uint.taut")),
+    ("uint_ord.taut", include_str!("../../../std/uint_ord.taut")),
+    ("sint_ord.taut", include_str!("../../../std/sint_ord.taut")),
     ("uhost.taut", include_str!("../../../std/uhost.taut")),
     ("vec.taut", include_str!("../../../std/vec.taut")),
     (
@@ -194,17 +198,17 @@ pub const FILES: &[(&str, &str)] = &[
     ),
     ("asm.taut", include_str!("../../../std/asm.taut")),
     // The files of the prelude (`docs/design/visibility.md`「Prelude」):
-    // `import std::builtin::os` reads an empty file, and a file that imports
-    // it sees the names of `std/builtin/os.taut`. A file sees the core ones
+    // `import std::builtin::host` reads an empty file, and a file that imports
+    // it sees the names of `std/builtin/host.taut`. A file sees the core ones
     // (`Std`, `Collections`, `Text`, `Num`, `Debug`) without the import, unless its tote has no prelude.
     ("builtin/classes.taut", ""),
     ("prelude/collections.taut", ""),
     ("prelude/debug.taut", ""),
+    ("builtin/host.taut", ""),
+    ("prelude/entry.taut", ""),
     ("builtin/macro.taut", ""),
     ("prelude/num.taut", ""),
     ("builtin/ord.taut", ""),
-    ("builtin/os.taut", ""),
-    ("builtin/par.taut", ""),
     ("builtin/region.taut", ""),
     ("builtin/secret.taut", ""),
     ("prelude/std.taut", ""),

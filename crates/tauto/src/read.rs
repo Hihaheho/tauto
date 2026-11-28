@@ -3,6 +3,7 @@
 use crate::program::Standard as _;
 use crate::surface::Name;
 use tauto_surface::identity::Detach as _;
+use tauto_surface::lend;
 mod runtime;
 pub(crate) use runtime::prefix_families;
 #[cfg(test)]
@@ -30,6 +31,12 @@ pub fn parse_program(source: &str) -> Result<Program, Message> {
 pub fn parse_program_at(source: &str, base: u32) -> Result<Program, Message> {
     tauto_parse::install();
     expand_program(parse_program_unresolved_at(source, base)?, true)
+}
+
+/// Reads the prelude as a program of its own, as the first build that asks
+/// would: it is read once per process.
+pub(crate) fn prepare_builtin() {
+    runtime::builtin();
 }
 
 /// [`parse_program`] of the prelude itself, whose names are its own.
@@ -87,7 +94,7 @@ fn expand_program(mut program: Program, qualify: bool) -> Result<Program, Messag
     let mut files = vec![std::mem::take(&mut program.stmts)];
     let mut qualified = if qualify {
         let mut qualified =
-            crate::surface::qualify::files_before_macros(&mut files, &modules, None, None, None).0;
+            crate::surface::qualify::files_before_macros(&mut files, &modules, None, None).0;
         qualified.extend(crate::surface::qualify::written_pairs(&files));
         qualified
     } else {
@@ -367,13 +374,32 @@ pub(crate) fn check_file_sourced_in(
     source: &crate::program::Source<'_>,
     for_extraction: bool,
 ) -> Result<FileCheck, Message> {
+    check_file_in(path, source, for_extraction, None)
+}
+
+/// Check all imports and the entry file, recording core operations for the entry file only.
+#[cfg(feature = "selfhost")]
+pub fn record_file(path: &Path) -> Result<(Vec<FileEntry>, String), Message> {
+    let mut trace = String::new();
+    let (entries, ..) = check_file_in(path, &|_| None, false, Some(&mut trace))?;
+    Ok((entries, trace))
+}
+
+fn check_file_in(
+    path: &Path,
+    source: &crate::program::Source<'_>,
+    for_extraction: bool,
+    trace: Option<&mut String>,
+) -> Result<FileCheck, Message> {
     tauto_parse::install();
     let mut kernel = Kernel::new();
     let prelude_names = check::declare_prelude(&mut kernel)?;
     if for_extraction {
         kernel.record_ctor_sites();
     }
-    kernel.use_cache();
+    if trace.is_none() {
+        kernel.use_cache();
+    }
     let timeout = std::env::var("TAUTO_TIMEOUT")
         .ok()
         .and_then(|s| s.parse::<f64>().ok())
@@ -384,56 +410,36 @@ pub(crate) fn check_file_sourced_in(
     let expansions = expansion_infos_of(&loaded);
     // Extraction reads the statements as the kernel was given them, classes
     // as written (`check_files_for_extraction`); a Nib file is not extracted.
-    let for_extraction = for_extraction
-        && loaded
-            .files
-            .iter()
-            .all(|f| crate::program::is_source_file(&f.path));
+    // A Nib file is not extracted: it runs as written, as every
+    // declaration of it (below); the source files it imports are extracted.
     let sources: Option<Vec<_>> = for_extraction.then(|| {
         loaded
             .files
             .iter()
             .cloned()
-            .zip(loaded.kernel_files.clone())
+            .zip(loaded.source_kernel_files().clone())
             .collect()
     });
     // A program's functions that only run, such as one calling the
     // prelude's `concat`, are taken out as `run` takes them out, so that
     // `check` and `run` agree on what the kernel is given.
-    let mut fns_of = Vec::new();
-    for stmts in &loaded.per_file {
-        let mut fns = Vec::new();
-        fn_names(stmts, &mut fns);
-        fns_of.push(fns);
-    }
-    let (runtime, effectful, why) = if for_extraction {
-        runtime::separate(&mut loaded)?
-    } else {
-        let (runtime, why) = for_kernel(&mut loaded)?;
-        (runtime, HashSet::new(), why)
-    };
-    let mut out = declare_loaded(&mut kernel, &loaded)?;
-    runtime::explain_undefined(&mut out, &why);
-    let declared = for_extraction.then(|| out.clone());
-    let seen: HashSet<Name> = out.iter().map(|e| e.entry.name.clone()).collect();
-    for (file, fns) in loaded.files.iter().zip(fns_of) {
-        for name in fns {
-            // A function the compiler made (named with `@`, as the fuel of a
-            // recursive type's `Debug`) is no declaration of the file.
-            if runtime.contains(&name)
-                && !seen.contains(&name)
-                && !name.as_str().starts_with("debug@fuel@")
-            {
-                out.push(FileEntry {
-                    file: crate::program::canonical_path(&file.path),
-                    entry: check::Entry {
-                        name,
-                        verdict: Verdict::Skipped(msg!("tauto-skipped-runs")),
-                    },
-                });
+    let fns_of = file_fn_names(&loaded);
+    // The kernel checks a Nib file's declarations as written, so their
+    // verdicts are the kernel's; extraction runs them as written.
+    let (runtime, effectful, why) = for_kernel(&mut loaded)?;
+    let effectful = if for_extraction { effectful } else { HashSet::new() };
+    let mut extracted_runtime = runtime.clone();
+    if for_extraction {
+        for (file, stmts) in loaded.files.iter().zip(&loaded.per_file) {
+            if !crate::program::is_source_file(&file.path) {
+                extracted_runtime.extend(runtime::declared_names(stmts));
             }
         }
     }
+    let mut out = declare_loaded_with_trace(&mut kernel, &loaded, trace)?;
+    runtime::explain_undefined(&mut out, &why);
+    let declared = for_extraction.then(|| out.clone());
+    RuntimeReport::new(&loaded, &runtime, fns_of).append(&mut out);
     fail_row_holes(&mut out, &loaded);
     let library = kernel.library();
     let timings = kernel.timings().to_vec();
@@ -445,7 +451,7 @@ pub(crate) fn check_file_sourced_in(
             loaded,
             sources,
             declared,
-            (runtime, effectful, why),
+            (extracted_runtime, effectful, why),
         )?),
         _ => None,
     };
@@ -456,19 +462,37 @@ pub(crate) fn check_file_sourced_in(
 /// `loaded.kernel_files`: the names that run as written, and why each does.
 fn for_kernel(
     loaded: &mut crate::program::Loaded,
-) -> Result<(HashSet<Name>, runtime::Why), Message> {
+) -> Result<(HashSet<Name>, HashSet<Name>, runtime::Why), Message> {
     if loaded
         .files
         .iter()
         .all(|f| crate::program::is_source_file(&f.path))
     {
-        let (runtime, _, why) = runtime::separate(loaded)?;
-        Ok((runtime, why))
+        runtime::separate(loaded)
     } else {
-        // A Nib file runs as a whole, but its `inductive struct` and
-        // `inductive enum` are families to the kernel as in a source file.
-        runtime::families_only(loaded);
-        Ok((HashSet::new(), HashMap::new()))
+        // A Nib file runs as a whole: nothing in it is set apart to run, and
+        // the kernel reads its declarations as written, with its `inductive
+        // struct` and `inductive enum` as families as in a source file. The
+        // source files it imports are read as they are without it, so their
+        // functions with standard effects (`divzero`) are computation trees
+        // to the proofs here too.
+        let mut as_written = loaded.clone();
+        runtime::families_only(&mut as_written);
+        let (mut runtime, effectful, mut why) = runtime::separate(loaded)?;
+        let mut nib = Vec::new();
+        for (i, file) in loaded.files.iter().enumerate() {
+            if !crate::program::is_source_file(&file.path) {
+                fn_names(&as_written.per_file[i], &mut nib);
+                loaded.kernel_files[i] = std::mem::take(&mut as_written.kernel_files[i]);
+                loaded.per_file[i] = std::mem::take(&mut as_written.per_file[i]);
+            }
+        }
+        // What a Nib file declares is the kernel's as written, never set apart.
+        for name in &nib {
+            runtime.remove(name);
+            why.remove(name);
+        }
+        Ok((runtime, effectful, why))
     }
 }
 
@@ -498,6 +522,114 @@ fn standard_aliases(
         .collect()
 }
 
+fn file_fn_names(loaded: &Loaded) -> Vec<Vec<Name>> {
+    loaded
+        .per_file
+        .iter()
+        .map(|stmts| {
+            let mut names = Vec::new();
+            fn_names(stmts, &mut names);
+            names
+        })
+        .collect()
+}
+
+struct RuntimeInstance {
+    file: PathBuf,
+    head: Name,
+    method: String,
+    generated: bool,
+}
+
+/// Declarations that can run as written. Their skipped verdicts follow the
+/// kernel's entries, which take precedence for a name the kernel declared.
+struct RuntimeReport {
+    functions: Vec<(PathBuf, Name)>,
+    instances: Vec<RuntimeInstance>,
+}
+
+impl RuntimeReport {
+    fn new(loaded: &Loaded, runtime: &HashSet<Name>, names: Vec<Vec<Name>>) -> Self {
+        let types: HashSet<_> = loaded
+            .per_file
+            .iter()
+            .flatten()
+            .filter_map(|s| match s {
+                Stmt::Struct(d) | Stmt::Enum(d) => Some(d.name.as_str()),
+                _ => None,
+            })
+            .collect();
+        let mut functions = Vec::new();
+        let mut instances = Vec::new();
+        for ((file, stmts), names) in loaded.files.iter().zip(&loaded.per_file).zip(names) {
+            let path = crate::program::canonical_path(&file.path);
+            for name in names {
+                if runtime.contains(&name) && !name.as_str().starts_with("debug@fuel@") {
+                    functions.push((path.clone(), name));
+                }
+            }
+            for s in stmts {
+                let Stmt::Instance(i) = s else { continue };
+                let crate::surface::TermKind::Var(head) = &*i.head.kind else {
+                    continue;
+                };
+                // A compiler-generated instance can run even on a kernel type.
+                let generated = tauto_nibcheck::types::is_made_instance(i.span)
+                    && i.span.start < crate::surface::PRELUDE_BASE;
+                if !generated && !types.contains(head.as_str()) {
+                    continue;
+                }
+                let class = i.class.as_str().rsplit("::").next().unwrap_or("");
+                for m in &i.methods {
+                    let method = m.name.as_str().rsplit("::").next().unwrap_or("");
+                    instances.push(RuntimeInstance {
+                        file: path.clone(),
+                        head: head.clone(),
+                        method: format!("{class}::{method}@"),
+                        generated,
+                    });
+                }
+            }
+        }
+        Self {
+            functions,
+            instances,
+        }
+    }
+
+    fn append(&self, out: &mut Vec<FileEntry>) {
+        let skipped = |file: &PathBuf, name| FileEntry {
+            file: file.clone(),
+            entry: check::Entry {
+                name,
+                verdict: Verdict::Skipped(msg!("tauto-skipped-runs")),
+            },
+        };
+        let declared: HashSet<_> = out.iter().map(|e| e.entry.name.clone()).collect();
+        for (path, name) in &self.functions {
+            if !declared.contains(name) {
+                out.push(skipped(path, name.clone()));
+            }
+        }
+        let mut seen: HashSet<String> = out.iter().map(|e| e.entry.name.to_string()).collect();
+        for i in &self.instances {
+            if !i.generated && seen.contains(i.head.as_str()) {
+                continue;
+            }
+            // The kernel's instance name can qualify the head with its path.
+            let short = i.head.as_str().rsplit("::").next().unwrap_or("");
+            let known = seen.iter().any(|n| {
+                n.strip_prefix(&i.method)
+                    .is_some_and(|h| h.rsplit("::").next() == Some(short))
+            });
+            let name = format!("{}{}", i.method, i.head);
+            if !known && seen.insert(name.clone()) {
+                out.push(skipped(&i.file, name.into()));
+            }
+        }
+    }
+}
+
 /// The statements of each file of a loaded program as `check_file` gives
 /// them to the kernel, for a checker that declares them one at a time
 /// ([`Checker`]): what runs as written set apart, the `inductive enum`s and
@@ -509,12 +641,15 @@ pub struct KernelStatements {
     /// [`standard_aliases`] of each file.
     aliases: Vec<Vec<(String, tauto_surface::identity::DeclRef)>>,
     why: runtime::Why,
+    runtime_report: RuntimeReport,
 }
 
 impl KernelStatements {
     pub fn of(loaded: &crate::program::Loaded) -> Result<KernelStatements, String> {
         let mut loaded = loaded.clone();
-        let (_, why) = for_kernel(&mut loaded).map_err(|e| e.to_string())?;
+        let names = file_fn_names(&loaded);
+        let (runtime, _, why) = for_kernel(&mut loaded).map_err(|e| e.to_string())?;
+        let runtime_report = RuntimeReport::new(&loaded, &runtime, names);
         let aliases = loaded
             .files
             .iter()
@@ -536,7 +671,16 @@ impl KernelStatements {
             files,
             aliases,
             why,
+            runtime_report,
         })
+    }
+
+    /// Complete the incremental kernel verdicts with the entries for macros,
+    /// runtime functions, instance methods and unfilled effect rows.
+    pub fn finish_entries(&self, loaded: &Loaded, entries: &mut Vec<FileEntry>) {
+        attach_failures(loaded, entries);
+        self.runtime_report.append(entries);
+        fail_row_holes(entries, loaded);
     }
 
     /// A proof that failed on a name that runs as written says why, as
@@ -860,9 +1004,8 @@ pub(crate) fn inference_root(path: &Path) -> PathBuf {
 pub(crate) fn is_std_root(root: &Path) -> bool {
     *root == crate::program::canonical_path(Path::new(crate::stdlib::ROOT))
         || (root.join("Tauto.eure").is_file()
-            && crate::manifest::read(root).is_ok_and(|m| {
-                m.package.name == tauto_surface::surface::qualify::STD_ROOT
-            }))
+            && crate::manifest::read(root)
+                .is_ok_and(|m| m.package.name == tauto_surface::surface::qualify::STD_ROOT))
 }
 
 /// The types the prelude declares, by their names.
@@ -1008,7 +1151,10 @@ impl Progress {
 /// and takes what each declared into `kernel`. None, and `kernel` as it was,
 /// when a file fails or writes what a file it does not
 /// import writes too (a name both declare, `Kernel::absorb`): the files are then declared in turn, so that what is reported
-/// is what declaring them in turn reports.
+/// is what declaring them in turn reports. A file that runs out of time even
+/// with no other file being declared is not such a failure: in turn it runs
+/// out of time too and every declaration read after it is skipped, so it is
+/// taken in as it is and the files after it are skipped here.
 ///
 /// A file is declared as soon as the files it imports are taken in, on a
 /// copy of `kernel` as it is then: what other files are in it depends on how
@@ -1037,18 +1183,24 @@ fn declare_scheduled(
         }
     }
     let pristine = kernel.clone();
+    // The first file that ran out of time even with no other file being
+    // declared (`usize::MAX` while there is none). Declared in turn, every
+    // declaration after it is skipped, so the files after it are not
+    // declared here either: what they would declare is thrown away.
+    let cut = std::sync::atomic::AtomicUsize::new(usize::MAX);
     type Job = (usize, std::sync::Arc<Kernel>);
     // None: declaring the file panicked; declaring in turn panics the same way.
+    // Some(None): the file comes after `cut` and was not declared.
     type Done = (
         usize,
-        Option<(Kernel, tauto_kernel::check::ForkMark, Vec<Entry>)>,
+        Option<Option<(Kernel, tauto_kernel::check::ForkMark, Vec<Entry>)>>,
     );
     let (job_tx, job_rx) = mpsc::channel::<Job>();
     let (done_tx, done_rx) = mpsc::channel::<Done>();
     let job_rx = Mutex::new(job_rx);
     let outcome = std::thread::scope(|scope| {
         for _ in 0..jobs {
-            let (job_rx, done_tx) = (&job_rx, done_tx.clone());
+            let (job_rx, done_tx, cut) = (&job_rx, done_tx.clone(), &cut);
             std::thread::Builder::new()
                 .stack_size(256 << 20)
                 .spawn_scoped(scope, move || {
@@ -1057,6 +1209,13 @@ fn declare_scheduled(
                         let Ok(Ok((index, base))) = job else {
                             break;
                         };
+                        if index > cut.load(std::sync::atomic::Ordering::Relaxed) {
+                            drop(base);
+                            if done_tx.send((index, Some(None))).is_err() {
+                                break;
+                            }
+                            continue;
+                        }
                         let declared =
                             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 let (mut copy, mut mark) = Kernel::fork_of(&base, index);
@@ -1066,7 +1225,7 @@ fn declare_scheduled(
                                 (copy, mark, entries)
                             }));
                         drop(base);
-                        if done_tx.send((index, declared.ok())).is_err() {
+                        if done_tx.send((index, declared.ok().map(Some))).is_err() {
                             break;
                         }
                     }
@@ -1105,18 +1264,33 @@ fn declare_scheduled(
         let mut late: Vec<usize> = Vec::new();
         let mut retried: HashSet<usize> = HashSet::new();
         let mut alone: Option<usize> = None;
-        while clean && taken < n {
+        // The files that are still to be taken: all of them, or once a file
+        // ran out of time alone, those up to it.
+        let pending = |entries: &[Option<Vec<Entry>>]| {
+            let last = cut.load(std::sync::atomic::Ordering::Relaxed);
+            entries
+                .iter()
+                .take(last.saturating_add(1))
+                .any(Option::is_none)
+        };
+        while clean && pending(&entries) {
             let Ok((index, done)) = done_rx.recv() else {
                 clean = false;
                 break;
             };
-            let Some((copy, mark, declared)) = done else {
+            let Some(done) = done else {
                 clean = false;
                 break;
             };
             if alone == Some(index) {
                 alone = None;
             }
+            let last = cut.load(std::sync::atomic::Ordering::Relaxed);
+            let Some((copy, mark, declared)) = done.filter(|_| index <= last) else {
+                // After the file that ran out of time: not taken in.
+                taken += 1;
+                continue;
+            };
             // A file says what failed in its own entries, as it does in
             // turn: what a file declares depends only on the files it
             // imports, which are taken in before it is declared. The time a
@@ -1125,11 +1299,12 @@ fn declare_scheduled(
             // is declared again once no other file is being declared, and
             // only one that runs out of time then too has every file
             // declared again in turn.
-            if copy.gave_up() {
-                if !retried.insert(index) {
-                    clean = false;
-                    break;
-                }
+            // A file that runs out of time alone runs out of time in turn
+            // too: it is taken in as it is, with what it gave up on, and the
+            // files after it are skipped below, as in turn.
+            let out_of_time = copy.gave_up() && retried.contains(&index);
+            if copy.gave_up() && !out_of_time {
+                retried.insert(index);
                 late.push(index);
                 sent -= 1;
             } else if !copy.declared_states().is_empty() {
@@ -1153,10 +1328,17 @@ fn declare_scheduled(
                 }
                 logs[index] = Some(log);
                 taken += 1;
-                for &w in &waiters[index] {
-                    waiting[w] -= 1;
-                    if waiting[w] == 0 {
-                        ready.push(w);
+                if out_of_time {
+                    // What the files after it declared is replaced below.
+                    cut.fetch_min(index, std::sync::atomic::Ordering::Relaxed);
+                    late.retain(|&i| i < index);
+                    ready.retain(|&i| i < index);
+                } else {
+                    for &w in &waiters[index] {
+                        waiting[w] -= 1;
+                        if waiting[w] == 0 {
+                            ready.push(w);
+                        }
                     }
                 }
             }
@@ -1184,6 +1366,19 @@ fn declare_scheduled(
             // Everything is declared again in turn: said, since it can take as long again.
             eprintln!("{}", msg!("tauto-check-progress-in-turn"));
             return None;
+        }
+        // The files after the one that ran out of time are declared on a
+        // kernel that gave up, as in turn: each declaration is skipped.
+        let last = cut.load(std::sync::atomic::Ordering::Relaxed);
+        if last != usize::MAX {
+            let base = kernel.snapshot();
+            for index in last + 1..n {
+                let (mut copy, mut mark) = Kernel::fork_of(&base, index);
+                entries[index] = Some(declare_file(&mut copy, loaded, limits, index));
+                copy.settle();
+                copy.subtract(&base, &mut mark);
+                logs[index] = Some(kernel.absorb(copy, mark));
+            }
         }
         Some((entries, logs))
     });
@@ -1213,6 +1408,14 @@ pub(crate) fn declare_loaded(
     kernel: &mut Kernel,
     loaded: &crate::program::Loaded,
 ) -> Result<Vec<FileEntry>, Message> {
+    declare_loaded_with_trace(kernel, loaded, None)
+}
+
+fn declare_loaded_with_trace(
+    kernel: &mut Kernel,
+    loaded: &Loaded,
+    trace: Option<&mut String>,
+) -> Result<Vec<FileEntry>, Message> {
     let limits = time_limits(loaded)?;
     let mut out = Vec::new();
     kernel.show_syntax(shown_syntax(loaded));
@@ -1221,17 +1424,30 @@ pub(crate) fn declare_loaded(
     let mut declared_in: HashMap<Name, usize> = HashMap::new();
     let mut roots: HashMap<String, String> = HashMap::new();
     let jobs = jobs();
-    let side = if jobs > 1 && loaded.files.len() > 1 {
+    let side = if trace.is_none() && jobs > 1 && loaded.files.len() > 1 {
         declare_scheduled(kernel, loaded, &limits, jobs)
     } else {
         None
     };
+    #[cfg(feature = "selfhost")]
+    let mut trace = trace;
     let declared: Vec<Option<Vec<Entry>>> = match side {
         Some(entries) => entries.into_iter().map(Some).collect(),
         None => (0..loaded.files.len())
             .map(|index| {
-                kernel.declare_text_literals(&loaded.kernel_files[index]);
-                Some(declare_file(kernel, loaded, &limits, index))
+                let declare = |k: &mut Kernel| {
+                    k.declare_text_literals(&loaded.kernel_files[index]);
+                    declare_file(k, loaded, &limits, index)
+                };
+                #[cfg(feature = "selfhost")]
+                if index + 1 == loaded.files.len()
+                    && let Some(buffer) = trace.take()
+                {
+                    let (entries, replay) = check::selfhost::Replay::record(kernel, declare);
+                    *buffer = replay.input;
+                    return Some(entries);
+                }
+                Some(declare(kernel))
             })
             .collect(),
     };
@@ -1895,6 +2111,9 @@ pub(crate) struct ExtractionInput {
     pub runtime_reasons: HashMap<Name, tauto_message::Message>,
     pub sources: Vec<(crate::program::SourceFile, Vec<Stmt>)>,
     pub loaded: Loaded,
+    /// A runtime `for` over the standard library's `List` was rewritten to
+    /// `for_list`. The assembled program is checked again for that call.
+    pub rewrote_list_for: bool,
     /// What [`crate::extract`]'s `reachable` found for the roots it was asked about last: the
     /// extraction and the assembly of a tote ask the same of the same input.
     pub(crate) reachable: std::cell::RefCell<Option<(Vec<PathBuf>, HashSet<Name>)>>,
@@ -1922,19 +2141,19 @@ pub(crate) fn check_files_for_extraction(
         .files
         .iter()
         .cloned()
-        .zip(loaded.kernel_files.clone())
+        .zip(loaded.source_kernel_files().clone())
         .collect();
     crate::phases::mark("sources");
     let (mut runtime, effectful, why) = if mixed {
-        for file in &loaded.files {
+        // A Nib file runs as written, as every declaration of it; the
+        // source files it imports are extracted.
+        let (mut runtime, effectful, why) = runtime::separate(&mut loaded)?;
+        for (file, stmts) in loaded.files.iter().zip(&loaded.per_file) {
             if !crate::program::is_source_file(&file.path) {
-                return Err(msg!(
-                    "tauto-tote-source-extension",
-                    file = file.path.display().to_string()
-                ));
+                runtime.extend(runtime::declared_names(stmts));
             }
         }
-        runtime::separate(&mut loaded)?
+        (runtime, effectful, why)
     } else {
         // Every file is the kernel's, and its `inductive struct` and
         // `inductive enum` are families to it, as `tauto check` gives them.
@@ -1981,6 +2200,9 @@ fn extraction_input(
         kernel.resolve_statements(statements);
     }
     for statements in &mut loaded.kernel_files {
+        kernel.resolve_statements(statements);
+    }
+    for statements in &mut loaded.unlent_kernel_files {
         kernel.resolve_statements(statements);
     }
     runtime = runtime
@@ -2038,8 +2260,10 @@ fn extraction_input(
     let mut checked = check::checked_entries(kernel, files, out, prelude_names);
     crate::phases::mark("input_entries");
     for e in &checked.entries {
+        // A function whose body or type only executable code has (a
+        // `while`, a union `(B | A)`) runs as written.
         let body_executable = matches!(&e.entry.verdict, Verdict::Skipped(reason)
-            if reason.id == "kernel-body-executable")
+            if reason.id == "kernel-body-executable" || reason.id == "kernel-type-not-kernel")
             && functions.contains(&e.entry.name);
         if (effectful.contains(&e.entry.name) || body_executable)
             && matches!(e.entry.verdict, Verdict::Skipped(_))
@@ -2123,6 +2347,7 @@ fn extraction_input(
         checked,
         sources,
         loaded,
+        rewrote_list_for: false,
         reachable: std::cell::RefCell::new(None),
     })
 }

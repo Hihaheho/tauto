@@ -148,3 +148,14 @@ opt-level = 3
 
 [profile.test.package.tauto-kernel]
 opt-level = 3
+
+# tauto-build is a build dependency of the tote crates (built with
+# build-override's opt-level 3) and a dev-dependency of tauto-cli; at the dev
+# profile's default it, and the tests linking it, would be a second copy.
+[profile.dev.package.tauto-build]
+opt-level = 3
+
+# The tests of tauto-niri run every case through the interpreter (three runs
+# each: tree, continuations, blocks), which is slow unoptimized.
+[profile.dev.package.tauto-niri]
+opt-level = 3

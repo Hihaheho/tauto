@@ -101,6 +101,16 @@ impl Gen<'_> {
             Ty::Fn(f) => self.fn_value_ty(f),
             Ty::Ref(a) => match &**a {
                 Ty::Fn(f) => self.fn_ref_ty(f),
+                // A shared borrow of `Slots` carries the range it lends.
+                Ty::Std(tauto_nir::StdType::Slots, args) => {
+                    let args = comma(args.iter().map(|a| self.ty(a)));
+                    if self.named_refs.get() {
+                        let lt = self.lt();
+                        quote!(tauto_rt::stdlib::SlotsRef<#lt, #args>)
+                    } else {
+                        quote!(tauto_rt::stdlib::SlotsRef<'_, #args>)
+                    }
+                }
                 a => {
                     let (lt, a) = (self.lt(), self.ty(a));
                     quote!(&#lt #a)
@@ -215,6 +225,31 @@ impl Gen<'_> {
     /// A function as a value: `Rc<dyn Fn…>`, or `Box<dyn FnOnce…>` when it
     /// may be used once.
     pub(crate) fn fn_value_ty(&self, f: &FnTy) -> Rs {
+        if f.tier == Tier::O && self.o_callback_aliases && f.params.iter().any(|p| self.has_ref(p))
+        {
+            // A borrowed argument is lent for one call only: it is named by
+            // the call's own region `'ev`, which the alias's type parameters
+            // cannot express, so the caller can lend the place again after
+            // the call and the future the call returns may hold the borrow.
+            let ret = self.ty(&f.ret);
+            let saved = (self.named_refs.replace(true), self.lt_name.replace("'ev"));
+            let params: Vec<Rs> = f.params.iter().map(|p| self.ty(p)).collect();
+            self.named_refs.set(saved.0);
+            self.lt_name.set(saved.1);
+            let (callable, owner) = if f.kind.dup() {
+                (quote!(Fn), quote!(Rc))
+            } else {
+                (quote!(FnOnce), quote!(Box))
+            };
+            let send = match (self.pkg.sync, f.kind.dup()) {
+                (true, true) => quote!(+ Send + Sync),
+                (true, false) => quote!(+ Send),
+                (false, _) => Rs::new(),
+            };
+            return quote!(
+                #owner<dyn for<'ev> #callable(&Ev<'ev>, #(#params),*) -> Fut<'ev, #ret> #send>
+            );
+        }
         if f.tier == Tier::O && self.o_callback_aliases {
             let name = self.o_callback_name(f.params.len(), f.kind.dup());
             let lt = lifetime(self.o_lt_name.get());

@@ -1,7 +1,7 @@
 import "source.taut"
 import sha256::sha256
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // The cache of fetched trees (`crates/totebag/src/cache.rs`): each tree under
 // `src/<hex of its ID>`, written whole into `tmp/` first and moved into
@@ -11,7 +11,7 @@ import std::builtin::os
 
 // `TAUTO_TOTES`, else `$XDG_CACHE_HOME/tauto/totes`, else
 // `$HOME/.cache/tauto/totes`.
-pub fn tb_cache_root(): Result(Text, Text) {
+pub fn tb_cache_root(): Result(Text, Text) ! {env} {
   match perform env("TAUTO_TOTES") {
     Ok(Some(v)) => if v != "" {
       return Ok(v)
@@ -48,12 +48,12 @@ pub fn tb_source_dir(root: Text, id: Text): Text {
   tb_join(tb_join(root, "src"), tb_id_hex(id))
 }
 
-pub fn tb_mirror_dir(root: Text, url: Text, sparse: Bool): Text {
+pub fn tb_mirror_dir(root: Text, url: Text, sparse: Bool): Text ! {div, overflow} {
   let h := sha256_hex(Cons(Bytes::of_text(url), Nil))
   tb_join(tb_join(root, "git"), Text::concat(h, if sparse { "-sparse.git" } else { ".git" }))
 }
 
-pub fn tb_is_dir(path: Text): Bool {
+pub fn tb_is_dir(path: Text): Bool ! {fs_stat} {
   match perform fs_stat(path) {
     Ok(Some(st)) => match st.kind {
       IsDir => true
@@ -70,7 +70,7 @@ pub fn tb_io(place: Text, e: IoError): Text {
 }
 
 // The directory part of a relative path, `""` for a top-level file.
-pub fn tb_parent(path: Text): Text {
+pub fn tb_parent(path: Text): Text ! {div, overflow} {
   let b := Bytes::of_text(path)
   var i := Bytes::len(b)
   var at: Option(u64) := None
@@ -95,7 +95,7 @@ pub fn tb_parent(path: Text): Text {
   }
 }
 
-pub fn tb_write_tree(dir: Text, files: List(TbFile)): Result(Unit, Text) {
+pub fn tb_write_tree(dir: Text, files: List(TbFile)): Result(Unit, Text) ! {div, fs_create_dir, fs_set_mode, fs_write_bytes, overflow} {
   match perform fs_create_dir(dir) {
     Ok(_) => #()
     Err(e) => {
@@ -142,7 +142,7 @@ pub fn tb_write_tree(dir: Text, files: List(TbFile)): Result(Unit, Text) {
 // Puts the tree `id` with `files` under `src/` of the cache at `root`,
 // unless it is there; gives its directory. The tree written is read back
 // and must have the same ID before it is moved into place.
-pub fn tb_install(root: Text, files: List(TbFile), id: Text): Result(Text, Text) {
+pub fn tb_install(root: Text, files: List(TbFile), id: Text): Result(Text, Text) ! {div, fs_create_dir, fs_list_dir, fs_read_bytes, fs_read_link, fs_remove, fs_rename, fs_set_mode, fs_stat, fs_write_bytes, overflow, random, wall_clock} {
   let dest := tb_source_dir(root, id)
   if tb_is_dir(dest) {
     return Ok(dest)
@@ -190,7 +190,7 @@ pub fn tb_install(root: Text, files: List(TbFile), id: Text): Result(Text, Text)
 }
 
 // Reads the tree `id` again and checks it is still that tree.
-pub fn tb_verify(root: Text, id: Text): Result(Unit, Text) {
+pub fn tb_verify(root: Text, id: Text): Result(Unit, Text) ! {div, fs_list_dir, fs_read_bytes, fs_read_link, fs_stat, overflow} {
   let dir := tb_source_dir(root, id)
   match tb_read_dir(dir) {
     Ok(found) => if found.snd == id { Ok(#()) } else { Err(Text::concat("totebag-tree-changed: ", dir)) }

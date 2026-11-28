@@ -1,5 +1,5 @@
 import std::base
-import std::builtin::par
+import std::builtin::host
 import "../src/codec.taut"
 import "../src/flow.taut"
 import "../src/api.taut"
@@ -62,11 +62,11 @@ fn read_q(db: Db, name: Text): i64 ! {halt, div, overflow, ref_get, ref_new, ref
 fn value_of(a: Answer(i64)): i64 {
   match a {
     Value(v) => v
-    Error(^e) => 0 - 100
-    Suspended => 0 - 200
-    Cycle(^ks) => 0 - 300
-    Cancelled => 0 - 400
-    DependenciesRemoved(^ks) => 0 - 500
+    Error(^e) => -100
+    Suspended => -200
+    Cycle(^ks) => -300
+    Cancelled => -400
+    DependenciesRemoved(^ks) => -500
   }
 }
 

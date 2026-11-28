@@ -47,7 +47,7 @@ nibcheck-what-handler-arm = a handler arm
 
 nibcheck-mismatch = { $what }: { $found } does not fit { $expected }
 nibcheck-mismatch-lend = { $what }: { $found } does not fit { $expected }: lend it with `&`
-nibcheck-mismatch-number = { $what }: expected { $expected }, found { $found }, a different type; for a number the proofs see too, write `{ $checked }` of `std::{ $module }`
+nibcheck-mismatch-number = { $what }: expected { $expected }, found { $found }, a different type, and neither is converted into the other by itself; `{ $checked }` of `std::{ $module }` is the machine type, so convert with the functions of that module (`of_nat_mod`, `val`, …)
 nibcheck-mismatch-closure-kind = { $what }: { $found ->
     [affine] an affine
     *[other] a { $found }
@@ -313,7 +313,7 @@ nibcheck-index-entry-writes-body-row = `{ $entry }` hides what the body performs
 nibcheck-lent-struct-without-owner = struct &{ $name } needs a type { $name } declared in the same module
 nibcheck-lent-struct-generics = struct &{ $name } takes the same type parameters as { $name }
 nibcheck-lent-struct-field = field { $field } of struct &{ $name } is neither duplicable nor a borrow
-nibcheck-lent-struct-without-lend = struct &{ $name } needs an instance of Lend({ $name }) in the same module
+nibcheck-lent-struct-without-lend = struct &{ $name } needs an instance of Lend({ $name }) in the same module; the class is in std::lend: write `import std::lend {"{"} Lend, Clone {"}"}`
 nibcheck-export-twice = exports lists `{ $name }` twice
 nibcheck-export-unknown = exports names `{ $name }`, which is not a function of the program
 nibcheck-export-generic = exports names `{ $name }`, which has generics: a generic function has no code of its own to export

@@ -18,6 +18,7 @@
 
 !/Cargo.toml
 !/Cargo.lock
+!/crates/tauto-rustgen/runtime.Cargo.lock
 !/rust-toolchain.toml
 !.cargo/
 !.cargo/config.toml

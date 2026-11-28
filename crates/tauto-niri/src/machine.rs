@@ -93,6 +93,8 @@ struct M<'p> {
     later: RefCell<HashSet<usize>>,
     owned_drops: HashSet<usize>,
     steps: u64,
+    /// The steps left of the host's limit (`Options::host_steps`).
+    host_left: Option<u64>,
     /// The continuation, innermost last.
     konts: Vec<Kont<'p>>,
     /// Where each run of the machine on the Rust stack starts in `konts`:
@@ -150,6 +152,7 @@ pub fn run(pkg: &Package, opts: Options) -> Run {
         later: RefCell::default(),
         owned_drops: HashSet::new(),
         steps: 0,
+        host_left: opts.host_steps,
         konts: Vec::new(),
         bases: Vec::new(),
         stack_top: stack_here(),
@@ -849,6 +852,7 @@ impl<'p> M<'p> {
                                     None => return Err("an item past the end".into()),
                                 }
                             }
+                            Val::Slots(..) if part_of(&p.path[i]).is_some() => cur,
                             Val::Slots(r, _) if p.path[i].name == "[]" => {
                                 match p.path[i].index.and_then(|j| r.items.get(j)) {
                                     Some(x) => x,
@@ -945,6 +949,10 @@ impl<'p> M<'p> {
         let r = with_root_mut(&p.root, |root, name| {
             let mut cur = root;
             for step in &p.path {
+                // A `Slots::part` names the same slots.
+                if matches!(cur, Val::Slots(..)) && part_of(step).is_some() {
+                    continue;
+                }
                 cur = match cur {
                     Val::Seq(xs, ..) if step.name == "[]" => {
                         let j = step.index.ok_or("no item")?;
@@ -1777,6 +1785,9 @@ impl<'p> M<'p> {
                 match v {
                     Val::Bool(true) => {
                         self.konts.push(Kont::WhileBody { s, fr: fr.clone() });
+                        if matches!(s, Stmt::While { tick: Tick::Host, .. }) {
+                            self.host_tick()?;
+                        }
                         if matches!(
                             s,
                             Stmt::While {
@@ -1986,6 +1997,19 @@ impl<'p> M<'p> {
         Ok(())
     }
 
+    /// A step against the host's limit (`Tick::Host`): the run ends at the
+    /// first step past it.
+    fn host_tick(&mut self) -> R<'p, ()> {
+        match &mut self.host_left {
+            Some(0) => error("interrupted: the step limit ran out"),
+            Some(n) => {
+                *n -= 1;
+                Ok(())
+            }
+            None => Ok(()),
+        }
+    }
+
     /// A fuel check (`Tick::Budget`): one step off every budget in place,
     /// or, when one has none left, its `exceeded` arm is run with the body
     /// stopped here as its continuation.
@@ -2190,6 +2214,9 @@ impl<'p> M<'p> {
 
     fn call(&mut self, c: &'p CallNode, e: &'p Expr, fr: &Frame<'p>) -> R<'p, Ctl<'p>> {
         let span = e.span;
+        if c.tick == Tick::Host {
+            self.host_tick()?;
+        }
         if c.tick == Tick::Budget
             && !std::mem::take(&mut self.ticked)
             && let Some(c) = self.tick(Then::Call(e, fr.clone()), span)?
@@ -2534,6 +2561,12 @@ impl<'p> M<'p> {
         if tauto_nir::is_library(&op.name, "stdout_flush") {
             self.consume_all(vals, span)?;
             return Ok(Ctl::Value(Val::Unit));
+        }
+        // Extraction wrote a `match` with no arms and the program reached it.
+        if tauto_nir::is_library(&op.name, "extract_internal_error") {
+            return error(
+                "internal error: the extracted program reached a match with no arm (a bug in extraction)",
+            );
         }
         if !tauto_nir::is_library(&op.name, "stdout") {
             return unsupported(format!(
@@ -3184,7 +3217,10 @@ impl<'p> M<'p> {
                 ExprKind::Ref(p) | ExprKind::RefMut(p) if p.path.is_empty() => Some(&p.local),
                 _ => None,
             };
-            let inner = local.filter(|l| l.storage().is_borrow()).and_then(|l| {
+            // A borrow parameter, or a `var` that holds a borrow and is read
+            // as the scrutinee, is matched through the place it borrows.
+            let holds_borrow = matches!(&scrut.kind, ExprKind::Read { .. });
+            let inner = local.filter(|l| holds_borrow || l.storage().is_borrow()).and_then(|l| {
                 let (f, k) = self.unalias(fr, Key::Local(l.id)).ok()?;
                 match f.borrow().slots.get(&k) {
                     Some(Slot::Owned {
@@ -3550,6 +3586,31 @@ impl<'p> M<'p> {
         t.or_else(|k| error(format!("internal: `Slots` that is a {k}")))
     }
 
+    /// The borrow a borrow of a `Slots` is, through the slots that hold
+    /// borrows of it.
+    fn lent_place(&self, v: &Val<'p>, at: Span) -> R<'p, Option<PlaceRef<'p>>> {
+        let mut cur = v.clone();
+        loop {
+            let Val::Ref(p) = &cur else { return Ok(None) };
+            if p.path.last().and_then(part_of).is_some() {
+                return Ok(Some(p.clone()));
+            }
+            match self.peek(p, at)? {
+                x @ Val::Ref(_) => cur = x,
+                _ => return Ok(Some(p.clone())),
+            }
+        }
+    }
+
+    /// The range a borrow of a `Slots` lends: its last `part_step`, else all
+    /// `len` slots.
+    fn lent_range(&self, v: &Val<'p>, len: usize, at: Span) -> R<'p, (usize, usize)> {
+        Ok(self
+            .lent_place(v, at)?
+            .and_then(|p| p.path.last().and_then(part_of))
+            .unwrap_or((0, len)))
+    }
+
     fn slots_of(&self, v: &Val<'p>, at: Span) -> R<'p, Rc<SlotsVal<'p>>> {
         match self.value_of(v, at)? {
             Val::Slots(r, _) => Ok(r),
@@ -3730,12 +3791,13 @@ impl<'p> M<'p> {
             }
             "Slots::copy" => {
                 let r = self.slots_of(&a[0], at)?;
-                // The copy is a share of each filled element; a mark is a copy
-                // kept for good, as in `new`.
+                // The copy, of the slots the borrow lends, is a share of each
+                // filled element; a mark is a copy kept for good, as in `new`.
+                let (lo, n) = self.lent_range(&a[0], r.items.len(), at)?;
                 let vacant = strip(&self.value_of(&a[2], at)?);
                 let state = std::mem::replace(&mut a[1], Val::Unit);
-                let mut items = Vec::with_capacity(r.items.len());
-                for x in &r.items {
+                let mut items = Vec::with_capacity(n);
+                for x in &r.items[lo..lo + n] {
                     items.push(match x {
                         Val::Moved(_) => Val::Moved(at),
                         x => self.clone_val(x, at, None)?,
@@ -3754,7 +3816,10 @@ impl<'p> M<'p> {
             "Slots::state" | "Slots::mark" | "Slots::cap" => {
                 let r = self.slots_of(&a[0], at)?;
                 match name {
-                    "Slots::cap" => Val::Int(r.items.len() as i128, self.mint(ty, at)),
+                    "Slots::cap" => Val::Int(
+                        self.lent_range(&a[0], r.items.len(), at)?.1 as i128,
+                        self.mint(ty, at),
+                    ),
                     "Slots::state" => self.clone_val(&r.state, at, None)?,
                     // Total in the model: past the capacity it is the vacant mark.
                     _ => match self.index_of(&a[1], r.items.len(), at)? {
@@ -3763,19 +3828,41 @@ impl<'p> M<'p> {
                     },
                 }
             }
+            "Slots::part" => {
+                // The `n` slots from `lo` of those the borrow lends: the same
+                // slots, borrowed with the range; nothing is copied.
+                let r = self.slots_of(&a[0], at)?;
+                let (base, len) = self.lent_range(&a[0], r.items.len(), at)?;
+                let lo = self.index_of(&a[1], len + 1, at)?;
+                let n = self.index_of(&a[2], len + 1, at)?;
+                let Some((lo, n)) = lo.zip(n).filter(|(lo, n)| lo + n <= len) else {
+                    return error("internal: a lent range past the slots");
+                };
+                match self.lent_place(&a[0], at)? {
+                    Some(mut q) => {
+                        q.path.push(part_step(base + lo, n));
+                        Val::Ref(q)
+                    }
+                    None => return error(format!("internal: `{name}` of a {}", a[0].kind())),
+                }
+            }
             "Slots::get" | "Slots::get_mut" => {
                 let r = self.slots_of(&a[0], at)?;
-                let i = self.slot_index(&r, &a[1], at)?;
+                // Slot `i` of those the borrow lends.
+                let (lo, n) = self.lent_range(&a[0], r.items.len(), at)?;
+                let i = match self.index_of(&a[1], n, at)? {
+                    Some(i) => lo + i,
+                    None => return error(format!("internal: a slot past the {n} lent")),
+                };
                 if matches!(r.items[i], Val::Moved(_)) {
                     return error(format!("internal: slot {i} holds no value"));
                 }
-                match &a[0] {
-                    Val::Ref(p) => {
-                        let mut q = p.clone();
+                match self.lent_place(&a[0], at)? {
+                    Some(mut q) => {
                         q.path.push(Self::item_step(i));
                         Val::Ref(q)
                     }
-                    v => return error(format!("internal: `{name}` of a {}", v.kind())),
+                    None => return error(format!("internal: `{name}` of a {}", a[0].kind())),
                 }
             }
             "Slots::put" => {
@@ -4139,6 +4226,22 @@ fn with_root<'p, T>(root: &Root<'p>, f: impl FnOnce(&Val<'p>) -> T) -> T {
     }
 }
 
+/// The step a borrow of `Slots::part` ends with, naming the same slots: the
+/// first slot it lends (`index`) and the number of them (in `name`).
+fn part_step(lo: usize, n: usize) -> FieldRef {
+    FieldRef {
+        name: format!("[..{n}]"),
+        index: Some(lo),
+        indirect: tauto_nir::Indirect::None,
+    }
+}
+
+/// The first slot and the number of slots a `part_step` lends.
+fn part_of(step: &FieldRef) -> Option<(usize, usize)> {
+    let n = step.name.strip_prefix("[..")?.strip_suffix(']')?.parse().ok()?;
+    Some((step.index?, n))
+}
+
 /// The part of `v` at `path`, for `M::read_kept`: `None` at a borrow, a
 /// shared `var` or a moved part on the way, or a shared `var` at the end
 /// (resolving takes those).
@@ -4147,6 +4250,7 @@ fn walk_kept<'a, 'p>(v: &'a Val<'p>, path: &[FieldRef]) -> Option<&'a Val<'p>> {
     for step in path {
         cur = match cur {
             Val::Seq(xs, ..) if step.name == "[]" => xs.get(step.index?)?,
+            Val::Slots(..) if part_of(step).is_some() => cur,
             Val::Slots(r, _) if step.name == "[]" => r.items.get(step.index?)?,
             Val::Data(d) => {
                 let j = field_pos(d, step)?;

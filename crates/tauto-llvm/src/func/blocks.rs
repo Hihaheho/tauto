@@ -525,7 +525,7 @@ impl<'p> Fun<'_, 'p> {
             }
             Pat::Ctor { ctor, fields } => {
                 let Some((tagged, cs)) = ctors(layout::shape(self.m.pkg, t)?) else {
-                    return refuse(format!("internal: a constructor pattern on a {t:?}"));
+                    return refuse("internal: a constructor pattern on a type with none");
                 };
                 let Some(c) = cs.get(if tagged { ctor.index } else { 0 }) else {
                     return refuse("internal: a pattern of a constructor the type does not have");
@@ -663,7 +663,24 @@ impl<'p> Fun<'_, 'p> {
                 let (c, _) = self.operand_value(value)?;
                 let c = self.b.cond(&c[0]);
                 let yes = self.label(*then)?;
+                // The test of a `while` that counts: a round is a step, taken
+                // on the way into the body.
+                let counted = match blk.owner.and_then(|r| bf.regions[r].as_ref()) {
+                    Some(nb::Region {
+                        shell: Shell::While { tick, .. },
+                        ..
+                    }) if self.m.counts => *tick,
+                    _ => Tick::None,
+                };
                 match els {
+                    Some(e) if counted == Tick::Host => {
+                        let no = self.label(*e)?;
+                        let round = self.b.label();
+                        self.b.condbr(&c, &round, &no);
+                        self.b.start(&round);
+                        self.tick(counted);
+                        self.b.br(&yes);
+                    }
                     Some(e) => {
                         let no = self.label(*e)?;
                         self.b.condbr(&c, &yes, &no);

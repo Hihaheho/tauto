@@ -304,13 +304,43 @@ pub theorem no_second_move(
   match h {}
 }
 
+theorem fits_member<other: Loan, loans: List(Loan)>(
+  loan: Loan,
+  member: Active(other, loans),
+  fits: Fits(loan, loans)
+): (¬(token(loan) = token(other))) ∧ Compatible(loan, other) {
+  match member {
+    MemHere(rest) => AndIntro(And::left(fits), And::left(And::right(fits)))
+    MemThere(head, rest, inside) => fits_member(loan, inside, And::right(And::right(fits)))
+  }
+}
+
+pub theorem fits_fresh_token<other: Loan, others: List(Loan)>(
+  loan: Loan,
+  member: Active(other, others),
+  fits: Fits(loan, others)
+): ¬(token(loan) = token(other)) {
+  And::left(fits_member(loan, member, fits))
+}
 pub theorem fits_excludes<loan: Loan, others: List(Loan)>(
   member: Active(loan, others),
   fits: Fits(loan, others)
-): False {
-  match member {
-    MemHere(rest) => ⊢ False from And::left(fits)(Refl)
-    MemThere(head, rest, inside) => ⊢ False from fits_excludes(inside, And::right(And::right(fits)))
+): False { fits_fresh_token(loan, member, fits)(Refl) }
+
+pub theorem reborrow_parent_token_suspended<active: Loan>(
+  parent: Loan,
+  child: Loan,
+  others: List(Loan),
+  using_loan: Active(active, Cons(child, others)),
+  started: ReborrowStart(parent, child, others)
+): ¬(token(active) = token(parent)) {
+  match using_loan {
+    MemHere(rest) => And::left(And::right(And::right(started)))
+    MemThere(head, rest, member) => same => fits_fresh_token(
+      parent,
+      member,
+      And::left(And::left(started))
+    )(Eq::sym(same))
   }
 }
 pub theorem reborrow_parent_suspended(
@@ -319,9 +349,113 @@ pub theorem reborrow_parent_suspended(
   others: List(Loan),
   using_parent: Active(parent, Cons(child, others)),
   started: ReborrowStart(parent, child, others)
-): False {
-  match using_parent {
-    MemHere(rest) => And::left(And::right(And::right(started)))(Refl)
-    MemThere(head, rest, member) => fits_excludes(member, And::left(And::left(started)))
+): False { reborrow_parent_token_suspended(parent, child, others, using_parent, started)(Refl) }
+
+theorem many_loan_shared<loan: Loan, loans: List(Loan)>(
+  member: Active(loan, loans),
+  live: LiveLoans(Many, loans)
+): mutable(loan) = false {
+  match member {
+    MemHere(rest) => match mutable(loan) eqn hm {
+      false => ⊢ false = false from Refl
+      true => ⊢ true = false from False::elim(
+        Eq::subst(
+          b => match b { false => LiveAcross(Many, Shared), true => LiveAcross(Many, Mutable) },
+          hm,
+          And::left(live)
+        )
+      )
+    }
+    MemThere(head, rest, inside) => many_loan_shared(inside, And::right(live))
+  }
+}
+
+theorem shared_loans_live(
+  loans: List(Loan),
+  all_shared: ∀ l: Loan. (Active(l, loans)) -> mutable(l) = false
+): LiveLoans(Many, loans) {
+  match loans {
+    Nil => Trivial
+    Cons(head, rest) => AndIntro(
+      Eq::subst(
+        b => match b { false => LiveAcross(Many, Shared), true => LiveAcross(Many, Mutable) },
+        Eq::sym(all_shared(head, MemHere(rest))),
+        Trivial
+      ),
+      shared_loans_live(rest, l => member => all_shared(l, MemThere(head, rest, member)))
+    )
+  }
+}
+
+pub theorem many_suspension_iff(
+  loans: List(Loan),
+  owned: List(Kind),
+  answer: Bool
+): Suspension(
+  Many,
+  loans,
+  owned,
+  answer
+) ↔ (
+  (∀ l: Loan. (Active(l, loans)) -> mutable(l) = false) ∧ LiveList(Many, owned) ∧ (answer = false)
+) {
+  IffIntro(
+    safe => AndIntro(l => member => many_loan_shared(member, And::left(safe)), And::right(safe)),
+    valid => AndIntro(shared_loans_live(loans, And::left(valid)), And::right(valid))
+  )
+}
+
+theorem compatible_reverse<a: Loan, b: Loan>(ok: Compatible(a, b)): Compatible(b, a) {
+  match ok {
+    OrInl(roots) => OrInl(same => roots(Eq::sym(same)))
+    OrInr(rest) => match rest {
+      OrInl(readonly) => OrInr(OrInl(AndIntro(And::right(readonly), And::left(readonly))))
+      OrInr(paths) => OrInr(OrInr(AndIntro(And::right(paths), And::left(paths))))
+    }
+  }
+}
+
+theorem active_cons_cases<a: Loan, head: Loan, rest: List(Loan)>(
+  member: Active(a, Cons(head, rest))
+): (a = head) ∨ Active(a, rest) {
+  match member {
+    MemHere(tail) => OrInl(Refl)
+    MemThere(first, tail, inside) => OrInr(inside)
+  }
+}
+
+pub theorem active_pair<a: Loan, b: Loan>(
+  loans: List(Loan),
+  first: Active(a, loans),
+  second: Active(b, loans),
+  ok: Permissions(loans)
+): (a = b) ∨ ((¬(token(a) = token(b))) ∧ Compatible(a, b)) {
+  match loans {
+    Nil => match first {}
+    Cons(head, rest) => match active_cons_cases(first) {
+      OrInl(ah) => match active_cons_cases(second) {
+        OrInl(bh) => OrInl(Eq::trans(ah, Eq::sym(bh)))
+        OrInr(member) => OrInr(
+          Eq::subst(
+            x => (¬(token(x) = token(b))) ∧ Compatible(x, b),
+            Eq::sym(ah),
+            fits_member(head, member, And::left(ok))
+          )
+        )
+      }
+      OrInr(inside) => match active_cons_cases(second) {
+        OrInl(bh) => OrInr(
+          Eq::subst(
+            x => (¬(token(a) = token(x))) ∧ Compatible(a, x),
+            Eq::sym(bh),
+            AndIntro(
+              same => fits_fresh_token(head, inside, And::left(ok))(Eq::sym(same)),
+              compatible_reverse(And::right(fits_member(head, inside, And::left(ok))))
+            )
+          )
+        )
+        OrInr(member) => active_pair(rest, inside, member, And::right(ok))
+      }
+    }
   }
 }

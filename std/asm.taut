@@ -33,8 +33,16 @@ pub fn Asm::write(s: Asm::State, r: Asm::Reg, value: UInt(64)): Asm::State {
 pub fn Asm::step(instruction: Asm::Instr, s: Asm::State): Asm::State {
   match instruction {
     Asm::Instr::Mov(dst, src) => Asm::write(s, dst, Asm::read(s, src))
-    Asm::Instr::Add(dst, lhs, rhs) => Asm::write(s, dst, UInt::wrapping_add64(Asm::read(s, lhs), Asm::read(s, rhs)))
-    Asm::Instr::Sub(dst, lhs, rhs) => Asm::write(s, dst, UInt::wrapping_sub64(Asm::read(s, lhs), Asm::read(s, rhs)))
+    Asm::Instr::Add(dst, lhs, rhs) => Asm::write(
+      s,
+      dst,
+      UInt::wrapping_add64(Asm::read(s, lhs), Asm::read(s, rhs))
+    )
+    Asm::Instr::Sub(dst, lhs, rhs) => Asm::write(
+      s,
+      dst,
+      UInt::wrapping_sub64(Asm::read(s, lhs), Asm::read(s, rhs))
+    )
   }
 }
 pub fn Asm::run(program: List(Asm::Instr), s: Asm::State): Asm::State {
@@ -44,9 +52,17 @@ pub fn Asm::run(program: List(Asm::Instr), s: Asm::State): Asm::State {
   }
 }
 // Clients supply a proof term; this specification alone certifies nothing.
-pub def Asm::Hoare(program: List(Asm::Instr), pre: (Asm::State) -> Prop, post: (Asm::State) -> Prop): Prop :=
+pub def Asm::Hoare(
+  program: List(Asm::Instr),
+  pre: (Asm::State) -> Prop,
+  post: (Asm::State) -> Prop
+): Prop :=
 ∀ s: Asm::State. pre(s) -> post(Asm::run(program, s))
-pub theorem Asm::read_write(s: Asm::State, r: Asm::Reg, value: UInt(64)): Asm::read(Asm::write(s, r, value), r) = value {
+pub theorem Asm::read_write(
+  s: Asm::State,
+  r: Asm::Reg,
+  value: UInt(64)
+): Asm::read(Asm::write(s, r, value), r) = value {
   match r { Asm::Reg::X0 => Refl, Asm::Reg::X1 => Refl, Asm::Reg::X2 => Refl }
 }
 pub theorem Asm::run_nil(s: Asm::State): Asm::run(Nil, s) = s { Refl }

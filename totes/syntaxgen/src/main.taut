@@ -6,7 +6,7 @@ import "../../llkgen/src/tables.taut"
 import "../../pargen/src/par.taut"
 import "../../text/src/text.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 fn sg_line(t: Text): Text {
   Text::concat_all(Cons(t, Cons(text_newline(), Nil)))

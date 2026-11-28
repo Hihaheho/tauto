@@ -94,6 +94,8 @@ pub(open) inductive IxSite: Type {
   IxArmAt(op: Text, binds: List(Text), types: List(SurfaceTerm), start: Nat, end: Nat): IxSite
   IxCallAt(start: Nat, end: Nat, args: List(SurfaceTerm)): IxSite
   IxRowAt(entries: List(RowEntry)): IxSite
+  IxEnterRow(row: Option(List(RowEntry))): IxSite
+  IxLeaveRow: IxSite
   IxHandleAt: IxSite
 }
 
@@ -124,7 +126,7 @@ mutual {
         List::append(ix_param_sites(params), ix_sites(result))
       )
       SkExists(^binder, domain, body, ^unused) => List::append(ix_sites(domain), ix_sites(body))
-      SkLam(^params, body, _, _) => ix_sites(body)
+      SkLam(^params, body, _, _) => ix_body_sites(body, None)
       SkUnion(parts) => ix_sites_each(parts)
       SkTagged(^tag, x) => ix_sites(x)
       SkIf(c, th, el) => List::append(ix_sites(c), List::append(ix_sites(th), ix_opt_sites(el)))
@@ -149,6 +151,10 @@ mutual {
       SkBorrowLam(^r#borrows, lam) => ix_sites(lam)
       _ => Nil
     }
+  }
+
+  pub fn ix_body_sites(body: SurfaceTerm, row: Option(List(RowEntry))): List(IxSite) {
+    Cons(IxEnterRow(row), List::append(ix_sites(body), [IxLeaveRow]))
   }
 
   pub fn ix_sites_each(ts: List(SurfaceTerm)): List(IxSite) {
@@ -228,7 +234,7 @@ mutual {
           None => Nil
           Some(row) => Cons(IxRowAt(row), Nil)
         },
-        List::append(ix_sites_each(generic_types), List::append(ix_opt_sites_each(types), List::append(ix_opt_sites(result), ix_sites(body))))
+        List::append(ix_sites_each(generic_types), List::append(ix_opt_sites_each(types), List::append(ix_opt_sites(result), ix_body_sites(body, effects))))
       )
     }
   }
@@ -660,6 +666,11 @@ mutual {
       SkApp(f, args) => Text::concat_all(
         Cons(ix_print(f), Cons("(", Cons(text_join(ix_print_each(args), ","), Cons(")", Nil))))
       )
+      // A borrow is part of the type argument, so two instances that differ
+      // only in what they borrow get two labels.
+      SkBorrow(mutable, r#orig, x) => Text::concat_all(
+        Cons("&", Cons(ix_borrow_kind(mutable, r#orig), Cons(ix_print(x), Nil)))
+      )
       _ => "?"
     }
   }
@@ -670,6 +681,10 @@ mutual {
       Cons(t, rest) => Cons(ix_print(t), ix_print_each(rest))
     }
   }
+}
+
+pub fn ix_borrow_kind(mutable: Bool, r#orig: Bool): Text {
+  if r#orig { "orig " } else if mutable { "mut " } else { "" }
 }
 
 pub fn ix_label(eff: Text, args: List(SurfaceTerm)): Text {
@@ -691,6 +706,12 @@ mutual {
           None => None
           Some(xs) => Some(surface_term_mk(SkApp(ix_var(surface_name_text(n)), xs), 0, 0))
         }
+      }
+      // A borrow inside a type argument stays one: `{ c: &Health }` and
+      // `{ c: &Fire }` are two instances, and neither is `{ c: Health }`.
+      TyBorrow(x, mutable) => ⊢ Option(SurfaceTerm) from match ix_surface_of(x) {
+        None => None
+        Some(inner) => Some(surface_term_mk(SkBorrow(mutable, false, inner), 0, 0))
       }
       _ => None
     }

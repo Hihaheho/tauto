@@ -99,3 +99,98 @@ file = "input/main.taut"
 name = "used"
 message = "the parameter `h` is written as `size(A, l) = Zero`, but here it is a `size(A, l) = size(A, l)`"
 span = "«size(l) = Zero»"
+
+@ cases.direct-beta-wrong-domain
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem wrong_domain(): Nat { ((unused: Nat) => Zero)(Nat) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::wrong_domain" = "error: "
+
+@ cases.direct-beta-malformed-domain
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem malformed_domain(): Nat { ((unused: Zero) => Zero)(Zero) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::malformed_domain" = "error: "
+
+@ cases.direct-beta-bad-body
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem bad_body(): Nat { ((unused: Nat -> Nat) => Zero)(value => Zero(Zero)) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::bad_body" = "error: "
+
+@ cases.direct-beta-missing-domain
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem missing_domain(): Nat { (unused => Zero)(value => Zero(Zero)) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::missing_domain" = "error: "
+
+@ cases.direct-beta-hole
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem hole(): Nat { ((unused: Nat) => Zero)(?missing) }
+```
+checks."input/main.taut::hole" = "incomplete: ?missing"
+
+@ cases.direct-beta-valid-function
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem valid_function(): Nat { ((unused: Nat -> Nat) => Zero)(value => Succ(value)) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::valid_function" = "ok"
+
+@ cases.direct-beta-id-untyped
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem id_untyped(): Nat -> Nat { (f => f)(v => v) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::id_untyped" = "error: "
+
+@ cases.direct-beta-id-typed
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem id_typed(): Nat -> Nat { ((f: Nat -> Nat) => f)(v => v) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::id_typed" = "ok"
+
+@ cases.direct-beta-valid-value
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem valid_value(): Nat { (unused => Zero)(Succ(Zero)) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::valid_value" = "ok"
+
+@ cases.direct-beta-dependent-parameters-and-caller-scope
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem dependent(): Nat { ((A: Type, v: A) => v)(Nat, Zero) }
+theorem outer(n: Nat): Nat { ((n: Nat, other: Nat) => other)(Zero, n) }
+theorem partial(): Nat -> Nat { ((first: Nat, next: Nat) => next)(Zero) }
+theorem nested(): Nat { (x => y => y)(Zero, Zero) }
+theorem extra(): Nat { ((f: Nat -> Nat) => f)(v => v, Zero) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::dependent" = "ok"
+checks."input/main.taut::outer" = "ok"
+checks."input/main.taut::partial" = "ok"
+checks."input/main.taut::extra" = "ok"
+checks."input/main.taut::nested" = "ok"
+
+@ cases.direct-beta-domain-needed-for-an-annotated-lambda-argument
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+theorem ignored(): Nat { (f => Zero)((v: Nat) => v) }
+```
+differential = "elaborator-beta"
+checks."input/main.taut::ignored" = "error: "

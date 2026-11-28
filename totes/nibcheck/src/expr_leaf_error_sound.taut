@@ -1,3 +1,4 @@
+import "instantiation_frame.taut"
 import "../../identity/src/identity.taut"
 import "rules_literal.taut"
 import "messages.taut"
@@ -269,6 +270,23 @@ pub theorem leaf_lookup_function_frame_errors(
   }
 }
 
+pub theorem local_instance_frame_errors(
+  c: Checker,
+  name: Text,
+  scheme: Scheme,
+  span: TySpan,
+  gs: List(Text × Kind)
+): CkErrorFrame(c, ck_local_instance(c, name, scheme, span, gs)) {
+  match gs {
+    Nil => (clean_errors => clean_errors)
+    Cons(^first, ^rest) => error_frame_rewrap(
+      c,
+      ck_instantiate_scheme(c, name, scheme, span),
+      ck_instantiate_scheme_frame_errors(c, name, scheme, span)
+    )
+  }
+}
+
 pub theorem leaf_lookup_frame_errors(
   c: Checker,
   name: Text,
@@ -278,7 +296,7 @@ pub theorem leaf_lookup_frame_errors(
   found: Option(Local)
 ): CkErrorFrame(c, leaf_lookup(c, name, env, span, occurrence, found)) {
   match found {
-    Some(l) => (clean_errors => clean_errors)
+    Some(l) => local_instance_frame_errors(c, name, leaf_local_scheme(l), span, instantiation_scheme_generics(leaf_local_scheme(l)))
     None => leaf_lookup_function_frame_errors(
       c,
       name,

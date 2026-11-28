@@ -50,7 +50,7 @@ pub theorem bst_build<A, l: Tree(
   BstNode(hl, hr, al, ar)
 }
 
-pub theorem bst_left<A>(
+pub theorem bst_left<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -61,7 +61,7 @@ pub theorem bst_left<A>(
   }
 }
 
-pub theorem bst_right<A>(
+pub theorem bst_right<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -72,7 +72,7 @@ pub theorem bst_right<A>(
   }
 }
 
-pub theorem bst_all_less<A>(
+pub theorem bst_all_less<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -83,7 +83,7 @@ pub theorem bst_all_less<A>(
   }
 }
 
-pub theorem bst_all_greater<A>(
+pub theorem bst_all_greater<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -94,7 +94,7 @@ pub theorem bst_all_greater<A>(
   }
 }
 
-pub theorem cmp_less<A>(
+pub theorem cmp_less<A: Shared>(
   a: A,
   b: A,
   e: Ord::compare(a, b) = Less
@@ -102,7 +102,7 @@ pub theorem cmp_less<A>(
   e
 }
 
-pub theorem cmp_equal<A>(
+pub theorem cmp_equal<A: Shared>(
   a: A,
   b: A,
   e: Ord::compare(a, b) = Equal
@@ -110,7 +110,7 @@ pub theorem cmp_equal<A>(
   ord_equal_eq(a, b, e)
 }
 
-pub theorem cmp_greater<A>(
+pub theorem cmp_greater<A: Shared>(
   a: A,
   b: A,
   e: Ord::compare(a, b) = Greater
@@ -118,7 +118,7 @@ pub theorem cmp_greater<A>(
   ord_swap_greater(a, b, e)
 }
 
-pub theorem cmp_of_less<A>(
+pub theorem cmp_of_less<A: Shared>(
   a: A,
   b: A,
   h: lt(a, b)
@@ -126,7 +126,7 @@ pub theorem cmp_of_less<A>(
   h
 }
 
-pub theorem cmp_of_greater<A>(
+pub theorem cmp_of_greater<A: Shared>(
   a: A,
   b: A,
   h: lt(b, a)
@@ -134,19 +134,19 @@ pub theorem cmp_of_greater<A>(
   ord_swap_less(b, a, h)
 }
 
-pub theorem cmp_refl<A>(a: A): Ord::compare(a, a) = Equal where Ord(A) {
+pub theorem cmp_refl<A: Shared>(a: A): Ord::compare(a, a) = Equal where Ord(A) {
   ord_eq_equal(a, a, Refl)
 }
 
-pub theorem lt_trans<A>(a: A, b: A, c: A, h1: lt(a, b), h2: lt(b, c)): lt(a, c) where Ord(A) {
+pub theorem lt_trans<A: Shared>(a: A, b: A, c: A, h1: lt(a, b), h2: lt(b, c)): lt(a, c) where Ord(A) {
   Ord::trans(h1, h2)
 }
 
-pub theorem less_irrefl<A>(a: A, h: Ord::compare(a, a) = Less): False where Ord(A) {
+pub theorem less_irrefl<A: Shared>(a: A, h: Ord::compare(a, a) = Less): False where Ord(A) {
   equal_ne_less(Eq::trans(Eq::sym(cmp_refl(a)), h))
 }
 
-pub theorem less_asym<A>(
+pub theorem less_asym<A: Shared>(
   a: A,
   b: A,
   h1: Ord::compare(a, b) = Less,
@@ -166,7 +166,7 @@ pub theorem ord_subst(
   Eq::subst(P, e, p)
 }
 
-pub theorem insert_less<A>(
+pub theorem insert_less<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -186,7 +186,7 @@ pub theorem insert_less<A>(
   )
 }
 
-pub theorem insert_equal<A>(
+pub theorem insert_equal<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -206,7 +206,7 @@ pub theorem insert_equal<A>(
   )
 }
 
-pub theorem insert_greater<A>(
+pub theorem insert_greater<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -226,7 +226,7 @@ pub theorem insert_greater<A>(
   )
 }
 
-pub theorem in_of_key<A>(
+pub theorem in_of_key<A: Shared>(
   y: A,
   l: Tree(A),
   k: A,
@@ -237,7 +237,7 @@ pub theorem in_of_key<A>(
   Eq::subst((z: A) => In(A, z, MkNode(l, k, r)), Eq::sym(p), here)
 }
 
-pub theorem in_node_inv<A>(
+pub theorem in_node_inv<A: Shared>(
   y: A,
   l: Tree(A),
   k: A,
@@ -251,12 +251,12 @@ pub theorem in_node_inv<A>(
   }
 }
 
-pub theorem not_in_leaf<A>(y: A, h: In(A, y, Leaf)): False where Ord(A) {
+pub theorem not_in_leaf<A: Shared>(y: A, h: In(A, y, Leaf)): False where Ord(A) {
   match h {
   }
 }
 
-pub theorem in_insert_inv<A>(
+pub theorem in_insert_inv<A: Shared>(
   x: A,
   t: Tree(A),
   y: A,
@@ -306,7 +306,7 @@ pub theorem in_insert_inv<A>(
   }
 }
 
-pub theorem in_insert_intro<A>(
+pub theorem in_insert_intro<A: Shared>(
   x: A,
   t: Tree(A),
   y: A,
@@ -342,7 +342,7 @@ pub theorem in_insert_intro<A>(
   }
 }
 
-pub theorem insert_bst<A>(x: A, t: Tree(A), h: bst(t)): bst(tree_insert(x, t)) where Ord(A) {
+pub theorem insert_bst<A: Shared>(x: A, t: Tree(A), h: bst(t)): bst(tree_insert(x, t)) where Ord(A) {
   match t {
     Leaf => bst_build(
       BstLeaf,
@@ -381,7 +381,7 @@ pub theorem insert_bst<A>(x: A, t: Tree(A), h: bst(t)): bst(tree_insert(x, t)) w
   }
 }
 
-pub theorem member_less<A>(
+pub theorem member_less<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -401,7 +401,7 @@ pub theorem member_less<A>(
   )
 }
 
-pub theorem member_equal<A>(
+pub theorem member_equal<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -421,7 +421,7 @@ pub theorem member_equal<A>(
   )
 }
 
-pub theorem member_greater<A>(
+pub theorem member_greater<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -442,7 +442,7 @@ pub theorem member_greater<A>(
 }
 
 // A key that is found is a key (the tree need not be ordered).
-pub theorem member_sound<A>(
+pub theorem member_sound<A: Shared>(
   x: A,
   t: Tree(A),
   h: tree_member(x, t) = true
@@ -463,7 +463,7 @@ pub theorem member_sound<A>(
   }
 }
 
-pub theorem member_complete<A>(
+pub theorem member_complete<A: Shared>(
   x: A,
   t: Tree(A),
   hb: bst(t),
@@ -519,7 +519,7 @@ pub theorem member_complete<A>(
   }
 }
 
-pub theorem member_correct<A>(
+pub theorem member_correct<A: Shared>(
   x: A,
   t: Tree(A),
   hb: bst(t)
@@ -534,7 +534,7 @@ pub theorem small_tree(): tree_insert(2, tree_insert(3, tree_insert(1, Leaf))) =
   Refl
 }
 
-pub theorem min_in<A>(
+pub theorem min_in<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A)
@@ -545,7 +545,7 @@ pub theorem min_in<A>(
   }
 }
 
-pub theorem remove_min_cases<A>(
+pub theorem remove_min_cases<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -570,7 +570,7 @@ pub theorem remove_min_cases<A>(
   }
 }
 
-pub theorem remove_min_sub<A>(
+pub theorem remove_min_sub<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -587,7 +587,7 @@ pub theorem remove_min_sub<A>(
   }
 }
 
-pub theorem min_least<A>(
+pub theorem min_least<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -631,7 +631,7 @@ pub theorem min_least<A>(
   }
 }
 
-pub theorem remove_min_bst<A>(
+pub theorem remove_min_bst<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -653,7 +653,7 @@ pub theorem remove_min_bst<A>(
   }
 }
 
-pub theorem remove_min_greater<A>(
+pub theorem remove_min_greater<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -685,7 +685,7 @@ pub theorem remove_min_greater<A>(
   }
 }
 
-pub theorem join_sub<A>(
+pub theorem join_sub<A: Shared>(
   l: Tree(A),
   r: Tree(A),
   y: A,
@@ -701,7 +701,7 @@ pub theorem join_sub<A>(
   }
 }
 
-pub theorem join_intro<A>(
+pub theorem join_intro<A: Shared>(
   l: Tree(A),
   r: Tree(A),
   y: A,
@@ -721,7 +721,7 @@ pub theorem join_intro<A>(
   }
 }
 
-pub theorem join_bst<A>(
+pub theorem join_bst<A: Shared>(
   l: Tree(A),
   k: A,
   r: Tree(A),
@@ -751,7 +751,7 @@ pub theorem join_bst<A>(
   }
 }
 
-pub theorem delete_less<A>(
+pub theorem delete_less<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -771,7 +771,7 @@ pub theorem delete_less<A>(
   )
 }
 
-pub theorem delete_equal<A>(
+pub theorem delete_equal<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -791,7 +791,7 @@ pub theorem delete_equal<A>(
   )
 }
 
-pub theorem delete_greater<A>(
+pub theorem delete_greater<A: Shared>(
   x: A,
   l: Tree(A),
   k: A,
@@ -811,7 +811,7 @@ pub theorem delete_greater<A>(
   )
 }
 
-pub theorem delete_sub<A>(
+pub theorem delete_sub<A: Shared>(
   x: A,
   t: Tree(A),
   y: A,
@@ -853,7 +853,7 @@ pub theorem delete_sub<A>(
   }
 }
 
-pub theorem delete_gone<A>(
+pub theorem delete_gone<A: Shared>(
   x: A,
   t: Tree(A),
   hb: bst(t),
@@ -935,7 +935,7 @@ pub theorem delete_gone<A>(
   }
 }
 
-pub theorem delete_keeps<A>(
+pub theorem delete_keeps<A: Shared>(
   x: A,
   t: Tree(A),
   y: A,
@@ -983,7 +983,7 @@ pub theorem delete_keeps<A>(
   }
 }
 
-pub theorem delete_bst<A>(x: A, t: Tree(A), hb: bst(t)): bst(tree_delete(x, t)) where Ord(A) {
+pub theorem delete_bst<A: Shared>(x: A, t: Tree(A), hb: bst(t)): bst(tree_delete(x, t)) where Ord(A) {
   match t {
     Leaf => BstLeaf
     MkNode(l, k, r) => Ordering::cases(

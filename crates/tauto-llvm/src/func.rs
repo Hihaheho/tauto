@@ -119,6 +119,12 @@ fn erase(t: &Ty) -> Ty {
             f.kind = Kind::Shared;
         }
     });
+    // A shared borrow of a shared borrow of `Slots` is that borrow.
+    while let Ty::Ref(a) = &t
+        && layout::lent_slots(a)
+    {
+        t = (**a).clone();
+    }
     t
 }
 
@@ -379,6 +385,7 @@ impl<'p> Fun<'_, 'p> {
         if !self.m.calls.contains(&(n, r)) {
             self.m.calls.push((n, r));
         }
+        self.tick(c.tick);
         let call = format!(
             "call fastcc {} @call.{n}.{r}({})",
             result_type(r),
@@ -608,6 +615,24 @@ impl<'p> Fun<'_, 'p> {
         self.b.def(format!("or i1 {below}, {above}"))
     }
 
+    /// A step against the host's limit (`Tick::Host`): the program stops at
+    /// the first step past the limit the module holds. A program without a
+    /// limit counts nothing.
+    pub(super) fn tick(&mut self, tick: Tick) {
+        if tick != Tick::Host || !self.m.counts {
+            return;
+        }
+        let left = self.b.def("load i64, ptr @rt.steps");
+        let none = self.b.def(format!("icmp eq i64 {left}, 0"));
+        let (out, more) = (self.b.label(), self.b.label());
+        self.b.condbr(&none, &out, &more);
+        self.b.start(&out);
+        self.fail("interrupted: the step limit ran out");
+        self.b.start(&more);
+        let rest = self.b.def(format!("sub i64 {left}, 1"));
+        self.b.ins(format!("store i64 {rest}, ptr @rt.steps"));
+    }
+
     fn fail(&mut self, message: &str) {
         let s = self.m.string(message);
         self.b.ins(format!("call void @rt_fail(ptr {s})"));
@@ -616,6 +641,17 @@ impl<'p> Fun<'_, 'p> {
 
     /// `v` of the type `from`, where a value of the type `to` is read:
     /// the same value, or the value a borrow stands for (`&A ≡ A`).
+    /// A borrow of the place at `ptr`, of the borrow type `t`: a shared
+    /// borrow of `Slots` lends every slot.
+    fn borrow_val(&mut self, ptr: &str, t: &Ty) -> Val {
+        let w = self.b.word(ptr);
+        if layout::lent_slots(t) {
+            vec![w, "0".to_string(), layout::SLOTS_ALL.to_string()]
+        } else {
+            vec![w]
+        }
+    }
+
     fn coerce(&mut self, v: Val, from: &Ty, to: &Ty) -> R<Val> {
         if same(from, to) {
             return Ok(v);
@@ -626,8 +662,15 @@ impl<'p> Fun<'_, 'p> {
             return Ok(vec!["0".to_string(); n]);
         }
         match (borrowed(from), borrowed(to)) {
+            // A `&mut Slots` read as a `&Slots` lends every slot.
+            (Some(a), Some(b)) if same(a, b) && layout::lent_slots(to) && !layout::lent_slots(from) => {
+                Ok(vec![v[0].clone(), "0".to_string(), layout::SLOTS_ALL.to_string()])
+            }
             (Some(a), Some(b)) if same(a, b) => Ok(v),
-            (Some(a), None) if same(a, to) => {
+            // A borrow of a borrow, read as that borrow (`&&A ≡ &A`), and a
+            // borrow read as the value it stands for (`&A ≡ A`): what it
+            // points at.
+            (Some(a), _) if same(a, to) => {
                 let p = self.b.ptr(&v[0]);
                 let n = self.words(to)?;
                 let v = self.b.load(&p, 0, n);
@@ -674,8 +717,13 @@ impl<'p> Fun<'_, 'p> {
     fn place_of(&mut self, p: &Place) -> R<(String, Ty)> {
         let (ptr, ty) = self.slot(&p.local)?;
         let (mut ptr, mut ty) = self.through(ptr, ty)?;
-        for f in &p.path {
+        for (k, f) in p.path.iter().enumerate() {
             let (at, t) = self.field(&ptr, &ty, f)?;
+            // A field the place is typed as a borrow (`fst` of
+            // `Pair(&i64, i64)`) is the place of the borrow it holds.
+            if k + 1 == p.path.len() && borrowed(&p.ty).is_some() && same(&p.ty, &t) {
+                return Ok((at.content, t));
+            }
             (ptr, ty) = self.through(at.content, t)?;
         }
         Ok((ptr, ty))
@@ -684,7 +732,7 @@ impl<'p> Fun<'_, 'p> {
     /// The field `f` of the value of the type `t` at `p`.
     fn field(&mut self, p: &str, t: &Ty, f: &FieldRef) -> R<(glue::At, Ty)> {
         let Some((tagged, cs)) = ctors(layout::shape(self.m.pkg, t)?) else {
-            return refuse(format!("internal: a field of a {t:?}"));
+            return refuse("internal: a field of a type with none");
         };
         let (c, i) = if !tagged {
             let Some(i) = f.index else {
@@ -779,7 +827,7 @@ impl<'p> Fun<'_, 'p> {
     fn int_of(&self, t: &Ty) -> R<(u32, bool)> {
         match t {
             Ty::Int(w) => layout::int(*w),
-            _ => refuse(format!("arithmetic on a {t:?}")),
+            _ => refuse("arithmetic on a type that is not a number"),
         }
     }
 
@@ -873,12 +921,42 @@ impl<'p> Fun<'_, 'p> {
                 self.coerce(v, &ty, &e.ty)
             }
             ExprKind::Ref(p) | ExprKind::RefMut(p) => {
+                // A shared borrow of `Slots` read again is the borrow the
+                // place holds, with the range it lends.
+                if layout::lent_slots(&e.ty) {
+                    if p.path.is_empty() {
+                        let (ptr, ty) = self.slot(&p.local)?;
+                        if layout::lent_slots(&ty) {
+                            return Ok(self.b.load(&ptr, 0, 3));
+                        }
+                        if borrowed(&ty).is_none() {
+                            return Ok(self.borrow_val(&ptr, &e.ty));
+                        }
+                    } else {
+                        let (ptr, ty) = self.place_of(p)?;
+                        if layout::lent_slots(&ty) {
+                            return Ok(self.b.load(&ptr, 0, 3));
+                        }
+                        return Ok(self.borrow_val(&ptr, &e.ty));
+                    }
+                }
                 let (ptr, _) = self.place_of(p)?;
-                Ok(vec![self.b.word(&ptr)])
+                Ok(self.borrow_val(&ptr, &e.ty))
             }
             ExprKind::TempRef(x) => {
+                // A borrow of a view of `Slots` is the view.
+                if layout::lent_slots(&x.ty) {
+                    return self.expr(x);
+                }
+                // A borrow of a borrow points at a slot that holds the
+                // borrow: the place of `x` would be what `x` points at.
+                if borrowed(&x.ty).is_some() {
+                    let v = self.expr(x)?;
+                    let p = self.temp(&v);
+                    return Ok(self.borrow_val(&p, &e.ty));
+                }
                 let (ptr, _) = self.place(x)?;
-                Ok(vec![self.b.word(&ptr)])
+                Ok(self.borrow_val(&ptr, &e.ty))
             }
             ExprKind::Deref { value, how } => {
                 let (p, t) = self.place(value)?;
@@ -1063,6 +1141,7 @@ impl<'p> Fun<'_, 'p> {
                     args.extend(v.into_iter().map(|w| format!("i64 {w}")));
                 }
                 let n = self.words(&f.ret)?;
+                self.tick(c.tick);
                 let call = format!("call fastcc {} @f{id}({})", result_type(n), args.join(", "));
                 let v = match n {
                     0 => {
@@ -1080,7 +1159,7 @@ impl<'p> Fun<'_, 'p> {
                 self.coerce(v, &f.ret, &e.ty)
             }
             Callee::Builtin(name) => self.builtin(e, name, &c.args),
-            Callee::Extern(_) => refuse("an `extern`"),
+            Callee::Extern(_) => refuse("an `extern` (the native backend has no host)"),
             Callee::Local(local) => {
                 let (p, t) = self.slot(local)?;
                 let (p, t) = self.through(p, t)?;
@@ -1484,10 +1563,18 @@ impl<'p> Fun<'_, 'p> {
     /// the drop alone. A mark and the state are owned copies: a read is a
     /// copy of its own, and writing one releases the value that was there.
     fn slots_builtin(&mut self, e: &Expr, name: &str, args: &[Expr]) -> R<Val> {
+        // The borrow the first argument is, through the borrows that hold it.
+        let mut arg_ty = args.first().map(|a| a.ty.clone());
+        while let Some(t) = &arg_ty
+            && let Some(inner) = borrowed(t)
+            && borrowed(inner).is_some()
+        {
+            arg_ty = Some(inner.clone());
+        }
         let ty = if name == "Slots::new" {
             &e.ty
         } else {
-            match args.first().and_then(|a| borrowed(&a.ty)) {
+            match arg_ty.as_ref().and_then(borrowed) {
                 Some(t) => t,
                 None => return refuse(format!("the builtin `{name}`")),
             }
@@ -1519,17 +1606,46 @@ impl<'p> Fun<'_, 'p> {
             return Ok(vec![self.b.word(&h)]);
         }
         let v = self.expr(&args[0])?;
+        let arg_ty = arg_ty.clone().unwrap_or_else(|| args[0].ty.clone());
+        let v = self.coerce(v, &args[0].ty, &arg_ty)?;
         let slot = self.b.ptr(&v[0]);
         let hw = self.b.load(&slot, 0, 1);
         let h = self.b.ptr(&hw[0]);
+        // The slots a shared borrow lends: from `lo`, `count` of them (all
+        // of them when it says `SLOTS_ALL`).
+        let (lo, count) = if layout::lent_slots(&arg_ty) {
+            let capp = self.b.gep(&h, 1);
+            let cap = self.b.def(format!("load i64, ptr {capp}"));
+            let all = self
+                .b
+                .def(format!("icmp eq i64 {}, {}", v[2], layout::SLOTS_ALL));
+            // `v[2]`, or `cap` where it says every slot. The tote's IR has no
+            // `select`, so the choice is arithmetic, as it writes it.
+            let z = self.b.def(format!("zext i1 {all} to i64"));
+            let d = self.b.def(format!("sub i64 {cap}, {}", v[2]));
+            let p = self.b.def(format!("mul i64 {d}, {z}"));
+            let count = self.b.def(format!("add i64 {}, {p}", v[2]));
+            (v[1].clone(), count)
+        } else {
+            let capp = self.b.gep(&h, 1);
+            ("0".to_string(), self.b.def(format!("load i64, ptr {capp}")))
+        };
         match name {
+            "Slots::part" => {
+                // The `n` slots from `at` of those lent: the same borrow with
+                // the range; nothing is allocated.
+                let at = self.operand(&args[1])?.0.remove(0);
+                let c = self.operand(&args[2])?.0.remove(0);
+                let from = self.b.def(format!("add i64 {lo}, {at}"));
+                let _ = count;
+                Ok(vec![v[0].clone(), from, c])
+            }
             "Slots::copy" => {
-                // A new `Slots` of the lent range's capacity, made as `new`
+                // A new `Slots` of as many slots as are lent, made as `new`
                 // makes one from the given state and mark; then each filled
-                // element is copied into it (the elements are `Copy`: a
-                // share of each) and its flag set.
-                let capp = self.b.gep(&h, 1);
-                let cap = self.b.def(format!("load i64, ptr {capp}"));
+                // element of the range is copied into it (the elements are
+                // `Copy`: a share of each) and its flag set.
+                let cap = count.clone();
                 let s0 = self.expr(&args[1])?;
                 let m0 = self.expr(&args[2])?;
                 let (sp, mp) = (self.temp(&s0), self.temp(&m0));
@@ -1558,16 +1674,17 @@ impl<'p> Fun<'_, 'p> {
                 let more = self.b.def(format!("icmp ult i64 {i}, {cap}"));
                 self.b.condbr(&more, &body, &done);
                 self.b.start(&body);
+                let j = self.b.def(format!("add i64 {lo}, {i}"));
                 let fp = self
                     .b
-                    .def(format!("call ptr @rt_slots_flag(ptr {h}, i64 {i})"));
+                    .def(format!("call ptr @rt_slots_flag(ptr {h}, i64 {j})"));
                 let f = self.b.def(format!("load i64, ptr {fp}"));
                 let filled = self.b.def(format!("icmp ne i64 {f}, 0"));
                 self.b.condbr(&filled, &full, &next);
                 self.b.start(&full);
                 let from = self
                     .b
-                    .def(format!("call ptr @rt_slots_elem(ptr {h}, i64 {i}, i64 {n})"));
+                    .def(format!("call ptr @rt_slots_elem(ptr {h}, i64 {j}, i64 {n})"));
                 let to = self
                     .b
                     .def(format!("call ptr @rt_slots_elem(ptr {r}, i64 {i}, i64 {n})"));
@@ -1588,10 +1705,7 @@ impl<'p> Fun<'_, 'p> {
                 self.b.start(&done);
                 Ok(vec![self.b.word(&r)])
             }
-            "Slots::cap" => {
-                let capp = self.b.gep(&h, 1);
-                Ok(self.b.load(&capp, 0, 1))
-            }
+            "Slots::cap" => Ok(vec![count]),
             "Slots::state" => {
                 let sp = self.b.gep(&h, 5);
                 let v = self.b.load(&sp, 0, sn);
@@ -1607,7 +1721,9 @@ impl<'p> Fun<'_, 'p> {
                 self.dup(v, m)
             }
             "Slots::get" | "Slots::get_mut" => {
-                let i = self.operand(&args[1])?.0.remove(0);
+                // Slot `i` of those lent.
+                let i0 = self.operand(&args[1])?.0.remove(0);
+                let i = self.b.def(format!("add i64 {lo}, {i0}"));
                 self.b
                     .ins(format!("call void @rt_slots_require_full(ptr {h}, i64 {i})"));
                 let p = self
@@ -1930,6 +2046,15 @@ impl<'p> Fun<'_, 'p> {
             .filter(|n| matches!(*n, "main" | "exit" | "fs_read") || !handled(p.op));
         if let Some(host) = host {
             return self.perform_host(p, host);
+        }
+        // `extract_internal_error`, where no `handle` answers it: extraction wrote a `match`
+        // with no arms and the program reached it, so the run ends with an internal error.
+        if is_library(&op.name, "extract_internal_error") && !handled(p.op) {
+            self.fail(
+                "internal error: the extracted program reached a match with no arm (a bug in extraction)",
+            );
+            let n = self.words(&p.result)?;
+            return Ok(vec!["0".to_string(); n]);
         }
         // The host's `uhost` arithmetic, where no `handle` answers it: one
         // checked operation on the 64-bit word of this target.
@@ -2315,7 +2440,7 @@ impl<'p> Fun<'_, 'p> {
         let parent = parent.to_vec();
         let (p, t) = self.part(parts, &parent)?;
         let Some((tagged, cs)) = ctors(layout::shape(self.m.pkg, &t)?) else {
-            return refuse(format!("internal: a part of a {t:?}"));
+            return refuse("internal: a part of a type with none");
         };
         let c = if tagged {
             match parts.ctor.get(&parent) {
@@ -2367,7 +2492,7 @@ impl<'p> Fun<'_, 'p> {
             }
             Pat::Ctor { ctor, fields } => {
                 let Some((tagged, cs)) = ctors(layout::shape(self.m.pkg, t)?) else {
-                    return refuse(format!("internal: a constructor pattern on a {t:?}"));
+                    return refuse("internal: a constructor pattern on a type with none");
                 };
                 let Some(c) = cs.get(if tagged { ctor.index } else { 0 }) else {
                     return refuse("internal: a pattern of a constructor the type does not have");

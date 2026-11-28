@@ -117,7 +117,7 @@ do its callers. A row names it as it names any operation, in lower case, and
 so with `exceeded`. Like `div` and `exceeded`, `budget` is declared by the
 language rather than by a source file, since its type depends on the body's
 row; it is listed with what the host answers in `effect Host`
-(`std/builtin/par.taut`). No `handle` has an arm for it, as none has one for
+(`std/builtin/host.taut`). No `handle` has an arm for it, as none has one for
 `wait`: an arm for `budget` is an error, and the host answers it at the top
 level, in a task and in a macro without a permission. A function without
 `budget` in its row runs no budget, whatever it calls.
@@ -154,7 +154,20 @@ Besides `while` and `unbounded()`, every way to recur gets `div`
    signature that performs it or a later one has `div`.
 4. **Data**: a function in `D`'s fields that takes a `D` (also nested, or in
    its row) has `div`; a `D` in a result is fine
-   (`enum Stream { Cons(i64, () -> Stream) }`).
+   (`enum Stream { Cons(i64, () -> Stream) }`). Without it,
+   `struct W { f: (W) -> i64 }` lets `app(W { f: app })` with
+   `fn app(w: W): i64 { (w.f)(w) }` call itself forever.
+
+Rules 3 and 4 are checked together, as the levels of `Strat` (`Good.lean`):
+the checker draws an edge from each `struct`, `enum` and operation to what
+its fields, parameters or answer name, with the polarity it is named in (a
+parameter of a function type without `div` turns it; an effect in such a
+function's row is used the same way by its arguments and the other way by its
+answer; a type argument takes the polarity its parameter has in the
+declaration), and refuses a turned edge inside a strongly connected component.
+The order of the components is then a level as `Strat.of_names` asks for, and
+`halts_of_strat` applies. A type the checker does not declare (a host type)
+passes its arguments on unturned.
 5. **`budget`**: functions leaving a budget (its result, and parameters of
    operations it performs outwards) have `div` and no type variable, since each
    budget counts afresh.
@@ -186,6 +199,17 @@ itself, and the standard library owns the types of its prelude for the
 inference rule of an instance. The loop itself does not add `div`. Shared and exclusive
 `for` and conversion into an iterator are separate forms.
 
+A `for` whose source has the standard library's type `List(T)`, in code the
+kernel does not check, calls `for_list` instead. A type the program declares
+is not that type, whatever its name. `for_list` is that list eliminator: it
+takes the list, the initial value and the same step, and no `Iterator`
+dictionary. The step is borrowed, so an assignment to a `var` of the caller
+stays in the caller. The tail of the list stays live across the step, so the
+step's row resumes at most once. The kernel checks `for_list`. The call is
+checked with the program that runs, for its type, its effect row and its
+borrows. A `for` the kernel checks, and a `for` whose source is not that
+`List`, stays `iterator_ready` and `for_ready`.
+
 ## Ownership ([`ownership.md`](ownership.md)「Runtime semantics」)
 
 Names bound by a block drop in reverse at its end unless moved; only extern
@@ -201,7 +225,7 @@ runnable on niri.
 ## Output
 
 `show` is a function over the class `Debug` ([`debug.md`](debug.md)); `show(&v)`
-writes the text of `v` to `stdout`. Standard effects (`std/builtin/os.taut`)
+writes the text of `v` to `stdout`. Standard effects (`std/builtin/host.taut`)
 are answered by the host within the run's permissions
 ([`host-effects.md`](host-effects.md)).
 
@@ -225,6 +249,10 @@ and `k` is `(x) => handle { frames[x] } with { same arms }`.
   exhaustive arms never runs a `match` without a matching arm.
 - `budget_bounded`: a budget takes at most `n + 1` steps of its own before
   returning or performing `exceeded`.
+- `empty_row_answered`, `empty_row_not_captured` (`EmptyRow.lean`): a term
+  of empty row, under any variables and places, answers every operation it
+  performs among its own frames, so no handler around it captures its frames
+  while it runs.
 
 The proof assumes well-behaved built-ins, operation signatures and generic
 definitions; `Examples.lean` exhibits declarations meeting them. The model is

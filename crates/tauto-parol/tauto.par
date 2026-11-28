@@ -89,8 +89,9 @@ LetDecl: KwLet [ LetProps ] BindName [ PatternImplicits ] [ PatternArgs ] [ Colo
     | KwLet LetPattern [ Colon Type ] Assign Gap Expr ;
 LetProps: LParen Ident RParen ;
 // `let #(a, b) := p`, `let Point { x, y } := p`, `let Pair(a, b) := p`: the rest of the block is the body of
-// `match p { #(a, b) => … }`. A name alone is the plain `let`.
-LetPattern: ProductPattern | ListPattern | LabelPattern ;
+// `match p { #(a, b) => … }`. A name alone is the plain `let`. `let _ := e` is `match e { _ => … }`:
+// the value is evaluated and not bound.
+LetPattern: Wild | ProductPattern | ListPattern | LabelPattern ;
 // `var it := vec_iter(&v)` binds a view that is advanced with `&mut it`.
 VarDecl: KwVar [ LetProps ] BindName [ Colon Type ] Assign Gap Expr ;
 // `decreasing_by` names what a recursion decreases: a parameter, on which it is

@@ -1,0 +1,17 @@
+// A tote with nothing declared (a `src/main.taut` that is only `#()`) compiles
+// for the LLVM target: it has no export, and the prelude it is built with
+// is read once, in one spelling.
+
+@ cases.a-tote-with-no-declaration-compiles-for-llvm
+files_tote = "app"
+files."app/Tauto.eure" = ```eure
+package {
+  name = "app"
+  version = "0.1.0"
+}
+```
+files."app/src/main.taut" = ```tauto
+#()
+```
+nir.target = "llvm"
+nir.exports = ""

@@ -672,6 +672,9 @@ pub struct RustCase {
     /// The backends that fail this case today (`<backend>.unimplemented` or
     /// `<backend>.bug`), each with its `stage: message`.
     pub opt_outs: std::collections::BTreeMap<String, String>,
+    /// `<backend>.stdout|stderr|exit`: a backend whose run is meant to
+    /// differ, with what it gives in place of the case's.
+    pub backend_outputs: std::collections::BTreeMap<String, case::BackendOutput>,
     /// `niri.…`: the rule niri finds the case breaks today, as `<kind>: why`
     /// (`split: why` when run as continuations it ends otherwise).
     pub niri: Option<String>,
@@ -913,7 +916,7 @@ impl RustCase {
             if let Some((error, _)) = loaded.program.errors.first() {
                 return Err(error.to_string());
             }
-            Ok(tauto::surface::print::print_stmts(&loaded.program.stmts).into())
+            Ok(tauto::extract::print_reparsable(&loaded.program.stmts).into())
         } else if !self.imports.is_empty() {
             case::compilation_with_imports(&self.source, &self.imports).map(Into::into)
         } else {
@@ -1020,10 +1023,10 @@ impl RustCase {
         exit: Option<i32>,
     ) -> Result<Option<String>, String> {
         let Some(want) = self.opt_outs.get(backend) else {
-            return self.compare_output(stdout, stderr, exit).map(|()| None);
+            return self.compare_output(backend, stdout, stderr, exit).map(|()| None);
         };
         if let Some(part) = want.strip_prefix("output: ") {
-            return match self.compare_output(stdout, stderr, exit) {
+            return match self.compare_output(backend, stdout, stderr, exit) {
                 Ok(()) => Err(format!(
                     "{backend}: opt-out {want:?} no longer happens; remove it"
                 )),
@@ -1039,48 +1042,36 @@ impl RustCase {
     }
 
     /// Compare the distinct observable streams, not an amalgamated stdout.
+    /// A backend's own `stdout`, `stderr` or `exit` stands in for the case's.
     fn compare_output(
         &self,
+        backend: &str,
         stdout: &str,
         stderr: &str,
         exit: Option<i32>,
     ) -> Result<(), String> {
-        let error = self.run_error.as_ref();
-        if let Some(want) = error {
+        let own = self.backend_outputs.get(backend);
+        let want_stdout = own.and_then(|o| o.stdout.as_ref()).or(self.stdout.as_ref());
+        let want_stderr = own.and_then(|o| o.stderr.as_ref()).or(self.stderr.as_ref());
+        let want_exit = own.and_then(|o| o.exit).or(self.exit);
+        if let Some(want) = &self.run_error {
             if exit == Some(0) || !stderr.contains(want) {
                 return Err(format!(
                     "run_error: expected {want:?}, got exit {exit:?}, stderr {stderr:?}"
                 ));
             }
-            if let Some(want) = &self.stdout {
-                if stdout != want {
-                    return Err(format!("stdout: expected {want:?}, got {stdout:?}"));
-                }
-            }
-            if let Some(want) = &self.stderr {
-                if stderr != want {
-                    return Err(format!("stderr: expected {want:?}, got {stderr:?}"));
-                }
-            }
-            if let Some(want) = self.exit {
-                if exit != Some(want) {
-                    return Err(format!("exit: expected {want}, got {exit:?}"));
-                }
-            }
-            return Ok(());
-        }
-        if exit != Some(self.exit.unwrap_or(0)) {
+        } else if exit != Some(want_exit.unwrap_or(0)) {
             return Err(format!(
                 "exit: expected {}, got {exit:?}; stderr: {stderr}",
-                self.exit.unwrap_or(0)
+                want_exit.unwrap_or(0)
             ));
         }
-        if let Some(want) = &self.stdout {
+        if let Some(want) = want_stdout {
             if stdout != want {
                 return Err(format!("stdout: expected {want:?}, got {stdout:?}"));
             }
         }
-        if let Some(want) = &self.stderr {
+        if let Some(want) = want_stderr {
             if stderr != want {
                 return Err(format!("stderr: expected {want:?}, got {stderr:?}"));
             }
@@ -1205,6 +1196,7 @@ pub fn rust_cases(root: &Path) -> Result<Vec<RustCase>, String> {
                 assertions,
                 extract: parsed.extracts(),
                 opt_outs: parsed.opt_outs(),
+                backend_outputs: parsed.backend_outputs(),
                 niri: parsed.nir_opt_outs().0,
                 nir_wf: parsed.nir_opt_outs().1,
                 tote: parsed

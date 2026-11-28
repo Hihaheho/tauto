@@ -639,22 +639,15 @@ fn recursion_that_changes_other_parameters_generalizes_them() {
     }
 }
 
-/// What the host declares for the last file of a loaded program, with its
-/// imports declared first.
+/// Core declarations emitted while checking the entry file in its import environment.
 fn host_loaded_lines(path: &std::path::Path) -> String {
-    let loaded = tauto::program::load(path).unwrap();
-    let files = &loaded.kernel_files;
-    let lines = |n: usize| {
-        let mut host = selfhost_harness::host_recorder().unwrap();
-        for stmts in &files[..n] {
-            let program = tauto_kernel::surface::Program { stmts: stmts.clone(), errors: Vec::new() };
-            host.declare(&program);
-        }
-        host.finish().input
-    };
-    let before = lines(files.len() - 1).lines().count();
+    let (_, replay) = tauto::check::record_file(path).unwrap();
+    declaration_lines(&replay)
+}
+
+fn declaration_lines(replay: &str) -> String {
     let mut out = String::new();
-    for line in lines(files.len()).lines().skip(before) {
+    for line in replay.lines() {
         if line.starts_with("I ") || line.starts_with("D ") || line.starts_with("V ") {
             out.push_str(line);
             out.push('\n');
@@ -681,39 +674,11 @@ fn a_file_may_import_many_files() {
     assert_eq!((native.stderr.as_str(), native.exit), ("", Some(0)), "{:?}", native.error);
 }
 
-/// The names of the declarations the host's kernel skips, in order.
-fn host_skipped(path: &std::path::Path) -> Vec<String> {
-    let loaded = tauto::program::load(path).unwrap();
-    let mut host = selfhost_harness::host_recorder().unwrap();
-    let mut out = Vec::new();
-    for (i, stmts) in loaded.kernel_files.iter().enumerate() {
-        let program = tauto_kernel::surface::Program { stmts: stmts.clone(), errors: Vec::new() };
-        let entries = host.declare(&program);
-        if i + 1 == loaded.kernel_files.len() {
-            for e in entries {
-                if let tauto_kernel::check::Verdict::Skipped(_) = e.verdict {
-                    out.push(e.name.to_string());
-                }
-            }
-        }
-    }
-    out
-}
-
-/// The names of the declarations the host's kernel rejects, in order.
-fn host_failed(path: &std::path::Path) -> Vec<String> {
-    let loaded = tauto::program::load(path).unwrap();
-    let mut host = selfhost_harness::host_recorder().unwrap();
-    let mut out = Vec::new();
-    for stmts in &loaded.kernel_files {
-        let program = tauto_kernel::surface::Program { stmts: stmts.clone(), errors: Vec::new() };
-        for e in host.declare(&program) {
-            if let tauto_kernel::check::Verdict::Failed(_) = e.verdict {
-                out.push(e.name.to_string());
-            }
-        }
-    }
-    out
+fn skipped_in(path: &std::path::Path, entries: &[tauto::check::FileEntry]) -> Vec<String> {
+    entries.iter()
+        .filter(|e| e.file == path && matches!(e.entry.verdict, tauto::check::Verdict::Skipped(_)))
+        .map(|e| e.entry.name.to_string())
+        .collect()
 }
 
 /// What the host's kernel does not read is skipped as the host skips it:
@@ -735,7 +700,7 @@ fn what_the_kernel_does_not_read_is_skipped_as_the_host_skips_it() {
         let path = dir.join(format!("skip{i}.taut"));
         std::fs::write(&path, source).unwrap();
         let lines = host_loaded_lines(&path);
-        let skipped = host_skipped(&path);
+        let skipped = skipped_in(&path, &tauto::check::check_file(&path).unwrap());
         assert!(!skipped.is_empty(), "{source}");
         let native = run_tote_native("elaborator", &[path.to_string_lossy().into_owned()], 200_000_000_000);
         assert_eq!((native.error.clone(), native.exit), (None, Some(0)), "{source}: {}", native.stderr);
@@ -896,14 +861,14 @@ fn library_types_axioms_and_literals_read_as_the_host_reads_them() {
         std::fs::write(&path, source).unwrap();
         let lines = host_loaded_lines(&path);
         assert!(!lines.is_empty(), "{source}");
-        let native = run_tote_native("elaborator", &[path.to_string_lossy().into_owned()], 200_000_000_000);
+        let native = run_tote_native("elaborator", &["--std".into(), std_dir.clone(), path.to_string_lossy().into_owned()], 200_000_000_000);
         assert_eq!((native.error.clone(), native.exit), (None, Some(0)), "{source}: {}", native.stderr);
         assert_eq!(native.stdout, lines, "{source}");
     }
     // `std`'s fixed-width arithmetic, whose proofs match under a dependent
     // binding, reads as the host reads it.
     let path = dir.join("uint.taut");
-    std::fs::write(&path, "import std::uint\npub fn f(a: U8, b: U8): Option(U8) { U8::checked_add(a, b) }\n").unwrap();
+    std::fs::write(&path, "import std::uint\npub fn f(a: u8, b: u8): Option(u8) { UInt::checked_add8(a, b) }\n").unwrap();
     let lines = host_loaded_lines(&path);
     assert!(!lines.is_empty());
     let native = run_tote_native("elaborator", &["--std".into(), std_dir.clone(), path.to_string_lossy().into_owned()], 200_000_000_000);
@@ -1015,19 +980,24 @@ fn effect_declarations_elaborate_as_the_host_encodes_them() {
         "effect pick(n: Nat, b: Bool): Bool\n",
         // Type generics: parameters of each declaration.
         "effect raise<E>(e: E): Nat\n",
-        // A result that runs: the host declares the operations only.
+        // A fixed-width result imports the proof family for its width.
         "effect tick(): i64\n",
-        // A parameter that runs: nothing is read.
+        // The parameter uses the standard text type.
         "effect say(t: Text): Nat\n",
     ];
     let dir = std::env::temp_dir().canonicalize().unwrap().join(format!("selfhost-harness-elab-effects-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    let std_dir = selfhost_harness::root().join("std").to_string_lossy().into_owned();
     for (i, source) in sources.iter().enumerate() {
         let path = dir.join(format!("effect{i}.taut"));
         std::fs::write(&path, source).unwrap();
         let lines = host_loaded_lines(&path);
-        let native = run_tote_native("elaborator", &[path.to_string_lossy().into_owned()], 200_000_000_000);
+        let native = run_tote_native(
+            "elaborator",
+            &["--std".into(), std_dir.clone(), path.to_string_lossy().into_owned()],
+            200_000_000_000,
+        );
         assert_eq!((native.error.clone(), native.exit), (None, Some(0)), "{source}: {}", native.stderr);
         assert_eq!(native.stdout, lines, "{source}");
     }
@@ -1298,6 +1268,11 @@ fn cases_elaborate_as_the_host_elaborates_them() {
 }
 
 #[test]
+fn directly_applied_lambdas_elaborate_as_the_host_elaborates_them() {
+    elaborate_cases_as_host("elaborator-beta");
+}
+
+#[test]
 fn nested_modules_elaborate_as_the_host_elaborates_them() {
     elaborate_cases_as_host("elaborator-modules");
 }
@@ -1376,7 +1351,7 @@ fn cases_elaborate_whole_totes_as_the_host_does() {
         } else if native.exit != Some(0) {
             Err(format!("tote exited {:?}: {}", native.exit, native.stderr))
         } else {
-            let host = normal_declarations(&host_loaded_lines_with_inference_owners(&entry));
+            let host = normal_declarations(&host_loaded_lines(&entry));
             let tote = normal_declarations(&native.stdout);
             if host == tote {
                 Ok(())
@@ -1391,95 +1366,50 @@ fn cases_elaborate_whole_totes_as_the_host_does() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-fn host_loaded_lines_with_inference_owners(path: &std::path::Path) -> String {
-    use std::collections::HashSet;
-    use tauto_kernel::surface::{Name, Stmt};
-
-    fn tote_root(path: &std::path::Path) -> std::path::PathBuf {
-        path.ancestors()
-            .skip(1)
-            .find(|dir| dir.join("Tauto.eure").is_file())
-            .unwrap_or(path)
-            .to_path_buf()
-    }
-    fn owned_types(stmts: &[Stmt], owners: &mut HashSet<Name>) {
-        for stmt in stmts {
-            match stmt {
-                Stmt::Inductive(decl) => {
-                    owners.insert(decl.name.clone());
-                }
-                Stmt::Struct(decl) | Stmt::Enum(decl) => {
-                    owners.insert(decl.name.clone());
-                }
-                Stmt::Mutual { items, .. } => owned_types(items, owners),
-                _ => {}
-            }
-        }
-    }
-    let loaded = tauto::program::load(path).unwrap();
-    let run = |end: usize| {
-        let mut recorder = selfhost_harness::host_recorder().unwrap();
-        for (index, stmts) in loaded.kernel_files[..end].iter().enumerate() {
-            let current = tote_root(&loaded.files[index].path);
-            let mut owners = HashSet::new();
-            for (source, statements) in loaded.files.iter().zip(&loaded.kernel_files) {
-                if tote_root(&source.path) == current {
-                    owned_types(statements, &mut owners);
-                }
-            }
-            recorder.set_inference_owners(Some(owners));
-            recorder.declare(&tauto_kernel::surface::Program {
-                stmts: stmts.clone(),
-                errors: Vec::new(),
-            });
-            recorder.set_inference_owners(None);
-        }
-        recorder.finish().input
-    };
-    let before = run(loaded.kernel_files.len() - 1).lines().count();
-    let mut out = String::new();
-    for line in run(loaded.kernel_files.len()).lines().skip(before) {
-        if line.starts_with("I ") || line.starts_with("D ") || line.starts_with("V ") {
-            out.push_str(line);
-            out.push('\n');
-        }
-    }
-    out
-}
-
 fn elaborate_case(dir: &std::path::Path, i: usize, source: &str, may_reject: bool) -> Result<(), String> {
     let path = dir.join(format!("case{i}.taut"));
     std::fs::write(&path, source).unwrap();
-    // A case that reads a module of the standard library names where it is.
-    let mut args = Vec::new();
-    if source.contains("import std::") {
-        let std = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../std");
-        args.extend(["--std".to_string(), std.canonicalize().unwrap().to_string_lossy().into_owned()]);
-    }
-    args.push(path.to_string_lossy().into_owned());
+    let std = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../std");
+    let args = [
+        "--std".to_string(),
+        std.canonicalize().unwrap().to_string_lossy().into_owned(),
+        path.to_string_lossy().into_owned(),
+    ];
     let native = run_tote_native("elaborator", &args, 200_000_000_000);
     if native.error.is_some() {
         return Err(format!("{:?}", native.error));
     }
-    let rejected = tauto::program::load(&path).is_err() || !host_failed(&path).is_empty();
-    if rejected || (may_reject && native.exit == Some(1)) {
-        return match (native.exit, native.stdout.is_empty()) {
-            (Some(1), true) => Ok(()),
-            _ => Err(format!("the host rejects it, the tote exits {:?} with {:?}", native.exit, native.stdout)),
-        };
+    let (entries, replay) = match tauto::check::record_file(&path) {
+        Ok((entries, replay)) if !entries.iter().any(|e| e.entry.failed()) => (entries, replay),
+        host => {
+            if native.exit == Some(1) && native.stdout.is_empty() {
+                return Ok(());
+            }
+            let why = match host {
+                Err(error) => error.to_string(),
+                Ok((entries, _)) => entries.into_iter().filter(|e| e.entry.failed())
+                    .map(|e| format!("{}: {}: {:?}", e.file.display(), e.entry.name, e.entry.verdict))
+                    .collect::<Vec<_>>().join(", "),
+            };
+            return Err(format!("host rejected ({why}); tote exited {:?}: {:?}", native.exit, native.stdout));
+        }
+    };
+    if may_reject && native.exit == Some(1) && native.stdout.is_empty() {
+        return Ok(());
     }
     if native.exit != Some(0) {
         return Err(format!("the tote exits {:?}: {}", native.exit, native.stderr));
     }
     // The host names what a file declares after the file where a name is taken.
-    let host = normal_declarations(&host_loaded_lines(&path).replace(&format!("case{i}::"), ""));
+    let host = normal_declarations(&replay.replace(&format!("case{i}::"), ""));
     let declared = normal_declarations(&native.stdout.replace(&format!("case{i}::"), ""));
     if declared != host {
         return Err(format!("declarations differ: host {host:?}, tote {declared:?}"));
     }
     let named: Vec<String> = native.stderr.lines().map(|l| l.strip_prefix("skipped ").and_then(|r| r.split(':').next()).unwrap_or(l).to_string()).collect();
-    match named == host_skipped(&path) {
+    let skipped = skipped_in(&path, &entries);
+    match named == skipped {
         true => Ok(()),
-        false => Err(format!("skipped differ: tote {named:?}")),
+        false => Err(format!("skipped differ: host {skipped:?}, tote {named:?}")),
     }
 }

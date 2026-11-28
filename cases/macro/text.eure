@@ -103,7 +103,7 @@ stdout = ```
 ```
 
 @ cases.options-pad-and-write-numbers
-llvm.unimplemented = "generate: the LLVM backend does not write the builtin `U8::of_u64` yet"
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Buf::new` yet"
 entry = "main.taut"
 files."main.taut" = ````tauto
 import std::template {

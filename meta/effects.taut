@@ -7,12 +7,13 @@ import std::prelude::std { List }
 // are mutually recursive and nest `List`, so this needs both mutual and
 // nested inductive types.
 
-pub(open) inductive Width: Type { I32: Width, I64: Width }
+pub(open) inductive Width: Type { I32: Width, I64: Width, U64: Width }
 
 mutual {
   pub(open) inductive Ty: Type {
     Tint(w: Width): Ty
     Tbool: Ty
+    Tinfo(result: Ty, row: List(Eff)): Ty
     Tunit: Ty
     // The type of an expression that never gives a value (`div`'s result).
     Tnever: Ty
@@ -26,14 +27,13 @@ mutual {
   }
 }
 
-// `div` and `Exceeded(T)` are declared by Nib's standard library; here they are
-// given fixed numbers.
+// The model uses fixed declaration numbers for the standard budget and divergence effects.
 pub fn divDecl(): Nat { 1000 }
 pub fn exceededDecl(): Nat { 1001 }
 
 pub fn divEff(): Eff { Eff::Mk(1000, Nil) }
 
-pub fn exceededEff(T: Ty): Eff { Eff::Mk(1001, Cons(T, Nil)) }
+pub fn exceededEff(T: Ty, row: List(Eff)): Eff { Eff::Mk(exceededDecl(), [T, Tinfo(T, row)]) }
 
 // A row is read as a set, so the lemmas of `row.taut` apply to rows of
 // effects: the row of a handled call is below the row with the handler.
@@ -61,6 +61,6 @@ pub theorem Nat_ne_succ(n: Nat, e: n = Succ(n)): False {
   }
 }
 
-pub theorem div_is_not_exceeded<T: Ty>(e: divEff() = exceededEff(T)): False {
+pub theorem div_is_not_exceeded<T: Ty, row: List(Eff)>(e: divEff() = exceededEff(T, row)): False {
   Nat_ne_succ(1000, Eq::congr(decl_of, e))
 }

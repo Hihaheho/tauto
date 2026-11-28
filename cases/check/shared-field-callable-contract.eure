@@ -4,7 +4,7 @@
 
 @ cases.shared-field-holding-new-empty-container-keeps-callable-contract
 source = ```nib
-import std::builtin::par { Ref, ref_new, ref_get, ref_set }
+import std::builtin::host { Ref, ref_new, ref_get, ref_set }
 effect boom(): () resume 1
 struct(shared) Rt { cell: Ref(List(() -> () ! {Show})) }
 fn add(r: Rt, f: () -> () ! {Show}): () ! {ref_get, ref_set} { perform ref_set(r.cell, Cons(f, perform ref_get(r.cell))) }
@@ -25,7 +25,7 @@ rows = "ok"
 
 @ cases.shared-field-callable-contract-rejects-an-effect-set-into-the-field
 source = ```nib
-import std::builtin::par { Ref, ref_new, ref_get, ref_set }
+import std::builtin::host { Ref, ref_new, ref_get, ref_set }
 effect boom(): () resume 1
 struct(shared) Rt { cell: Ref(List(() -> () ! {Show})) }
 fn run(r: Rt): () ! {Show, ref_get} {
@@ -45,7 +45,7 @@ rows = "error: a function value may perform boom but its type permits {stdout, s
 
 @ cases.shared-field-callable-contract-rejects-an-effect-in-the-initial-container
 source = ```nib
-import std::builtin::par { Ref, ref_new, ref_get, ref_set }
+import std::builtin::host { Ref, ref_new, ref_get, ref_set }
 effect boom(): () resume 1
 struct(shared) Rt { cell: Ref(List(() -> () ! {Show})) }
 fn run(r: Rt): () ! {Show, ref_get} {

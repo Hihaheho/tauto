@@ -594,7 +594,7 @@ mutual {
     match fuel {
       Zero => None
       Succ(remaining) => ⊢ Option(Text) from match node {
-        SurfaceDataMk(kind, name, generics, constructors, ^start, ^end, ^coerce_level, ^coerce_field, ^visibility, ^slot_unused_generics, ^slot_rows) => fmt_key_parts(
+        SurfaceDataMk(kind, name, generics, constructors, ^start, ^end, ^coerce_level, ^coerce_field, ^visibility, ^slot_unused_generics, ^slot_rows, ^slot_bounds) => fmt_key_parts(
           [
             Some("SurfaceDataMk"),
             fmt_key_Option_Text(remaining, kind),

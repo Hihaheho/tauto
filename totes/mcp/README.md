@@ -88,11 +88,11 @@ cd totes/mcp
   echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"clientInfo":{"name":"test","version":"1.0"}}}'
   echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
-  echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"tauto_goals","arguments":{"file":"examples/simple_proof.taut","hole":"proof"}}}'
+  echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"tauto_goals","arguments":{"file":"../../examples/mcp-goals.taut","hole":"proof"}}}'
 } | tauto run --backend rust --yes src/main.taut
 ```
 
-`examples/simple_proof.taut` has one proved theorem and one with the hole `?proof`.
+`../../examples/mcp-goals.taut` has one proved theorem and one with the hole `?proof`.
 
 ## Protocol
 
@@ -126,5 +126,3 @@ A method the server does not know is answered with `-32601`. The codes `-32602` 
 
 * Resources, prompts, cancellation and progress are not offered
   (`capabilities` has `tools` only).
-* There are no proofs about the server, and no automated test: nothing under `cases/`
-  runs it. Its only check is the session above.

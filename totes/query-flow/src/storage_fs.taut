@@ -1,6 +1,6 @@
 import std::base
 import std::data
-import std::builtin::os
+import std::builtin::host
 import "storage.taut"
 
 // The entries of the storage as files of a directory: the entry `name` is the file `dir/name`.

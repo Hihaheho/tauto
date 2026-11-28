@@ -222,31 +222,44 @@ the same type parameters:
   it, `&T { … }` builds it, and a `match` reads it by `&T { f, … }` (or by
   its constructor `Mk`).
   `&orig T` is `T`, and a `T` is lent in a kernel term only by a call written
-  out (`Lend::lend`), so the law of `Lend(T)` is a theorem over the two
+  out (`Lend::lend`), so the law of `Clone(T)` is a theorem over the two
   families.
+- A parameter `x: &T` of a type with `struct &T` is a borrowed parameter:
+  a result that holds a borrow may be one held in its fields
+  (`fn get(v: &Vec(A), i: u64): &A` gives a borrow out of `v.slots`), and
+  it freezes what the caller lent as `x`. Only `&T` parameters count; a
+  tuple or other struct that holds borrows is not a borrowed parameter.
+  `Proto/Nib/Typing.lean` models this as a view function parameter that is
+  a struct of shared borrows (`LentParam`), whose body may give back one of
+  its fields (`ViewBody.field`).
 - `&mut T` still points at its owner; there is no `struct &mut T`.
 - `Slots` has `struct &Slots` too, holding only the lent range (first
   element and count), not the capacity. There is no separate `Slice` type.
   `std/slots_store.taut` writes it as an `inductive struct &Slots` of the
   contents in order (`List(Option(&A))`); the compiler runs it as the host's
-  reference to the slots. Its `Lend` instance is for `Copy` elements and for
-  a state and a mark that the class `Fresh` gives (`owned` has to make both),
-  and the law `lend(&orig owned(y)) = y` is a theorem over the functions the
-  instance calls, because `Lend` is a plain `class` and the kernel does not
-  read its instances.
+  reference to the slots. `Slots::lend_part` and `Slots::lent_part` are the
+  slices of that list from `lo` up to `hi`; the compiler runs them as
+  `Slots::part`, the reference to the same slots with the first slot and the
+  count of the range. Its `Lend` and `Clone` instances
+  are for `Copy` elements, and `Clone` also for a state and a mark that the
+  class `Fresh` gives (`clone` has to make both); the kernel checks its law
+  `lend(&orig clone(y)) = y`.
 - `&T` is implicitly the lent form. `&orig T` (term `&orig x`) is a shared
   reference to the original `T` that does not go through `Lend`: it reads
   `T`'s fields and is read as `T` by the kernel, borrows like `&T`, is made
   from `&mut T`, and becomes `&T` by `lend` (never the other way). Copying it
   copies `T` as is. Without `struct &T`, `&orig T` is `&T`.
-- A type with `struct &T` needs an instance of `Lend(T)` (`std`) in the same
-  module: `lend(owned: &orig T): &T`, `owned(lent: &T): T` (written for every
-  kind, run only for duplicable `T`), and the law `lend(owned(y)) = y`. `&T`
-  is a quotient of `T` and may drop information such as capacity.
+- A type with `struct &T` needs an instance of `Lend(T)` in the same module:
+  `lend(owned: &orig T): &T`. A type that can be copied also has `Clone(T)`:
+  `clone(lent: &T): T` and the law `lend(&orig clone(y)) = y`. `&T` is a
+  quotient of `T` and may drop information such as capacity. Both are
+  `inductive class`es of `std::lend`, which the kernel checks; a file imports
+  them (`import std::lend { Lend, Clone }`) only to write an instance or to
+  call `Lend::lend` or `Clone::clone` by name.
 - The compiler inserts `lend` where a `&T` is expected and a `T` or `&orig T`
-  is given, and `owned` where a `T` is expected and a `&T` is given, so
-  generic code makes `&T` too. Both are ordinary terms; the kernel is
-  unchanged.
+  is given, and `Clone::clone` where a duplicable `T` is expected and a `&T`
+  is given, so generic code makes `&T` too. Both are ordinary terms, and need
+  no import.
 - A type without `struct &T` keeps a borrow that points at its owner.
 
 ### Counted references (`&rc T`)
@@ -274,6 +287,10 @@ with a `&rc T` field gets its kind by the join of its fields as any other, so
 - There is no `&mut` of the contents, nothing moves out of them, and a
   `&rc T` is never given as a `T`. A duplicable `T` is copied out of the borrow
   (`&T → T`).
+- A borrow of a `&rc T` (an element of a `Vec(&rc T)`) is read as the box, as
+  a borrow of any duplicable value is read as the value: where it does not fit
+  as the borrow it is, it is copied where a `&rc T` is wanted, and its contents
+  are read as the box's are, through the borrow, without a copy of the box.
 - The kernel reads `&rc T` as `T` and `&rc e` as `e`, as it reads every `&`;
   a field `&rc T` of an `inductive struct` is a field `T`.
 - `==`, `show`, `Debug` and the other operators are those of `T`, through the
@@ -324,6 +341,18 @@ A call may put values into the place of a `&mut` argument whose type may
 hold a borrow (`Vec::push(&mut v, &a)`), so that place takes in what the
 other arguments lend, and, for a borrowed argument, what the places it
 borrows hold: the callee may move a value out of them into it.
+A write through a local mutable reborrow retains these loans for every
+alias on the path to its owner. Each alias and the owner can read the
+stored value until its own last use. When a call returns the mutable
+receiver, each possible origin in its `borrows(...)` clause retains the
+write. Projecting a field from that receiver borrows the field at each
+origin. A type parameter bounded by
+`NoBorrow` cannot store a borrow, including one offered by another
+argument to a callback. A reference to a generic function instantiates
+its bounds, including references to local functions and references bound
+to another name. An enclosing type parameter used in a nominal type
+argument must itself satisfy `NoBorrow` when that type is passed to a
+`NoBorrow` parameter.
 
 When the callee is *parametric* the check reads its signature to narrow
 this. A callee is parametric when it is a declared function, not a local
@@ -355,10 +384,20 @@ have to hold itself. The values taken out of `b` borrow what `b` held, which
 the caller knows. The rule trusts that an extern's host code keeps to its
 declared type, as the rest of the check does.
 
+A map's `each_mut` lends the key and the mutable value of the same entry.
+For `HashMap`, `UHashMap` and `IndexedMap`, the value type must satisfy
+`NoBorrow`:
+otherwise the callback could store a borrow of the key in the value and
+retain it across removal or relocation of the entry. The key type has no
+such bound. `each_value_mut` lends only the value and accepts values that
+contain borrows.
+
 ### Conflicts within one call
 
 Left to right, `&mut p` may not overlap another borrow of an overlapping path,
-nor a move a borrow. Split such calls with `let`.
+nor a move a borrow. Reborrowing under another name preserves the original
+field path. Two arguments through different names overlap when their paths
+reach the same field or one contains the other.
 
 A borrow is read when the callee runs, after all its arguments. An argument
 right of `&mut p` may write `p` (`f(&mut w, g(&mut w))`): the callee sees what
@@ -424,6 +463,12 @@ and used or dropped after it):
 ω ∈ q(ρ(t))         ⟹  L(t) has no affine or linear binding, &mut borrow, or affine var
 q(ρ(t)) \ {1} ≠ ∅   ⟹  L(t) has no linear binding
 ```
+
+Calls, product and record literals, and effect operations retain earlier operands while
+later operands run. These include owned affine and linear values, mutable
+borrows, and values holding a mutable borrow. An operation transfers its
+operands to the handler before its own continuation is captured. A handler
+entered by a later operand leaves the waiting operands in its caller.
 
 This applies to every subexpression, by backward liveness: in
 `f(x, perform ask())`, `x` is live across `ask`. Since `div` is `0`, a linear
@@ -556,18 +601,104 @@ separate judgement `Lin`; `HasType ∧ Lin` is preserved. A `var` is a
 a variable, so the model has no store and no cells. Each file below has its
 theorems; the headings name the files.
 
-### Kinds, counts, CFL (`Kind.lean`, `Lin.lean`, `Own.lean`)
+### Kinds, counts, CFL (`Kind.lean`, `Lin.lean`, `Own.lean`, `Unique.lean`)
 
 `Lin` counts uses (same count in both `if` branches), makes handler arm
 captures duplicable and `k`'s kind follow the count, and encodes CFL by
-liveness over argument evaluation. Proved: preservation of `Lin` (T1,
-`lin_preservation`) for a term among the places around it (`PlaceCtx`:
-places are duplicable and own nothing), and that frames captured by `ω`
-operations hold nothing owned (T5). The hard case is
-`k := (x) => handle { E[x] } …`: copying `k` would duplicate what `E` owns,
-which T5 rules out. Uniqueness of owned values (T2) and that a linear value
-is lost only by consumption (T3) are not proved over places yet: with no
-store, they need owned values marked in the term.
+liveness over argument evaluation. A run-time value is owned when it is
+built by a constructor of an opaque declaration (`OwnSig.token`) whose kind
+is not `dup`; `Lin` counts those constructor nodes together with the
+variables. A constructor of an opaque declaration takes only values as
+fields. Under strict checking a projection reads only a field of a value
+that is not linear and whose other fields are not linear, and a variant
+call takes no linear parameter.
+
+A `var` holds a value that is not linear. The body of a `var` whose value is
+not duplicable performs nothing that resumes `ω`, so no copied continuation
+holds the place.
+
+A function type and a function value carry a kind. A duplicable function
+captures nothing owned, and under strict checking a function that is not
+linear captures nothing linear. A function that is not duplicable is a value
+of a type that is not, so its uses are counted and a call is a use: the
+owned values it holds are counted in T2 and T3 with the rest
+(`owning_closure_accepted`, `owning_shared_closure_rejected`,
+`affine_closure_once_accepted`, `affine_closure_twice_rejected`). The model
+is narrower than the checker: a function type fits only one of the same
+kind, and an affine function that only lends its captures is called once
+like any other.
+
+Proved, for a term among the places around it (`PlaceCtx`: every variable
+around names a place):
+
+- T1 (`lin_preservation`): a step preserves `Lin`.
+- T2 (`owned_unique`): 「Moves out of a `var` (`Init.lean`, `InitMove.lean`, `InitFrame.lean`, `InitStep.lean`)」.
+- T3 (`linear_kept`): under strict checking the number of occurrences of a
+  linear value never shrinks, unless the run reaches a handler arm that takes
+  it with a pattern naming a constructor of its declaration (`Opens`).
+- T5 (`captured_noOwned`, `captured_noLin`): frames captured by `ω`
+  operations hold nothing owned, and under strict checking frames captured
+  by operations that are not `1` hold nothing linear.
+
+The hard case is `k := (x) => handle { E[x] } …`: copying `k` would duplicate
+what `E` owns, which T5 rules out.
+
+### Moves out of a `var` (`Init.lean`, `InitMove.lean`, `InitFrame.lean`, `InitStep.lean`)
+
+A read of a `var` copies the value and leaves it in the place. When the value
+is not duplicable the read is a move, and the copy left behind must not be
+read again. The init check `Init` gives each such place a state (full, empty,
+or masked: out of reach) before and after a term, and gives the term's
+shadow: the term with `unit` for the values of emptied places.
+
+- A read wants the place full and leaves it empty. `x := v` fills it. The
+  branches of an `if` end in the same state.
+- A function value, a handler (its body, `return` arm and arms) and a
+  `budget` body see the places around them masked: they may run later, more
+  than once, or stop part-way. A function written where it is called runs in
+  place.
+- A `var` of a duplicable value is not tracked.
+- Every declaration's body passes the check (`DefsInit`).
+
+Proved, for a term that passes `HasType`, `Lin` and `Init`:
+
+- T2 (`init_step`, `owned_unique`): a step preserves `Init`, and the number
+  of occurrences of an owned value in the shadow never grows along a run. An
+  owned value is never in two places that can be read.
+- `move_accepted`, `move_twice_rejected`: one read of an affine `var` passes,
+  two do not.
+
+The model is narrower than the checker: a closure neither moves nor assigns
+a `var` around it whose value is not duplicable, and a loop is a recursive
+function, so it does not either. `Init` does not look at borrows. A `&` of an
+emptied place reads only duplicable fields, and what a `&mut` writes into it
+is dropped with it.
+
+### The borrow check (`Touch.lean`, `Borrow.lean`, `BorrowStep.lean`, `BorrowHeap.lean`)
+
+`Bc` is a third judgement beside `HasType` and `Lin`. A term touches a place
+when it reads it, writes it, borrows it, or names a variable whose type names
+a place; naming a continuation touches what the handled body touches. `Bc`
+checks each call: what the function or one argument may write, no other of
+them touches, unless one of the two has a type that names no place. A
+`return` arm is checked as a function called on the body's value. A borrow is
+of a whole place: field paths are not told apart, so the model is narrower
+than the checker.
+
+Proved, for a closed program, assuming each declared generic function's body
+passes `Bc` at each of its instances (`DefsBc`):
+
+- T4 (`bc_preservation`, `bc_steps`): a step preserves `Bc`.
+- `call_apart`: at every call of values that a run reaches, what the function
+  or an argument may write, no other of them touches. Two `&mut` arguments
+  borrow distinct places (`mut_args_distinct`), and so do a `&mut` and a `&`
+  argument (`mut_shared_distinct`).
+- `call_heap_adequate`: with the `&mut` arguments of a reached call as names
+  and the places they borrow as cells, the state reading of `&mut` agrees
+  with the store ([`effect-proofs.md`](effect-proofs.md#trust)), with nothing
+  assumed of the names.
+- `two_mut_rejected`, `two_mut_accepted`: two `&mut` borrows of one place in
+  one call fail `Bc`, and of two places pass it.
 
 ### Continuation copying (`Duplicate.lean`)
 
@@ -593,10 +724,11 @@ modelled, so the model is narrower than the checker.
 ### Not modelled
 
 Reference counting, memory, externs, lifetimes, first-class references,
-views, `&`/`&mut` exclusivity, closures that borrow and lent functions. The
-borrow check (T4) is not proved over places: a borrow names its place by a
-variable, and a place never leaves its `scope` (`ScopeCore.lean`), but moves
-out of a place and what borrows them are not modelled.
+views, closures that borrow and lent functions. `Bc` checks the parts of one
+call against each other; a freeze that lasts over later statements is
+`LastUse.lean`'s subject and is not tied to `Bc`. A borrow names its place by
+a variable, and a place never leaves its `scope` (`ScopeCore.lean`). A borrow
+of a place whose value was moved out is not rejected.
 
 ## Rationale
 

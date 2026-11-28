@@ -1,0 +1,71 @@
+description = "`tauto proof-status`: counts in total and by file; a path with no `.taut` file fails; `strict` also fails on axioms, holes and skipped declarations, so one run over a whole tote is a CI gate."
+
+@ cases.counts-holes-axioms-and-externs
+files."a.taut" = ```tauto
+axiom em(P: Prop): P ∨ ¬P
+theorem uses(P: Prop): P ∨ ¬P {
+  em(P)
+}
+```
+files."b.taut" = ```tauto
+extern {
+  fn shout(t: &Text): Text
+}
+theorem t(P: Prop, p: P): P {
+  ?h
+}
+```
+proof_status.json = "{\"files\":2,\"ok\":2,\"incomplete\":1,\"holes\":1,\"failed\":0,\"skipped\":0,\"axioms\":[\"em\"],\"externs\":1,\"unread\":[],\"by_file\":[{\"path\":\"a.taut\",\"ok\":2,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[\"em\"],\"externs\":0,\"unread\":false},{\"path\":\"b.taut\",\"ok\":0,\"incomplete\":1,\"holes\":1,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":1,\"unread\":false}],\"strict\":false,\"breaches\":[]}"
+proof_status.exit = 3
+
+@ cases.no-taut-file-fails
+files."README.txt" = "no proofs here\n"
+proof_status.json = "{\"files\":0,\"ok\":0,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":[],\"by_file\":[],\"strict\":false,\"breaches\":[\"no_files\"]}"
+proof_status.exit = 1
+
+@ cases.src-alone-misses-an-axiom-outside-it
+files."src/main.taut" = ```tauto
+theorem ok(P: Prop, p: P): P {
+  p
+}
+```
+files."rogue.taut" = ```tauto
+pub axiom rogue_ax(P: Prop): P
+```
+proof_status.path = "src"
+proof_status.strict = true
+proof_status.json = "{\"files\":1,\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":[],\"by_file\":[{\"path\":\"main.taut\",\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":false}],\"strict\":true,\"breaches\":[]}"
+proof_status.exit = 0
+
+@ cases.strict-over-the-tote-fails-on-an-axiom
+files."src/main.taut" = ```tauto
+theorem ok(P: Prop, p: P): P {
+  p
+}
+```
+files."rogue.taut" = ```tauto
+pub axiom rogue_ax(P: Prop): P
+```
+proof_status.strict = true
+proof_status.json = "{\"files\":2,\"ok\":2,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[\"rogue_ax\"],\"externs\":0,\"unread\":[],\"by_file\":[{\"path\":\"rogue.taut\",\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[\"rogue_ax\"],\"externs\":0,\"unread\":false},{\"path\":\"src/main.taut\",\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":false}],\"strict\":true,\"breaches\":[\"axioms\"]}"
+proof_status.exit = 1
+
+@ cases.strict-fails-on-a-hole
+files."main.taut" = ```tauto
+theorem t(P: Prop, p: P): P {
+  ?h
+}
+```
+proof_status.strict = true
+proof_status.json = "{\"files\":1,\"ok\":0,\"incomplete\":1,\"holes\":1,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":[],\"by_file\":[{\"path\":\"main.taut\",\"ok\":0,\"incomplete\":1,\"holes\":1,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":false}],\"strict\":true,\"breaches\":[\"incomplete\"]}"
+proof_status.exit = 1
+
+@ cases.strict-passes-when-everything-is-proved
+files."main.taut" = ```tauto
+theorem ok(P: Prop, p: P): P {
+  p
+}
+```
+proof_status.strict = true
+proof_status.json = "{\"files\":1,\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":[],\"by_file\":[{\"path\":\"main.taut\",\"ok\":1,\"incomplete\":0,\"holes\":0,\"failed\":0,\"skipped\":0,\"axioms\":[],\"externs\":0,\"unread\":false}],\"strict\":true,\"breaches\":[]}"
+proof_status.exit = 0

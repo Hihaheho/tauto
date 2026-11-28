@@ -133,7 +133,7 @@ pub theorem ck_instantiate_scheme_allocation(
               last,
               name,
               ck_use_generics(instantiation_scheme_generics(scheme), instantiation_scheme_ty(scheme), map),
-              span
+              span, instantiation_scheme_plain(scheme)
             )
           ),
           ty_substitute(instantiation_scheme_ty(scheme), map),

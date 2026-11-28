@@ -415,7 +415,7 @@ fn pop_twice@2(): i64 S = {
 // function, and each call of the closure calls it again.
 @ cases.borrowing-closure-calls-owned-suspending-fn
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 fn call<T, !e>(body: &(() -> T ! e)): T ! e { body() }
 fn twice<!e>(body: &(() -> nat ! e)): nat ! e { body() + body() }
 fn render(draw: () -> Text ! {wait}): Text ! {wait} { call(() => draw()) }
@@ -446,7 +446,7 @@ fn render_twice@4(draw#7: fn() -> nat shared O): nat O = twice@8(closure borrowe
 @ cases.direct-arm-local-around-suspending-body
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par { wait, Ref, Semaphore, ref_new, ref_get, mutex_new, mutex_claim, mutex_take_claimed, mutex_put }
+import std::builtin::host { wait, Ref, Semaphore, ref_new, ref_get, mutex_new, mutex_claim, mutex_take_claimed, mutex_put }
 struct(shared) Rt { next: Ref(i64), gate: Semaphore }
 effect ask(): Rt direct
 fn run<T, !e>(body: &(() -> T ! {ask} ∪ e)): T ! {div, wait, ref_new, mutex_new, mutex_claim, mutex_take_claimed} ∪ e {
@@ -503,3 +503,53 @@ fn go(): u64 ! {} {
 show(&go())
 ```
 stdout = "4\n"
+
+@ cases.lent-closure-that-may-suspend
+description = "A closure lent to a call and performing a resume-ω operation is made as an owned closure lent as a temporary: it copies what it captured, so each resumption reads the same values, and it is dropped after the call."
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
+source = ```nib
+effect pause(n: i64): i64 resume ω
+fn visit(f: &((i64) -> i64 ! {pause, overflow})): i64 ! {pause, overflow} { f(2) }
+fn run(n: i64, label: Text): i64 ! {pause, overflow} {
+  visit((x: i64) => {
+    let bonus := if label == "ab" { 1 } else { 0 }
+    perform pause(n) + x + bonus })
+}
+let r := handle { run(10, "ab") } with {
+  pause(m), k => k(m) + k(m + 1)
+}
+show(&r)
+```
+stdout = "27\n"
+
+@ cases.lent-closure-that-may-suspend-passed-on-recursively
+description = "A borrowed function performing a resume-ω operation is called and then lent again to a recursive call: the continuation after the call holds the same shared handle and lends it on."
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
+source = ```nib
+effect pause(): Unit resume ω
+fn repeat(n: i64, f: &(() -> Unit ! {pause})): Unit ! {pause, div, overflow} {
+  if n > 0 { f(); repeat(n - 1, f) } else { #() }
+}
+handle { repeat(2, () => perform pause()) } with { pause(), k => { show(&1); k(#()) } }
+```
+stdout = "1\n1\n"
+
+@ cases.borrowed-argument-of-suspending-function-value
+description = "A function value that may suspend and takes a borrowed argument borrows it for each call only: after the call returns, the caller can write to the place it lent and lend it again."
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+source = ```nib
+import std::builtin::host
+
+struct Counter { n: u64 }
+fn twice(read: (&Counter) -> u64 ! {sleep}): u64 ! {sleep, overflow} {
+  var c := Counter { n: 1 }
+  let first := read(&c)
+  c.n := 2
+  first + read(&c)
+}
+let sum := handle {
+  twice((c: &Counter) => { perform sleep(1); c.n })
+} with { overflow() => 0 }
+show(&sum)
+```
+stdout = "3\n"

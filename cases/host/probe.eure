@@ -42,7 +42,7 @@ probe_drops = ["b", "a", "d", "c"]
 
 files."p/Tauto.eure" = 'package { name = "p" }'
 files."p/src/main.taut" = ```tauto
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 struct(affine) Probe {}
 extern {
   fn Probe::new(name: &Text): Probe
@@ -78,7 +78,7 @@ probe_drops = ["c", "a"]
 
 files."p/Tauto.eure" = 'package { name = "p" }'
 files."p/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 struct(affine) Probe {}
 extern {
   fn Probe::new(name: &Text): Probe
@@ -153,7 +153,7 @@ probe_drops = ["t", "u", "a"]
 
 files."p/Tauto.eure" = 'package { name = "p" }'
 files."p/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 struct(affine) Probe {}
 extern {
   fn Probe::new(name: &Text): Probe

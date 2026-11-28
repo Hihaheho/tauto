@@ -228,6 +228,7 @@ kernel-unify-cyclic = 添字が変数を互いによって決めている。こ�
 kernel-class-skipped = 証明言語のクラスではない: { $why }
 kernel-class-not-inductive = `inductive class` ではなく `class` である
 kernel-class-one-param = パラメータを持たない
+kernel-class-no-members = メソッドも法則も持たない
 kernel-class-defined = クラス `{ $name }` はすでに定義されている
 kernel-class-method-effects = `{ $name }` は作用を行う
 kernel-class-effects-laws = { $class }::{ $method } は作用を行うので、{ $class } は法則を持てない

@@ -103,7 +103,11 @@ pub theorem Mem::append_inv(
       ) from OrInl(MemHere(<A: A, a: e>, t))
       MemThere(b, t2, m2) => ⊢ (
         (Mem(A, e, List::Cons(<A: A>, h, t))) ∨ (Mem(A, e, ys))
-      ) from Or::elim(Mem::append_inv(A, e, t, ys, m2), r => OrInl(MemThere(h, t, r)), r => OrInr(r))
+      ) from Or::elim(
+        Mem::append_inv(A, e, t, ys, m2),
+        r => OrInl(MemThere(h, t, r)),
+        r => OrInr(r)
+      )
     }
   }
 }

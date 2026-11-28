@@ -91,7 +91,7 @@ trust {
     write(
         &root,
         "app/src/main.taut",
-        "import std::builtin::os\nimport lib::lib\n\npub fn main() ! {overflow, stdout, stdout_flush} {\n  show(&six(1))\n}\nperform main(() => {\n  main()\n})\n",
+        "import std::builtin::host\nimport lib::lib\n\npub fn main() ! {overflow, stdout, stdout_flush} {\n  show(&six(1))\n}\nperform main(() => {\n  main()\n})\n",
     );
     let out = Command::new(env!("CARGO_BIN_EXE_tauto"))
         .args(["run", "--backend", "rust", "--approve-trust"])
@@ -164,7 +164,7 @@ trust {
     write(
         &root,
         "app/src/main.taut",
-        "import std::builtin::os\nimport lib::lib\n\npub fn main() ! {stdout, stdout_flush} {\n  show(&tally(6))\n}\nperform main(() => {\n  main()\n})\n",
+        "import std::builtin::host\nimport lib::lib\n\npub fn main() ! {stdout, stdout_flush} {\n  show(&tally(6))\n}\nperform main(() => {\n  main()\n})\n",
     );
     let out = Command::new(env!("CARGO_BIN_EXE_tauto"))
         .args(["run", "--backend", "rust", "--approve-trust"])

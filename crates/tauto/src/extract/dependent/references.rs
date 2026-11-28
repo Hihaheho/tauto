@@ -32,9 +32,11 @@ impl References {
     pub(super) fn statements(
         &self,
         text: &str,
-    ) -> Result<(Vec<Stmt>, HashMap<String, Name>), Message> {
+        at: u32,
+    ) -> Result<(Vec<Stmt>, HashMap<String, Name>, u32), Message> {
         let (text, renamed) = legal_names(text);
-        let mut program = tauto_parse::parse_program_unresolved_at(&text, 0)?;
+        let len = text.len() as u32;
+        let mut program = tauto_parse::parse_program_unresolved_at(&text, at)?;
         if let Some((error, _)) = program.errors.first() {
             return Err(error.clone());
         }
@@ -45,7 +47,7 @@ impl References {
             .into_iter()
             .map(|(from, to)| (from, Name::from(to)))
             .collect();
-        Ok((program.stmts, generated))
+        Ok((program.stmts, generated, len))
     }
 }
 impl Eraser<'_> {

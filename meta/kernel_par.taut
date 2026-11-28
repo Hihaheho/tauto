@@ -77,7 +77,10 @@ pub theorem Par::refl(t: KTm): Par(t, t) {
   }
 }
 
-pub theorem Par::ren<a: KTm, b: KTm>(h: Par(a, b), xi: (Nat) -> Nat): Par(Kren(a, xi), Kren(b, xi)) {
+pub theorem Par::ren<a: KTm, b: KTm>(
+  h: Par(a, b),
+  xi: (Nat) -> Nat
+): Par(Kren(a, xi), Kren(b, xi)) {
   match h {
     PVar(i) => ⊢ Par(Kren(KTm::Kvar(i), xi), Kren(KTm::Kvar(i), xi)) from PVar(xi(i))
     PSort(n) => ⊢ Par(Kren(KTm::Ksort(n), xi), Kren(KTm::Ksort(n), xi)) from PSort(n)
@@ -631,22 +634,53 @@ pub theorem ps_pi_inv<A: KTm, B: KTm, t: KTm>(h: ParS(Kpi(A, B), t)): PiInv(A, B
   }
 }
 
-pub theorem sort_step<n: Nat, m: KTm, c: KTm>(e: m = Ksort(n), p: Par(m, c)): c = Ksort(n) {
-  match e {
-    Refl => ⊢ c = Ksort(n) from match p {
-      PSort(k) => ⊢ KTm::Ksort(n) = KTm::Ksort(n) from Refl
-    }
+// Parallel reduction includes reflexive steps. A normal term admits only itself as a reduct.
+pub def ParNormal(t: KTm): Prop := ∀ u: KTm. (Par(t, u)) -> u = t
+
+pub theorem normal_pars<a: KTm, b: KTm>(h: ParS(a, b), normal: ParNormal(a)): b = a {
+  match h {
+    PsRefl(x) => ⊢ x = x from Refl
+    PsStep(first, mid, last, steps, step) => ⊢ last = first from normal(
+      last,
+      Eq::subst(x => Par(x, last), normal_pars(steps, normal), step)
+    )
   }
 }
 
-pub theorem ps_sort_inv<n: Nat, t: KTm>(h: ParS(Ksort(n), t)): t = Ksort(n) {
-  match h {
-    PsRefl(x) => ⊢ KTm::Ksort(n) = KTm::Ksort(n) from Refl
-    PsStep<a: a179, b: b180, c: c181>(hm, p) => ⊢ c181 = KTm::Ksort(n) from sort_step(
-      ps_sort_inv(hm),
-      p
-    )
+theorem join_normal<n: KTm, u: KTm>(j: PJ(n, u), normal: ParNormal(n)): ParS(u, n) {
+  match j {
+    Pj(first, second, common, left, right) => ⊢ ParS(
+      second,
+      first
+    ) from Eq::subst(x => ParS(second, x), normal_pars(left, normal), right)
   }
+}
+
+pub theorem conv_iff_pars_nf<t: KTm, n: KTm>(
+  u: KTm,
+  r: ParS(t, n),
+  normal: ParNormal(n)
+): KConv(t, u) ↔ ParS(u, n) {
+  IffIntro(
+    c => join_normal(conv_pj(CvTrans(CvSymm(ps_conv(r)), c)), normal),
+    path => pj_conv(Pj(r, path))
+  )
+}
+
+pub theorem normal_unique<a: KTm, b: KTm>(
+  na: ParNormal(a),
+  nb: ParNormal(b),
+  conv: KConv(a, b)
+): a = b {
+  normal_pars(Iff::mp(conv_iff_pars_nf(b, PsRefl(a), na), conv), nb)
+}
+
+theorem sort_normal(n: Nat): ParNormal(Ksort(n)) {
+  u => p => match p { PSort(k) => ⊢ Ksort(n) = Ksort(n) from Refl }
+}
+
+pub theorem ps_sort_inv<n: Nat, t: KTm>(h: ParS(Ksort(n), t)): t = Ksort(n) {
+  normal_pars(h, sort_normal(n))
 }
 
 pub theorem sort_eq_inj<n: Nat, m: Nat>(e: Ksort(n) = Ksort(m)): n = m {
@@ -655,16 +689,8 @@ pub theorem sort_eq_inj<n: Nat, m: Nat>(e: Ksort(n) = Ksort(m)): n = m {
   }
 }
 
-pub theorem sort_inj_a<n: Nat, m: Nat>(j: PJ(Ksort(n), Ksort(m))): n = m {
-  match j {
-    Pj<a: a182, b: b183, d: d184>(h1, h2) => ⊢ n = m from sort_eq_inj(
-      Eq::trans(Eq::sym(ps_sort_inv(h1)), ps_sort_inv(h2))
-    )
-  }
-}
-
 pub theorem sort_inj<n: Nat, m: Nat>(h: KConv(Ksort(n), Ksort(m))): n = m {
-  sort_inj_a(conv_pj(h))
+  sort_eq_inj(normal_unique(sort_normal(n), sort_normal(m), h))
 }
 
 pub theorem pi_inj_b<A: KTm, B: KTm, A2: KTm, B2: KTm, X: KTm, Y: KTm>(

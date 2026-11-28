@@ -5,7 +5,7 @@ import "wire.taut"
 import "../../text/src/text.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 // The parts of `t` between the bytes `sep`, scanned from the end so the
 // list comes out in order without a reverse. `i` counts down to the start,
 // and `end` is where the part being scanned stops.

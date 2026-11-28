@@ -258,9 +258,10 @@ pub fn offset_of(text: &str, line: usize, col: usize) -> usize {
     text.len()
 }
 
-/// The LSP position (line, UTF-16 units) of a byte offset.
+/// The LSP position (line, UTF-16 units) of a byte offset, rounded down
+/// to the beginning of the character that contains it.
 pub fn position_of(text: &str, offset: usize) -> (usize, usize) {
-    let before = &text[..offset.min(text.len())];
+    let before = &text[..text.floor_char_boundary(offset)];
     let line = before.matches('\n').count();
     let col = before
         .rsplit('\n')

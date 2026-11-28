@@ -6,7 +6,7 @@ import std::iterator { Iterator, ListSource }
 import std::finite_iteration { FiniteStep, IterationControl, fold_finite }
 import std::base { Nat }
 import std::os
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 
 fn next_nat(n: Nat, state: List(Nat)): FiniteStep(Nat, List(Nat), n) {
   Iterator::next(<A: ListSource(Nat), I: Nat, S: List(Nat)>, n, state)

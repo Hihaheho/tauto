@@ -1,0 +1,269 @@
+import std::base { Nat }
+import std::builtin::ord { Ord }
+import std::int { Int }
+import std::prelude::std { Ordering }
+import std::sint { SInt }
+import std::uint_ord { UInt }
+
+// The order of the signed words of `std/sint.taut`: `Ord(SInt(w))` compares
+// their values, so its laws are those of `Int::lt`, which this file proves
+// from `Nat`'s `<`, and the kernel checks them. Extraction maps
+// `SInt::lt64`, … onto Nib's `<`.
+
+pub theorem Int::lt_irrefl(x: Int): Int::lt(x, x) = false {
+  match x {
+    IntOfNat(a) => Nat::lt_irrefl(a)
+    IntNegSucc(a) => Nat::lt_irrefl(a)
+  }
+}
+
+pub theorem Int::lt_asym(x: Int, y: Int, h: Int::lt(x, y) = true): Int::lt(y, x) = false {
+  match x {
+    IntOfNat(a) => match y {
+      IntOfNat(b) => Nat::lt_asym(a, b, h)
+      IntNegSucc(b) => False::elim(false_ne_true(h))
+    }
+    IntNegSucc(a) => match y {
+      IntOfNat(b) => Refl
+      IntNegSucc(b) => Nat::lt_asym(b, a, h)
+    }
+  }
+}
+
+pub theorem Int::lt_trans(
+  x: Int,
+  y: Int,
+  z: Int,
+  h1: Int::lt(x, y) = true,
+  h2: Int::lt(y, z) = true
+): Int::lt(x, z) = true {
+  match x {
+    IntOfNat(a) => match y {
+      IntOfNat(b) => match z {
+        IntOfNat(c) => Nat::lt_trans(a, b, c, h1, h2)
+        IntNegSucc(c) => False::elim(false_ne_true(h2))
+      }
+      IntNegSucc(b) => False::elim(false_ne_true(h1))
+    }
+    IntNegSucc(a) => match y {
+      IntOfNat(b) => match z {
+        IntOfNat(c) => Refl
+        IntNegSucc(c) => False::elim(false_ne_true(h2))
+      }
+      IntNegSucc(b) => match z {
+        IntOfNat(c) => Refl
+        IntNegSucc(c) => Nat::lt_trans(c, b, a, h2, h1)
+      }
+    }
+  }
+}
+
+pub theorem Int::lt_total(
+  x: Int,
+  y: Int,
+  h1: Int::lt(x, y) = false,
+  h2: Int::lt(y, x) = false
+): x = y {
+  match x {
+    IntOfNat(a) => match y {
+      IntOfNat(b) => Eq::congr(⟦IntOfNat(□)⟧, Nat::lt_total(a, b, h1, h2))
+      IntNegSucc(b) => False::elim(true_ne_false(h2))
+    }
+    IntNegSucc(a) => match y {
+      IntOfNat(b) => False::elim(true_ne_false(h1))
+      IntNegSucc(b) => Eq::congr(⟦IntNegSucc(□)⟧, Nat::lt_total(a, b, h2, h1))
+    }
+  }
+}
+
+pub fn SInt::compare<w: Nat>(a: SInt(w), b: SInt(w)): Ordering {
+  UInt::order(Int::lt(SInt::val(a), SInt::val(b)), Int::lt(SInt::val(b), SInt::val(a)))
+}
+
+pub theorem SInt::val_inj<w: Nat>(a: SInt(w), b: SInt(w), e: SInt::val(a) = SInt::val(b)): a = b {
+  match a {
+    SInt::Mk(x, hx) => match b {
+      SInt::Mk(y, hy) => Eq::subst(
+        <A: Int, a: x, b: y>,
+        (z: Int) => ∀ hz: SInt::fits(w, z) = true. SInt::Mk(x, hx) = SInt::Mk(z, hz),
+        e,
+        (hz: SInt::fits(w, x) = true) => Refl
+      )(hy)
+    }
+  }
+}
+
+pub theorem SInt::compare_equal_iff<w: Nat>(
+  a: SInt(w),
+  b: SInt(w)
+): SInt::compare(a, b) = Equal ↔ a = b {
+  IffIntro(
+    (e: SInt::compare(a, b) = Equal) => SInt::val_inj(
+      a,
+      b,
+      Int::lt_total(
+        SInt::val(a),
+        SInt::val(b),
+        And::left(
+          UInt::order_equal(
+            Int::lt(SInt::val(a), SInt::val(b)),
+            Int::lt(SInt::val(b), SInt::val(a)),
+            e
+          )
+        ),
+        And::right(
+          UInt::order_equal(
+            Int::lt(SInt::val(a), SInt::val(b)),
+            Int::lt(SInt::val(b), SInt::val(a)),
+            e
+          )
+        )
+      )
+    ),
+    (e: a = b) => Eq::subst(
+      <A: SInt(w), a: a, b: b>,
+      (z: SInt(w)) => SInt::compare(a, z) = Equal,
+      e,
+      Eq::subst((z: Bool) => UInt::order(z, z) = Equal, Eq::sym(Int::lt_irrefl(SInt::val(a))), Refl)
+    )
+  )
+}
+
+pub theorem SInt::compare_swap<w: Nat>(
+  a: SInt(w),
+  b: SInt(w)
+): SInt::compare(a, b) = Less ↔ SInt::compare(b, a) = Greater {
+  IffIntro(
+    (e: SInt::compare(a, b) = Less) => UInt::order_of_false_true(
+      Int::lt(SInt::val(b), SInt::val(a)),
+      Int::lt(SInt::val(a), SInt::val(b)),
+      Int::lt_asym(
+        SInt::val(a),
+        SInt::val(b),
+        UInt::order_less(
+          Int::lt(SInt::val(a), SInt::val(b)),
+          Int::lt(SInt::val(b), SInt::val(a)),
+          e
+        )
+      ),
+      UInt::order_less(Int::lt(SInt::val(a), SInt::val(b)), Int::lt(SInt::val(b), SInt::val(a)), e)
+    ),
+    (e: SInt::compare(b, a) = Greater) => UInt::order_of_true(
+      Int::lt(SInt::val(a), SInt::val(b)),
+      Int::lt(SInt::val(b), SInt::val(a)),
+      And::right(
+        UInt::order_greater(
+          Int::lt(SInt::val(b), SInt::val(a)),
+          Int::lt(SInt::val(a), SInt::val(b)),
+          e
+        )
+      )
+    )
+  )
+}
+
+pub theorem SInt::compare_trans<w: Nat>(
+  a: SInt(w),
+  b: SInt(w),
+  c: SInt(w),
+  h1: SInt::compare(a, b) = Less,
+  h2: SInt::compare(b, c) = Less
+): SInt::compare(a, c) = Less {
+  UInt::order_of_true(
+    Int::lt(SInt::val(a), SInt::val(c)),
+    Int::lt(SInt::val(c), SInt::val(a)),
+    Int::lt_trans(
+      SInt::val(a),
+      SInt::val(b),
+      SInt::val(c),
+      UInt::order_less(
+        Int::lt(SInt::val(a), SInt::val(b)),
+        Int::lt(SInt::val(b), SInt::val(a)),
+        h1
+      ),
+      UInt::order_less(Int::lt(SInt::val(b), SInt::val(c)), Int::lt(SInt::val(c), SInt::val(b)), h2)
+    )
+  )
+}
+
+instance Ord(SInt(8)) {
+  fn compare(a: &SInt(8), b: &SInt(8)): Ordering { UInt::order(SInt::lt8(a, b), SInt::lt8(b, a)) }
+  theorem equal_iff<a: SInt(8), b: SInt(8)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    SInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: SInt(8), b: SInt(8)>(): Ord::compare(a, b) = Less ↔ Ord::compare(b, a) = Greater {
+    SInt::compare_swap(a, b)
+  }
+  theorem trans<a: SInt(8), b: SInt(8), c: SInt(8)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    SInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(SInt(16)) {
+  fn compare(
+    a: &SInt(16),
+    b: &SInt(16)
+  ): Ordering { UInt::order(SInt::lt16(a, b), SInt::lt16(b, a)) }
+  theorem equal_iff<a: SInt(16), b: SInt(16)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    SInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: SInt(16), b: SInt(16)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    SInt::compare_swap(a, b)
+  }
+  theorem trans<a: SInt(16), b: SInt(16), c: SInt(16)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    SInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(SInt(32)) {
+  fn compare(
+    a: &SInt(32),
+    b: &SInt(32)
+  ): Ordering { UInt::order(SInt::lt32(a, b), SInt::lt32(b, a)) }
+  theorem equal_iff<a: SInt(32), b: SInt(32)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    SInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: SInt(32), b: SInt(32)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    SInt::compare_swap(a, b)
+  }
+  theorem trans<a: SInt(32), b: SInt(32), c: SInt(32)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    SInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(SInt(64)) {
+  fn compare(
+    a: &SInt(64),
+    b: &SInt(64)
+  ): Ordering { UInt::order(SInt::lt64(a, b), SInt::lt64(b, a)) }
+  theorem equal_iff<a: SInt(64), b: SInt(64)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    SInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: SInt(64), b: SInt(64)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    SInt::compare_swap(a, b)
+  }
+  theorem trans<a: SInt(64), b: SInt(64), c: SInt(64)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    SInt::compare_trans(a, b, c, h1, h2)
+  }
+}

@@ -232,9 +232,13 @@ fn nested_split_generic_and_borrowed_projections_execute_with_identical_fuel() {
             .unwrap();
         assert!(!ordinary.eligible(), "{function}: {ordinary:?}");
         assert!(ordinary.assumptions.is_empty());
-        let before = &source_source()[..ordinary.span.start as usize];
-        let line = before.matches('\n').count() + 1;
-        let col = before.rsplit('\n').next().unwrap().chars().count() + 1;
+        let (path, line, col) = package
+            .sources
+            .as_ref()
+            .unwrap()
+            .locate(ordinary.span.start)
+            .unwrap();
+        assert_eq!(path, Path::new(tauto::nir::TEXT_ENTRY));
         locations.push_str(&format!("{function:?} => ({line}, {col}),\n"));
     }
     locations.push_str("_ => panic!(\"unknown fixture\"), } }\n");

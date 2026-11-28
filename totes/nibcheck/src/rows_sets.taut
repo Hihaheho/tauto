@@ -1,0 +1,110 @@
+import std::base
+import std::map
+import std::text
+import std::row
+import "../../ordmap/src/ordmap.taut"
+import "../../surface/src/surface.taut"
+import "rows_verify.taut"
+
+// A row that writes the name of a set of effects (`effect Show {stdout,
+// stdout_flush}`) means the effects of the set: here the name is written out
+// in the rows of the functions, as `effect_sets` of `tauto-surface` does
+// before the Rust analysis reads them, so that what a call performs is the
+// effects themselves and the host answers each.
+
+// The sets the declarations among `stmts` name, by name, with what each holds.
+pub fn rs_sets_of(stmts: List(SurfaceStmt), out: Ordmap(Text, List(Text))): Ordmap(Text, List(Text)) {
+  match stmts {
+    Nil => out
+    Cons(s, rest) => ⊢ Ordmap(Text, List(Text)) from match s {
+      StEffect(e) => ⊢ Ordmap(Text, List(Text)) from match e.set {
+        Some(names) => rs_sets_of(rest, Ordmap::insert(out, e.name, row_entries_text(names), Ordmap::compare_text))
+        None => rs_sets_of(rest, out)
+      }
+      _ => rs_sets_of(rest, out)
+    }
+  }
+}
+
+pub fn rs_names_entries(names: List(Text), rest: List(RowEntry)): List(RowEntry) {
+  match names {
+    Nil => rest
+    Cons(n, more) => Cons(EntryName(n, None), rs_names_entries(more, rest))
+  }
+}
+
+// `es` with each entry that names a set written out as the effects in it.
+pub fn rs_entries(sets: Ordmap(Text, List(Text)), es: List(RowEntry)): List(RowEntry) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => ⊢ List(RowEntry) from match e {
+      EntryName(n, ^unused) => ⊢ List(RowEntry) from match Ordmap::get(sets, n, Ordmap::compare_text) {
+        Some(members) => rs_names_entries(
+          vr_expand_sets(sets, Ordmap::size(sets) + List::length(members) + 1, members),
+          rs_entries(sets, rest)
+        )
+        None => Cons(e, rs_entries(sets, rest))
+      }
+      _ => Cons(e, rs_entries(sets, rest))
+    }
+  }
+}
+
+pub fn rs_fn(sets: Ordmap(Text, List(Text)), f: SurfaceFn): SurfaceFn {
+  SurfaceFn {
+    name: f.name,
+    generics: f.generics,
+    bounds: f.bounds,
+    params: f.params,
+    r#borrows: f.r#borrows,
+    param_types: f.param_types,
+    result: f.result,
+    effects: match f.effects {
+      None => None
+      Some(es) => Some(rs_entries(sets, es))
+    },
+    wheres: f.wheres,
+    start: f.start,
+    end: f.end,
+    body: f.body,
+    lends: f.lends,
+    generic_types: f.generic_types,
+    bound_starts: f.bound_starts,
+    visibility: f.visibility,
+    row_hole: f.row_hole,
+    unused: f.unused,
+    unused_generics: f.unused_generics,
+    unused_params: f.unused_params
+  }
+}
+
+pub fn rs_fns(sets: Ordmap(Text, List(Text)), fns: List(SurfaceFn)): List(SurfaceFn) {
+  match fns {
+    Nil => Nil
+    Cons(f, rest) => Cons(rs_fn(sets, f), rs_fns(sets, rest))
+  }
+}
+
+mutual {
+  pub fn rs_stmts(sets: Ordmap(Text, List(Text)), stmts: List(SurfaceStmt)): List(SurfaceStmt) {
+    match stmts {
+      Nil => Nil
+      Cons(s, rest) => Cons(rs_stmt(sets, s), rs_stmts(sets, rest))
+    }
+  }
+
+  pub fn rs_stmt(sets: Ordmap(Text, List(Text)), s: SurfaceStmt): SurfaceStmt {
+    match s {
+      StFn(f) => StFn(rs_fn(sets, f))
+      StMutual(items, a, b) => StMutual(rs_stmts(sets, items), a, b)
+      StExtern(fns, instances, types, structs, enums, a, b) => StExtern(rs_fns(sets, fns), instances, types, structs, enums, a, b)
+      _ => s
+    }
+  }
+}
+
+// `stmts` with the sets that `declared` names written out in the rows of its
+// functions.
+pub fn rs_expand(declared: List(SurfaceStmt), stmts: List(SurfaceStmt)): List(SurfaceStmt) {
+  rs_stmts(rs_sets_of(declared, Ordmap::empty()), stmts)
+}

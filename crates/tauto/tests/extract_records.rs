@@ -188,15 +188,15 @@ fn a_mapped_std_function_runs_as_the_proofs_read_it() {
     let root = std::env::temp_dir().join(format!("tauto-extract-std-name-{}", std::process::id()));
     fs::create_dir_all(&root).unwrap();
     let path = root.join("program.taut");
-    // `std::uint::U64::of_nat_checked` gives `None` past the range of `u64`,
+    // `std::uint::UInt::of_nat_checked64` gives `None` past the range of `u64`,
     // as the proofs read it; the prelude's `U64::of_nat` stops there instead.
     fs::write(
         &path,
         "import std::base\nimport std::uint\n\
-         fn fits(n: Nat): Bool {\n  match U64::of_nat_checked(n) {\n    Some(_) => true,\n    None => false,\n  }\n}\n\
+         fn fits(n: Nat): Bool {\n  match UInt::of_nat_checked64(n) {\n    Some(_) => true,\n    None => false,\n  }\n}\n\
          show(&fits(3))\n\
          show(&fits(Nat::mul(4294967296, 4294967296)))\n\
-         show(&U64::of_nat_checked(Nat::mul(4294967296, 4294967296)))\n",
+         show(&UInt::of_nat_checked64(Nat::mul(4294967296, 4294967296)))\n",
     )
     .unwrap();
     let loaded = tauto::program::load_extracted(&path).unwrap();
@@ -251,7 +251,7 @@ fn a_parameter_with_effects_is_checked_against_a_written_row() {
         fs::write(
             &path,
             format!(
-                "import std::builtin::os\nfn call(f: () -> Nat ! {{stdout}}): Nat{row} {{\n  f()\n}}\n\
+                "import std::builtin::host\nfn call(f: () -> Nat ! {{stdout}}): Nat{row} {{\n  f()\n}}\n\
                  call(() => {{ print(\"x\"); 0 }})\n"
             ),
         )
@@ -348,7 +348,7 @@ fn variants_of_a_type_named_like_a_prelude_type_are_named_by_its_path() {
     let path = root.join("main.taut");
     fs::write(
         &path,
-        "import std::builtin::os\npub(open) inductive Pending: Type {\n  Empty: Pending\n  One(a: Nat): Pending\n  Two(a: Nat, b: Nat): Pending\n}\n\
+        "import std::builtin::host { print, stdout }\npub(open) inductive Pending: Type {\n  Empty: Pending\n  One(a: Nat): Pending\n  Two(a: Nat, b: Nat): Pending\n}\n\
          fn size(p: Pending): Nat {\n  ⊢ Nat from match p {\n    Empty => 0\n    One(a) => a\n    Two(a, b) => a + b\n  }\n}\n\
          fn show(p: Pending) ! {stdout} {\n  match p {\n    Empty => print(\"empty\")\n    One(_) => print(\"one\")\n    Two(_, _) => print(\"two\")\n  }\n}\n\
          show(Two(1, 2))\n",

@@ -1845,7 +1845,7 @@ pub fn inf_gens(i: SurfaceInstance): SigGenerics {
   instance_generics(
     i.generics,
     i.bounds,
-    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil }
+    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil, plain: Nil }
   )
 }
 pub fn inf_message_text(m: Text × TySpan): Text { m.fst }

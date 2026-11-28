@@ -107,7 +107,11 @@ pub theorem Product::swap_swap<A: Type, B: Type>(p: A × B): Product::swap(Produ
   }
 }
 
-pub theorem Product::eta<A: Type, B: Type>(p: A × B): Eq(A × B, #(Product::fst(p), Product::snd(p)), p) {
+pub theorem Product::eta<A: Type, B: Type>(p: A × B): Eq(
+  A × B,
+  #(Product::fst(p), Product::snd(p)),
+  p
+) {
   match p {
     #(a, b) => Refl
   }

@@ -1,6 +1,5 @@
 import std::base
-import std::builtin::par
-import std::builtin::os
+import std::builtin::host
 import "../src/codec.taut"
 import "../src/flow.taut"
 import "../src/api.taut"
@@ -131,11 +130,11 @@ fn STwice(runs: Ref(i64)): Query(i64) ! {div} {
 fn value_of(a: Answer(i64)): i64 {
   match a {
     Value(v) => v
-    Error(^e) => 0 - 1
-    Suspended => 0 - 2
-    Cycle(^ks) => 0 - 3
-    Cancelled => 0 - 4
-    DependenciesRemoved(^ks) => 0 - 5
+    Error(^e) => -1
+    Suspended => -2
+    Cycle(^ks) => -3
+    Cancelled => -4
+    DependenciesRemoved(^ks) => -5
   }
 }
 

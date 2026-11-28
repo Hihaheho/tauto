@@ -651,3 +651,23 @@ instance C(i64) { fn f(a: i64): i64 { a } }
 pub fn g<A: Shared + NoBorrow>(a: A): A where C(A) { C::f(a) }
 ```
 types = "error: the parameter of class C cannot be bounded by NoBorrow"
+
+@ cases.class-instance-on-a-fixed-width-integer
+description = "An instance on `u64` is one on the kernel's `UInt(64)`: the kernel checks a method it can read, and one that calls what runs as written runs as written with its class."
+source = ```tauto
+pub class RowKey(R: Type) { fn row_key(r: R): Nat }
+instance RowKey(u64) { fn row_key(r: u64): Nat { UInt::val64(r) } }
+pub fn key<R>(r: R): Nat where RowKey(R) { RowKey::row_key(r) }
+pub class Width(R: Type) { fn width(r: R): Nat }
+instance Width(u64) { fn width(r: u64): Nat { Nat::of_u64(r) } }
+pub fn width<R>(r: R): Nat where Width(R) { Width::width(r) }
+show(&key(U64::of_nat(5)))
+show(&width(U64::of_nat(7)))
+```
+checks."key" = "ok"
+checks."RowKey::row_key@UInt@64" = "ok"
+checks."width" = "skipped"
+stdout = ```
+5
+7
+```

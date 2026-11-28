@@ -694,7 +694,7 @@ pub fn an_units_from(fuel: Nat, t: Text, at: Nat, end: Nat, units: Nat): Nat {
       units
     } else {
       match an_char(t, at) {
-        #(c, n) => an_units_from(k, t, at + n, end, units + an_utf16(c))
+        #(c, n) => if at + n > end { units } else { an_units_from(k, t, at + n, end, units + an_utf16(c)) }
       }
     }
   }

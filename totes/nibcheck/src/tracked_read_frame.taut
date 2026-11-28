@@ -634,6 +634,23 @@ pub theorem leaf_lookup_function_frame_tracked(
   }
 }
 
+pub theorem local_instance_frame_tracked(
+  c: Checker,
+  name: Text,
+  scheme: Scheme,
+  span: TySpan,
+  gs: List(Text × Kind)
+): TrackedFrame(c, ck_local_instance(c, name, scheme, span, gs)) {
+  match gs {
+    Nil => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
+    Cons(^first, ^rest) => tracked_rewrap(
+      c,
+      ck_instantiate_scheme(c, name, scheme, span),
+      ck_instantiate_scheme_frame_tracked(c, name, scheme, span)
+    )
+  }
+}
+
 pub theorem leaf_lookup_frame_tracked(
   c: Checker,
   name: Text,
@@ -643,7 +660,7 @@ pub theorem leaf_lookup_frame_tracked(
   found: Option(Local)
 ): TrackedFrame(c, leaf_lookup(c, name, env, span, occurrence, found)) {
   match found {
-    Some(l) => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
+    Some(l) => local_instance_frame_tracked(c, name, leaf_local_scheme(l), span, instantiation_scheme_generics(leaf_local_scheme(l)))
     None => leaf_lookup_function_frame_tracked(
       c,
       name,
@@ -701,8 +718,8 @@ pub theorem ck_field_missing_frame_tracked(
 pub theorem access_borrow_frame_tracked(
   c: Checker,
   t: Ty,
-  r#borrow: Bool
-): TrackedFrame(c, access_borrow(c, t, r#borrow)) {
+  mutable: Bool, r#borrow: Bool
+): TrackedFrame(c, access_borrow(c, t, mutable, r#borrow)) {
   match r#borrow {
     true => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
     false => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
@@ -714,9 +731,9 @@ pub theorem access_found_frame_tracked(
   term: SurfaceTerm,
   name: Text,
   d: Text,
-  borrowed: Bool,
+  base: Ty,
   found: Option(Ty)
-): TrackedFrame(c, access_found(c, term, name, d, borrowed, found)) {
+): TrackedFrame(c, access_found(c, term, name, d, base, found)) {
   match found {
     None => tracked_bind(
       <A: Unit, B: Ty>,
@@ -726,7 +743,7 @@ pub theorem access_found_frame_tracked(
       ck_error_frame_tracked(c, no_field_message(d, name), span_of(term)),
       ignored => c1 => tracked_rewrap(c1, ck_fresh(c1), ck_fresh_frame_tracked(c1))
     )
-    Some(t) => access_borrow_frame_tracked(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame_tracked(c, t, ty_is_mut_borrow(base), Bool::and(ty_is_borrow(base), not(kind_dup(ck_kind(c, t)))))
   }
 }
 
@@ -739,7 +756,7 @@ pub theorem access_product_frame_tracked(
   found: Option(Ty)
 ): TrackedFrame(c, access_product(c, term, name, original, borrowed, found)) {
   match found {
-    Some(t) => access_borrow_frame_tracked(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame_tracked(c, t, false, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
     None => tracked_rewrap(
       c,
       ck_field_missing(c, term, original, name),
@@ -754,16 +771,16 @@ pub theorem access_struct_frame_tracked(
   name: Text,
   d: Text,
   args: List(Ty),
-  borrowed: Bool,
+  base: Ty,
   structural: Bool
-): TrackedFrame(c, access_struct(c, term, name, d, args, borrowed, structural)) {
+): TrackedFrame(c, access_struct(c, term, name, d, args, base, structural)) {
   match structural {
     true => access_found_frame_tracked(
       c,
       term,
       name,
       d,
-      borrowed,
+      base,
       ck_field_find(datas_fields(ck_datas_of(c), d, 0, args), name)
     )
     false => tracked_rewrap(
@@ -809,9 +826,9 @@ pub theorem access_field_frame_tracked(
   term: SurfaceTerm,
   name: Text,
   original: Ty,
-  borrowed: Bool,
+  base: Ty,
   t: Ty
-): TrackedFrame(c, access_field(c, term, name, original, borrowed, t)) {
+): TrackedFrame(c, access_field(c, term, name, original, base, t)) {
   match t {
     TyInt(pat_w) => tracked_rewrap(
       c,
@@ -868,7 +885,7 @@ pub theorem access_field_frame_tracked(
       term,
       name,
       original,
-      borrowed,
+      ty_is_borrow(base),
       product_field_type(pat_members, name)
     )
     TyTagged(pat_tags, pat_inner) => tracked_rewrap(
@@ -882,7 +899,7 @@ pub theorem access_field_frame_tracked(
       name,
       surface_name_text(d),
       args,
-      borrowed,
+      base,
       data_is_struct(ck_datas_of(c), surface_name_text(d))
     )
     TyParam(pat_name, pat_bound) => tracked_rewrap(
@@ -928,7 +945,7 @@ pub theorem ck_field_of_frame_tracked(
       term,
       name,
       ty_unborrowed(ck_resolve(c, b)),
-      ty_is_borrow(ck_resolve(c, b)),
+      ck_resolve(c, b),
       ty_unborrowed(ck_resolve(c, b))
     )
   )
@@ -3285,43 +3302,6 @@ pub theorem ck_stored_borrow_frame_tracked(
   )
 }
 
-pub theorem binding_stored_borrow_frame_tracked(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  p: Ty,
-  r#borrow: Bool
-): TrackedFrame(c, binding_stored_borrow(c, name, t, resolved, value, p, r#borrow)) {
-  match r#borrow {
-    true => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
-    false => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
-  }
-}
-
-pub theorem binding_stored_found_frame_tracked(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  found: Option(Ty)
-): TrackedFrame(c, binding_stored_found(c, name, t, resolved, value, found)) {
-  match found {
-    None => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
-    Some(p) => binding_stored_borrow_frame_tracked(
-      c,
-      name,
-      t,
-      resolved,
-      value,
-      p,
-      term_is_borrow(value)
-    )
-  }
-}
-
 pub theorem binding_stored_frame_tracked(
   c: Checker,
   name: Text,
@@ -3330,17 +3310,7 @@ pub theorem binding_stored_frame_tracked(
   value: SurfaceTerm,
   stored: Bool
 ): TrackedFrame(c, binding_stored(c, name, t, resolved, value, stored)) {
-  match stored {
-    true => binding_stored_found_frame_tracked(
-      c,
-      name,
-      t,
-      resolved,
-      value,
-      ck_view_value(c, resolved)
-    )
-    false => AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
-  }
+  AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c)))
 }
 
 pub theorem ck_let_stored_frame_tracked(

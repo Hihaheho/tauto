@@ -2639,6 +2639,23 @@ impl ToSpan for LetDeclSuffixLetPatternLetDeclOpt3AssignGapExpr<'_> {
 ///
 /// Type derived for production 93
 ///
+/// `LetPattern: Wild;`
+///
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct LetPatternWild<'t> {
+    pub wild: Wild<'t>,
+}
+
+impl ToSpan for LetPatternWild<'_> {
+    fn span(&self) -> Span {
+        self.wild.span()
+    }
+}
+
+///
+/// Type derived for production 94
+///
 /// `LetPattern: ProductPattern;`
 ///
 #[allow(dead_code)]
@@ -2654,7 +2671,7 @@ impl ToSpan for LetPatternProductPattern<'_> {
 }
 
 ///
-/// Type derived for production 94
+/// Type derived for production 95
 ///
 /// `LetPattern: ListPattern;`
 ///
@@ -2671,7 +2688,7 @@ impl ToSpan for LetPatternListPattern<'_> {
 }
 
 ///
-/// Type derived for production 95
+/// Type derived for production 96
 ///
 /// `LetPattern: LabelPattern;`
 ///
@@ -2688,7 +2705,7 @@ impl ToSpan for LetPatternLabelPattern<'_> {
 }
 
 ///
-/// Type derived for production 101
+/// Type derived for production 102
 ///
 /// `FnPhase: KwOpaque;`
 ///
@@ -2705,7 +2722,7 @@ impl ToSpan for FnPhaseKwOpaque<'_> {
 }
 
 ///
-/// Type derived for production 102
+/// Type derived for production 103
 ///
 /// `FnPhase: KwGhost;`
 ///
@@ -2722,7 +2739,7 @@ impl ToSpan for FnPhaseKwGhost<'_> {
 }
 
 ///
-/// Type derived for production 146
+/// Type derived for production 147
 ///
 /// `FnResult: Colon BodyType;`
 ///
@@ -2740,7 +2757,7 @@ impl ToSpan for FnResultColonBodyType<'_> {
 }
 
 ///
-/// Type derived for production 147
+/// Type derived for production 148
 ///
 /// `FnResult: EffectRow;`
 ///
@@ -2757,7 +2774,7 @@ impl ToSpan for FnResultEffectRow<'_> {
 }
 
 ///
-/// Type derived for production 149
+/// Type derived for production 150
 ///
 /// `EffectRowSuffix: EffectSet;`
 ///
@@ -2774,7 +2791,7 @@ impl ToSpan for EffectRowSuffixEffectSet<'_> {
 }
 
 ///
-/// Type derived for production 150
+/// Type derived for production 151
 ///
 /// `EffectRowSuffix: Question;`
 ///
@@ -2791,7 +2808,7 @@ impl ToSpan for EffectRowSuffixQuestion<'_> {
 }
 
 ///
-/// Type derived for production 154
+/// Type derived for production 155
 ///
 /// `EffectTerm: EffectLit;`
 ///
@@ -2808,7 +2825,7 @@ impl ToSpan for EffectTermEffectLit<'_> {
 }
 
 ///
-/// Type derived for production 155
+/// Type derived for production 156
 ///
 /// `EffectTerm: Ident;`
 ///
@@ -2825,7 +2842,7 @@ impl ToSpan for EffectTermIdent<'_> {
 }
 
 ///
-/// Type derived for production 185
+/// Type derived for production 186
 ///
 /// `Borrow: Amp BorrowOpt /* Option */;`
 ///
@@ -2847,7 +2864,7 @@ impl ToSpan for BorrowAmpBorrowOpt<'_> {
 }
 
 ///
-/// Type derived for production 186
+/// Type derived for production 187
 ///
 /// `Borrow: AmpRc;`
 ///
@@ -2864,7 +2881,7 @@ impl ToSpan for BorrowAmpRc<'_> {
 }
 
 ///
-/// Type derived for production 189
+/// Type derived for production 190
 ///
 /// `BorrowMode: KwMut;`
 ///
@@ -2881,7 +2898,7 @@ impl ToSpan for BorrowModeKwMut<'_> {
 }
 
 ///
-/// Type derived for production 190
+/// Type derived for production 191
 ///
 /// `BorrowMode: KwOrig;`
 ///
@@ -2898,7 +2915,7 @@ impl ToSpan for BorrowModeKwOrig<'_> {
 }
 
 ///
-/// Type derived for production 199
+/// Type derived for production 200
 ///
 /// `Generic: Bang Ident GenericOpt /* Option */;`
 ///
@@ -2922,7 +2939,7 @@ impl ToSpan for GenericBangIdentGenericOpt<'_> {
 }
 
 ///
-/// Type derived for production 200
+/// Type derived for production 201
 ///
 /// `Generic: BindName GenericOpt0 /* Option */;`
 ///
@@ -2944,7 +2961,7 @@ impl ToSpan for GenericBindNameGenericOpt0<'_> {
 }
 
 ///
-/// Type derived for production 208
+/// Type derived for production 209
 ///
 /// `RowBound: Le Integer;`
 ///
@@ -2962,7 +2979,7 @@ impl ToSpan for RowBoundLeInteger<'_> {
 }
 
 ///
-/// Type derived for production 209
+/// Type derived for production 210
 ///
 /// `RowBound: KwDirect;`
 ///
@@ -2979,7 +2996,7 @@ impl ToSpan for RowBoundKwDirect<'_> {
 }
 
 ///
-/// Type derived for production 210
+/// Type derived for production 211
 ///
 /// `RowBound: Ident;`
 ///
@@ -2996,7 +3013,7 @@ impl ToSpan for RowBoundIdent<'_> {
 }
 
 ///
-/// Type derived for production 216
+/// Type derived for production 217
 ///
 /// `TypeParam: Bang Ident TypeParamOpt /* Option */;`
 ///
@@ -3020,7 +3037,7 @@ impl ToSpan for TypeParamBangIdentTypeParamOpt<'_> {
 }
 
 ///
-/// Type derived for production 217
+/// Type derived for production 218
 ///
 /// `TypeParam: BindName Colon GenericKind;`
 ///
@@ -3039,7 +3056,7 @@ impl ToSpan for TypeParamBindNameColonGenericKind<'_> {
 }
 
 ///
-/// Type derived for production 237
+/// Type derived for production 238
 ///
 /// `StructHead: KwInductive KwStruct StructHeadOpt /* Option */;`
 ///
@@ -3063,7 +3080,7 @@ impl ToSpan for StructHeadKwInductiveKwStructStructHeadOpt<'_> {
 }
 
 ///
-/// Type derived for production 238
+/// Type derived for production 239
 ///
 /// `StructHead: KwStruct StructHeadOpt0 /* Option */;`
 ///
@@ -3085,7 +3102,7 @@ impl ToSpan for StructHeadKwStructStructHeadOpt0<'_> {
 }
 
 ///
-/// Type derived for production 265
+/// Type derived for production 266
 ///
 /// `CoerceLevel: KwMut;`
 ///
@@ -3102,7 +3119,7 @@ impl ToSpan for CoerceLevelKwMut<'_> {
 }
 
 ///
-/// Type derived for production 266
+/// Type derived for production 267
 ///
 /// `CoerceLevel: Ident;`
 ///
@@ -3119,7 +3136,7 @@ impl ToSpan for CoerceLevelIdent<'_> {
 }
 
 ///
-/// Type derived for production 267
+/// Type derived for production 268
 ///
 /// `MemberSep: Nl;`
 ///
@@ -3136,7 +3153,7 @@ impl ToSpan for MemberSepNl<'_> {
 }
 
 ///
-/// Type derived for production 268
+/// Type derived for production 269
 ///
 /// `MemberSep: Comma;`
 ///
@@ -3153,7 +3170,7 @@ impl ToSpan for MemberSepComma<'_> {
 }
 
 ///
-/// Type derived for production 269
+/// Type derived for production 270
 ///
 /// `Kind: KwKind;`
 ///
@@ -3170,7 +3187,7 @@ impl ToSpan for KindKwKind<'_> {
 }
 
 ///
-/// Type derived for production 270
+/// Type derived for production 271
 ///
 /// `Kind: KwFnKind;`
 ///
@@ -3187,7 +3204,7 @@ impl ToSpan for KindKwFnKind<'_> {
 }
 
 ///
-/// Type derived for production 274
+/// Type derived for production 275
 ///
 /// `EnumHead: KwInductive KwEnum EnumHeadOpt /* Option */;`
 ///
@@ -3211,7 +3228,7 @@ impl ToSpan for EnumHeadKwInductiveKwEnumEnumHeadOpt<'_> {
 }
 
 ///
-/// Type derived for production 275
+/// Type derived for production 276
 ///
 /// `EnumHead: KwEnum EnumHeadOpt0 /* Option */;`
 ///
@@ -3233,7 +3250,7 @@ impl ToSpan for EnumHeadKwEnumEnumHeadOpt0<'_> {
 }
 
 ///
-/// Type derived for production 295
+/// Type derived for production 296
 ///
 /// `VariantBody: LParen VariantBodyOpt /* Option */ RParen;`
 ///
@@ -3257,7 +3274,7 @@ impl ToSpan for VariantBodyLParenVariantBodyOptRParen<'_> {
 }
 
 ///
-/// Type derived for production 296
+/// Type derived for production 297
 ///
 /// `VariantBody: LBrace Fields RBrace;`
 ///
@@ -3276,7 +3293,7 @@ impl ToSpan for VariantBodyLBraceFieldsRBrace<'_> {
 }
 
 ///
-/// Type derived for production 315
+/// Type derived for production 316
 ///
 /// `EffectBody: EffectSignature;`
 ///
@@ -3293,7 +3310,7 @@ impl ToSpan for EffectBodyEffectSignature<'_> {
 }
 
 ///
-/// Type derived for production 316
+/// Type derived for production 317
 ///
 /// `EffectBody: EffectAlias;`
 ///
@@ -3310,7 +3327,7 @@ impl ToSpan for EffectBodyEffectAlias<'_> {
 }
 
 ///
-/// Type derived for production 320
+/// Type derived for production 321
 ///
 /// `EffectMode: KwResume Quant;`
 ///
@@ -3328,7 +3345,7 @@ impl ToSpan for EffectModeKwResumeQuant<'_> {
 }
 
 ///
-/// Type derived for production 321
+/// Type derived for production 322
 ///
 /// `EffectMode: KwDirect;`
 ///
@@ -3345,7 +3362,7 @@ impl ToSpan for EffectModeKwDirect<'_> {
 }
 
 ///
-/// Type derived for production 322
+/// Type derived for production 323
 ///
 /// `Quant: Integer;`
 ///
@@ -3362,7 +3379,7 @@ impl ToSpan for QuantInteger<'_> {
 }
 
 ///
-/// Type derived for production 323
+/// Type derived for production 324
 ///
 /// `Quant: Le Integer;`
 ///
@@ -3380,7 +3397,7 @@ impl ToSpan for QuantLeInteger<'_> {
 }
 
 ///
-/// Type derived for production 324
+/// Type derived for production 325
 ///
 /// `Quant: Omega;`
 ///
@@ -3397,7 +3414,7 @@ impl ToSpan for QuantOmega<'_> {
 }
 
 ///
-/// Type derived for production 346
+/// Type derived for production 347
 ///
 /// `Op: CondOp;`
 ///
@@ -3414,7 +3431,7 @@ impl ToSpan for OpCondOp<'_> {
 }
 
 ///
-/// Type derived for production 347
+/// Type derived for production 348
 ///
 /// `Op: ThinArrow;`
 ///
@@ -3431,7 +3448,7 @@ impl ToSpan for OpThinArrow<'_> {
 }
 
 ///
-/// Type derived for production 348
+/// Type derived for production 349
 ///
 /// `CondOp: Plus;`
 ///
@@ -3448,7 +3465,7 @@ impl ToSpan for CondOpPlus<'_> {
 }
 
 ///
-/// Type derived for production 349
+/// Type derived for production 350
 ///
 /// `CondOp: Minus;`
 ///
@@ -3465,7 +3482,7 @@ impl ToSpan for CondOpMinus<'_> {
 }
 
 ///
-/// Type derived for production 350
+/// Type derived for production 351
 ///
 /// `CondOp: Star;`
 ///
@@ -3482,7 +3499,7 @@ impl ToSpan for CondOpStar<'_> {
 }
 
 ///
-/// Type derived for production 351
+/// Type derived for production 352
 ///
 /// `CondOp: Slash;`
 ///
@@ -3499,7 +3516,7 @@ impl ToSpan for CondOpSlash<'_> {
 }
 
 ///
-/// Type derived for production 352
+/// Type derived for production 353
 ///
 /// `CondOp: Eq;`
 ///
@@ -3516,7 +3533,7 @@ impl ToSpan for CondOpEq<'_> {
 }
 
 ///
-/// Type derived for production 353
+/// Type derived for production 354
 ///
 /// `CondOp: EqEq;`
 ///
@@ -3533,7 +3550,7 @@ impl ToSpan for CondOpEqEq<'_> {
 }
 
 ///
-/// Type derived for production 354
+/// Type derived for production 355
 ///
 /// `CondOp: BangEq;`
 ///
@@ -3550,7 +3567,7 @@ impl ToSpan for CondOpBangEq<'_> {
 }
 
 ///
-/// Type derived for production 355
+/// Type derived for production 356
 ///
 /// `CondOp: Le;`
 ///
@@ -3567,7 +3584,7 @@ impl ToSpan for CondOpLe<'_> {
 }
 
 ///
-/// Type derived for production 356
+/// Type derived for production 357
 ///
 /// `CondOp: Ge;`
 ///
@@ -3584,7 +3601,7 @@ impl ToSpan for CondOpGe<'_> {
 }
 
 ///
-/// Type derived for production 357
+/// Type derived for production 358
 ///
 /// `CondOp: Lt;`
 ///
@@ -3601,7 +3618,7 @@ impl ToSpan for CondOpLt<'_> {
 }
 
 ///
-/// Type derived for production 358
+/// Type derived for production 359
 ///
 /// `CondOp: Gt;`
 ///
@@ -3618,7 +3635,7 @@ impl ToSpan for CondOpGt<'_> {
 }
 
 ///
-/// Type derived for production 359
+/// Type derived for production 360
 ///
 /// `CondOp: AmpAmp;`
 ///
@@ -3635,7 +3652,7 @@ impl ToSpan for CondOpAmpAmp<'_> {
 }
 
 ///
-/// Type derived for production 360
+/// Type derived for production 361
 ///
 /// `CondOp: PipePipe;`
 ///
@@ -3652,7 +3669,7 @@ impl ToSpan for CondOpPipePipe<'_> {
 }
 
 ///
-/// Type derived for production 361
+/// Type derived for production 362
 ///
 /// `CondOp: TimesSign;`
 ///
@@ -3669,7 +3686,7 @@ impl ToSpan for CondOpTimesSign<'_> {
 }
 
 ///
-/// Type derived for production 362
+/// Type derived for production 363
 ///
 /// `CondOp: AndSign;`
 ///
@@ -3686,7 +3703,7 @@ impl ToSpan for CondOpAndSign<'_> {
 }
 
 ///
-/// Type derived for production 363
+/// Type derived for production 364
 ///
 /// `CondOp: OrSign;`
 ///
@@ -3703,7 +3720,7 @@ impl ToSpan for CondOpOrSign<'_> {
 }
 
 ///
-/// Type derived for production 364
+/// Type derived for production 365
 ///
 /// `CondOp: IffSign;`
 ///
@@ -3720,7 +3737,7 @@ impl ToSpan for CondOpIffSign<'_> {
 }
 
 ///
-/// Type derived for production 365
+/// Type derived for production 366
 ///
 /// `CondOp: Pipe;`
 ///
@@ -3737,7 +3754,7 @@ impl ToSpan for CondOpPipe<'_> {
 }
 
 ///
-/// Type derived for production 374
+/// Type derived for production 375
 ///
 /// `TypeCallArg: Expr;`
 ///
@@ -3754,7 +3771,7 @@ impl ToSpan for TypeCallArgExpr<'_> {
 }
 
 ///
-/// Type derived for production 375
+/// Type derived for production 376
 ///
 /// `TypeCallArg: EffectRow;`
 ///
@@ -3771,7 +3788,7 @@ impl ToSpan for TypeCallArgEffectRow<'_> {
 }
 
 ///
-/// Type derived for production 384
+/// Type derived for production 385
 ///
 /// `Expr: GoalExpr;`
 ///
@@ -3788,7 +3805,7 @@ impl ToSpan for ExprGoalExpr<'_> {
 }
 
 ///
-/// Type derived for production 385
+/// Type derived for production 386
 ///
 /// `Expr: Seq ExprOpt /* Option */;`
 ///
@@ -3806,7 +3823,7 @@ impl ToSpan for ExprSeqExprOpt<'_> {
 }
 
 ///
-/// Type derived for production 387
+/// Type derived for production 388
 ///
 /// `ExprOptGroup: Expr;`
 ///
@@ -3823,7 +3840,7 @@ impl ToSpan for ExprOptGroupExpr<'_> {
 }
 
 ///
-/// Type derived for production 388
+/// Type derived for production 389
 ///
 /// `ExprOptGroup: Generated ExprOptGroupList /* Vec */;`
 ///
@@ -3849,7 +3866,7 @@ impl ToSpan for ExprOptGroupGeneratedExprOptGroupList<'_> {
 }
 
 ///
-/// Type derived for production 396
+/// Type derived for production 397
 ///
 /// `PrefixOp: Minus;`
 ///
@@ -3866,7 +3883,7 @@ impl ToSpan for PrefixOpMinus<'_> {
 }
 
 ///
-/// Type derived for production 397
+/// Type derived for production 398
 ///
 /// `PrefixOp: Plus;`
 ///
@@ -3883,7 +3900,7 @@ impl ToSpan for PrefixOpPlus<'_> {
 }
 
 ///
-/// Type derived for production 398
+/// Type derived for production 399
 ///
 /// `PrefixOp: Star;`
 ///
@@ -3900,7 +3917,7 @@ impl ToSpan for PrefixOpStar<'_> {
 }
 
 ///
-/// Type derived for production 399
+/// Type derived for production 400
 ///
 /// `PrefixOp: TagPrefix;`
 ///
@@ -3917,7 +3934,7 @@ impl ToSpan for PrefixOpTagPrefix<'_> {
 }
 
 ///
-/// Type derived for production 400
+/// Type derived for production 401
 ///
 /// `PrefixOp: Borrow;`
 ///
@@ -3934,7 +3951,7 @@ impl ToSpan for PrefixOpBorrow<'_> {
 }
 
 ///
-/// Type derived for production 401
+/// Type derived for production 402
 ///
 /// `PrefixOp: NotSign;`
 ///
@@ -3951,7 +3968,7 @@ impl ToSpan for PrefixOpNotSign<'_> {
 }
 
 ///
-/// Type derived for production 402
+/// Type derived for production 403
 ///
 /// `PrefixOp: FnKind;`
 ///
@@ -3968,7 +3985,7 @@ impl ToSpan for PrefixOpFnKind<'_> {
 }
 
 ///
-/// Type derived for production 403
+/// Type derived for production 404
 ///
 /// `PrefixOp: Binder;`
 ///
@@ -3985,7 +4002,7 @@ impl ToSpan for PrefixOpBinder<'_> {
 }
 
 ///
-/// Type derived for production 407
+/// Type derived for production 408
 ///
 /// `Quantifier: KwForall;`
 ///
@@ -4002,7 +4019,7 @@ impl ToSpan for QuantifierKwForall<'_> {
 }
 
 ///
-/// Type derived for production 408
+/// Type derived for production 409
 ///
 /// `Quantifier: KwExists;`
 ///
@@ -4019,7 +4036,7 @@ impl ToSpan for QuantifierKwExists<'_> {
 }
 
 ///
-/// Type derived for production 412
+/// Type derived for production 413
 ///
 /// `PostOp: Call;`
 ///
@@ -4036,7 +4053,7 @@ impl ToSpan for PostOpCall<'_> {
 }
 
 ///
-/// Type derived for production 413
+/// Type derived for production 414
 ///
 /// `PostOp: Field;`
 ///
@@ -4053,7 +4070,7 @@ impl ToSpan for PostOpField<'_> {
 }
 
 ///
-/// Type derived for production 414
+/// Type derived for production 415
 ///
 /// `PostOp: Member;`
 ///
@@ -4070,7 +4087,7 @@ impl ToSpan for PostOpMember<'_> {
 }
 
 ///
-/// Type derived for production 417
+/// Type derived for production 418
 ///
 /// `CallOptGroup: CallImplicits CallOpt0 /* Option */;`
 ///
@@ -4092,7 +4109,7 @@ impl ToSpan for CallOptGroupCallImplicitsCallOpt0<'_> {
 }
 
 ///
-/// Type derived for production 418
+/// Type derived for production 419
 ///
 /// `CallOptGroup: Item CallOptGroupList /* Vec */ CallOpt1 /* Option */;`
 ///
@@ -4123,7 +4140,7 @@ impl ToSpan for CallOptGroupItemCallOptGroupListCallOpt1<'_> {
 }
 
 ///
-/// Type derived for production 438
+/// Type derived for production 439
 ///
 /// `Item: Caret Ident ItemOpt /* Option */;`
 ///
@@ -4144,7 +4161,7 @@ impl ToSpan for ItemCaretIdentItemOpt<'_> {
 }
 
 ///
-/// Type derived for production 439
+/// Type derived for production 440
 ///
 /// `Item: Wild;`
 ///
@@ -4161,7 +4178,7 @@ impl ToSpan for ItemWild<'_> {
 }
 
 ///
-/// Type derived for production 440
+/// Type derived for production 441
 ///
 /// `Item: Expr ItemOpt0 /* Option */;`
 ///
@@ -4183,7 +4200,7 @@ impl ToSpan for ItemExprItemOpt0<'_> {
 }
 
 ///
-/// Type derived for production 441
+/// Type derived for production 442
 ///
 /// `Item: EffectRow;`
 ///
@@ -4200,7 +4217,7 @@ impl ToSpan for ItemEffectRow<'_> {
 }
 
 ///
-/// Type derived for production 457
+/// Type derived for production 458
 ///
 /// `CondPrimary: Number;`
 ///
@@ -4217,7 +4234,7 @@ impl ToSpan for CondPrimaryNumber<'_> {
 }
 
 ///
-/// Type derived for production 458
+/// Type derived for production 459
 ///
 /// `CondPrimary: Text;`
 ///
@@ -4234,7 +4251,7 @@ impl ToSpan for CondPrimaryText<'_> {
 }
 
 ///
-/// Type derived for production 459
+/// Type derived for production 460
 ///
 /// `CondPrimary: True;`
 ///
@@ -4251,7 +4268,7 @@ impl ToSpan for CondPrimaryTrue<'_> {
 }
 
 ///
-/// Type derived for production 460
+/// Type derived for production 461
 ///
 /// `CondPrimary: False;`
 ///
@@ -4268,7 +4285,7 @@ impl ToSpan for CondPrimaryFalse<'_> {
 }
 
 ///
-/// Type derived for production 461
+/// Type derived for production 462
 ///
 /// `CondPrimary: CondPath;`
 ///
@@ -4285,7 +4302,7 @@ impl ToSpan for CondPrimaryCondPath<'_> {
 }
 
 ///
-/// Type derived for production 462
+/// Type derived for production 463
 ///
 /// `CondPrimary: Paren;`
 ///
@@ -4302,7 +4319,7 @@ impl ToSpan for CondPrimaryParen<'_> {
 }
 
 ///
-/// Type derived for production 463
+/// Type derived for production 464
 ///
 /// `CondPrimary: Brace;`
 ///
@@ -4319,7 +4336,7 @@ impl ToSpan for CondPrimaryBrace<'_> {
 }
 
 ///
-/// Type derived for production 464
+/// Type derived for production 465
 ///
 /// `CondPrimary: IfExpr;`
 ///
@@ -4336,7 +4353,7 @@ impl ToSpan for CondPrimaryIfExpr<'_> {
 }
 
 ///
-/// Type derived for production 465
+/// Type derived for production 466
 ///
 /// `CondPrimary: MatchExpr;`
 ///
@@ -4353,7 +4370,7 @@ impl ToSpan for CondPrimaryMatchExpr<'_> {
 }
 
 ///
-/// Type derived for production 466
+/// Type derived for production 467
 ///
 /// `CondPrimary: LoopExpr;`
 ///
@@ -4370,7 +4387,7 @@ impl ToSpan for CondPrimaryLoopExpr<'_> {
 }
 
 ///
-/// Type derived for production 467
+/// Type derived for production 468
 ///
 /// `CondPrimary: PerformExpr;`
 ///
@@ -4387,7 +4404,7 @@ impl ToSpan for CondPrimaryPerformExpr<'_> {
 }
 
 ///
-/// Type derived for production 468
+/// Type derived for production 469
 ///
 /// `CondPrimary: HandleExpr;`
 ///
@@ -4404,7 +4421,7 @@ impl ToSpan for CondPrimaryHandleExpr<'_> {
 }
 
 ///
-/// Type derived for production 469
+/// Type derived for production 470
 ///
 /// `CondPrimary: HoleExpr;`
 ///
@@ -4421,7 +4438,7 @@ impl ToSpan for CondPrimaryHoleExpr<'_> {
 }
 
 ///
-/// Type derived for production 470
+/// Type derived for production 471
 ///
 /// `CondPrimary: SyntaxLit;`
 ///
@@ -4438,7 +4455,7 @@ impl ToSpan for CondPrimarySyntaxLit<'_> {
 }
 
 ///
-/// Type derived for production 471
+/// Type derived for production 472
 ///
 /// `CondPrimary: MacroCall;`
 ///
@@ -4455,7 +4472,7 @@ impl ToSpan for CondPrimaryMacroCall<'_> {
 }
 
 ///
-/// Type derived for production 472
+/// Type derived for production 473
 ///
 /// `CondPrimary: QuoteExpr;`
 ///
@@ -4472,7 +4489,7 @@ impl ToSpan for CondPrimaryQuoteExpr<'_> {
 }
 
 ///
-/// Type derived for production 473
+/// Type derived for production 474
 ///
 /// `CondPrimary: SpliceExpr;`
 ///
@@ -4489,7 +4506,7 @@ impl ToSpan for CondPrimarySpliceExpr<'_> {
 }
 
 ///
-/// Type derived for production 474
+/// Type derived for production 475
 ///
 /// `CondPrimary: StepExpr;`
 ///
@@ -4506,7 +4523,7 @@ impl ToSpan for CondPrimaryStepExpr<'_> {
 }
 
 ///
-/// Type derived for production 475
+/// Type derived for production 476
 ///
 /// `CondPrimary: ListLit;`
 ///
@@ -4523,7 +4540,7 @@ impl ToSpan for CondPrimaryListLit<'_> {
 }
 
 ///
-/// Type derived for production 476
+/// Type derived for production 477
 ///
 /// `CondPrimary: ProductLit;`
 ///
@@ -4540,7 +4557,7 @@ impl ToSpan for CondPrimaryProductLit<'_> {
 }
 
 ///
-/// Type derived for production 477
+/// Type derived for production 478
 ///
 /// `CondPrimary: CongrExpr;`
 ///
@@ -4557,7 +4574,7 @@ impl ToSpan for CondPrimaryCongrExpr<'_> {
 }
 
 ///
-/// Type derived for production 478
+/// Type derived for production 479
 ///
 /// `CondPrimary: BoxHole;`
 ///
@@ -4574,7 +4591,7 @@ impl ToSpan for CondPrimaryBoxHole<'_> {
 }
 
 ///
-/// Type derived for production 480
+/// Type derived for production 481
 ///
 /// `Primary: Number;`
 ///
@@ -4591,7 +4608,7 @@ impl ToSpan for PrimaryNumber<'_> {
 }
 
 ///
-/// Type derived for production 481
+/// Type derived for production 482
 ///
 /// `Primary: Text;`
 ///
@@ -4608,7 +4625,7 @@ impl ToSpan for PrimaryText<'_> {
 }
 
 ///
-/// Type derived for production 482
+/// Type derived for production 483
 ///
 /// `Primary: True;`
 ///
@@ -4625,7 +4642,7 @@ impl ToSpan for PrimaryTrue<'_> {
 }
 
 ///
-/// Type derived for production 483
+/// Type derived for production 484
 ///
 /// `Primary: False;`
 ///
@@ -4642,7 +4659,7 @@ impl ToSpan for PrimaryFalse<'_> {
 }
 
 ///
-/// Type derived for production 484
+/// Type derived for production 485
 ///
 /// `Primary: PathExpr;`
 ///
@@ -4659,7 +4676,7 @@ impl ToSpan for PrimaryPathExpr<'_> {
 }
 
 ///
-/// Type derived for production 485
+/// Type derived for production 486
 ///
 /// `Primary: Paren;`
 ///
@@ -4676,7 +4693,7 @@ impl ToSpan for PrimaryParen<'_> {
 }
 
 ///
-/// Type derived for production 486
+/// Type derived for production 487
 ///
 /// `Primary: Brace;`
 ///
@@ -4693,7 +4710,7 @@ impl ToSpan for PrimaryBrace<'_> {
 }
 
 ///
-/// Type derived for production 487
+/// Type derived for production 488
 ///
 /// `Primary: IfExpr;`
 ///
@@ -4710,7 +4727,7 @@ impl ToSpan for PrimaryIfExpr<'_> {
 }
 
 ///
-/// Type derived for production 488
+/// Type derived for production 489
 ///
 /// `Primary: MatchExpr;`
 ///
@@ -4727,7 +4744,7 @@ impl ToSpan for PrimaryMatchExpr<'_> {
 }
 
 ///
-/// Type derived for production 489
+/// Type derived for production 490
 ///
 /// `Primary: LoopExpr;`
 ///
@@ -4744,7 +4761,7 @@ impl ToSpan for PrimaryLoopExpr<'_> {
 }
 
 ///
-/// Type derived for production 490
+/// Type derived for production 491
 ///
 /// `Primary: PerformExpr;`
 ///
@@ -4761,7 +4778,7 @@ impl ToSpan for PrimaryPerformExpr<'_> {
 }
 
 ///
-/// Type derived for production 491
+/// Type derived for production 492
 ///
 /// `Primary: HandleExpr;`
 ///
@@ -4778,7 +4795,7 @@ impl ToSpan for PrimaryHandleExpr<'_> {
 }
 
 ///
-/// Type derived for production 492
+/// Type derived for production 493
 ///
 /// `Primary: HoleExpr;`
 ///
@@ -4795,7 +4812,7 @@ impl ToSpan for PrimaryHoleExpr<'_> {
 }
 
 ///
-/// Type derived for production 493
+/// Type derived for production 494
 ///
 /// `Primary: SyntaxLit;`
 ///
@@ -4812,7 +4829,7 @@ impl ToSpan for PrimarySyntaxLit<'_> {
 }
 
 ///
-/// Type derived for production 494
+/// Type derived for production 495
 ///
 /// `Primary: MacroCall;`
 ///
@@ -4829,7 +4846,7 @@ impl ToSpan for PrimaryMacroCall<'_> {
 }
 
 ///
-/// Type derived for production 495
+/// Type derived for production 496
 ///
 /// `Primary: QuoteExpr;`
 ///
@@ -4846,7 +4863,7 @@ impl ToSpan for PrimaryQuoteExpr<'_> {
 }
 
 ///
-/// Type derived for production 496
+/// Type derived for production 497
 ///
 /// `Primary: SpliceExpr;`
 ///
@@ -4863,7 +4880,7 @@ impl ToSpan for PrimarySpliceExpr<'_> {
 }
 
 ///
-/// Type derived for production 497
+/// Type derived for production 498
 ///
 /// `Primary: StepExpr;`
 ///
@@ -4880,7 +4897,7 @@ impl ToSpan for PrimaryStepExpr<'_> {
 }
 
 ///
-/// Type derived for production 498
+/// Type derived for production 499
 ///
 /// `Primary: ListLit;`
 ///
@@ -4897,7 +4914,7 @@ impl ToSpan for PrimaryListLit<'_> {
 }
 
 ///
-/// Type derived for production 499
+/// Type derived for production 500
 ///
 /// `Primary: ProductLit;`
 ///
@@ -4914,7 +4931,7 @@ impl ToSpan for PrimaryProductLit<'_> {
 }
 
 ///
-/// Type derived for production 500
+/// Type derived for production 501
 ///
 /// `Primary: CongrExpr;`
 ///
@@ -4931,7 +4948,7 @@ impl ToSpan for PrimaryCongrExpr<'_> {
 }
 
 ///
-/// Type derived for production 501
+/// Type derived for production 502
 ///
 /// `Primary: BoxHole;`
 ///
@@ -4948,7 +4965,7 @@ impl ToSpan for PrimaryBoxHole<'_> {
 }
 
 ///
-/// Type derived for production 514
+/// Type derived for production 515
 ///
 /// `ListItems: ListRest;`
 ///
@@ -4965,7 +4982,7 @@ impl ToSpan for ListItemsListRest<'_> {
 }
 
 ///
-/// Type derived for production 515
+/// Type derived for production 516
 ///
 /// `ListItems: Expr ListItemsOpt /* Option */;`
 ///
@@ -4987,7 +5004,7 @@ impl ToSpan for ListItemsExprListItemsOpt<'_> {
 }
 
 ///
-/// Type derived for production 529
+/// Type derived for production 530
 ///
 /// `OperationType: AngleType;`
 ///
@@ -5004,7 +5021,7 @@ impl ToSpan for OperationTypeAngleType<'_> {
 }
 
 ///
-/// Type derived for production 530
+/// Type derived for production 531
 ///
 /// `OperationType: EffectRow;`
 ///
@@ -5021,7 +5038,7 @@ impl ToSpan for OperationTypeEffectRow<'_> {
 }
 
 ///
-/// Type derived for production 534
+/// Type derived for production 535
 ///
 /// `Number: Float;`
 ///
@@ -5038,7 +5055,7 @@ impl ToSpan for NumberFloat<'_> {
 }
 
 ///
-/// Type derived for production 535
+/// Type derived for production 536
 ///
 /// `Number: Decimal;`
 ///
@@ -5055,7 +5072,7 @@ impl ToSpan for NumberDecimal<'_> {
 }
 
 ///
-/// Type derived for production 536
+/// Type derived for production 537
 ///
 /// `Number: Integer;`
 ///
@@ -5072,7 +5089,7 @@ impl ToSpan for NumberInteger<'_> {
 }
 
 ///
-/// Type derived for production 544
+/// Type derived for production 545
 ///
 /// `Brace: AnonRecord;`
 ///
@@ -5089,7 +5106,7 @@ impl ToSpan for BraceAnonRecord<'_> {
 }
 
 ///
-/// Type derived for production 545
+/// Type derived for production 546
 ///
 /// `Brace: LBrace BraceBody;`
 ///
@@ -5107,7 +5124,7 @@ impl ToSpan for BraceLBraceBraceBody<'_> {
 }
 
 ///
-/// Type derived for production 546
+/// Type derived for production 547
 ///
 /// `BraceBody: Nl BraceBody;`
 ///
@@ -5125,7 +5142,7 @@ impl ToSpan for BraceBodyNlBraceBody<'_> {
 }
 
 ///
-/// Type derived for production 547
+/// Type derived for production 548
 ///
 /// `BraceBody: RecordType;`
 ///
@@ -5142,7 +5159,7 @@ impl ToSpan for BraceBodyRecordType<'_> {
 }
 
 ///
-/// Type derived for production 548
+/// Type derived for production 549
 ///
 /// `BraceBody: Semi Stmts RBrace;`
 ///
@@ -5161,7 +5178,7 @@ impl ToSpan for BraceBodySemiStmtsRBrace<'_> {
 }
 
 ///
-/// Type derived for production 549
+/// Type derived for production 550
 ///
 /// `BraceBody: Stmt StmtsTail RBrace;`
 ///
@@ -5180,7 +5197,7 @@ impl ToSpan for BraceBodyStmtStmtsTailRBrace<'_> {
 }
 
 ///
-/// Type derived for production 550
+/// Type derived for production 551
 ///
 /// `BraceBody: RBrace;`
 ///
@@ -5197,7 +5214,7 @@ impl ToSpan for BraceBodyRBrace<'_> {
 }
 
 ///
-/// Type derived for production 559
+/// Type derived for production 560
 ///
 /// `RecordBodyGroup: RBrace;`
 ///
@@ -5214,7 +5231,7 @@ impl ToSpan for RecordBodyGroupRBrace<'_> {
 }
 
 ///
-/// Type derived for production 560
+/// Type derived for production 561
 ///
 /// `RecordBodyGroup: FieldInit RecordTail RBrace;`
 ///
@@ -5233,7 +5250,7 @@ impl ToSpan for RecordBodyGroupFieldInitRecordTailRBrace<'_> {
 }
 
 ///
-/// Type derived for production 566
+/// Type derived for production 567
 ///
 /// `RecordTailOptGroup: FieldInit RecordTail;`
 ///
@@ -5251,7 +5268,7 @@ impl ToSpan for RecordTailOptGroupFieldInitRecordTail<'_> {
 }
 
 ///
-/// Type derived for production 567
+/// Type derived for production 568
 ///
 /// `RecordTailOptGroup: RecordBase;`
 ///
@@ -5268,7 +5285,7 @@ impl ToSpan for RecordTailOptGroupRecordBase<'_> {
 }
 
 ///
-/// Type derived for production 576
+/// Type derived for production 577
 ///
 /// `ElseBranch: IfExpr;`
 ///
@@ -5285,7 +5302,7 @@ impl ToSpan for ElseBranchIfExpr<'_> {
 }
 
 ///
-/// Type derived for production 577
+/// Type derived for production 578
 ///
 /// `ElseBranch: Block;`
 ///
@@ -5302,7 +5319,7 @@ impl ToSpan for ElseBranchBlock<'_> {
 }
 
 ///
-/// Type derived for production 597
+/// Type derived for production 598
 ///
 /// `ExternItem: ExternFnItem;`
 ///
@@ -5319,7 +5336,7 @@ impl ToSpan for ExternItemExternFnItem<'_> {
 }
 
 ///
-/// Type derived for production 598
+/// Type derived for production 599
 ///
 /// `ExternItem: ExternInstance;`
 ///
@@ -5336,7 +5353,7 @@ impl ToSpan for ExternItemExternInstance<'_> {
 }
 
 ///
-/// Type derived for production 599
+/// Type derived for production 600
 ///
 /// `ExternItem: ExternType;`
 ///
@@ -5353,7 +5370,7 @@ impl ToSpan for ExternItemExternType<'_> {
 }
 
 ///
-/// Type derived for production 600
+/// Type derived for production 601
 ///
 /// `ExternItem: ExternStructItem;`
 ///
@@ -5370,7 +5387,7 @@ impl ToSpan for ExternItemExternStructItem<'_> {
 }
 
 ///
-/// Type derived for production 601
+/// Type derived for production 602
 ///
 /// `ExternItem: ExternEnumItem;`
 ///
@@ -5387,7 +5404,7 @@ impl ToSpan for ExternItemExternEnumItem<'_> {
 }
 
 ///
-/// Type derived for production 614
+/// Type derived for production 615
 ///
 /// `ExternProp: Kind ExternPropOpt /* Option */;`
 ///
@@ -5409,7 +5426,7 @@ impl ToSpan for ExternPropKindExternPropOpt<'_> {
 }
 
 ///
-/// Type derived for production 615
+/// Type derived for production 616
 ///
 /// `ExternProp: KwBorrowKind;`
 ///
@@ -5426,7 +5443,7 @@ impl ToSpan for ExternPropKwBorrowKind<'_> {
 }
 
 ///
-/// Type derived for production 648
+/// Type derived for production 649
 ///
 /// `ClassItem: ExternFn;`
 ///
@@ -5443,7 +5460,7 @@ impl ToSpan for ClassItemExternFn<'_> {
 }
 
 ///
-/// Type derived for production 649
+/// Type derived for production 650
 ///
 /// `ClassItem: LawDecl;`
 ///
@@ -5460,7 +5477,7 @@ impl ToSpan for ClassItemLawDecl<'_> {
 }
 
 ///
-/// Type derived for production 679
+/// Type derived for production 680
 ///
 /// `InferAtom: Ident;`
 ///
@@ -5477,7 +5494,7 @@ impl ToSpan for InferAtomIdent<'_> {
 }
 
 ///
-/// Type derived for production 680
+/// Type derived for production 681
 ///
 /// `InferAtom: LParen InferOr RParen;`
 ///
@@ -5496,7 +5513,7 @@ impl ToSpan for InferAtomLParenInferOrRParen<'_> {
 }
 
 ///
-/// Type derived for production 694
+/// Type derived for production 695
 ///
 /// `InstanceItem: FnDecl;`
 ///
@@ -5513,7 +5530,7 @@ impl ToSpan for InstanceItemFnDecl<'_> {
 }
 
 ///
-/// Type derived for production 695
+/// Type derived for production 696
 ///
 /// `InstanceItem: LawDecl;`
 ///
@@ -5530,7 +5547,7 @@ impl ToSpan for InstanceItemLawDecl<'_> {
 }
 
 ///
-/// Type derived for production 736
+/// Type derived for production 737
 ///
 /// `ArmTypeOp: TimesSign;`
 ///
@@ -5547,7 +5564,7 @@ impl ToSpan for ArmTypeOpTimesSign<'_> {
 }
 
 ///
-/// Type derived for production 737
+/// Type derived for production 738
 ///
 /// `ArmTypeOp: ThinArrow;`
 ///
@@ -5564,7 +5581,7 @@ impl ToSpan for ArmTypeOpThinArrow<'_> {
 }
 
 ///
-/// Type derived for production 763
+/// Type derived for production 764
 ///
 /// `PatternAlt: PathPattern;`
 ///
@@ -5581,7 +5598,7 @@ impl ToSpan for PatternAltPathPattern<'_> {
 }
 
 ///
-/// Type derived for production 764
+/// Type derived for production 765
 ///
 /// `PatternAlt: LentPattern;`
 ///
@@ -5598,7 +5615,7 @@ impl ToSpan for PatternAltLentPattern<'_> {
 }
 
 ///
-/// Type derived for production 765
+/// Type derived for production 766
 ///
 /// `PatternAlt: LiteralPattern;`
 ///
@@ -5615,7 +5632,7 @@ impl ToSpan for PatternAltLiteralPattern<'_> {
 }
 
 ///
-/// Type derived for production 766
+/// Type derived for production 767
 ///
 /// `PatternAlt: ProductPattern;`
 ///
@@ -5632,7 +5649,7 @@ impl ToSpan for PatternAltProductPattern<'_> {
 }
 
 ///
-/// Type derived for production 767
+/// Type derived for production 768
 ///
 /// `PatternAlt: ListPattern;`
 ///
@@ -5649,7 +5666,7 @@ impl ToSpan for PatternAltListPattern<'_> {
 }
 
 ///
-/// Type derived for production 768
+/// Type derived for production 769
 ///
 /// `PatternAlt: LabelPattern;`
 ///
@@ -5666,7 +5683,7 @@ impl ToSpan for PatternAltLabelPattern<'_> {
 }
 
 ///
-/// Type derived for production 773
+/// Type derived for production 774
 ///
 /// `ListPatternItems: ListPatternRest;`
 ///
@@ -5683,7 +5700,7 @@ impl ToSpan for ListPatternItemsListPatternRest<'_> {
 }
 
 ///
-/// Type derived for production 774
+/// Type derived for production 775
 ///
 /// `ListPatternItems: Pattern ListPatternItemsOpt /* Option */;`
 ///
@@ -5705,7 +5722,7 @@ impl ToSpan for ListPatternItemsPatternListPatternItemsOpt<'_> {
 }
 
 ///
-/// Type derived for production 780
+/// Type derived for production 781
 ///
 /// `ListPatternRestSuffix: BindName;`
 ///
@@ -5722,7 +5739,7 @@ impl ToSpan for ListPatternRestSuffixBindName<'_> {
 }
 
 ///
-/// Type derived for production 781
+/// Type derived for production 782
 ///
 /// `ListPatternRestSuffix: Wild;`
 ///
@@ -5739,7 +5756,7 @@ impl ToSpan for ListPatternRestSuffixWild<'_> {
 }
 
 ///
-/// Type derived for production 790
+/// Type derived for production 791
 ///
 /// `PathPattern: BindName PathPatternOpt /* Option */ PathPatternOpt0 /* Option */;`
 ///
@@ -5766,7 +5783,7 @@ impl ToSpan for PathPatternBindNamePathPatternOptPathPatternOpt0<'_> {
 }
 
 ///
-/// Type derived for production 791
+/// Type derived for production 792
 ///
 /// `PathPattern: Wild;`
 ///
@@ -5783,7 +5800,7 @@ impl ToSpan for PathPatternWild<'_> {
 }
 
 ///
-/// Type derived for production 802
+/// Type derived for production 803
 ///
 /// `PatternArgs: LParen Pattern PatternArgsList /* Vec */ PatternArgsOpt /* Option */ RParen;`
 ///
@@ -5818,7 +5835,7 @@ impl ToSpan for PatternArgsLParenPatternPatternArgsListPatternArgsOptRParen<'_> 
 }
 
 ///
-/// Type derived for production 805
+/// Type derived for production 806
 ///
 /// `PatternArgs: LBrace FieldPatterns RBrace;`
 ///
@@ -5837,7 +5854,7 @@ impl ToSpan for PatternArgsLBraceFieldPatternsRBrace<'_> {
 }
 
 ///
-/// Type derived for production 823
+/// Type derived for production 824
 ///
 /// `LiteralPattern: LiteralPatternOpt /* Option */ Number;`
 ///
@@ -5858,7 +5875,7 @@ impl ToSpan for LiteralPatternLiteralPatternOptNumber<'_> {
 }
 
 ///
-/// Type derived for production 824
+/// Type derived for production 825
 ///
 /// `LiteralPattern: Text;`
 ///
@@ -5875,7 +5892,7 @@ impl ToSpan for LiteralPatternText<'_> {
 }
 
 ///
-/// Type derived for production 825
+/// Type derived for production 826
 ///
 /// `LiteralPattern: True;`
 ///
@@ -5892,7 +5909,7 @@ impl ToSpan for LiteralPatternTrue<'_> {
 }
 
 ///
-/// Type derived for production 826
+/// Type derived for production 827
 ///
 /// `LiteralPattern: False;`
 ///
@@ -5909,7 +5926,7 @@ impl ToSpan for LiteralPatternFalse<'_> {
 }
 
 ///
-/// Type derived for production 847
+/// Type derived for production 848
 ///
 /// `Handler: OperationHandler;`
 ///
@@ -5926,7 +5943,7 @@ impl ToSpan for HandlerOperationHandler<'_> {
 }
 
 ///
-/// Type derived for production 848
+/// Type derived for production 849
 ///
 /// `Handler: ReturnHandler;`
 ///
@@ -5943,7 +5960,7 @@ impl ToSpan for HandlerReturnHandler<'_> {
 }
 
 ///
-/// Type derived for production 996
+/// Type derived for production 997
 ///
 /// `SyntaxLit: MacroText;`
 ///
@@ -5960,7 +5977,7 @@ impl ToSpan for SyntaxLitMacroText<'_> {
 }
 
 ///
-/// Type derived for production 997
+/// Type derived for production 998
 ///
 /// `SyntaxLit: MacroDelim;`
 ///
@@ -5977,7 +5994,7 @@ impl ToSpan for SyntaxLitMacroDelim<'_> {
 }
 
 ///
-/// Type derived for production 998
+/// Type derived for production 999
 ///
 /// `SyntaxLit: MacroBlock;`
 ///
@@ -5994,7 +6011,7 @@ impl ToSpan for SyntaxLitMacroBlock<'_> {
 }
 
 ///
-/// Type derived for production 999
+/// Type derived for production 1000
 ///
 /// `MacroDelim: MacroDelim3;`
 ///
@@ -6011,7 +6028,7 @@ impl ToSpan for MacroDelimMacroDelim3<'_> {
 }
 
 ///
-/// Type derived for production 1000
+/// Type derived for production 1001
 ///
 /// `MacroDelim: MacroDelim2;`
 ///
@@ -6028,7 +6045,7 @@ impl ToSpan for MacroDelimMacroDelim2<'_> {
 }
 
 ///
-/// Type derived for production 1001
+/// Type derived for production 1002
 ///
 /// `MacroDelim: MacroDelim1;`
 ///
@@ -6045,7 +6062,7 @@ impl ToSpan for MacroDelimMacroDelim1<'_> {
 }
 
 ///
-/// Type derived for production 1004
+/// Type derived for production 1005
 ///
 /// `MacroDelim1ListGroup: MacroChunk;`
 ///
@@ -6062,7 +6079,7 @@ impl ToSpan for MacroDelim1ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1005
+/// Type derived for production 1006
 ///
 /// `MacroDelim1ListGroup: MacroTick;`
 ///
@@ -6079,7 +6096,7 @@ impl ToSpan for MacroDelim1ListGroupMacroTick<'_> {
 }
 
 ///
-/// Type derived for production 1009
+/// Type derived for production 1010
 ///
 /// `MacroDelim2ListGroup: MacroChunk;`
 ///
@@ -6096,7 +6113,7 @@ impl ToSpan for MacroDelim2ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1010
+/// Type derived for production 1011
 ///
 /// `MacroDelim2ListGroup: MacroTick;`
 ///
@@ -6113,7 +6130,7 @@ impl ToSpan for MacroDelim2ListGroupMacroTick<'_> {
 }
 
 ///
-/// Type derived for production 1014
+/// Type derived for production 1015
 ///
 /// `MacroDelim3ListGroup: MacroChunk;`
 ///
@@ -6130,7 +6147,7 @@ impl ToSpan for MacroDelim3ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1015
+/// Type derived for production 1016
 ///
 /// `MacroDelim3ListGroup: MacroTick;`
 ///
@@ -6147,7 +6164,7 @@ impl ToSpan for MacroDelim3ListGroupMacroTick<'_> {
 }
 
 ///
-/// Type derived for production 1017
+/// Type derived for production 1018
 ///
 /// `MacroBlock: MacroBlock3;`
 ///
@@ -6164,7 +6181,7 @@ impl ToSpan for MacroBlockMacroBlock3<'_> {
 }
 
 ///
-/// Type derived for production 1018
+/// Type derived for production 1019
 ///
 /// `MacroBlock: MacroBlock4;`
 ///
@@ -6181,7 +6198,7 @@ impl ToSpan for MacroBlockMacroBlock4<'_> {
 }
 
 ///
-/// Type derived for production 1019
+/// Type derived for production 1020
 ///
 /// `MacroBlock: MacroBlock5;`
 ///
@@ -6198,7 +6215,7 @@ impl ToSpan for MacroBlockMacroBlock5<'_> {
 }
 
 ///
-/// Type derived for production 1020
+/// Type derived for production 1021
 ///
 /// `MacroBlock: MacroBlock6;`
 ///
@@ -6215,7 +6232,7 @@ impl ToSpan for MacroBlockMacroBlock6<'_> {
 }
 
 ///
-/// Type derived for production 1023
+/// Type derived for production 1024
 ///
 /// `MacroBlock3ListGroup: MacroChunk;`
 ///
@@ -6232,7 +6249,7 @@ impl ToSpan for MacroBlock3ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1024
+/// Type derived for production 1025
 ///
 /// `MacroBlock3ListGroup: MacroTicks2;`
 ///
@@ -6249,7 +6266,7 @@ impl ToSpan for MacroBlock3ListGroupMacroTicks2<'_> {
 }
 
 ///
-/// Type derived for production 1028
+/// Type derived for production 1029
 ///
 /// `MacroBlock4ListGroup: MacroChunk;`
 ///
@@ -6266,7 +6283,7 @@ impl ToSpan for MacroBlock4ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1029
+/// Type derived for production 1030
 ///
 /// `MacroBlock4ListGroup: MacroTicks3;`
 ///
@@ -6283,7 +6300,7 @@ impl ToSpan for MacroBlock4ListGroupMacroTicks3<'_> {
 }
 
 ///
-/// Type derived for production 1033
+/// Type derived for production 1034
 ///
 /// `MacroBlock5ListGroup: MacroChunk;`
 ///
@@ -6300,7 +6317,7 @@ impl ToSpan for MacroBlock5ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1034
+/// Type derived for production 1035
 ///
 /// `MacroBlock5ListGroup: MacroTicks4;`
 ///
@@ -6317,7 +6334,7 @@ impl ToSpan for MacroBlock5ListGroupMacroTicks4<'_> {
 }
 
 ///
-/// Type derived for production 1038
+/// Type derived for production 1039
 ///
 /// `MacroBlock6ListGroup: MacroChunk;`
 ///
@@ -6334,7 +6351,7 @@ impl ToSpan for MacroBlock6ListGroupMacroChunk<'_> {
 }
 
 ///
-/// Type derived for production 1039
+/// Type derived for production 1040
 ///
 /// `MacroBlock6ListGroup: MacroTicks5;`
 ///
@@ -6351,7 +6368,7 @@ impl ToSpan for MacroBlock6ListGroupMacroTicks5<'_> {
 }
 
 ///
-/// Type derived for production 1046
+/// Type derived for production 1047
 ///
 /// `SyntaxMacro: KwSyntaxMacro;`
 ///
@@ -6368,7 +6385,7 @@ impl ToSpan for SyntaxMacroKwSyntaxMacro<'_> {
 }
 
 ///
-/// Type derived for production 1047
+/// Type derived for production 1048
 ///
 /// `SyntaxMacro: KwInductiveSyntaxMacro;`
 ///
@@ -6385,7 +6402,7 @@ impl ToSpan for SyntaxMacroKwInductiveSyntaxMacro<'_> {
 }
 
 ///
-/// Type derived for production 1059
+/// Type derived for production 1060
 ///
 /// `MacroCallGroup: LParen MacroCallOpt /* Option */ RParen;`
 ///
@@ -6409,7 +6426,7 @@ impl ToSpan for MacroCallGroupLParenMacroCallOptRParen<'_> {
 }
 
 ///
-/// Type derived for production 1060
+/// Type derived for production 1061
 ///
 /// `MacroCallGroup: SyntaxLit;`
 ///
@@ -6426,7 +6443,7 @@ impl ToSpan for MacroCallGroupSyntaxLit<'_> {
 }
 
 ///
-/// Type derived for production 1102
+/// Type derived for production 1103
 ///
 /// `MutualMember: InductiveDecl;`
 ///
@@ -6443,7 +6460,7 @@ impl ToSpan for MutualMemberInductiveDecl<'_> {
 }
 
 ///
-/// Type derived for production 1103
+/// Type derived for production 1104
 ///
 /// `MutualMember: FnDecl;`
 ///
@@ -6460,7 +6477,7 @@ impl ToSpan for MutualMemberFnDecl<'_> {
 }
 
 ///
-/// Type derived for production 1104
+/// Type derived for production 1105
 ///
 /// `MutualMember: TheoremDecl;`
 ///
@@ -6477,7 +6494,7 @@ impl ToSpan for MutualMemberTheoremDecl<'_> {
 }
 
 ///
-/// Type derived for production 1106
+/// Type derived for production 1107
 ///
 /// `ImportDeclGroup: Text;`
 ///
@@ -6494,7 +6511,7 @@ impl ToSpan for ImportDeclGroupText<'_> {
 }
 
 ///
-/// Type derived for production 1107
+/// Type derived for production 1108
 ///
 /// `ImportDeclGroup: Ident;`
 ///
@@ -6511,7 +6528,7 @@ impl ToSpan for ImportDeclGroupIdent<'_> {
 }
 
 ///
-/// Type derived for production 1165
+/// Type derived for production 1166
 ///
 /// `ConstructorGroup: Ident;`
 ///
@@ -6528,7 +6545,7 @@ impl ToSpan for ConstructorGroupIdent<'_> {
 }
 
 ///
-/// Type derived for production 1166
+/// Type derived for production 1167
 ///
 /// `ConstructorGroup: True;`
 ///
@@ -6545,7 +6562,7 @@ impl ToSpan for ConstructorGroupTrue<'_> {
 }
 
 ///
-/// Type derived for production 1167
+/// Type derived for production 1168
 ///
 /// `ConstructorGroup: False;`
 ///
@@ -14348,6 +14365,7 @@ impl ToSpan for LetDeclSuffix<'_> {
 #[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub enum LetPattern<'t> {
+    Wild(LetPatternWild<'t>),
     ProductPattern(LetPatternProductPattern<'t>),
     ListPattern(LetPatternListPattern<'t>),
     LabelPattern(LetPatternLabelPattern<'t>),
@@ -14356,6 +14374,7 @@ pub enum LetPattern<'t> {
 impl ToSpan for LetPattern<'_> {
     fn span(&self) -> Span {
         match self {
+            LetPattern::Wild(v) => v.span(),
             LetPattern::ProductPattern(v) => v.span(),
             LetPattern::ListPattern(v) => v.span(),
             LetPattern::LabelPattern(v) => v.span(),
@@ -22898,15 +22917,15 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
 
     /// Semantic action for production 93:
     ///
-    /// `LetPattern: ProductPattern;`
+    /// `LetPattern: Wild;`
     ///
     #[parol_runtime::function_name::named]
-    fn let_pattern_0(&mut self, _product_pattern: &ParseTreeType<'t>) -> Result<()> {
+    fn let_pattern_0(&mut self, _wild: &ParseTreeType<'t>) -> Result<()> {
         let context = function_name!();
         trace!("{}", self.trace_item_stack(context));
-        let product_pattern = pop_item!(self, product_pattern, ProductPattern, context);
-        let let_pattern_0_built = LetPatternProductPattern { product_pattern };
-        let let_pattern_0_built = LetPattern::ProductPattern(let_pattern_0_built);
+        let wild = pop_item!(self, wild, Wild, context);
+        let let_pattern_0_built = LetPatternWild { wild };
+        let let_pattern_0_built = LetPattern::Wild(let_pattern_0_built);
         // Calling user action here
         self.user_grammar.let_pattern(&let_pattern_0_built)?;
         self.push(ASTType::LetPattern(let_pattern_0_built), context);
@@ -22915,15 +22934,15 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
 
     /// Semantic action for production 94:
     ///
-    /// `LetPattern: ListPattern;`
+    /// `LetPattern: ProductPattern;`
     ///
     #[parol_runtime::function_name::named]
-    fn let_pattern_1(&mut self, _list_pattern: &ParseTreeType<'t>) -> Result<()> {
+    fn let_pattern_1(&mut self, _product_pattern: &ParseTreeType<'t>) -> Result<()> {
         let context = function_name!();
         trace!("{}", self.trace_item_stack(context));
-        let list_pattern = pop_item!(self, list_pattern, ListPattern, context);
-        let let_pattern_1_built = LetPatternListPattern { list_pattern };
-        let let_pattern_1_built = LetPattern::ListPattern(let_pattern_1_built);
+        let product_pattern = pop_item!(self, product_pattern, ProductPattern, context);
+        let let_pattern_1_built = LetPatternProductPattern { product_pattern };
+        let let_pattern_1_built = LetPattern::ProductPattern(let_pattern_1_built);
         // Calling user action here
         self.user_grammar.let_pattern(&let_pattern_1_built)?;
         self.push(ASTType::LetPattern(let_pattern_1_built), context);
@@ -22932,15 +22951,15 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
 
     /// Semantic action for production 95:
     ///
-    /// `LetPattern: LabelPattern;`
+    /// `LetPattern: ListPattern;`
     ///
     #[parol_runtime::function_name::named]
-    fn let_pattern_2(&mut self, _label_pattern: &ParseTreeType<'t>) -> Result<()> {
+    fn let_pattern_2(&mut self, _list_pattern: &ParseTreeType<'t>) -> Result<()> {
         let context = function_name!();
         trace!("{}", self.trace_item_stack(context));
-        let label_pattern = pop_item!(self, label_pattern, LabelPattern, context);
-        let let_pattern_2_built = LetPatternLabelPattern { label_pattern };
-        let let_pattern_2_built = LetPattern::LabelPattern(let_pattern_2_built);
+        let list_pattern = pop_item!(self, list_pattern, ListPattern, context);
+        let let_pattern_2_built = LetPatternListPattern { list_pattern };
+        let let_pattern_2_built = LetPattern::ListPattern(let_pattern_2_built);
         // Calling user action here
         self.user_grammar.let_pattern(&let_pattern_2_built)?;
         self.push(ASTType::LetPattern(let_pattern_2_built), context);
@@ -22948,6 +22967,23 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
     }
 
     /// Semantic action for production 96:
+    ///
+    /// `LetPattern: LabelPattern;`
+    ///
+    #[parol_runtime::function_name::named]
+    fn let_pattern_3(&mut self, _label_pattern: &ParseTreeType<'t>) -> Result<()> {
+        let context = function_name!();
+        trace!("{}", self.trace_item_stack(context));
+        let label_pattern = pop_item!(self, label_pattern, LabelPattern, context);
+        let let_pattern_3_built = LetPatternLabelPattern { label_pattern };
+        let let_pattern_3_built = LetPattern::LabelPattern(let_pattern_3_built);
+        // Calling user action here
+        self.user_grammar.let_pattern(&let_pattern_3_built)?;
+        self.push(ASTType::LetPattern(let_pattern_3_built), context);
+        Ok(())
+    }
+
+    /// Semantic action for production 97:
     ///
     /// `VarDecl: KwVar VarDeclOpt /* Option */ BindName VarDeclOpt0 /* Option */ Assign Gap Expr;`
     ///
@@ -22986,7 +23022,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 97:
+    /// Semantic action for production 98:
     ///
     /// `VarDeclOpt0 /* Option<T>::Some */: Colon Type;`
     ///
@@ -23005,7 +23041,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 98:
+    /// Semantic action for production 99:
     ///
     /// `VarDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -23017,7 +23053,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 99:
+    /// Semantic action for production 100:
     ///
     /// `VarDeclOpt /* Option<T>::Some */: LetProps;`
     ///
@@ -23031,7 +23067,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 100:
+    /// Semantic action for production 101:
     ///
     /// `VarDeclOpt /* Option<T>::None */: ;`
     ///
@@ -23043,7 +23079,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 101:
+    /// Semantic action for production 102:
     ///
     /// `FnPhase: KwOpaque;`
     ///
@@ -23060,7 +23096,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 102:
+    /// Semantic action for production 103:
     ///
     /// `FnPhase: KwGhost;`
     ///
@@ -23077,7 +23113,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 103:
+    /// Semantic action for production 104:
     ///
     /// `FnDecl: FnDeclOpt /* Option */ KwFn FnName FnDeclOpt0 /* Option */ LParen FnDeclOpt1 /* Option */ RParen FnDeclOpt2 /* Option */ FnDeclOpt3 /* Option */ FnDeclOpt4 /* Option */ FnDeclOpt5 /* Option */ FnDeclOpt6 /* Option */ FnDeclOpt7 /* Option */ Block;`
     ///
@@ -23137,7 +23173,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 104:
+    /// Semantic action for production 105:
     ///
     /// `FnDeclOpt7 /* Option<T>::Some */: Generates;`
     ///
@@ -23151,7 +23187,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 105:
+    /// Semantic action for production 106:
     ///
     /// `FnDeclOpt7 /* Option<T>::None */: ;`
     ///
@@ -23163,7 +23199,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 106:
+    /// Semantic action for production 107:
     ///
     /// `FnDeclOpt6 /* Option<T>::Some */: DecreasingBy;`
     ///
@@ -23177,7 +23213,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 107:
+    /// Semantic action for production 108:
     ///
     /// `FnDeclOpt6 /* Option<T>::None */: ;`
     ///
@@ -23189,7 +23225,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 108:
+    /// Semantic action for production 109:
     ///
     /// `FnDeclOpt5 /* Option<T>::Some */: DeclBudget;`
     ///
@@ -23203,7 +23239,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 109:
+    /// Semantic action for production 110:
     ///
     /// `FnDeclOpt5 /* Option<T>::None */: ;`
     ///
@@ -23215,7 +23251,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 110:
+    /// Semantic action for production 111:
     ///
     /// `FnDeclOpt4 /* Option<T>::Some */: WhereClause;`
     ///
@@ -23229,7 +23265,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 111:
+    /// Semantic action for production 112:
     ///
     /// `FnDeclOpt4 /* Option<T>::None */: ;`
     ///
@@ -23241,7 +23277,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 112:
+    /// Semantic action for production 113:
     ///
     /// `FnDeclOpt3 /* Option<T>::Some */: FnBorrows;`
     ///
@@ -23255,7 +23291,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 113:
+    /// Semantic action for production 114:
     ///
     /// `FnDeclOpt3 /* Option<T>::None */: ;`
     ///
@@ -23267,7 +23303,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 114:
+    /// Semantic action for production 115:
     ///
     /// `FnDeclOpt2 /* Option<T>::Some */: FnResult;`
     ///
@@ -23281,7 +23317,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 115:
+    /// Semantic action for production 116:
     ///
     /// `FnDeclOpt2 /* Option<T>::None */: ;`
     ///
@@ -23293,7 +23329,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 116:
+    /// Semantic action for production 117:
     ///
     /// `FnDeclOpt1 /* Option<T>::Some */: Param FnDeclOpt1List /* Vec */ FnDeclOpt8 /* Option */;`
     ///
@@ -23319,7 +23355,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 117:
+    /// Semantic action for production 118:
     ///
     /// `FnDeclOpt1List /* Vec<T>::Push */: Comma Param FnDeclOpt1List;`
     ///
@@ -23342,7 +23378,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 118:
+    /// Semantic action for production 119:
     ///
     /// `FnDeclOpt1List /* Vec<T>::New */: ;`
     ///
@@ -23355,7 +23391,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 119:
+    /// Semantic action for production 120:
     ///
     /// `FnDeclOpt8 /* Option<T>::Some */: Comma;`
     ///
@@ -23369,7 +23405,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 120:
+    /// Semantic action for production 121:
     ///
     /// `FnDeclOpt8 /* Option<T>::None */: ;`
     ///
@@ -23381,7 +23417,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 121:
+    /// Semantic action for production 122:
     ///
     /// `FnDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -23393,7 +23429,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 122:
+    /// Semantic action for production 123:
     ///
     /// `FnDeclOpt0 /* Option<T>::Some */: Generics;`
     ///
@@ -23407,7 +23443,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 123:
+    /// Semantic action for production 124:
     ///
     /// `FnDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -23419,7 +23455,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 124:
+    /// Semantic action for production 125:
     ///
     /// `FnDeclOpt /* Option<T>::Some */: FnPhase;`
     ///
@@ -23433,7 +23469,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 125:
+    /// Semantic action for production 126:
     ///
     /// `FnDeclOpt /* Option<T>::None */: ;`
     ///
@@ -23445,7 +23481,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 126:
+    /// Semantic action for production 127:
     ///
     /// `DecreasingBy: KwDecreasingBy Cond;`
     ///
@@ -23469,7 +23505,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 127:
+    /// Semantic action for production 128:
     ///
     /// `DeclBudget: KwBudget Integer;`
     ///
@@ -23490,7 +23526,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 128:
+    /// Semantic action for production 129:
     ///
     /// `FnBorrows: KwBorrows LParen BorrowPath FnBorrowsList /* Vec */ FnBorrowsOpt /* Option */ RParen;`
     ///
@@ -23526,7 +23562,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 129:
+    /// Semantic action for production 130:
     ///
     /// `FnBorrowsList /* Vec<T>::Push */: Comma BorrowPath FnBorrowsList;`
     ///
@@ -23549,7 +23585,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 130:
+    /// Semantic action for production 131:
     ///
     /// `FnBorrowsList /* Vec<T>::New */: ;`
     ///
@@ -23562,7 +23598,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 131:
+    /// Semantic action for production 132:
     ///
     /// `FnBorrowsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -23576,7 +23612,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 132:
+    /// Semantic action for production 133:
     ///
     /// `FnBorrowsOpt /* Option<T>::None */: ;`
     ///
@@ -23588,7 +23624,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 133:
+    /// Semantic action for production 134:
     ///
     /// `BorrowPath: Ident BorrowPathList /* Vec */ BorrowPathOpt /* Option */;`
     ///
@@ -23616,7 +23652,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 134:
+    /// Semantic action for production 135:
     ///
     /// `BorrowPathList /* Vec<T>::Push */: Dot Ident BorrowPathList;`
     ///
@@ -23639,7 +23675,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 135:
+    /// Semantic action for production 136:
     ///
     /// `BorrowPathList /* Vec<T>::New */: ;`
     ///
@@ -23652,7 +23688,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 136:
+    /// Semantic action for production 137:
     ///
     /// `BorrowPathOpt /* Option<T>::Some */: TypeCall;`
     ///
@@ -23669,7 +23705,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 137:
+    /// Semantic action for production 138:
     ///
     /// `BorrowPathOpt /* Option<T>::None */: ;`
     ///
@@ -23681,7 +23717,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 138:
+    /// Semantic action for production 139:
     ///
     /// `WhereClause: KwWhere Constraint WhereClauseList /* Vec */;`
     ///
@@ -23709,7 +23745,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 139:
+    /// Semantic action for production 140:
     ///
     /// `WhereClauseList /* Vec<T>::Push */: Comma Constraint WhereClauseList;`
     ///
@@ -23732,7 +23768,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 140:
+    /// Semantic action for production 141:
     ///
     /// `WhereClauseList /* Vec<T>::New */: ;`
     ///
@@ -23745,7 +23781,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 141:
+    /// Semantic action for production 142:
     ///
     /// `Constraint: Ident LParen Type ConstraintList /* Vec */ ConstraintOpt /* Option */ RParen;`
     ///
@@ -23781,7 +23817,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 142:
+    /// Semantic action for production 143:
     ///
     /// `ConstraintList /* Vec<T>::Push */: Comma Type ConstraintList;`
     ///
@@ -23804,7 +23840,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 143:
+    /// Semantic action for production 144:
     ///
     /// `ConstraintList /* Vec<T>::New */: ;`
     ///
@@ -23817,7 +23853,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 144:
+    /// Semantic action for production 145:
     ///
     /// `ConstraintOpt /* Option<T>::Some */: Comma;`
     ///
@@ -23834,7 +23870,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 145:
+    /// Semantic action for production 146:
     ///
     /// `ConstraintOpt /* Option<T>::None */: ;`
     ///
@@ -23846,7 +23882,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 146:
+    /// Semantic action for production 147:
     ///
     /// `FnResult: Colon BodyType;`
     ///
@@ -23868,7 +23904,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 147:
+    /// Semantic action for production 148:
     ///
     /// `FnResult: EffectRow;`
     ///
@@ -23885,7 +23921,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 148:
+    /// Semantic action for production 149:
     ///
     /// `EffectRow: Bang EffectRowSuffix;`
     ///
@@ -23909,7 +23945,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 149:
+    /// Semantic action for production 150:
     ///
     /// `EffectRowSuffix: EffectSet;`
     ///
@@ -23926,7 +23962,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 150:
+    /// Semantic action for production 151:
     ///
     /// `EffectRowSuffix: Question;`
     ///
@@ -23941,7 +23977,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 151:
+    /// Semantic action for production 152:
     ///
     /// `EffectSet: EffectTerm EffectSetList /* Vec */;`
     ///
@@ -23965,7 +24001,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 152:
+    /// Semantic action for production 153:
     ///
     /// `EffectSetList /* Vec<T>::Push */: CupSign EffectTerm EffectSetList;`
     ///
@@ -23991,7 +24027,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 153:
+    /// Semantic action for production 154:
     ///
     /// `EffectSetList /* Vec<T>::New */: ;`
     ///
@@ -24004,7 +24040,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 154:
+    /// Semantic action for production 155:
     ///
     /// `EffectTerm: EffectLit;`
     ///
@@ -24021,7 +24057,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 155:
+    /// Semantic action for production 156:
     ///
     /// `EffectTerm: Ident;`
     ///
@@ -24038,7 +24074,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 156:
+    /// Semantic action for production 157:
     ///
     /// `EffectLit: LBrace EffectNames RBrace;`
     ///
@@ -24065,7 +24101,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 157:
+    /// Semantic action for production 158:
     ///
     /// `EffectNames: EffectNamesList /* Vec */ EffectNamesOpt /* Option */;`
     ///
@@ -24090,7 +24126,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 158:
+    /// Semantic action for production 159:
     ///
     /// `EffectNamesList /* Vec<T>::Push */: MemberSep EffectNamesList;`
     ///
@@ -24111,7 +24147,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 159:
+    /// Semantic action for production 160:
     ///
     /// `EffectNamesList /* Vec<T>::New */: ;`
     ///
@@ -24124,7 +24160,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 160:
+    /// Semantic action for production 161:
     ///
     /// `EffectNamesOpt /* Option<T>::Some */: EffectName EffectNamesTail;`
     ///
@@ -24149,7 +24185,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 161:
+    /// Semantic action for production 162:
     ///
     /// `EffectNamesOpt /* Option<T>::None */: ;`
     ///
@@ -24161,7 +24197,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 162:
+    /// Semantic action for production 163:
     ///
     /// `EffectNamesTail: EffectNamesTailOpt /* Option */;`
     ///
@@ -24181,7 +24217,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 163:
+    /// Semantic action for production 164:
     ///
     /// `EffectNamesTailOpt /* Option<T>::Some */: MemberSep EffectNamesTailOptList /* Vec */ EffectNamesTailOpt0 /* Option */;`
     ///
@@ -24215,7 +24251,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 164:
+    /// Semantic action for production 165:
     ///
     /// `EffectNamesTailOptList /* Vec<T>::Push */: MemberSep EffectNamesTailOptList;`
     ///
@@ -24244,7 +24280,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 165:
+    /// Semantic action for production 166:
     ///
     /// `EffectNamesTailOptList /* Vec<T>::New */: ;`
     ///
@@ -24260,7 +24296,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 166:
+    /// Semantic action for production 167:
     ///
     /// `EffectNamesTailOpt0 /* Option<T>::Some */: EffectName EffectNamesTail;`
     ///
@@ -24285,7 +24321,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 167:
+    /// Semantic action for production 168:
     ///
     /// `EffectNamesTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -24297,7 +24333,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 168:
+    /// Semantic action for production 169:
     ///
     /// `EffectNamesTailOpt /* Option<T>::None */: ;`
     ///
@@ -24309,7 +24345,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 169:
+    /// Semantic action for production 170:
     ///
     /// `EffectName: EffectNameOpt /* Option */ EffectNameOpt0 /* Option */ Ident EffectNameOpt1 /* Option */;`
     ///
@@ -24339,7 +24375,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 170:
+    /// Semantic action for production 171:
     ///
     /// `EffectNameOpt1 /* Option<T>::Some */: TypeCall;`
     ///
@@ -24356,7 +24392,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 171:
+    /// Semantic action for production 172:
     ///
     /// `EffectNameOpt1 /* Option<T>::None */: ;`
     ///
@@ -24368,7 +24404,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 172:
+    /// Semantic action for production 173:
     ///
     /// `EffectNameOpt0 /* Option<T>::Some */: EffectForall;`
     ///
@@ -24385,7 +24421,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 173:
+    /// Semantic action for production 174:
     ///
     /// `EffectNameOpt0 /* Option<T>::None */: ;`
     ///
@@ -24397,7 +24433,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 174:
+    /// Semantic action for production 175:
     ///
     /// `EffectNameOpt /* Option<T>::Some */: Caret;`
     ///
@@ -24414,7 +24450,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 175:
+    /// Semantic action for production 176:
     ///
     /// `EffectNameOpt /* Option<T>::None */: ;`
     ///
@@ -24426,7 +24462,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 176:
+    /// Semantic action for production 177:
     ///
     /// `EffectForall: KwForall Ident EffectForallList /* Vec */ QDot;`
     ///
@@ -24457,7 +24493,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 177:
+    /// Semantic action for production 178:
     ///
     /// `EffectForallList /* Vec<T>::Push */: Comma Ident EffectForallList;`
     ///
@@ -24480,7 +24516,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 178:
+    /// Semantic action for production 179:
     ///
     /// `EffectForallList /* Vec<T>::New */: ;`
     ///
@@ -24496,7 +24532,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 179:
+    /// Semantic action for production 180:
     ///
     /// `FnName: BindName;`
     ///
@@ -24512,7 +24548,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 180:
+    /// Semantic action for production 181:
     ///
     /// `Param: ParamOpt /* Option */ BindName ParamOpt0 /* Option */;`
     ///
@@ -24539,7 +24575,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 181:
+    /// Semantic action for production 182:
     ///
     /// `ParamOpt0 /* Option<T>::Some */: Colon Type;`
     ///
@@ -24558,7 +24594,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 182:
+    /// Semantic action for production 183:
     ///
     /// `ParamOpt0 /* Option<T>::None */: ;`
     ///
@@ -24570,7 +24606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 183:
+    /// Semantic action for production 184:
     ///
     /// `ParamOpt /* Option<T>::Some */: Borrow;`
     ///
@@ -24584,7 +24620,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 184:
+    /// Semantic action for production 185:
     ///
     /// `ParamOpt /* Option<T>::None */: ;`
     ///
@@ -24596,7 +24632,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 185:
+    /// Semantic action for production 186:
     ///
     /// `Borrow: Amp BorrowOpt /* Option */;`
     ///
@@ -24618,7 +24654,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 186:
+    /// Semantic action for production 187:
     ///
     /// `Borrow: AmpRc;`
     ///
@@ -24635,7 +24671,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 187:
+    /// Semantic action for production 188:
     ///
     /// `BorrowOpt /* Option<T>::Some */: BorrowMode;`
     ///
@@ -24649,7 +24685,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 188:
+    /// Semantic action for production 189:
     ///
     /// `BorrowOpt /* Option<T>::None */: ;`
     ///
@@ -24661,7 +24697,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 189:
+    /// Semantic action for production 190:
     ///
     /// `BorrowMode: KwMut;`
     ///
@@ -24678,7 +24714,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 190:
+    /// Semantic action for production 191:
     ///
     /// `BorrowMode: KwOrig;`
     ///
@@ -24695,7 +24731,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 191:
+    /// Semantic action for production 192:
     ///
     /// `BindName: BindNameOpt /* Option */ Ident;`
     ///
@@ -24719,7 +24755,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 192:
+    /// Semantic action for production 193:
     ///
     /// `BindNameOpt /* Option<T>::Some */: Caret;`
     ///
@@ -24733,7 +24769,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 193:
+    /// Semantic action for production 194:
     ///
     /// `BindNameOpt /* Option<T>::None */: ;`
     ///
@@ -24745,7 +24781,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 194:
+    /// Semantic action for production 195:
     ///
     /// `Generics: Lt Generic GenericsList /* Vec */ GenericsOpt /* Option */ Gt;`
     ///
@@ -24778,7 +24814,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 195:
+    /// Semantic action for production 196:
     ///
     /// `GenericsList /* Vec<T>::Push */: Comma Generic GenericsList;`
     ///
@@ -24801,7 +24837,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 196:
+    /// Semantic action for production 197:
     ///
     /// `GenericsList /* Vec<T>::New */: ;`
     ///
@@ -24814,7 +24850,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 197:
+    /// Semantic action for production 198:
     ///
     /// `GenericsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -24828,7 +24864,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 198:
+    /// Semantic action for production 199:
     ///
     /// `GenericsOpt /* Option<T>::None */: ;`
     ///
@@ -24840,7 +24876,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 199:
+    /// Semantic action for production 200:
     ///
     /// `Generic: Bang Ident GenericOpt /* Option */;`
     ///
@@ -24868,7 +24904,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 200:
+    /// Semantic action for production 201:
     ///
     /// `Generic: BindName GenericOpt0 /* Option */;`
     ///
@@ -24893,7 +24929,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 201:
+    /// Semantic action for production 202:
     ///
     /// `GenericOpt0 /* Option<T>::Some */: Colon GenericKind;`
     ///
@@ -24915,7 +24951,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 202:
+    /// Semantic action for production 203:
     ///
     /// `GenericOpt0 /* Option<T>::None */: ;`
     ///
@@ -24927,7 +24963,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 203:
+    /// Semantic action for production 204:
     ///
     /// `GenericOpt /* Option<T>::Some */: Colon RowBound;`
     ///
@@ -24946,7 +24982,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 204:
+    /// Semantic action for production 205:
     ///
     /// `GenericOpt /* Option<T>::None */: ;`
     ///
@@ -24958,7 +24994,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 205:
+    /// Semantic action for production 206:
     ///
     /// `GenericKind: AngleType GenericKindList /* Vec */;`
     ///
@@ -24983,7 +25019,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 206:
+    /// Semantic action for production 207:
     ///
     /// `GenericKindList /* Vec<T>::Push */: Plus AngleType GenericKindList;`
     ///
@@ -25006,7 +25042,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 207:
+    /// Semantic action for production 208:
     ///
     /// `GenericKindList /* Vec<T>::New */: ;`
     ///
@@ -25019,7 +25055,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 208:
+    /// Semantic action for production 209:
     ///
     /// `RowBound: Le Integer;`
     ///
@@ -25037,7 +25073,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 209:
+    /// Semantic action for production 210:
     ///
     /// `RowBound: KwDirect;`
     ///
@@ -25054,7 +25090,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 210:
+    /// Semantic action for production 211:
     ///
     /// `RowBound: Ident;`
     ///
@@ -25071,7 +25107,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 211:
+    /// Semantic action for production 212:
     ///
     /// `TypeParams: LParen TypeParam TypeParamsList /* Vec */ TypeParamsOpt /* Option */ RParen;`
     ///
@@ -25105,7 +25141,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 212:
+    /// Semantic action for production 213:
     ///
     /// `TypeParamsList /* Vec<T>::Push */: Comma TypeParam TypeParamsList;`
     ///
@@ -25128,7 +25164,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 213:
+    /// Semantic action for production 214:
     ///
     /// `TypeParamsList /* Vec<T>::New */: ;`
     ///
@@ -25141,7 +25177,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 214:
+    /// Semantic action for production 215:
     ///
     /// `TypeParamsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -25158,7 +25194,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 215:
+    /// Semantic action for production 216:
     ///
     /// `TypeParamsOpt /* Option<T>::None */: ;`
     ///
@@ -25170,7 +25206,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 216:
+    /// Semantic action for production 217:
     ///
     /// `TypeParam: Bang Ident TypeParamOpt /* Option */;`
     ///
@@ -25198,7 +25234,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 217:
+    /// Semantic action for production 218:
     ///
     /// `TypeParam: BindName Colon GenericKind;`
     ///
@@ -25226,7 +25262,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 218:
+    /// Semantic action for production 219:
     ///
     /// `TypeParamOpt /* Option<T>::Some */: Colon RowBound;`
     ///
@@ -25245,7 +25281,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 219:
+    /// Semantic action for production 220:
     ///
     /// `TypeParamOpt /* Option<T>::None */: ;`
     ///
@@ -25257,7 +25293,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 220:
+    /// Semantic action for production 221:
     ///
     /// `ReturnStmt: KwReturn ReturnStmtOpt /* Option */;`
     ///
@@ -25281,7 +25317,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 221:
+    /// Semantic action for production 222:
     ///
     /// `ReturnStmtOpt /* Option<T>::Some */: Expr;`
     ///
@@ -25298,7 +25334,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 222:
+    /// Semantic action for production 223:
     ///
     /// `ReturnStmtOpt /* Option<T>::None */: ;`
     ///
@@ -25310,7 +25346,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 223:
+    /// Semantic action for production 224:
     ///
     /// `BreakStmt: KwBreak BreakStmtOpt /* Option */;`
     ///
@@ -25334,7 +25370,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 224:
+    /// Semantic action for production 225:
     ///
     /// `BreakStmtOpt /* Option<T>::Some */: Expr;`
     ///
@@ -25348,7 +25384,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 225:
+    /// Semantic action for production 226:
     ///
     /// `BreakStmtOpt /* Option<T>::None */: ;`
     ///
@@ -25360,7 +25396,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 226:
+    /// Semantic action for production 227:
     ///
     /// `ContinueStmt: KwContinue;`
     ///
@@ -25376,7 +25412,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 227:
+    /// Semantic action for production 228:
     ///
     /// `WhileStmt: KwWhile Cond Block;`
     ///
@@ -25403,7 +25439,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 228:
+    /// Semantic action for production 229:
     ///
     /// `ForStmt: KwFor PatternAlt KwIn Cond Block;`
     ///
@@ -25436,7 +25472,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 229:
+    /// Semantic action for production 230:
     ///
     /// `ExprStmt: Expr ExprStmtOpt /* Option */;`
     ///
@@ -25460,7 +25496,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 230:
+    /// Semantic action for production 231:
     ///
     /// `ExprStmtOpt /* Option<T>::Some */: Assign Gap Expr;`
     ///
@@ -25481,7 +25517,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 231:
+    /// Semantic action for production 232:
     ///
     /// `ExprStmtOpt /* Option<T>::None */: ;`
     ///
@@ -25493,7 +25529,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 232:
+    /// Semantic action for production 233:
     ///
     /// `StructDecl: StructHead StructDeclOpt /* Option */ Ident StructDeclOpt0 /* Option */ StructBody;`
     ///
@@ -25526,7 +25562,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 233:
+    /// Semantic action for production 234:
     ///
     /// `StructDeclOpt0 /* Option<T>::Some */: TypeParams;`
     ///
@@ -25543,7 +25579,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 234:
+    /// Semantic action for production 235:
     ///
     /// `StructDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -25555,7 +25591,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 235:
+    /// Semantic action for production 236:
     ///
     /// `StructDeclOpt /* Option<T>::Some */: Amp;`
     ///
@@ -25572,7 +25608,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 236:
+    /// Semantic action for production 237:
     ///
     /// `StructDeclOpt /* Option<T>::None */: ;`
     ///
@@ -25584,7 +25620,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 237:
+    /// Semantic action for production 238:
     ///
     /// `StructHead: KwInductive KwStruct StructHeadOpt /* Option */;`
     ///
@@ -25612,7 +25648,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 238:
+    /// Semantic action for production 239:
     ///
     /// `StructHead: KwStruct StructHeadOpt0 /* Option */;`
     ///
@@ -25637,7 +25673,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 239:
+    /// Semantic action for production 240:
     ///
     /// `StructHeadOpt0 /* Option<T>::Some */: DeclProps;`
     ///
@@ -25654,7 +25690,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 240:
+    /// Semantic action for production 241:
     ///
     /// `StructHeadOpt0 /* Option<T>::None */: ;`
     ///
@@ -25666,7 +25702,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 241:
+    /// Semantic action for production 242:
     ///
     /// `StructHeadOpt /* Option<T>::Some */: DeclProps;`
     ///
@@ -25683,7 +25719,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 242:
+    /// Semantic action for production 243:
     ///
     /// `StructHeadOpt /* Option<T>::None */: ;`
     ///
@@ -25695,7 +25731,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 243:
+    /// Semantic action for production 244:
     ///
     /// `DeclProps: LParen Kind RParen;`
     ///
@@ -25722,7 +25758,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 244:
+    /// Semantic action for production 245:
     ///
     /// `StructBody: LBrace Fields RBrace;`
     ///
@@ -25749,7 +25785,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 245:
+    /// Semantic action for production 246:
     ///
     /// `Fields: FieldsList /* Vec */ FieldsOpt /* Option */;`
     ///
@@ -25773,7 +25809,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 246:
+    /// Semantic action for production 247:
     ///
     /// `FieldsList /* Vec<T>::Push */: MemberSep FieldsList;`
     ///
@@ -25794,7 +25830,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 247:
+    /// Semantic action for production 248:
     ///
     /// `FieldsList /* Vec<T>::New */: ;`
     ///
@@ -25807,7 +25843,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 248:
+    /// Semantic action for production 249:
     ///
     /// `FieldsOpt /* Option<T>::Some */: FieldDecl FieldsTail;`
     ///
@@ -25829,7 +25865,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 249:
+    /// Semantic action for production 250:
     ///
     /// `FieldsOpt /* Option<T>::None */: ;`
     ///
@@ -25841,7 +25877,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 250:
+    /// Semantic action for production 251:
     ///
     /// `FieldsTail: FieldsTailOpt /* Option */;`
     ///
@@ -25859,7 +25895,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 251:
+    /// Semantic action for production 252:
     ///
     /// `FieldsTailOpt /* Option<T>::Some */: MemberSep FieldsTailOptList /* Vec */ FieldsTailOpt0 /* Option */;`
     ///
@@ -25888,7 +25924,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 252:
+    /// Semantic action for production 253:
     ///
     /// `FieldsTailOptList /* Vec<T>::Push */: MemberSep FieldsTailOptList;`
     ///
@@ -25910,7 +25946,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 253:
+    /// Semantic action for production 254:
     ///
     /// `FieldsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -25926,7 +25962,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 254:
+    /// Semantic action for production 255:
     ///
     /// `FieldsTailOpt0 /* Option<T>::Some */: FieldDecl FieldsTail;`
     ///
@@ -25951,7 +25987,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 255:
+    /// Semantic action for production 256:
     ///
     /// `FieldsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -25963,7 +25999,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 256:
+    /// Semantic action for production 257:
     ///
     /// `FieldsTailOpt /* Option<T>::None */: ;`
     ///
@@ -25975,7 +26011,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 257:
+    /// Semantic action for production 258:
     ///
     /// `FieldDecl: FieldDeclOpt /* Option */ FieldDeclOpt0 /* Option */ Ident Colon Type;`
     ///
@@ -26008,7 +26044,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 258:
+    /// Semantic action for production 259:
     ///
     /// `FieldDeclOpt0 /* Option<T>::Some */: Caret;`
     ///
@@ -26025,7 +26061,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 259:
+    /// Semantic action for production 260:
     ///
     /// `FieldDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -26037,7 +26073,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 260:
+    /// Semantic action for production 261:
     ///
     /// `FieldDeclOpt /* Option<T>::Some */: FieldCoerce;`
     ///
@@ -26051,7 +26087,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 261:
+    /// Semantic action for production 262:
     ///
     /// `FieldDeclOpt /* Option<T>::None */: ;`
     ///
@@ -26063,7 +26099,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 262:
+    /// Semantic action for production 263:
     ///
     /// `FieldCoerce: KwCoerce FieldCoerceOpt /* Option */;`
     ///
@@ -26087,7 +26123,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 263:
+    /// Semantic action for production 264:
     ///
     /// `FieldCoerceOpt /* Option<T>::Some */: LParen CoerceLevel RParen;`
     ///
@@ -26115,7 +26151,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 264:
+    /// Semantic action for production 265:
     ///
     /// `FieldCoerceOpt /* Option<T>::None */: ;`
     ///
@@ -26127,7 +26163,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 265:
+    /// Semantic action for production 266:
     ///
     /// `CoerceLevel: KwMut;`
     ///
@@ -26144,7 +26180,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 266:
+    /// Semantic action for production 267:
     ///
     /// `CoerceLevel: Ident;`
     ///
@@ -26161,7 +26197,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 267:
+    /// Semantic action for production 268:
     ///
     /// `MemberSep: Nl;`
     ///
@@ -26178,7 +26214,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 268:
+    /// Semantic action for production 269:
     ///
     /// `MemberSep: Comma;`
     ///
@@ -26195,7 +26231,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 269:
+    /// Semantic action for production 270:
     ///
     /// `Kind: KwKind;`
     ///
@@ -26212,7 +26248,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 270:
+    /// Semantic action for production 271:
     ///
     /// `Kind: KwFnKind;`
     ///
@@ -26229,7 +26265,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 271:
+    /// Semantic action for production 272:
     ///
     /// `EnumDecl: EnumHead Ident EnumDeclOpt /* Option */ LBrace Variants RBrace;`
     ///
@@ -26265,7 +26301,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 272:
+    /// Semantic action for production 273:
     ///
     /// `EnumDeclOpt /* Option<T>::Some */: TypeParams;`
     ///
@@ -26279,7 +26315,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 273:
+    /// Semantic action for production 274:
     ///
     /// `EnumDeclOpt /* Option<T>::None */: ;`
     ///
@@ -26291,7 +26327,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 274:
+    /// Semantic action for production 275:
     ///
     /// `EnumHead: KwInductive KwEnum EnumHeadOpt /* Option */;`
     ///
@@ -26319,7 +26355,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 275:
+    /// Semantic action for production 276:
     ///
     /// `EnumHead: KwEnum EnumHeadOpt0 /* Option */;`
     ///
@@ -26344,7 +26380,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 276:
+    /// Semantic action for production 277:
     ///
     /// `EnumHeadOpt0 /* Option<T>::Some */: DeclProps;`
     ///
@@ -26358,7 +26394,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 277:
+    /// Semantic action for production 278:
     ///
     /// `EnumHeadOpt0 /* Option<T>::None */: ;`
     ///
@@ -26370,7 +26406,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 278:
+    /// Semantic action for production 279:
     ///
     /// `EnumHeadOpt /* Option<T>::Some */: DeclProps;`
     ///
@@ -26384,7 +26420,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 279:
+    /// Semantic action for production 280:
     ///
     /// `EnumHeadOpt /* Option<T>::None */: ;`
     ///
@@ -26396,7 +26432,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 280:
+    /// Semantic action for production 281:
     ///
     /// `Variants: VariantsList /* Vec */ VariantsOpt /* Option */;`
     ///
@@ -26420,7 +26456,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 281:
+    /// Semantic action for production 282:
     ///
     /// `VariantsList /* Vec<T>::Push */: MemberSep VariantsList;`
     ///
@@ -26441,7 +26477,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 282:
+    /// Semantic action for production 283:
     ///
     /// `VariantsList /* Vec<T>::New */: ;`
     ///
@@ -26454,7 +26490,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 283:
+    /// Semantic action for production 284:
     ///
     /// `VariantsOpt /* Option<T>::Some */: Variant VariantsTail;`
     ///
@@ -26476,7 +26512,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 284:
+    /// Semantic action for production 285:
     ///
     /// `VariantsOpt /* Option<T>::None */: ;`
     ///
@@ -26488,7 +26524,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 285:
+    /// Semantic action for production 286:
     ///
     /// `VariantsTail: VariantsTailOpt /* Option */;`
     ///
@@ -26506,7 +26542,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 286:
+    /// Semantic action for production 287:
     ///
     /// `VariantsTailOpt /* Option<T>::Some */: MemberSep VariantsTailOptList /* Vec */ VariantsTailOpt0 /* Option */;`
     ///
@@ -26535,7 +26571,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 287:
+    /// Semantic action for production 288:
     ///
     /// `VariantsTailOptList /* Vec<T>::Push */: MemberSep VariantsTailOptList;`
     ///
@@ -26560,7 +26596,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 288:
+    /// Semantic action for production 289:
     ///
     /// `VariantsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -26576,7 +26612,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 289:
+    /// Semantic action for production 290:
     ///
     /// `VariantsTailOpt0 /* Option<T>::Some */: Variant VariantsTail;`
     ///
@@ -26601,7 +26637,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 290:
+    /// Semantic action for production 291:
     ///
     /// `VariantsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -26613,7 +26649,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 291:
+    /// Semantic action for production 292:
     ///
     /// `VariantsTailOpt /* Option<T>::None */: ;`
     ///
@@ -26625,7 +26661,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 292:
+    /// Semantic action for production 293:
     ///
     /// `Variant: Ident VariantOpt /* Option */;`
     ///
@@ -26646,7 +26682,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 293:
+    /// Semantic action for production 294:
     ///
     /// `VariantOpt /* Option<T>::Some */: VariantBody;`
     ///
@@ -26660,7 +26696,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 294:
+    /// Semantic action for production 295:
     ///
     /// `VariantOpt /* Option<T>::None */: ;`
     ///
@@ -26672,7 +26708,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 295:
+    /// Semantic action for production 296:
     ///
     /// `VariantBody: LParen VariantBodyOpt /* Option */ RParen;`
     ///
@@ -26700,7 +26736,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 296:
+    /// Semantic action for production 297:
     ///
     /// `VariantBody: LBrace Fields RBrace;`
     ///
@@ -26728,7 +26764,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 297:
+    /// Semantic action for production 298:
     ///
     /// `VariantBodyOpt /* Option<T>::Some */: Type VariantBodyOptList /* Vec */ VariantBodyOpt0 /* Option */;`
     ///
@@ -26757,7 +26793,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 298:
+    /// Semantic action for production 299:
     ///
     /// `VariantBodyOptList /* Vec<T>::Push */: Comma Type VariantBodyOptList;`
     ///
@@ -26781,7 +26817,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 299:
+    /// Semantic action for production 300:
     ///
     /// `VariantBodyOptList /* Vec<T>::New */: ;`
     ///
@@ -26797,7 +26833,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 300:
+    /// Semantic action for production 301:
     ///
     /// `VariantBodyOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -26814,7 +26850,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 301:
+    /// Semantic action for production 302:
     ///
     /// `VariantBodyOpt0 /* Option<T>::None */: ;`
     ///
@@ -26826,7 +26862,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 302:
+    /// Semantic action for production 303:
     ///
     /// `VariantBodyOpt /* Option<T>::None */: ;`
     ///
@@ -26838,7 +26874,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 303:
+    /// Semantic action for production 304:
     ///
     /// `EffectDecl: KwEffect Ident EffectDeclOpt /* Option */ EffectDeclOpt0 /* Option */ EffectBody;`
     ///
@@ -26871,7 +26907,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 304:
+    /// Semantic action for production 305:
     ///
     /// `EffectDeclOpt0 /* Option<T>::Some */: EffectParams;`
     ///
@@ -26888,7 +26924,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 305:
+    /// Semantic action for production 306:
     ///
     /// `EffectDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -26900,7 +26936,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 306:
+    /// Semantic action for production 307:
     ///
     /// `EffectDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -26917,7 +26953,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 307:
+    /// Semantic action for production 308:
     ///
     /// `EffectDeclOpt /* Option<T>::None */: ;`
     ///
@@ -26929,7 +26965,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 308:
+    /// Semantic action for production 309:
     ///
     /// `EffectParams: LParen EffectParamsOpt /* Option */ RParen;`
     ///
@@ -26956,7 +26992,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 309:
+    /// Semantic action for production 310:
     ///
     /// `EffectParamsOpt /* Option<T>::Some */: Param EffectParamsOptList /* Vec */ EffectParamsOpt0 /* Option */;`
     ///
@@ -26985,7 +27021,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 310:
+    /// Semantic action for production 311:
     ///
     /// `EffectParamsOptList /* Vec<T>::Push */: Comma Param EffectParamsOptList;`
     ///
@@ -27012,7 +27048,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 311:
+    /// Semantic action for production 312:
     ///
     /// `EffectParamsOptList /* Vec<T>::New */: ;`
     ///
@@ -27028,7 +27064,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 312:
+    /// Semantic action for production 313:
     ///
     /// `EffectParamsOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -27045,7 +27081,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 313:
+    /// Semantic action for production 314:
     ///
     /// `EffectParamsOpt0 /* Option<T>::None */: ;`
     ///
@@ -27057,7 +27093,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 314:
+    /// Semantic action for production 315:
     ///
     /// `EffectParamsOpt /* Option<T>::None */: ;`
     ///
@@ -27069,7 +27105,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 315:
+    /// Semantic action for production 316:
     ///
     /// `EffectBody: EffectSignature;`
     ///
@@ -27086,7 +27122,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 316:
+    /// Semantic action for production 317:
     ///
     /// `EffectBody: EffectAlias;`
     ///
@@ -27103,7 +27139,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 317:
+    /// Semantic action for production 318:
     ///
     /// `EffectSignature: Colon Type EffectSignatureOpt /* Option */;`
     ///
@@ -27132,7 +27168,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 318:
+    /// Semantic action for production 319:
     ///
     /// `EffectSignatureOpt /* Option<T>::Some */: EffectMode;`
     ///
@@ -27149,7 +27185,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 319:
+    /// Semantic action for production 320:
     ///
     /// `EffectSignatureOpt /* Option<T>::None */: ;`
     ///
@@ -27161,7 +27197,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 320:
+    /// Semantic action for production 321:
     ///
     /// `EffectMode: KwResume Quant;`
     ///
@@ -27183,7 +27219,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 321:
+    /// Semantic action for production 322:
     ///
     /// `EffectMode: KwDirect;`
     ///
@@ -27200,7 +27236,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 322:
+    /// Semantic action for production 323:
     ///
     /// `Quant: Integer;`
     ///
@@ -27217,7 +27253,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 323:
+    /// Semantic action for production 324:
     ///
     /// `Quant: Le Integer;`
     ///
@@ -27235,7 +27271,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 324:
+    /// Semantic action for production 325:
     ///
     /// `Quant: Omega;`
     ///
@@ -27252,7 +27288,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 325:
+    /// Semantic action for production 326:
     ///
     /// `EffectAlias: LBrace Gap EffectAliasOpt /* Option */ RBrace;`
     ///
@@ -27282,7 +27318,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 326:
+    /// Semantic action for production 327:
     ///
     /// `EffectAliasOpt /* Option<T>::Some */: EffectName EffectAliasOptList /* Vec */ Gap;`
     ///
@@ -27311,7 +27347,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 327:
+    /// Semantic action for production 328:
     ///
     /// `EffectAliasOptList /* Vec<T>::Push */: Comma Gap EffectName EffectAliasOptList;`
     ///
@@ -27341,7 +27377,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 328:
+    /// Semantic action for production 329:
     ///
     /// `EffectAliasOptList /* Vec<T>::New */: ;`
     ///
@@ -27357,7 +27393,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 329:
+    /// Semantic action for production 330:
     ///
     /// `EffectAliasOpt /* Option<T>::None */: ;`
     ///
@@ -27369,7 +27405,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 330:
+    /// Semantic action for production 331:
     ///
     /// `Gap: GapList /* Vec */;`
     ///
@@ -27385,7 +27421,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 331:
+    /// Semantic action for production 332:
     ///
     /// `GapList /* Vec<T>::Push */: Nl GapList;`
     ///
@@ -27402,7 +27438,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 332:
+    /// Semantic action for production 333:
     ///
     /// `GapList /* Vec<T>::New */: ;`
     ///
@@ -27415,7 +27451,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 333:
+    /// Semantic action for production 334:
     ///
     /// `ModuleDecl: KwModule Ident Block;`
     ///
@@ -27442,7 +27478,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 334:
+    /// Semantic action for production 335:
     ///
     /// `TagPrefix: At Ident;`
     ///
@@ -27459,7 +27495,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 335:
+    /// Semantic action for production 336:
     ///
     /// `Type: Seq;`
     ///
@@ -27475,7 +27511,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 336:
+    /// Semantic action for production 337:
     ///
     /// `BodyType: CondOperand BodyTypeList /* Vec */ BodyTypeOpt /* Option */;`
     ///
@@ -27502,7 +27538,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 337:
+    /// Semantic action for production 338:
     ///
     /// `BodyTypeList /* Vec<T>::Push */: Op Gap CondOperand BodyTypeList;`
     ///
@@ -27531,7 +27567,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 338:
+    /// Semantic action for production 339:
     ///
     /// `BodyTypeList /* Vec<T>::New */: ;`
     ///
@@ -27544,7 +27580,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 339:
+    /// Semantic action for production 340:
     ///
     /// `BodyTypeOpt /* Option<T>::Some */: EffectRow;`
     ///
@@ -27558,7 +27594,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 340:
+    /// Semantic action for production 341:
     ///
     /// `BodyTypeOpt /* Option<T>::None */: ;`
     ///
@@ -27570,7 +27606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 341:
+    /// Semantic action for production 342:
     ///
     /// `Seq: Operand SeqList /* Vec */ SeqOpt /* Option */;`
     ///
@@ -27597,7 +27633,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 342:
+    /// Semantic action for production 343:
     ///
     /// `SeqList /* Vec<T>::Push */: Op Gap Operand SeqList;`
     ///
@@ -27622,7 +27658,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 343:
+    /// Semantic action for production 344:
     ///
     /// `SeqList /* Vec<T>::New */: ;`
     ///
@@ -27635,7 +27671,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 344:
+    /// Semantic action for production 345:
     ///
     /// `SeqOpt /* Option<T>::Some */: EffectRow;`
     ///
@@ -27649,7 +27685,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 345:
+    /// Semantic action for production 346:
     ///
     /// `SeqOpt /* Option<T>::None */: ;`
     ///
@@ -27661,7 +27697,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 346:
+    /// Semantic action for production 347:
     ///
     /// `Op: CondOp;`
     ///
@@ -27678,7 +27714,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 347:
+    /// Semantic action for production 348:
     ///
     /// `Op: ThinArrow;`
     ///
@@ -27695,7 +27731,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 348:
+    /// Semantic action for production 349:
     ///
     /// `CondOp: Plus;`
     ///
@@ -27712,7 +27748,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 349:
+    /// Semantic action for production 350:
     ///
     /// `CondOp: Minus;`
     ///
@@ -27729,7 +27765,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 350:
+    /// Semantic action for production 351:
     ///
     /// `CondOp: Star;`
     ///
@@ -27746,7 +27782,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 351:
+    /// Semantic action for production 352:
     ///
     /// `CondOp: Slash;`
     ///
@@ -27763,7 +27799,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 352:
+    /// Semantic action for production 353:
     ///
     /// `CondOp: Eq;`
     ///
@@ -27780,7 +27816,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 353:
+    /// Semantic action for production 354:
     ///
     /// `CondOp: EqEq;`
     ///
@@ -27797,7 +27833,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 354:
+    /// Semantic action for production 355:
     ///
     /// `CondOp: BangEq;`
     ///
@@ -27814,7 +27850,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 355:
+    /// Semantic action for production 356:
     ///
     /// `CondOp: Le;`
     ///
@@ -27831,7 +27867,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 356:
+    /// Semantic action for production 357:
     ///
     /// `CondOp: Ge;`
     ///
@@ -27848,7 +27884,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 357:
+    /// Semantic action for production 358:
     ///
     /// `CondOp: Lt;`
     ///
@@ -27865,7 +27901,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 358:
+    /// Semantic action for production 359:
     ///
     /// `CondOp: Gt;`
     ///
@@ -27882,7 +27918,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 359:
+    /// Semantic action for production 360:
     ///
     /// `CondOp: AmpAmp;`
     ///
@@ -27899,7 +27935,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 360:
+    /// Semantic action for production 361:
     ///
     /// `CondOp: PipePipe;`
     ///
@@ -27916,7 +27952,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 361:
+    /// Semantic action for production 362:
     ///
     /// `CondOp: TimesSign;`
     ///
@@ -27933,7 +27969,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 362:
+    /// Semantic action for production 363:
     ///
     /// `CondOp: AndSign;`
     ///
@@ -27950,7 +27986,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 363:
+    /// Semantic action for production 364:
     ///
     /// `CondOp: OrSign;`
     ///
@@ -27967,7 +28003,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 364:
+    /// Semantic action for production 365:
     ///
     /// `CondOp: IffSign;`
     ///
@@ -27984,7 +28020,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 365:
+    /// Semantic action for production 366:
     ///
     /// `CondOp: Pipe;`
     ///
@@ -28001,7 +28037,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 366:
+    /// Semantic action for production 367:
     ///
     /// `FnKind: KwFnKind;`
     ///
@@ -28017,7 +28053,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 367:
+    /// Semantic action for production 368:
     ///
     /// `TypeCall: LParen TypeCallOpt /* Option */ RParen;`
     ///
@@ -28044,7 +28080,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 368:
+    /// Semantic action for production 369:
     ///
     /// `TypeCallOpt /* Option<T>::Some */: TypeCallArg TypeCallOptList /* Vec */ TypeCallOpt0 /* Option */;`
     ///
@@ -28070,7 +28106,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 369:
+    /// Semantic action for production 370:
     ///
     /// `TypeCallOptList /* Vec<T>::Push */: Comma TypeCallArg TypeCallOptList;`
     ///
@@ -28096,7 +28132,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 370:
+    /// Semantic action for production 371:
     ///
     /// `TypeCallOptList /* Vec<T>::New */: ;`
     ///
@@ -28112,7 +28148,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 371:
+    /// Semantic action for production 372:
     ///
     /// `TypeCallOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -28126,7 +28162,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 372:
+    /// Semantic action for production 373:
     ///
     /// `TypeCallOpt0 /* Option<T>::None */: ;`
     ///
@@ -28138,7 +28174,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 373:
+    /// Semantic action for production 374:
     ///
     /// `TypeCallOpt /* Option<T>::None */: ;`
     ///
@@ -28150,7 +28186,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 374:
+    /// Semantic action for production 375:
     ///
     /// `TypeCallArg: Expr;`
     ///
@@ -28167,7 +28203,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 375:
+    /// Semantic action for production 376:
     ///
     /// `TypeCallArg: EffectRow;`
     ///
@@ -28184,7 +28220,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 376:
+    /// Semantic action for production 377:
     ///
     /// `AngleType: Postfix AngleTypeList /* Vec */ AngleTypeOpt /* Option */;`
     ///
@@ -28211,7 +28247,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 377:
+    /// Semantic action for production 378:
     ///
     /// `AngleTypeList /* Vec<T>::Push */: TimesSign Postfix AngleTypeList;`
     ///
@@ -28237,7 +28273,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 378:
+    /// Semantic action for production 379:
     ///
     /// `AngleTypeList /* Vec<T>::New */: ;`
     ///
@@ -28250,7 +28286,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 379:
+    /// Semantic action for production 380:
     ///
     /// `AngleTypeOpt /* Option<T>::Some */: ThinArrow AngleType;`
     ///
@@ -28272,7 +28308,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 380:
+    /// Semantic action for production 381:
     ///
     /// `AngleTypeOpt /* Option<T>::None */: ;`
     ///
@@ -28284,7 +28320,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 381:
+    /// Semantic action for production 382:
     ///
     /// `AngleExpr: AngleType AngleExprOpt /* Option */;`
     ///
@@ -28308,7 +28344,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 382:
+    /// Semantic action for production 383:
     ///
     /// `AngleExprOpt /* Option<T>::Some */: FatArrow Gap AngleType;`
     ///
@@ -28333,7 +28369,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 383:
+    /// Semantic action for production 384:
     ///
     /// `AngleExprOpt /* Option<T>::None */: ;`
     ///
@@ -28345,7 +28381,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 384:
+    /// Semantic action for production 385:
     ///
     /// `Expr: GoalExpr;`
     ///
@@ -28364,7 +28400,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 385:
+    /// Semantic action for production 386:
     ///
     /// `Expr: Seq ExprOpt /* Option */;`
     ///
@@ -28385,7 +28421,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 386:
+    /// Semantic action for production 387:
     ///
     /// `ExprOpt /* Option<T>::Some */: FatArrow Gap ExprOptGroup;`
     ///
@@ -28410,7 +28446,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 387:
+    /// Semantic action for production 388:
     ///
     /// `ExprOptGroup: Expr;`
     ///
@@ -28425,7 +28461,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 388:
+    /// Semantic action for production 389:
     ///
     /// `ExprOptGroup: Generated ExprOptGroupList /* Vec */;`
     ///
@@ -28450,7 +28486,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 389:
+    /// Semantic action for production 390:
     ///
     /// `ExprOptGroupList /* Vec<T>::Push */: Comma Generated ExprOptGroupList;`
     ///
@@ -28474,7 +28510,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 390:
+    /// Semantic action for production 391:
     ///
     /// `ExprOptGroupList /* Vec<T>::New */: ;`
     ///
@@ -28490,7 +28526,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 391:
+    /// Semantic action for production 392:
     ///
     /// `ExprOpt /* Option<T>::None */: ;`
     ///
@@ -28502,7 +28538,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 392:
+    /// Semantic action for production 393:
     ///
     /// `GoalExpr: Turnstile BodyType KwFrom Gap Expr;`
     ///
@@ -28535,7 +28571,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 393:
+    /// Semantic action for production 394:
     ///
     /// `Operand: OperandList /* Vec */ Postfix;`
     ///
@@ -28559,7 +28595,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 394:
+    /// Semantic action for production 395:
     ///
     /// `OperandList /* Vec<T>::Push */: PrefixOp OperandList;`
     ///
@@ -28580,7 +28616,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 395:
+    /// Semantic action for production 396:
     ///
     /// `OperandList /* Vec<T>::New */: ;`
     ///
@@ -28593,7 +28629,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 396:
+    /// Semantic action for production 397:
     ///
     /// `PrefixOp: Minus;`
     ///
@@ -28610,7 +28646,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 397:
+    /// Semantic action for production 398:
     ///
     /// `PrefixOp: Plus;`
     ///
@@ -28627,7 +28663,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 398:
+    /// Semantic action for production 399:
     ///
     /// `PrefixOp: Star;`
     ///
@@ -28644,7 +28680,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 399:
+    /// Semantic action for production 400:
     ///
     /// `PrefixOp: TagPrefix;`
     ///
@@ -28661,7 +28697,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 400:
+    /// Semantic action for production 401:
     ///
     /// `PrefixOp: Borrow;`
     ///
@@ -28678,7 +28714,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 401:
+    /// Semantic action for production 402:
     ///
     /// `PrefixOp: NotSign;`
     ///
@@ -28695,7 +28731,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 402:
+    /// Semantic action for production 403:
     ///
     /// `PrefixOp: FnKind;`
     ///
@@ -28712,7 +28748,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 403:
+    /// Semantic action for production 404:
     ///
     /// `PrefixOp: Binder;`
     ///
@@ -28729,7 +28765,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 404:
+    /// Semantic action for production 405:
     ///
     /// `Binder: Quantifier BindName Colon Type BinderList /* Vec */ QDot;`
     ///
@@ -28765,7 +28801,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 405:
+    /// Semantic action for production 406:
     ///
     /// `BinderList /* Vec<T>::Push */: Comma BindName Colon Type BinderList;`
     ///
@@ -28797,7 +28833,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 406:
+    /// Semantic action for production 407:
     ///
     /// `BinderList /* Vec<T>::New */: ;`
     ///
@@ -28810,7 +28846,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 407:
+    /// Semantic action for production 408:
     ///
     /// `Quantifier: KwForall;`
     ///
@@ -28827,7 +28863,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 408:
+    /// Semantic action for production 409:
     ///
     /// `Quantifier: KwExists;`
     ///
@@ -28844,7 +28880,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 409:
+    /// Semantic action for production 410:
     ///
     /// `Postfix: Primary PostfixList /* Vec */;`
     ///
@@ -28868,7 +28904,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 410:
+    /// Semantic action for production 411:
     ///
     /// `PostfixList /* Vec<T>::Push */: PostOp PostfixList;`
     ///
@@ -28889,7 +28925,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 411:
+    /// Semantic action for production 412:
     ///
     /// `PostfixList /* Vec<T>::New */: ;`
     ///
@@ -28902,7 +28938,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 412:
+    /// Semantic action for production 413:
     ///
     /// `PostOp: Call;`
     ///
@@ -28919,7 +28955,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 413:
+    /// Semantic action for production 414:
     ///
     /// `PostOp: Field;`
     ///
@@ -28936,7 +28972,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 414:
+    /// Semantic action for production 415:
     ///
     /// `PostOp: Member;`
     ///
@@ -28953,7 +28989,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 415:
+    /// Semantic action for production 416:
     ///
     /// `Call: LParen CallOpt /* Option */ RParen;`
     ///
@@ -28980,7 +29016,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 416:
+    /// Semantic action for production 417:
     ///
     /// `CallOpt /* Option<T>::Some */: CallOptGroup;`
     ///
@@ -28994,7 +29030,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 417:
+    /// Semantic action for production 418:
     ///
     /// `CallOptGroup: CallImplicits CallOpt0 /* Option */;`
     ///
@@ -29017,7 +29053,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 418:
+    /// Semantic action for production 419:
     ///
     /// `CallOptGroup: Item CallOptGroupList /* Vec */ CallOpt1 /* Option */;`
     ///
@@ -29045,7 +29081,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 419:
+    /// Semantic action for production 420:
     ///
     /// `CallOptGroupList /* Vec<T>::Push */: Comma Item CallOptGroupList;`
     ///
@@ -29069,7 +29105,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 420:
+    /// Semantic action for production 421:
     ///
     /// `CallOptGroupList /* Vec<T>::New */: ;`
     ///
@@ -29085,7 +29121,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 421:
+    /// Semantic action for production 422:
     ///
     /// `CallOpt1 /* Option<T>::Some */: Comma;`
     ///
@@ -29099,7 +29135,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 422:
+    /// Semantic action for production 423:
     ///
     /// `CallOpt1 /* Option<T>::None */: ;`
     ///
@@ -29111,7 +29147,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 423:
+    /// Semantic action for production 424:
     ///
     /// `CallOpt0 /* Option<T>::Some */: Comma CallOpt2 /* Option */;`
     ///
@@ -29130,7 +29166,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 424:
+    /// Semantic action for production 425:
     ///
     /// `CallOpt2 /* Option<T>::Some */: Item CallOpt2List /* Vec */ CallOpt3 /* Option */;`
     ///
@@ -29155,7 +29191,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 425:
+    /// Semantic action for production 426:
     ///
     /// `CallOpt2List /* Vec<T>::Push */: Comma Item CallOpt2List;`
     ///
@@ -29178,7 +29214,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 426:
+    /// Semantic action for production 427:
     ///
     /// `CallOpt2List /* Vec<T>::New */: ;`
     ///
@@ -29191,7 +29227,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 427:
+    /// Semantic action for production 428:
     ///
     /// `CallOpt3 /* Option<T>::Some */: Comma;`
     ///
@@ -29205,7 +29241,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 428:
+    /// Semantic action for production 429:
     ///
     /// `CallOpt3 /* Option<T>::None */: ;`
     ///
@@ -29217,7 +29253,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 429:
+    /// Semantic action for production 430:
     ///
     /// `CallOpt2 /* Option<T>::None */: ;`
     ///
@@ -29229,7 +29265,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 430:
+    /// Semantic action for production 431:
     ///
     /// `CallOpt0 /* Option<T>::None */: ;`
     ///
@@ -29241,7 +29277,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 431:
+    /// Semantic action for production 432:
     ///
     /// `CallOpt /* Option<T>::None */: ;`
     ///
@@ -29253,7 +29289,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 432:
+    /// Semantic action for production 433:
     ///
     /// `CallImplicits: Lt CallImplicit CallImplicitsList /* Vec */ CallImplicitsOpt /* Option */ Gt;`
     ///
@@ -29287,7 +29323,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 433:
+    /// Semantic action for production 434:
     ///
     /// `CallImplicitsList /* Vec<T>::Push */: Comma CallImplicit CallImplicitsList;`
     ///
@@ -29314,7 +29350,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 434:
+    /// Semantic action for production 435:
     ///
     /// `CallImplicitsList /* Vec<T>::New */: ;`
     ///
@@ -29330,7 +29366,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 435:
+    /// Semantic action for production 436:
     ///
     /// `CallImplicitsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -29347,7 +29383,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 436:
+    /// Semantic action for production 437:
     ///
     /// `CallImplicitsOpt /* Option<T>::None */: ;`
     ///
@@ -29359,7 +29395,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 437:
+    /// Semantic action for production 438:
     ///
     /// `CallImplicit: Ident Colon AngleExpr;`
     ///
@@ -29386,7 +29422,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 438:
+    /// Semantic action for production 439:
     ///
     /// `Item: Caret Ident ItemOpt /* Option */;`
     ///
@@ -29414,7 +29450,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 439:
+    /// Semantic action for production 440:
     ///
     /// `Item: Wild;`
     ///
@@ -29431,7 +29467,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 440:
+    /// Semantic action for production 441:
     ///
     /// `Item: Expr ItemOpt0 /* Option */;`
     ///
@@ -29452,7 +29488,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 441:
+    /// Semantic action for production 442:
     ///
     /// `Item: EffectRow;`
     ///
@@ -29469,7 +29505,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 442:
+    /// Semantic action for production 443:
     ///
     /// `ItemOpt0 /* Option<T>::Some */: Colon Type;`
     ///
@@ -29484,7 +29520,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 443:
+    /// Semantic action for production 444:
     ///
     /// `ItemOpt0 /* Option<T>::None */: ;`
     ///
@@ -29496,7 +29532,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 444:
+    /// Semantic action for production 445:
     ///
     /// `ItemOpt /* Option<T>::Some */: Colon Type;`
     ///
@@ -29511,7 +29547,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 445:
+    /// Semantic action for production 446:
     ///
     /// `ItemOpt /* Option<T>::None */: ;`
     ///
@@ -29523,7 +29559,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 446:
+    /// Semantic action for production 447:
     ///
     /// `Field: Dot Ident;`
     ///
@@ -29540,7 +29576,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 447:
+    /// Semantic action for production 448:
     ///
     /// `Member: MemberName;`
     ///
@@ -29556,7 +29592,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 448:
+    /// Semantic action for production 449:
     ///
     /// `Cond: CondOperand CondList /* Vec */;`
     ///
@@ -29580,7 +29616,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 449:
+    /// Semantic action for production 450:
     ///
     /// `CondList /* Vec<T>::Push */: CondOp Gap CondOperand CondList;`
     ///
@@ -29609,7 +29645,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 450:
+    /// Semantic action for production 451:
     ///
     /// `CondList /* Vec<T>::New */: ;`
     ///
@@ -29622,7 +29658,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 451:
+    /// Semantic action for production 452:
     ///
     /// `CondOperand: CondOperandList /* Vec */ CondPostfix;`
     ///
@@ -29647,7 +29683,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 452:
+    /// Semantic action for production 453:
     ///
     /// `CondOperandList /* Vec<T>::Push */: PrefixOp CondOperandList;`
     ///
@@ -29668,7 +29704,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 453:
+    /// Semantic action for production 454:
     ///
     /// `CondOperandList /* Vec<T>::New */: ;`
     ///
@@ -29681,7 +29717,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 454:
+    /// Semantic action for production 455:
     ///
     /// `CondPostfix: CondPrimary CondPostfixList /* Vec */;`
     ///
@@ -29706,7 +29742,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 455:
+    /// Semantic action for production 456:
     ///
     /// `CondPostfixList /* Vec<T>::Push */: PostOp CondPostfixList;`
     ///
@@ -29727,7 +29763,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 456:
+    /// Semantic action for production 457:
     ///
     /// `CondPostfixList /* Vec<T>::New */: ;`
     ///
@@ -29740,7 +29776,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 457:
+    /// Semantic action for production 458:
     ///
     /// `CondPrimary: Number;`
     ///
@@ -29757,7 +29793,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 458:
+    /// Semantic action for production 459:
     ///
     /// `CondPrimary: Text;`
     ///
@@ -29774,7 +29810,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 459:
+    /// Semantic action for production 460:
     ///
     /// `CondPrimary: True;`
     ///
@@ -29791,7 +29827,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 460:
+    /// Semantic action for production 461:
     ///
     /// `CondPrimary: False;`
     ///
@@ -29808,7 +29844,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 461:
+    /// Semantic action for production 462:
     ///
     /// `CondPrimary: CondPath;`
     ///
@@ -29825,7 +29861,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 462:
+    /// Semantic action for production 463:
     ///
     /// `CondPrimary: Paren;`
     ///
@@ -29842,7 +29878,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 463:
+    /// Semantic action for production 464:
     ///
     /// `CondPrimary: Brace;`
     ///
@@ -29861,7 +29897,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 464:
+    /// Semantic action for production 465:
     ///
     /// `CondPrimary: IfExpr;`
     ///
@@ -29880,7 +29916,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 465:
+    /// Semantic action for production 466:
     ///
     /// `CondPrimary: MatchExpr;`
     ///
@@ -29899,7 +29935,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 466:
+    /// Semantic action for production 467:
     ///
     /// `CondPrimary: LoopExpr;`
     ///
@@ -29916,7 +29952,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 467:
+    /// Semantic action for production 468:
     ///
     /// `CondPrimary: PerformExpr;`
     ///
@@ -29933,7 +29969,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 468:
+    /// Semantic action for production 469:
     ///
     /// `CondPrimary: HandleExpr;`
     ///
@@ -29952,7 +29988,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 469:
+    /// Semantic action for production 470:
     ///
     /// `CondPrimary: HoleExpr;`
     ///
@@ -29969,7 +30005,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 470:
+    /// Semantic action for production 471:
     ///
     /// `CondPrimary: SyntaxLit;`
     ///
@@ -29986,7 +30022,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 471:
+    /// Semantic action for production 472:
     ///
     /// `CondPrimary: MacroCall;`
     ///
@@ -30003,7 +30039,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 472:
+    /// Semantic action for production 473:
     ///
     /// `CondPrimary: QuoteExpr;`
     ///
@@ -30020,7 +30056,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 473:
+    /// Semantic action for production 474:
     ///
     /// `CondPrimary: SpliceExpr;`
     ///
@@ -30037,7 +30073,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 474:
+    /// Semantic action for production 475:
     ///
     /// `CondPrimary: StepExpr;`
     ///
@@ -30056,7 +30092,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 475:
+    /// Semantic action for production 476:
     ///
     /// `CondPrimary: ListLit;`
     ///
@@ -30073,7 +30109,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 476:
+    /// Semantic action for production 477:
     ///
     /// `CondPrimary: ProductLit;`
     ///
@@ -30090,7 +30126,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 477:
+    /// Semantic action for production 478:
     ///
     /// `CondPrimary: CongrExpr;`
     ///
@@ -30107,7 +30143,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 478:
+    /// Semantic action for production 479:
     ///
     /// `CondPrimary: BoxHole;`
     ///
@@ -30124,7 +30160,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 479:
+    /// Semantic action for production 480:
     ///
     /// `CondPath: Ident;`
     ///
@@ -30140,7 +30176,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 480:
+    /// Semantic action for production 481:
     ///
     /// `Primary: Number;`
     ///
@@ -30157,7 +30193,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 481:
+    /// Semantic action for production 482:
     ///
     /// `Primary: Text;`
     ///
@@ -30174,7 +30210,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 482:
+    /// Semantic action for production 483:
     ///
     /// `Primary: True;`
     ///
@@ -30191,7 +30227,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 483:
+    /// Semantic action for production 484:
     ///
     /// `Primary: False;`
     ///
@@ -30208,7 +30244,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 484:
+    /// Semantic action for production 485:
     ///
     /// `Primary: PathExpr;`
     ///
@@ -30225,7 +30261,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 485:
+    /// Semantic action for production 486:
     ///
     /// `Primary: Paren;`
     ///
@@ -30242,7 +30278,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 486:
+    /// Semantic action for production 487:
     ///
     /// `Primary: Brace;`
     ///
@@ -30261,7 +30297,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 487:
+    /// Semantic action for production 488:
     ///
     /// `Primary: IfExpr;`
     ///
@@ -30278,7 +30314,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 488:
+    /// Semantic action for production 489:
     ///
     /// `Primary: MatchExpr;`
     ///
@@ -30295,7 +30331,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 489:
+    /// Semantic action for production 490:
     ///
     /// `Primary: LoopExpr;`
     ///
@@ -30312,7 +30348,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 490:
+    /// Semantic action for production 491:
     ///
     /// `Primary: PerformExpr;`
     ///
@@ -30329,7 +30365,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 491:
+    /// Semantic action for production 492:
     ///
     /// `Primary: HandleExpr;`
     ///
@@ -30348,7 +30384,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 492:
+    /// Semantic action for production 493:
     ///
     /// `Primary: HoleExpr;`
     ///
@@ -30365,7 +30401,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 493:
+    /// Semantic action for production 494:
     ///
     /// `Primary: SyntaxLit;`
     ///
@@ -30382,7 +30418,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 494:
+    /// Semantic action for production 495:
     ///
     /// `Primary: MacroCall;`
     ///
@@ -30399,7 +30435,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 495:
+    /// Semantic action for production 496:
     ///
     /// `Primary: QuoteExpr;`
     ///
@@ -30416,7 +30452,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 496:
+    /// Semantic action for production 497:
     ///
     /// `Primary: SpliceExpr;`
     ///
@@ -30433,7 +30469,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 497:
+    /// Semantic action for production 498:
     ///
     /// `Primary: StepExpr;`
     ///
@@ -30452,7 +30488,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 498:
+    /// Semantic action for production 499:
     ///
     /// `Primary: ListLit;`
     ///
@@ -30469,7 +30505,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 499:
+    /// Semantic action for production 500:
     ///
     /// `Primary: ProductLit;`
     ///
@@ -30486,7 +30522,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 500:
+    /// Semantic action for production 501:
     ///
     /// `Primary: CongrExpr;`
     ///
@@ -30503,7 +30539,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 501:
+    /// Semantic action for production 502:
     ///
     /// `Primary: BoxHole;`
     ///
@@ -30520,7 +30556,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 502:
+    /// Semantic action for production 503:
     ///
     /// `ProductLit: ProductStart ProductLitOpt /* Option */ RParen;`
     ///
@@ -30547,7 +30583,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 503:
+    /// Semantic action for production 504:
     ///
     /// `ProductLitOpt /* Option<T>::Some */: Item ProductLitOptList /* Vec */ ProductLitOpt0 /* Option */;`
     ///
@@ -30576,7 +30612,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 504:
+    /// Semantic action for production 505:
     ///
     /// `ProductLitOptList /* Vec<T>::Push */: Comma Item ProductLitOptList;`
     ///
@@ -30600,7 +30636,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 505:
+    /// Semantic action for production 506:
     ///
     /// `ProductLitOptList /* Vec<T>::New */: ;`
     ///
@@ -30616,7 +30652,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 506:
+    /// Semantic action for production 507:
     ///
     /// `ProductLitOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -30633,7 +30669,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 507:
+    /// Semantic action for production 508:
     ///
     /// `ProductLitOpt0 /* Option<T>::None */: ;`
     ///
@@ -30645,7 +30681,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 508:
+    /// Semantic action for production 509:
     ///
     /// `ProductLitOpt /* Option<T>::None */: ;`
     ///
@@ -30657,7 +30693,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 509:
+    /// Semantic action for production 510:
     ///
     /// `CongrExpr: LLBracket Expr RRBracket;`
     ///
@@ -30684,7 +30720,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 510:
+    /// Semantic action for production 511:
     ///
     /// `BoxHole: Square;`
     ///
@@ -30700,7 +30736,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 511:
+    /// Semantic action for production 512:
     ///
     /// `ListLit: LBracket ListLitOpt /* Option */ RBracket;`
     ///
@@ -30727,7 +30763,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 512:
+    /// Semantic action for production 513:
     ///
     /// `ListLitOpt /* Option<T>::Some */: ListItems;`
     ///
@@ -30741,7 +30777,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 513:
+    /// Semantic action for production 514:
     ///
     /// `ListLitOpt /* Option<T>::None */: ;`
     ///
@@ -30753,7 +30789,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 514:
+    /// Semantic action for production 515:
     ///
     /// `ListItems: ListRest;`
     ///
@@ -30770,7 +30806,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 515:
+    /// Semantic action for production 516:
     ///
     /// `ListItems: Expr ListItemsOpt /* Option */;`
     ///
@@ -30795,7 +30831,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 516:
+    /// Semantic action for production 517:
     ///
     /// `ListItemsOpt /* Option<T>::Some */: Comma ListItemsOpt0 /* Option */;`
     ///
@@ -30817,7 +30853,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 517:
+    /// Semantic action for production 518:
     ///
     /// `ListItemsOpt0 /* Option<T>::Some */: ListItems;`
     ///
@@ -30834,7 +30870,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 518:
+    /// Semantic action for production 519:
     ///
     /// `ListItemsOpt0 /* Option<T>::None */: ;`
     ///
@@ -30846,7 +30882,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 519:
+    /// Semantic action for production 520:
     ///
     /// `ListItemsOpt /* Option<T>::None */: ;`
     ///
@@ -30858,7 +30894,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 520:
+    /// Semantic action for production 521:
     ///
     /// `ListRest: DotDot Expr;`
     ///
@@ -30875,7 +30911,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 521:
+    /// Semantic action for production 522:
     ///
     /// `HoleExpr: Hole;`
     ///
@@ -30891,7 +30927,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 522:
+    /// Semantic action for production 523:
     ///
     /// `PerformExpr: KwPerform OperationName Call;`
     ///
@@ -30918,7 +30954,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 523:
+    /// Semantic action for production 524:
     ///
     /// `OperationName: Ident;`
     ///
@@ -30934,7 +30970,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 524:
+    /// Semantic action for production 525:
     ///
     /// `OperationTypes: Lt OperationType OperationTypesList /* Vec */ OperationTypesOpt /* Option */ Gt;`
     ///
@@ -30968,7 +31004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 525:
+    /// Semantic action for production 526:
     ///
     /// `OperationTypesList /* Vec<T>::Push */: Comma OperationType OperationTypesList;`
     ///
@@ -30995,7 +31031,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 526:
+    /// Semantic action for production 527:
     ///
     /// `OperationTypesList /* Vec<T>::New */: ;`
     ///
@@ -31011,7 +31047,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 527:
+    /// Semantic action for production 528:
     ///
     /// `OperationTypesOpt /* Option<T>::Some */: Comma;`
     ///
@@ -31028,7 +31064,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 528:
+    /// Semantic action for production 529:
     ///
     /// `OperationTypesOpt /* Option<T>::None */: ;`
     ///
@@ -31040,7 +31076,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 529:
+    /// Semantic action for production 530:
     ///
     /// `OperationType: AngleType;`
     ///
@@ -31057,7 +31093,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 530:
+    /// Semantic action for production 531:
     ///
     /// `OperationType: EffectRow;`
     ///
@@ -31074,7 +31110,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 531:
+    /// Semantic action for production 532:
     ///
     /// `PathExpr: Ident PathExprOpt /* Option */;`
     ///
@@ -31098,7 +31134,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 532:
+    /// Semantic action for production 533:
     ///
     /// `PathExprOpt /* Option<T>::Some */: RecordBody;`
     ///
@@ -31112,7 +31148,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 533:
+    /// Semantic action for production 534:
     ///
     /// `PathExprOpt /* Option<T>::None */: ;`
     ///
@@ -31124,7 +31160,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 534:
+    /// Semantic action for production 535:
     ///
     /// `Number: Float;`
     ///
@@ -31141,7 +31177,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 535:
+    /// Semantic action for production 536:
     ///
     /// `Number: Decimal;`
     ///
@@ -31158,7 +31194,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 536:
+    /// Semantic action for production 537:
     ///
     /// `Number: Integer;`
     ///
@@ -31175,7 +31211,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 537:
+    /// Semantic action for production 538:
     ///
     /// `Paren: LParen ParenOpt /* Option */ RParen;`
     ///
@@ -31202,7 +31238,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 538:
+    /// Semantic action for production 539:
     ///
     /// `ParenOpt /* Option<T>::Some */: Item ParenOptList /* Vec */ ParenOpt0 /* Option */;`
     ///
@@ -31227,7 +31263,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 539:
+    /// Semantic action for production 540:
     ///
     /// `ParenOptList /* Vec<T>::Push */: Comma Item ParenOptList;`
     ///
@@ -31250,7 +31286,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 540:
+    /// Semantic action for production 541:
     ///
     /// `ParenOptList /* Vec<T>::New */: ;`
     ///
@@ -31263,7 +31299,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 541:
+    /// Semantic action for production 542:
     ///
     /// `ParenOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -31277,7 +31313,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 542:
+    /// Semantic action for production 543:
     ///
     /// `ParenOpt0 /* Option<T>::None */: ;`
     ///
@@ -31289,7 +31325,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 543:
+    /// Semantic action for production 544:
     ///
     /// `ParenOpt /* Option<T>::None */: ;`
     ///
@@ -31301,7 +31337,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 544:
+    /// Semantic action for production 545:
     ///
     /// `Brace: AnonRecord;`
     ///
@@ -31318,7 +31354,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 545:
+    /// Semantic action for production 546:
     ///
     /// `Brace: LBrace BraceBody;`
     ///
@@ -31343,7 +31379,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 546:
+    /// Semantic action for production 547:
     ///
     /// `BraceBody: Nl BraceBody;`
     ///
@@ -31368,7 +31404,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 547:
+    /// Semantic action for production 548:
     ///
     /// `BraceBody: RecordType;`
     ///
@@ -31385,7 +31421,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 548:
+    /// Semantic action for production 549:
     ///
     /// `BraceBody: Semi Stmts RBrace;`
     ///
@@ -31413,7 +31449,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 549:
+    /// Semantic action for production 550:
     ///
     /// `BraceBody: Stmt StmtsTail RBrace;`
     ///
@@ -31441,7 +31477,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 550:
+    /// Semantic action for production 551:
     ///
     /// `BraceBody: RBrace;`
     ///
@@ -31458,7 +31494,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 551:
+    /// Semantic action for production 552:
     ///
     /// `RecordType: FieldDecl RecordTypeTail RBrace;`
     ///
@@ -31485,7 +31521,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 552:
+    /// Semantic action for production 553:
     ///
     /// `RecordTypeTail: RecordTypeTailList /* Vec */ RecordTypeTailOpt /* Option */;`
     ///
@@ -31512,7 +31548,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 553:
+    /// Semantic action for production 554:
     ///
     /// `RecordTypeTailList /* Vec<T>::Push */: MemberSep RecordTypeTailList;`
     ///
@@ -31534,7 +31570,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 554:
+    /// Semantic action for production 555:
     ///
     /// `RecordTypeTailList /* Vec<T>::New */: ;`
     ///
@@ -31550,7 +31586,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 555:
+    /// Semantic action for production 556:
     ///
     /// `RecordTypeTailOpt /* Option<T>::Some */: FieldDecl RecordTypeTail;`
     ///
@@ -31575,7 +31611,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 556:
+    /// Semantic action for production 557:
     ///
     /// `RecordTypeTailOpt /* Option<T>::None */: ;`
     ///
@@ -31587,7 +31623,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 557:
+    /// Semantic action for production 558:
     ///
     /// `Block: LBrace Stmts RBrace;`
     ///
@@ -31614,7 +31650,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 558:
+    /// Semantic action for production 559:
     ///
     /// `RecordBody: LBrace Gap RecordBodyGroup;`
     ///
@@ -31641,7 +31677,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 559:
+    /// Semantic action for production 560:
     ///
     /// `RecordBodyGroup: RBrace;`
     ///
@@ -31656,7 +31692,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 560:
+    /// Semantic action for production 561:
     ///
     /// `RecordBodyGroup: FieldInit RecordTail RBrace;`
     ///
@@ -31683,7 +31719,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 561:
+    /// Semantic action for production 562:
     ///
     /// `AnonRecord: RecordStart Gap FieldInit RecordTail RBrace;`
     ///
@@ -31716,7 +31752,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 562:
+    /// Semantic action for production 563:
     ///
     /// `RecordTail: RecordTailList /* Vec */ RecordTailOpt /* Option */;`
     ///
@@ -31741,7 +31777,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 563:
+    /// Semantic action for production 564:
     ///
     /// `RecordTailList /* Vec<T>::Push */: MemberSep RecordTailList;`
     ///
@@ -31762,7 +31798,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 564:
+    /// Semantic action for production 565:
     ///
     /// `RecordTailList /* Vec<T>::New */: ;`
     ///
@@ -31775,7 +31811,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 565:
+    /// Semantic action for production 566:
     ///
     /// `RecordTailOpt /* Option<T>::Some */: RecordTailOptGroup;`
     ///
@@ -31795,7 +31831,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 566:
+    /// Semantic action for production 567:
     ///
     /// `RecordTailOptGroup: FieldInit RecordTail;`
     ///
@@ -31822,7 +31858,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 567:
+    /// Semantic action for production 568:
     ///
     /// `RecordTailOptGroup: RecordBase;`
     ///
@@ -31841,7 +31877,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 568:
+    /// Semantic action for production 569:
     ///
     /// `RecordTailOpt /* Option<T>::None */: ;`
     ///
@@ -31853,7 +31889,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 569:
+    /// Semantic action for production 570:
     ///
     /// `RecordBase: DotDot Expr RecordBaseList /* Vec */;`
     ///
@@ -31881,7 +31917,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 570:
+    /// Semantic action for production 571:
     ///
     /// `RecordBaseList /* Vec<T>::Push */: MemberSep RecordBaseList;`
     ///
@@ -31902,7 +31938,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 571:
+    /// Semantic action for production 572:
     ///
     /// `RecordBaseList /* Vec<T>::New */: ;`
     ///
@@ -31915,7 +31951,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 572:
+    /// Semantic action for production 573:
     ///
     /// `FieldInit: Ident Colon Gap Expr;`
     ///
@@ -31945,7 +31981,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 573:
+    /// Semantic action for production 574:
     ///
     /// `IfExpr: KwIf Cond Block IfExprOpt /* Option */;`
     ///
@@ -31975,7 +32011,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 574:
+    /// Semantic action for production 575:
     ///
     /// `IfExprOpt /* Option<T>::Some */: KwElse ElseBranch;`
     ///
@@ -31997,7 +32033,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 575:
+    /// Semantic action for production 576:
     ///
     /// `IfExprOpt /* Option<T>::None */: ;`
     ///
@@ -32009,7 +32045,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 576:
+    /// Semantic action for production 577:
     ///
     /// `ElseBranch: IfExpr;`
     ///
@@ -32028,7 +32064,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 577:
+    /// Semantic action for production 578:
     ///
     /// `ElseBranch: Block;`
     ///
@@ -32045,7 +32081,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 578:
+    /// Semantic action for production 579:
     ///
     /// `LoopExpr: KwLoop Block;`
     ///
@@ -32066,7 +32102,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 579:
+    /// Semantic action for production 580:
     ///
     /// `MatchExpr: KwMatch Cond MatchExprOpt /* Option */ MatchExprOpt0 /* Option */ LBrace Arms RBrace;`
     ///
@@ -32105,7 +32141,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 580:
+    /// Semantic action for production 581:
     ///
     /// `MatchExprOpt0 /* Option<T>::Some */: KwEqn BindName;`
     ///
@@ -32127,7 +32163,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 581:
+    /// Semantic action for production 582:
     ///
     /// `MatchExprOpt0 /* Option<T>::None */: ;`
     ///
@@ -32139,7 +32175,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 582:
+    /// Semantic action for production 583:
     ///
     /// `MatchExprOpt /* Option<T>::Some */: Colon BodyType;`
     ///
@@ -32158,7 +32194,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 583:
+    /// Semantic action for production 584:
     ///
     /// `MatchExprOpt /* Option<T>::None */: ;`
     ///
@@ -32170,7 +32206,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 584:
+    /// Semantic action for production 585:
     ///
     /// `ExternDecl: KwExtern LBrace ExternItems RBrace;`
     ///
@@ -32200,7 +32236,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 585:
+    /// Semantic action for production 586:
     ///
     /// `ExternItems: ExternItemsList /* Vec */ ExternItemsOpt /* Option */;`
     ///
@@ -32225,7 +32261,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 586:
+    /// Semantic action for production 587:
     ///
     /// `ExternItemsList /* Vec<T>::Push */: MemberSep ExternItemsList;`
     ///
@@ -32246,7 +32282,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 587:
+    /// Semantic action for production 588:
     ///
     /// `ExternItemsList /* Vec<T>::New */: ;`
     ///
@@ -32259,7 +32295,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 588:
+    /// Semantic action for production 589:
     ///
     /// `ExternItemsOpt /* Option<T>::Some */: ExternItem ExternTail;`
     ///
@@ -32284,7 +32320,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 589:
+    /// Semantic action for production 590:
     ///
     /// `ExternItemsOpt /* Option<T>::None */: ;`
     ///
@@ -32296,7 +32332,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 590:
+    /// Semantic action for production 591:
     ///
     /// `ExternTail: ExternTailOpt /* Option */;`
     ///
@@ -32314,7 +32350,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 591:
+    /// Semantic action for production 592:
     ///
     /// `ExternTailOpt /* Option<T>::Some */: MemberSep ExternTailOptList /* Vec */ ExternTailOpt0 /* Option */;`
     ///
@@ -32343,7 +32379,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 592:
+    /// Semantic action for production 593:
     ///
     /// `ExternTailOptList /* Vec<T>::Push */: MemberSep ExternTailOptList;`
     ///
@@ -32365,7 +32401,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 593:
+    /// Semantic action for production 594:
     ///
     /// `ExternTailOptList /* Vec<T>::New */: ;`
     ///
@@ -32381,7 +32417,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 594:
+    /// Semantic action for production 595:
     ///
     /// `ExternTailOpt0 /* Option<T>::Some */: ExternItem ExternTail;`
     ///
@@ -32406,7 +32442,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 595:
+    /// Semantic action for production 596:
     ///
     /// `ExternTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -32418,7 +32454,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 596:
+    /// Semantic action for production 597:
     ///
     /// `ExternTailOpt /* Option<T>::None */: ;`
     ///
@@ -32430,7 +32466,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 597:
+    /// Semantic action for production 598:
     ///
     /// `ExternItem: ExternFnItem;`
     ///
@@ -32447,7 +32483,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 598:
+    /// Semantic action for production 599:
     ///
     /// `ExternItem: ExternInstance;`
     ///
@@ -32464,7 +32500,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 599:
+    /// Semantic action for production 600:
     ///
     /// `ExternItem: ExternType;`
     ///
@@ -32481,7 +32517,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 600:
+    /// Semantic action for production 601:
     ///
     /// `ExternItem: ExternStructItem;`
     ///
@@ -32498,7 +32534,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 601:
+    /// Semantic action for production 602:
     ///
     /// `ExternItem: ExternEnumItem;`
     ///
@@ -32515,7 +32551,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 602:
+    /// Semantic action for production 603:
     ///
     /// `ExternFnItem: ExternFnItemOpt /* Option */ ExternFn;`
     ///
@@ -32539,7 +32575,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 603:
+    /// Semantic action for production 604:
     ///
     /// `ExternFnItemOpt /* Option<T>::Some */: Visibility;`
     ///
@@ -32556,7 +32592,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 604:
+    /// Semantic action for production 605:
     ///
     /// `ExternFnItemOpt /* Option<T>::None */: ;`
     ///
@@ -32568,7 +32604,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 605:
+    /// Semantic action for production 606:
     ///
     /// `ExternInstance: KwInstance Ident LParen Type RParen;`
     ///
@@ -32601,7 +32637,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 606:
+    /// Semantic action for production 607:
     ///
     /// `ExternType: ExternTypeOpt /* Option */ KwType ExternTypeOpt0 /* Option */ Ident ExternTypeOpt1 /* Option */;`
     ///
@@ -32634,7 +32670,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 607:
+    /// Semantic action for production 608:
     ///
     /// `ExternTypeOpt1 /* Option<T>::Some */: TypeParams;`
     ///
@@ -32651,7 +32687,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 608:
+    /// Semantic action for production 609:
     ///
     /// `ExternTypeOpt1 /* Option<T>::None */: ;`
     ///
@@ -32663,7 +32699,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 609:
+    /// Semantic action for production 610:
     ///
     /// `ExternTypeOpt0 /* Option<T>::Some */: ExternProps;`
     ///
@@ -32680,7 +32716,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 610:
+    /// Semantic action for production 611:
     ///
     /// `ExternTypeOpt0 /* Option<T>::None */: ;`
     ///
@@ -32692,7 +32728,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 611:
+    /// Semantic action for production 612:
     ///
     /// `ExternTypeOpt /* Option<T>::Some */: Visibility;`
     ///
@@ -32709,7 +32745,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 612:
+    /// Semantic action for production 613:
     ///
     /// `ExternTypeOpt /* Option<T>::None */: ;`
     ///
@@ -32721,7 +32757,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 613:
+    /// Semantic action for production 614:
     ///
     /// `ExternProps: LParen ExternProp RParen;`
     ///
@@ -32748,7 +32784,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 614:
+    /// Semantic action for production 615:
     ///
     /// `ExternProp: Kind ExternPropOpt /* Option */;`
     ///
@@ -32773,7 +32809,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 615:
+    /// Semantic action for production 616:
     ///
     /// `ExternProp: KwBorrowKind;`
     ///
@@ -32790,7 +32826,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 616:
+    /// Semantic action for production 617:
     ///
     /// `ExternPropOpt /* Option<T>::Some */: Comma KwBorrowKind;`
     ///
@@ -32815,7 +32851,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 617:
+    /// Semantic action for production 618:
     ///
     /// `ExternPropOpt /* Option<T>::None */: ;`
     ///
@@ -32827,7 +32863,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 618:
+    /// Semantic action for production 619:
     ///
     /// `ExternStructItem: ExternStructItemOpt /* Option */ KwStruct ExternStructItemOpt0 /* Option */ Ident ExternStructItemOpt1 /* Option */ StructBody;`
     ///
@@ -32867,7 +32903,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 619:
+    /// Semantic action for production 620:
     ///
     /// `ExternStructItemOpt1 /* Option<T>::Some */: TypeParams;`
     ///
@@ -32884,7 +32920,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 620:
+    /// Semantic action for production 621:
     ///
     /// `ExternStructItemOpt1 /* Option<T>::None */: ;`
     ///
@@ -32896,7 +32932,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 621:
+    /// Semantic action for production 622:
     ///
     /// `ExternStructItemOpt0 /* Option<T>::Some */: DeclProps;`
     ///
@@ -32913,7 +32949,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 622:
+    /// Semantic action for production 623:
     ///
     /// `ExternStructItemOpt0 /* Option<T>::None */: ;`
     ///
@@ -32925,7 +32961,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 623:
+    /// Semantic action for production 624:
     ///
     /// `ExternStructItemOpt /* Option<T>::Some */: Visibility;`
     ///
@@ -32942,7 +32978,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 624:
+    /// Semantic action for production 625:
     ///
     /// `ExternStructItemOpt /* Option<T>::None */: ;`
     ///
@@ -32954,7 +32990,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 625:
+    /// Semantic action for production 626:
     ///
     /// `ExternEnumItem: ExternEnumItemOpt /* Option */ KwEnum ExternEnumItemOpt0 /* Option */ Ident LBrace Variants RBrace;`
     ///
@@ -32996,7 +33032,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 626:
+    /// Semantic action for production 627:
     ///
     /// `ExternEnumItemOpt0 /* Option<T>::Some */: DeclProps;`
     ///
@@ -33013,7 +33049,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 627:
+    /// Semantic action for production 628:
     ///
     /// `ExternEnumItemOpt0 /* Option<T>::None */: ;`
     ///
@@ -33025,7 +33061,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 628:
+    /// Semantic action for production 629:
     ///
     /// `ExternEnumItemOpt /* Option<T>::Some */: Visibility;`
     ///
@@ -33042,7 +33078,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 629:
+    /// Semantic action for production 630:
     ///
     /// `ExternEnumItemOpt /* Option<T>::None */: ;`
     ///
@@ -33054,7 +33090,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 630:
+    /// Semantic action for production 631:
     ///
     /// `ClassDecl: ClassDeclOpt /* Option */ KwClass Ident TypeParams ClassDeclOpt0 /* Option */ ClassBody;`
     ///
@@ -33090,7 +33126,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 631:
+    /// Semantic action for production 632:
     ///
     /// `ClassDeclOpt0 /* Option<T>::Some */: WhereClause;`
     ///
@@ -33107,7 +33143,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 632:
+    /// Semantic action for production 633:
     ///
     /// `ClassDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -33119,7 +33155,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 633:
+    /// Semantic action for production 634:
     ///
     /// `ClassDeclOpt /* Option<T>::Some */: KwInductive;`
     ///
@@ -33133,7 +33169,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 634:
+    /// Semantic action for production 635:
     ///
     /// `ClassDeclOpt /* Option<T>::None */: ;`
     ///
@@ -33145,7 +33181,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 635:
+    /// Semantic action for production 636:
     ///
     /// `ClassBody: LBrace ClassItems RBrace;`
     ///
@@ -33172,7 +33208,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 636:
+    /// Semantic action for production 637:
     ///
     /// `ClassItems: ClassItemsList /* Vec */ ClassItemsOpt /* Option */;`
     ///
@@ -33197,7 +33233,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 637:
+    /// Semantic action for production 638:
     ///
     /// `ClassItemsList /* Vec<T>::Push */: MemberSep ClassItemsList;`
     ///
@@ -33218,7 +33254,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 638:
+    /// Semantic action for production 639:
     ///
     /// `ClassItemsList /* Vec<T>::New */: ;`
     ///
@@ -33231,7 +33267,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 639:
+    /// Semantic action for production 640:
     ///
     /// `ClassItemsOpt /* Option<T>::Some */: ClassItem ClassItemsTail;`
     ///
@@ -33256,7 +33292,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 640:
+    /// Semantic action for production 641:
     ///
     /// `ClassItemsOpt /* Option<T>::None */: ;`
     ///
@@ -33268,7 +33304,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 641:
+    /// Semantic action for production 642:
     ///
     /// `ClassItemsTail: ClassItemsTailOpt /* Option */;`
     ///
@@ -33288,7 +33324,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 642:
+    /// Semantic action for production 643:
     ///
     /// `ClassItemsTailOpt /* Option<T>::Some */: MemberSep ClassItemsTailOptList /* Vec */ ClassItemsTailOpt0 /* Option */;`
     ///
@@ -33322,7 +33358,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 643:
+    /// Semantic action for production 644:
     ///
     /// `ClassItemsTailOptList /* Vec<T>::Push */: MemberSep ClassItemsTailOptList;`
     ///
@@ -33351,7 +33387,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 644:
+    /// Semantic action for production 645:
     ///
     /// `ClassItemsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -33367,7 +33403,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 645:
+    /// Semantic action for production 646:
     ///
     /// `ClassItemsTailOpt0 /* Option<T>::Some */: ClassItem ClassItemsTail;`
     ///
@@ -33392,7 +33428,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 646:
+    /// Semantic action for production 647:
     ///
     /// `ClassItemsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -33404,7 +33440,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 647:
+    /// Semantic action for production 648:
     ///
     /// `ClassItemsTailOpt /* Option<T>::None */: ;`
     ///
@@ -33416,7 +33452,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 648:
+    /// Semantic action for production 649:
     ///
     /// `ClassItem: ExternFn;`
     ///
@@ -33433,7 +33469,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 649:
+    /// Semantic action for production 650:
     ///
     /// `ClassItem: LawDecl;`
     ///
@@ -33450,7 +33486,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 650:
+    /// Semantic action for production 651:
     ///
     /// `LawDecl: KwTheorem BindName LawDeclOpt /* Option */ LParen LawDeclOpt0 /* Option */ RParen Colon BodyType LawDeclOpt1 /* Option */;`
     ///
@@ -33495,7 +33531,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 651:
+    /// Semantic action for production 652:
     ///
     /// `LawDeclOpt1 /* Option<T>::Some */: Block;`
     ///
@@ -33509,7 +33545,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 652:
+    /// Semantic action for production 653:
     ///
     /// `LawDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -33521,7 +33557,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 653:
+    /// Semantic action for production 654:
     ///
     /// `LawDeclOpt0 /* Option<T>::Some */: Param LawDeclOpt0List /* Vec */ LawDeclOpt2 /* Option */;`
     ///
@@ -33547,7 +33583,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 654:
+    /// Semantic action for production 655:
     ///
     /// `LawDeclOpt0List /* Vec<T>::Push */: Comma Param LawDeclOpt0List;`
     ///
@@ -33570,7 +33606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 655:
+    /// Semantic action for production 656:
     ///
     /// `LawDeclOpt0List /* Vec<T>::New */: ;`
     ///
@@ -33586,7 +33622,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 656:
+    /// Semantic action for production 657:
     ///
     /// `LawDeclOpt2 /* Option<T>::Some */: Comma;`
     ///
@@ -33600,7 +33636,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 657:
+    /// Semantic action for production 658:
     ///
     /// `LawDeclOpt2 /* Option<T>::None */: ;`
     ///
@@ -33612,7 +33648,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 658:
+    /// Semantic action for production 659:
     ///
     /// `LawDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -33624,7 +33660,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 659:
+    /// Semantic action for production 660:
     ///
     /// `LawDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -33638,7 +33674,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 660:
+    /// Semantic action for production 661:
     ///
     /// `LawDeclOpt /* Option<T>::None */: ;`
     ///
@@ -33650,7 +33686,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 661:
+    /// Semantic action for production 662:
     ///
     /// `InstanceDecl: KwInstance InstanceDeclOpt /* Option */ Ident LParen Type InstanceDeclList /* Vec */ InstanceDeclOpt0 /* Option */ RParen InstanceDeclOpt1 /* Option */ InstanceDeclOpt2 /* Option */ InstanceBody;`
     ///
@@ -33702,7 +33738,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 662:
+    /// Semantic action for production 663:
     ///
     /// `InstanceDeclList /* Vec<T>::Push */: Comma Type InstanceDeclList;`
     ///
@@ -33725,7 +33761,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 663:
+    /// Semantic action for production 664:
     ///
     /// `InstanceDeclList /* Vec<T>::New */: ;`
     ///
@@ -33741,7 +33777,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 664:
+    /// Semantic action for production 665:
     ///
     /// `InstanceDeclOpt2 /* Option<T>::Some */: WhereClause;`
     ///
@@ -33758,7 +33794,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 665:
+    /// Semantic action for production 666:
     ///
     /// `InstanceDeclOpt2 /* Option<T>::None */: ;`
     ///
@@ -33770,7 +33806,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 666:
+    /// Semantic action for production 667:
     ///
     /// `InstanceDeclOpt1 /* Option<T>::Some */: InferFrom;`
     ///
@@ -33787,7 +33823,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 667:
+    /// Semantic action for production 668:
     ///
     /// `InstanceDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -33799,7 +33835,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 668:
+    /// Semantic action for production 669:
     ///
     /// `InstanceDeclOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -33816,7 +33852,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 669:
+    /// Semantic action for production 670:
     ///
     /// `InstanceDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -33828,7 +33864,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 670:
+    /// Semantic action for production 671:
     ///
     /// `InstanceDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -33845,7 +33881,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 671:
+    /// Semantic action for production 672:
     ///
     /// `InstanceDeclOpt /* Option<T>::None */: ;`
     ///
@@ -33857,7 +33893,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 672:
+    /// Semantic action for production 673:
     ///
     /// `InferFrom: KwInfer KwFrom InferOr;`
     ///
@@ -33884,7 +33920,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 673:
+    /// Semantic action for production 674:
     ///
     /// `InferOr: InferAnd InferOrList /* Vec */;`
     ///
@@ -33908,7 +33944,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 674:
+    /// Semantic action for production 675:
     ///
     /// `InferOrList /* Vec<T>::Push */: OrSign InferAnd InferOrList;`
     ///
@@ -33931,7 +33967,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 675:
+    /// Semantic action for production 676:
     ///
     /// `InferOrList /* Vec<T>::New */: ;`
     ///
@@ -33944,7 +33980,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 676:
+    /// Semantic action for production 677:
     ///
     /// `InferAnd: InferAtom InferAndList /* Vec */;`
     ///
@@ -33968,7 +34004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 677:
+    /// Semantic action for production 678:
     ///
     /// `InferAndList /* Vec<T>::Push */: AndSign InferAtom InferAndList;`
     ///
@@ -33994,7 +34030,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 678:
+    /// Semantic action for production 679:
     ///
     /// `InferAndList /* Vec<T>::New */: ;`
     ///
@@ -34007,7 +34043,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 679:
+    /// Semantic action for production 680:
     ///
     /// `InferAtom: Ident;`
     ///
@@ -34024,7 +34060,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 680:
+    /// Semantic action for production 681:
     ///
     /// `InferAtom: LParen InferOr RParen;`
     ///
@@ -34052,7 +34088,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 681:
+    /// Semantic action for production 682:
     ///
     /// `InstanceBody: LBrace InstanceItems RBrace;`
     ///
@@ -34079,7 +34115,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 682:
+    /// Semantic action for production 683:
     ///
     /// `InstanceItems: InstanceItemsList /* Vec */ InstanceItemsOpt /* Option */;`
     ///
@@ -34104,7 +34140,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 683:
+    /// Semantic action for production 684:
     ///
     /// `InstanceItemsList /* Vec<T>::Push */: MemberSep InstanceItemsList;`
     ///
@@ -34126,7 +34162,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 684:
+    /// Semantic action for production 685:
     ///
     /// `InstanceItemsList /* Vec<T>::New */: ;`
     ///
@@ -34142,7 +34178,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 685:
+    /// Semantic action for production 686:
     ///
     /// `InstanceItemsOpt /* Option<T>::Some */: InstanceItem InstanceItemsTail;`
     ///
@@ -34167,7 +34203,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 686:
+    /// Semantic action for production 687:
     ///
     /// `InstanceItemsOpt /* Option<T>::None */: ;`
     ///
@@ -34179,7 +34215,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 687:
+    /// Semantic action for production 688:
     ///
     /// `InstanceItemsTail: InstanceItemsTailOpt /* Option */;`
     ///
@@ -34202,7 +34238,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 688:
+    /// Semantic action for production 689:
     ///
     /// `InstanceItemsTailOpt /* Option<T>::Some */: MemberSep InstanceItemsTailOptList /* Vec */ InstanceItemsTailOpt0 /* Option */;`
     ///
@@ -34240,7 +34276,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 689:
+    /// Semantic action for production 690:
     ///
     /// `InstanceItemsTailOptList /* Vec<T>::Push */: MemberSep InstanceItemsTailOptList;`
     ///
@@ -34269,7 +34305,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 690:
+    /// Semantic action for production 691:
     ///
     /// `InstanceItemsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -34285,7 +34321,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 691:
+    /// Semantic action for production 692:
     ///
     /// `InstanceItemsTailOpt0 /* Option<T>::Some */: InstanceItem InstanceItemsTail;`
     ///
@@ -34310,7 +34346,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 692:
+    /// Semantic action for production 693:
     ///
     /// `InstanceItemsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -34322,7 +34358,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 693:
+    /// Semantic action for production 694:
     ///
     /// `InstanceItemsTailOpt /* Option<T>::None */: ;`
     ///
@@ -34334,7 +34370,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 694:
+    /// Semantic action for production 695:
     ///
     /// `InstanceItem: FnDecl;`
     ///
@@ -34351,7 +34387,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 695:
+    /// Semantic action for production 696:
     ///
     /// `InstanceItem: LawDecl;`
     ///
@@ -34368,7 +34404,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 696:
+    /// Semantic action for production 697:
     ///
     /// `ExternFn: KwFn FnName ExternFnOpt /* Option */ LParen ExternFnOpt0 /* Option */ RParen ExternFnOpt1 /* Option */ ExternFnOpt2 /* Option */ ExternFnOpt3 /* Option */ ExternFnOpt4 /* Option */;`
     ///
@@ -34416,7 +34452,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 697:
+    /// Semantic action for production 698:
     ///
     /// `ExternFnOpt4 /* Option<T>::Some */: Block;`
     ///
@@ -34430,7 +34466,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 698:
+    /// Semantic action for production 699:
     ///
     /// `ExternFnOpt4 /* Option<T>::None */: ;`
     ///
@@ -34442,7 +34478,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 699:
+    /// Semantic action for production 700:
     ///
     /// `ExternFnOpt3 /* Option<T>::Some */: WhereClause;`
     ///
@@ -34456,7 +34492,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 700:
+    /// Semantic action for production 701:
     ///
     /// `ExternFnOpt3 /* Option<T>::None */: ;`
     ///
@@ -34468,7 +34504,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 701:
+    /// Semantic action for production 702:
     ///
     /// `ExternFnOpt2 /* Option<T>::Some */: FnBorrows;`
     ///
@@ -34482,7 +34518,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 702:
+    /// Semantic action for production 703:
     ///
     /// `ExternFnOpt2 /* Option<T>::None */: ;`
     ///
@@ -34494,7 +34530,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 703:
+    /// Semantic action for production 704:
     ///
     /// `ExternFnOpt1 /* Option<T>::Some */: FnResult;`
     ///
@@ -34508,7 +34544,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 704:
+    /// Semantic action for production 705:
     ///
     /// `ExternFnOpt1 /* Option<T>::None */: ;`
     ///
@@ -34520,7 +34556,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 705:
+    /// Semantic action for production 706:
     ///
     /// `ExternFnOpt0 /* Option<T>::Some */: Param ExternFnOpt0List /* Vec */ ExternFnOpt5 /* Option */;`
     ///
@@ -34546,7 +34582,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 706:
+    /// Semantic action for production 707:
     ///
     /// `ExternFnOpt0List /* Vec<T>::Push */: Comma Param ExternFnOpt0List;`
     ///
@@ -34570,7 +34606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 707:
+    /// Semantic action for production 708:
     ///
     /// `ExternFnOpt0List /* Vec<T>::New */: ;`
     ///
@@ -34586,7 +34622,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 708:
+    /// Semantic action for production 709:
     ///
     /// `ExternFnOpt5 /* Option<T>::Some */: Comma;`
     ///
@@ -34600,7 +34636,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 709:
+    /// Semantic action for production 710:
     ///
     /// `ExternFnOpt5 /* Option<T>::None */: ;`
     ///
@@ -34612,7 +34648,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 710:
+    /// Semantic action for production 711:
     ///
     /// `ExternFnOpt0 /* Option<T>::None */: ;`
     ///
@@ -34624,7 +34660,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 711:
+    /// Semantic action for production 712:
     ///
     /// `ExternFnOpt /* Option<T>::Some */: Generics;`
     ///
@@ -34638,7 +34674,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 712:
+    /// Semantic action for production 713:
     ///
     /// `ExternFnOpt /* Option<T>::None */: ;`
     ///
@@ -34650,7 +34686,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 713:
+    /// Semantic action for production 714:
     ///
     /// `Arms: ArmsList /* Vec */ ArmsOpt /* Option */;`
     ///
@@ -34674,7 +34710,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 714:
+    /// Semantic action for production 715:
     ///
     /// `ArmsList /* Vec<T>::Push */: MemberSep ArmsList;`
     ///
@@ -34695,7 +34731,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 715:
+    /// Semantic action for production 716:
     ///
     /// `ArmsList /* Vec<T>::New */: ;`
     ///
@@ -34708,7 +34744,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 716:
+    /// Semantic action for production 717:
     ///
     /// `ArmsOpt /* Option<T>::Some */: Arm ArmsTail;`
     ///
@@ -34727,7 +34763,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 717:
+    /// Semantic action for production 718:
     ///
     /// `ArmsOpt /* Option<T>::None */: ;`
     ///
@@ -34739,7 +34775,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 718:
+    /// Semantic action for production 719:
     ///
     /// `ArmsTail: ArmsTailOpt /* Option */;`
     ///
@@ -34757,7 +34793,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 719:
+    /// Semantic action for production 720:
     ///
     /// `ArmsTailOpt /* Option<T>::Some */: MemberSep ArmsTailOptList /* Vec */ ArmsTailOpt0 /* Option */;`
     ///
@@ -34783,7 +34819,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 720:
+    /// Semantic action for production 721:
     ///
     /// `ArmsTailOptList /* Vec<T>::Push */: MemberSep ArmsTailOptList;`
     ///
@@ -34804,7 +34840,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 721:
+    /// Semantic action for production 722:
     ///
     /// `ArmsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -34820,7 +34856,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 722:
+    /// Semantic action for production 723:
     ///
     /// `ArmsTailOpt0 /* Option<T>::Some */: Arm ArmsTail;`
     ///
@@ -34839,7 +34875,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 723:
+    /// Semantic action for production 724:
     ///
     /// `ArmsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -34851,7 +34887,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 724:
+    /// Semantic action for production 725:
     ///
     /// `ArmsTailOpt /* Option<T>::None */: ;`
     ///
@@ -34863,7 +34899,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 725:
+    /// Semantic action for production 726:
     ///
     /// `Arm: Pattern ArmOpt /* Option */ ArmOpt0 /* Option */ FatArrow Gap ArmBody;`
     ///
@@ -34899,7 +34935,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 726:
+    /// Semantic action for production 727:
     ///
     /// `ArmOpt0 /* Option<T>::Some */: KwIf Cond;`
     ///
@@ -34914,7 +34950,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 727:
+    /// Semantic action for production 728:
     ///
     /// `ArmOpt0 /* Option<T>::None */: ;`
     ///
@@ -34926,7 +34962,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 728:
+    /// Semantic action for production 729:
     ///
     /// `ArmOpt /* Option<T>::Some */: ArmType;`
     ///
@@ -34940,7 +34976,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 729:
+    /// Semantic action for production 730:
     ///
     /// `ArmOpt /* Option<T>::None */: ;`
     ///
@@ -34952,7 +34988,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 730:
+    /// Semantic action for production 731:
     ///
     /// `ArmBody: Expr;`
     ///
@@ -34968,7 +35004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 731:
+    /// Semantic action for production 732:
     ///
     /// `ArmType: Colon CondOperand ArmTypeList /* Vec */ ArmTypeOpt /* Option */;`
     ///
@@ -34998,7 +35034,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 732:
+    /// Semantic action for production 733:
     ///
     /// `ArmTypeList /* Vec<T>::Push */: ArmTypeOp Gap CondOperand ArmTypeList;`
     ///
@@ -35027,7 +35063,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 733:
+    /// Semantic action for production 734:
     ///
     /// `ArmTypeList /* Vec<T>::New */: ;`
     ///
@@ -35040,7 +35076,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 734:
+    /// Semantic action for production 735:
     ///
     /// `ArmTypeOpt /* Option<T>::Some */: EffectRow;`
     ///
@@ -35054,7 +35090,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 735:
+    /// Semantic action for production 736:
     ///
     /// `ArmTypeOpt /* Option<T>::None */: ;`
     ///
@@ -35066,7 +35102,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 736:
+    /// Semantic action for production 737:
     ///
     /// `ArmTypeOp: TimesSign;`
     ///
@@ -35083,7 +35119,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 737:
+    /// Semantic action for production 738:
     ///
     /// `ArmTypeOp: ThinArrow;`
     ///
@@ -35100,7 +35136,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 738:
+    /// Semantic action for production 739:
     ///
     /// `StepExpr: KwBy MacroCall StepExprOpt /* Option */ StepBody;`
     ///
@@ -35130,7 +35166,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 739:
+    /// Semantic action for production 740:
     ///
     /// `StepExprOpt /* Option<T>::Some */: Colon BodyType;`
     ///
@@ -35149,7 +35185,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 740:
+    /// Semantic action for production 741:
     ///
     /// `StepExprOpt /* Option<T>::None */: ;`
     ///
@@ -35161,7 +35197,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 741:
+    /// Semantic action for production 742:
     ///
     /// `StepBody: LBrace StepArms RBrace;`
     ///
@@ -35188,7 +35224,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 742:
+    /// Semantic action for production 743:
     ///
     /// `StepArms: StepArmsList /* Vec */ StepArmsOpt /* Option */;`
     ///
@@ -35212,7 +35248,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 743:
+    /// Semantic action for production 744:
     ///
     /// `StepArmsList /* Vec<T>::Push */: MemberSep StepArmsList;`
     ///
@@ -35233,7 +35269,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 744:
+    /// Semantic action for production 745:
     ///
     /// `StepArmsList /* Vec<T>::New */: ;`
     ///
@@ -35246,7 +35282,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 745:
+    /// Semantic action for production 746:
     ///
     /// `StepArmsOpt /* Option<T>::Some */: StepArm StepArmsTail;`
     ///
@@ -35268,7 +35304,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 746:
+    /// Semantic action for production 747:
     ///
     /// `StepArmsOpt /* Option<T>::None */: ;`
     ///
@@ -35280,7 +35316,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 747:
+    /// Semantic action for production 748:
     ///
     /// `StepArmsTail: StepArmsTailOpt /* Option */;`
     ///
@@ -35298,7 +35334,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 748:
+    /// Semantic action for production 749:
     ///
     /// `StepArmsTailOpt /* Option<T>::Some */: MemberSep StepArmsTailOptList /* Vec */ StepArmsTailOpt0 /* Option */;`
     ///
@@ -35327,7 +35363,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 749:
+    /// Semantic action for production 750:
     ///
     /// `StepArmsTailOptList /* Vec<T>::Push */: MemberSep StepArmsTailOptList;`
     ///
@@ -35352,7 +35388,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 750:
+    /// Semantic action for production 751:
     ///
     /// `StepArmsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -35368,7 +35404,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 751:
+    /// Semantic action for production 752:
     ///
     /// `StepArmsTailOpt0 /* Option<T>::Some */: StepArm StepArmsTail;`
     ///
@@ -35393,7 +35429,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 752:
+    /// Semantic action for production 753:
     ///
     /// `StepArmsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -35405,7 +35441,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 753:
+    /// Semantic action for production 754:
     ///
     /// `StepArmsTailOpt /* Option<T>::None */: ;`
     ///
@@ -35417,7 +35453,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 754:
+    /// Semantic action for production 755:
     ///
     /// `StepArm: StepArmOpt /* Option */ Turnstile BodyType KwFrom Gap Expr;`
     ///
@@ -35453,7 +35489,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 755:
+    /// Semantic action for production 756:
     ///
     /// `StepArmOpt /* Option<T>::Some */: StepBinder StepArmOptList /* Vec */;`
     ///
@@ -35476,7 +35512,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 756:
+    /// Semantic action for production 757:
     ///
     /// `StepArmOptList /* Vec<T>::Push */: Comma StepBinder StepArmOptList;`
     ///
@@ -35499,7 +35535,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 757:
+    /// Semantic action for production 758:
     ///
     /// `StepArmOptList /* Vec<T>::New */: ;`
     ///
@@ -35512,7 +35548,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 758:
+    /// Semantic action for production 759:
     ///
     /// `StepArmOpt /* Option<T>::None */: ;`
     ///
@@ -35524,7 +35560,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 759:
+    /// Semantic action for production 760:
     ///
     /// `StepBinder: BindName Colon Type;`
     ///
@@ -35551,7 +35587,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 760:
+    /// Semantic action for production 761:
     ///
     /// `Pattern: PatternAlt PatternList /* Vec */;`
     ///
@@ -35575,7 +35611,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 761:
+    /// Semantic action for production 762:
     ///
     /// `PatternList /* Vec<T>::Push */: Pipe PatternAlt PatternList;`
     ///
@@ -35598,7 +35634,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 762:
+    /// Semantic action for production 763:
     ///
     /// `PatternList /* Vec<T>::New */: ;`
     ///
@@ -35611,7 +35647,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 763:
+    /// Semantic action for production 764:
     ///
     /// `PatternAlt: PathPattern;`
     ///
@@ -35630,7 +35666,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 764:
+    /// Semantic action for production 765:
     ///
     /// `PatternAlt: LentPattern;`
     ///
@@ -35649,7 +35685,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 765:
+    /// Semantic action for production 766:
     ///
     /// `PatternAlt: LiteralPattern;`
     ///
@@ -35666,7 +35702,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 766:
+    /// Semantic action for production 767:
     ///
     /// `PatternAlt: ProductPattern;`
     ///
@@ -35685,7 +35721,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 767:
+    /// Semantic action for production 768:
     ///
     /// `PatternAlt: ListPattern;`
     ///
@@ -35704,7 +35740,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 768:
+    /// Semantic action for production 769:
     ///
     /// `PatternAlt: LabelPattern;`
     ///
@@ -35723,7 +35759,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 769:
+    /// Semantic action for production 770:
     ///
     /// `LentPattern: Amp Ident LBrace FieldPatterns RBrace;`
     ///
@@ -35756,7 +35792,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 770:
+    /// Semantic action for production 771:
     ///
     /// `ListPattern: LBracket ListPatternOpt /* Option */ RBracket;`
     ///
@@ -35783,7 +35819,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 771:
+    /// Semantic action for production 772:
     ///
     /// `ListPatternOpt /* Option<T>::Some */: ListPatternItems;`
     ///
@@ -35800,7 +35836,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 772:
+    /// Semantic action for production 773:
     ///
     /// `ListPatternOpt /* Option<T>::None */: ;`
     ///
@@ -35812,7 +35848,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 773:
+    /// Semantic action for production 774:
     ///
     /// `ListPatternItems: ListPatternRest;`
     ///
@@ -35834,7 +35870,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 774:
+    /// Semantic action for production 775:
     ///
     /// `ListPatternItems: Pattern ListPatternItemsOpt /* Option */;`
     ///
@@ -35865,7 +35901,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 775:
+    /// Semantic action for production 776:
     ///
     /// `ListPatternItemsOpt /* Option<T>::Some */: Comma ListPatternItemsOpt0 /* Option */;`
     ///
@@ -35891,7 +35927,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 776:
+    /// Semantic action for production 777:
     ///
     /// `ListPatternItemsOpt0 /* Option<T>::Some */: ListPatternItems;`
     ///
@@ -35908,7 +35944,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 777:
+    /// Semantic action for production 778:
     ///
     /// `ListPatternItemsOpt0 /* Option<T>::None */: ;`
     ///
@@ -35920,7 +35956,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 778:
+    /// Semantic action for production 779:
     ///
     /// `ListPatternItemsOpt /* Option<T>::None */: ;`
     ///
@@ -35932,7 +35968,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 779:
+    /// Semantic action for production 780:
     ///
     /// `ListPatternRest: DotDot ListPatternRestSuffix;`
     ///
@@ -35962,7 +35998,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 780:
+    /// Semantic action for production 781:
     ///
     /// `ListPatternRestSuffix: BindName;`
     ///
@@ -35981,7 +36017,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 781:
+    /// Semantic action for production 782:
     ///
     /// `ListPatternRestSuffix: Wild;`
     ///
@@ -36000,7 +36036,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 782:
+    /// Semantic action for production 783:
     ///
     /// `LabelPattern: TagPrefix PatternAlt;`
     ///
@@ -36024,7 +36060,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 783:
+    /// Semantic action for production 784:
     ///
     /// `ProductPattern: ProductStart ProductPatternOpt /* Option */ RParen;`
     ///
@@ -36051,7 +36087,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 784:
+    /// Semantic action for production 785:
     ///
     /// `ProductPatternOpt /* Option<T>::Some */: Pattern ProductPatternOptList /* Vec */ ProductPatternOpt0 /* Option */;`
     ///
@@ -36085,7 +36121,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 785:
+    /// Semantic action for production 786:
     ///
     /// `ProductPatternOptList /* Vec<T>::Push */: Comma Pattern ProductPatternOptList;`
     ///
@@ -36116,7 +36152,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 786:
+    /// Semantic action for production 787:
     ///
     /// `ProductPatternOptList /* Vec<T>::New */: ;`
     ///
@@ -36132,7 +36168,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 787:
+    /// Semantic action for production 788:
     ///
     /// `ProductPatternOpt0 /* Option<T>::Some */: Comma;`
     ///
@@ -36149,7 +36185,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 788:
+    /// Semantic action for production 789:
     ///
     /// `ProductPatternOpt0 /* Option<T>::None */: ;`
     ///
@@ -36161,7 +36197,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 789:
+    /// Semantic action for production 790:
     ///
     /// `ProductPatternOpt /* Option<T>::None */: ;`
     ///
@@ -36173,7 +36209,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 790:
+    /// Semantic action for production 791:
     ///
     /// `PathPattern: BindName PathPatternOpt /* Option */ PathPatternOpt0 /* Option */;`
     ///
@@ -36202,7 +36238,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 791:
+    /// Semantic action for production 792:
     ///
     /// `PathPattern: Wild;`
     ///
@@ -36219,7 +36255,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 792:
+    /// Semantic action for production 793:
     ///
     /// `PathPatternOpt0 /* Option<T>::Some */: PatternArgs;`
     ///
@@ -36236,7 +36272,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 793:
+    /// Semantic action for production 794:
     ///
     /// `PathPatternOpt0 /* Option<T>::None */: ;`
     ///
@@ -36248,7 +36284,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 794:
+    /// Semantic action for production 795:
     ///
     /// `PathPatternOpt /* Option<T>::Some */: PatternImplicits;`
     ///
@@ -36265,7 +36301,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 795:
+    /// Semantic action for production 796:
     ///
     /// `PathPatternOpt /* Option<T>::None */: ;`
     ///
@@ -36277,7 +36313,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 796:
+    /// Semantic action for production 797:
     ///
     /// `PatternImplicits: Lt PatternImplicit PatternImplicitsList /* Vec */ PatternImplicitsOpt /* Option */ Gt;`
     ///
@@ -36313,7 +36349,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 797:
+    /// Semantic action for production 798:
     ///
     /// `PatternImplicitsList /* Vec<T>::Push */: Comma PatternImplicit PatternImplicitsList;`
     ///
@@ -36343,7 +36379,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 798:
+    /// Semantic action for production 799:
     ///
     /// `PatternImplicitsList /* Vec<T>::New */: ;`
     ///
@@ -36359,7 +36395,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 799:
+    /// Semantic action for production 800:
     ///
     /// `PatternImplicitsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -36376,7 +36412,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 800:
+    /// Semantic action for production 801:
     ///
     /// `PatternImplicitsOpt /* Option<T>::None */: ;`
     ///
@@ -36388,7 +36424,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 801:
+    /// Semantic action for production 802:
     ///
     /// `PatternImplicit: Ident Colon Pattern;`
     ///
@@ -36416,7 +36452,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 802:
+    /// Semantic action for production 803:
     ///
     /// `PatternArgs: LParen Pattern PatternArgsList /* Vec */ PatternArgsOpt /* Option */ RParen;`
     ///
@@ -36452,7 +36488,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 803:
+    /// Semantic action for production 804:
     ///
     /// `PatternArgsList /* Vec<T>::Push */: Comma Pattern PatternArgsList;`
     ///
@@ -36475,7 +36511,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 804:
+    /// Semantic action for production 805:
     ///
     /// `PatternArgsList /* Vec<T>::New */: ;`
     ///
@@ -36488,7 +36524,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 805:
+    /// Semantic action for production 806:
     ///
     /// `PatternArgs: LBrace FieldPatterns RBrace;`
     ///
@@ -36516,7 +36552,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 806:
+    /// Semantic action for production 807:
     ///
     /// `PatternArgsOpt /* Option<T>::Some */: Comma;`
     ///
@@ -36533,7 +36569,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 807:
+    /// Semantic action for production 808:
     ///
     /// `PatternArgsOpt /* Option<T>::None */: ;`
     ///
@@ -36545,7 +36581,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 808:
+    /// Semantic action for production 809:
     ///
     /// `FieldPatterns: FieldPatternsList /* Vec */ FieldPatternsOpt /* Option */;`
     ///
@@ -36570,7 +36606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 809:
+    /// Semantic action for production 810:
     ///
     /// `FieldPatternsList /* Vec<T>::Push */: MemberSep FieldPatternsList;`
     ///
@@ -36592,7 +36628,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 810:
+    /// Semantic action for production 811:
     ///
     /// `FieldPatternsList /* Vec<T>::New */: ;`
     ///
@@ -36608,7 +36644,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 811:
+    /// Semantic action for production 812:
     ///
     /// `FieldPatternsOpt /* Option<T>::Some */: FieldPattern FieldPatternsTail;`
     ///
@@ -36633,7 +36669,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 812:
+    /// Semantic action for production 813:
     ///
     /// `FieldPatternsOpt /* Option<T>::None */: ;`
     ///
@@ -36645,7 +36681,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 813:
+    /// Semantic action for production 814:
     ///
     /// `FieldPatternsTail: FieldPatternsTailOpt /* Option */;`
     ///
@@ -36668,7 +36704,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 814:
+    /// Semantic action for production 815:
     ///
     /// `FieldPatternsTailOpt /* Option<T>::Some */: MemberSep FieldPatternsTailOptList /* Vec */ FieldPatternsTailOpt0 /* Option */;`
     ///
@@ -36706,7 +36742,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 815:
+    /// Semantic action for production 816:
     ///
     /// `FieldPatternsTailOptList /* Vec<T>::Push */: MemberSep FieldPatternsTailOptList;`
     ///
@@ -36735,7 +36771,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 816:
+    /// Semantic action for production 817:
     ///
     /// `FieldPatternsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -36751,7 +36787,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 817:
+    /// Semantic action for production 818:
     ///
     /// `FieldPatternsTailOpt0 /* Option<T>::Some */: FieldPattern FieldPatternsTail;`
     ///
@@ -36776,7 +36812,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 818:
+    /// Semantic action for production 819:
     ///
     /// `FieldPatternsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -36788,7 +36824,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 819:
+    /// Semantic action for production 820:
     ///
     /// `FieldPatternsTailOpt /* Option<T>::None */: ;`
     ///
@@ -36800,7 +36836,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 820:
+    /// Semantic action for production 821:
     ///
     /// `FieldPattern: BindName FieldPatternOpt /* Option */;`
     ///
@@ -36824,7 +36860,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 821:
+    /// Semantic action for production 822:
     ///
     /// `FieldPatternOpt /* Option<T>::Some */: Colon Pattern;`
     ///
@@ -36846,7 +36882,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 822:
+    /// Semantic action for production 823:
     ///
     /// `FieldPatternOpt /* Option<T>::None */: ;`
     ///
@@ -36858,7 +36894,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 823:
+    /// Semantic action for production 824:
     ///
     /// `LiteralPattern: LiteralPatternOpt /* Option */ Number;`
     ///
@@ -36885,7 +36921,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 824:
+    /// Semantic action for production 825:
     ///
     /// `LiteralPattern: Text;`
     ///
@@ -36903,7 +36939,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 825:
+    /// Semantic action for production 826:
     ///
     /// `LiteralPattern: True;`
     ///
@@ -36921,7 +36957,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 826:
+    /// Semantic action for production 827:
     ///
     /// `LiteralPattern: False;`
     ///
@@ -36939,7 +36975,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 827:
+    /// Semantic action for production 828:
     ///
     /// `LiteralPatternOpt /* Option<T>::Some */: Minus;`
     ///
@@ -36956,7 +36992,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 828:
+    /// Semantic action for production 829:
     ///
     /// `LiteralPatternOpt /* Option<T>::None */: ;`
     ///
@@ -36968,7 +37004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 829:
+    /// Semantic action for production 830:
     ///
     /// `HandleExpr: KwHandle HandleSubject;`
     ///
@@ -36992,7 +37028,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 830:
+    /// Semantic action for production 831:
     ///
     /// `HandleSubject: Block HandleTail;`
     ///
@@ -37013,7 +37049,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 831:
+    /// Semantic action for production 832:
     ///
     /// `HandleTail: HandleWith HandleTailList /* Vec */;`
     ///
@@ -37038,7 +37074,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 832:
+    /// Semantic action for production 833:
     ///
     /// `HandleTailList /* Vec<T>::Push */: HandleWith HandleTailList;`
     ///
@@ -37059,7 +37095,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 833:
+    /// Semantic action for production 834:
     ///
     /// `HandleTailList /* Vec<T>::New */: ;`
     ///
@@ -37072,7 +37108,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 834:
+    /// Semantic action for production 835:
     ///
     /// `HandleWith: KwWith LBrace Handlers RBrace;`
     ///
@@ -37102,7 +37138,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 835:
+    /// Semantic action for production 836:
     ///
     /// `Handlers: HandlersList /* Vec */ HandlersOpt /* Option */;`
     ///
@@ -37126,7 +37162,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 836:
+    /// Semantic action for production 837:
     ///
     /// `HandlersList /* Vec<T>::Push */: MemberSep HandlersList;`
     ///
@@ -37147,7 +37183,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 837:
+    /// Semantic action for production 838:
     ///
     /// `HandlersList /* Vec<T>::New */: ;`
     ///
@@ -37160,7 +37196,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 838:
+    /// Semantic action for production 839:
     ///
     /// `HandlersOpt /* Option<T>::Some */: Handler HandlersTail;`
     ///
@@ -37182,7 +37218,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 839:
+    /// Semantic action for production 840:
     ///
     /// `HandlersOpt /* Option<T>::None */: ;`
     ///
@@ -37194,7 +37230,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 840:
+    /// Semantic action for production 841:
     ///
     /// `HandlersTail: HandlersTailOpt /* Option */;`
     ///
@@ -37212,7 +37248,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 841:
+    /// Semantic action for production 842:
     ///
     /// `HandlersTailOpt /* Option<T>::Some */: MemberSep HandlersTailOptList /* Vec */ HandlersTailOpt0 /* Option */;`
     ///
@@ -37241,7 +37277,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 842:
+    /// Semantic action for production 843:
     ///
     /// `HandlersTailOptList /* Vec<T>::Push */: MemberSep HandlersTailOptList;`
     ///
@@ -37266,7 +37302,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 843:
+    /// Semantic action for production 844:
     ///
     /// `HandlersTailOptList /* Vec<T>::New */: ;`
     ///
@@ -37282,7 +37318,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 844:
+    /// Semantic action for production 845:
     ///
     /// `HandlersTailOpt0 /* Option<T>::Some */: Handler HandlersTail;`
     ///
@@ -37307,7 +37343,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 845:
+    /// Semantic action for production 846:
     ///
     /// `HandlersTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -37319,7 +37355,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 846:
+    /// Semantic action for production 847:
     ///
     /// `HandlersTailOpt /* Option<T>::None */: ;`
     ///
@@ -37331,7 +37367,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 847:
+    /// Semantic action for production 848:
     ///
     /// `Handler: OperationHandler;`
     ///
@@ -37348,7 +37384,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 848:
+    /// Semantic action for production 849:
     ///
     /// `Handler: ReturnHandler;`
     ///
@@ -37365,7 +37401,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 849:
+    /// Semantic action for production 850:
     ///
     /// `OperationHandler: OperationHandlerOpt /* Option */ OperationName OperationHandlerOpt0 /* Option */ LParen OperationHandlerOpt1 /* Option */ RParen OperationHandlerOpt2 /* Option */ OperationHandlerOpt3 /* Option */ FatArrow Gap Expr;`
     ///
@@ -37422,7 +37458,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 850:
+    /// Semantic action for production 851:
     ///
     /// `OperationHandlerOpt3 /* Option<T>::Some */: KwIf Cond;`
     ///
@@ -37444,7 +37480,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 851:
+    /// Semantic action for production 852:
     ///
     /// `OperationHandlerOpt3 /* Option<T>::None */: ;`
     ///
@@ -37456,7 +37492,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 852:
+    /// Semantic action for production 853:
     ///
     /// `OperationHandlerOpt2 /* Option<T>::Some */: Comma BindName;`
     ///
@@ -37478,7 +37514,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 853:
+    /// Semantic action for production 854:
     ///
     /// `OperationHandlerOpt2 /* Option<T>::None */: ;`
     ///
@@ -37490,7 +37526,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 854:
+    /// Semantic action for production 855:
     ///
     /// `OperationHandlerOpt1 /* Option<T>::Some */: Pattern OperationHandlerOpt1List /* Vec */ OperationHandlerOpt4 /* Option */;`
     ///
@@ -37524,7 +37560,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 855:
+    /// Semantic action for production 856:
     ///
     /// `OperationHandlerOpt1List /* Vec<T>::Push */: Comma Pattern OperationHandlerOpt1List;`
     ///
@@ -37555,7 +37591,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 856:
+    /// Semantic action for production 857:
     ///
     /// `OperationHandlerOpt1List /* Vec<T>::New */: ;`
     ///
@@ -37571,7 +37607,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 857:
+    /// Semantic action for production 858:
     ///
     /// `OperationHandlerOpt4 /* Option<T>::Some */: Comma;`
     ///
@@ -37588,7 +37624,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 858:
+    /// Semantic action for production 859:
     ///
     /// `OperationHandlerOpt4 /* Option<T>::None */: ;`
     ///
@@ -37600,7 +37636,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 859:
+    /// Semantic action for production 860:
     ///
     /// `OperationHandlerOpt1 /* Option<T>::None */: ;`
     ///
@@ -37612,7 +37648,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 860:
+    /// Semantic action for production 861:
     ///
     /// `OperationHandlerOpt0 /* Option<T>::Some */: OperationTypes;`
     ///
@@ -37629,7 +37665,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 861:
+    /// Semantic action for production 862:
     ///
     /// `OperationHandlerOpt0 /* Option<T>::None */: ;`
     ///
@@ -37641,7 +37677,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 862:
+    /// Semantic action for production 863:
     ///
     /// `OperationHandlerOpt /* Option<T>::Some */: EffectForall;`
     ///
@@ -37658,7 +37694,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 863:
+    /// Semantic action for production 864:
     ///
     /// `OperationHandlerOpt /* Option<T>::None */: ;`
     ///
@@ -37670,7 +37706,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 864:
+    /// Semantic action for production 865:
     ///
     /// `ReturnHandler: KwReturn Pattern FatArrow Gap Expr;`
     ///
@@ -37703,7 +37739,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 865:
+    /// Semantic action for production 866:
     ///
     /// `KwTheorem: <INITIAL, InParen, InBrace>'theorem';`
     ///
@@ -37719,7 +37755,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 866:
+    /// Semantic action for production 867:
     ///
     /// `KwDef: <INITIAL, InParen, InBrace>'def';`
     ///
@@ -37735,7 +37771,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 867:
+    /// Semantic action for production 868:
     ///
     /// `KwImport: <INITIAL, InParen, InBrace>'import';`
     ///
@@ -37751,7 +37787,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 868:
+    /// Semantic action for production 869:
     ///
     /// `KwMutual: <INITIAL, InParen, InBrace>'mutual';`
     ///
@@ -37767,7 +37803,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 869:
+    /// Semantic action for production 870:
     ///
     /// `KwAxiom: <INITIAL, InParen, InBrace>'axiom';`
     ///
@@ -37783,7 +37819,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 870:
+    /// Semantic action for production 871:
     ///
     /// `KwInductive: <INITIAL, InParen, InBrace>'inductive';`
     ///
@@ -37799,7 +37835,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 871:
+    /// Semantic action for production 872:
     ///
     /// `KwFrom: <INITIAL, InParen, InBrace>'from';`
     ///
@@ -37815,7 +37851,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 872:
+    /// Semantic action for production 873:
     ///
     /// `CupSign: <INITIAL, InParen, InBrace>/∪|\\cup/;`
     ///
@@ -37831,7 +37867,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 873:
+    /// Semantic action for production 874:
     ///
     /// `KwForall: <INITIAL, InParen, InBrace>/∀|\\forall/;`
     ///
@@ -37847,7 +37883,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 874:
+    /// Semantic action for production 875:
     ///
     /// `KwExists: <INITIAL, InParen, InBrace>/∃|\\exists/;`
     ///
@@ -37863,7 +37899,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 875:
+    /// Semantic action for production 876:
     ///
     /// `KwDecreasingBy: <INITIAL, InParen, InBrace>'decreasing_by';`
     ///
@@ -37880,7 +37916,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 876:
+    /// Semantic action for production 877:
     ///
     /// `KwOpaque: <INITIAL, InParen, InBrace>'opaque';`
     ///
@@ -37896,7 +37932,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 877:
+    /// Semantic action for production 878:
     ///
     /// `KwGhost: <INITIAL, InParen, InBrace>'ghost';`
     ///
@@ -37912,7 +37948,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 878:
+    /// Semantic action for production 879:
     ///
     /// `KwEqn: <INITIAL, InParen, InBrace>'eqn';`
     ///
@@ -37928,7 +37964,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 879:
+    /// Semantic action for production 880:
     ///
     /// `KwBy: <INITIAL, InParen, InBrace>'by';`
     ///
@@ -37944,7 +37980,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 880:
+    /// Semantic action for production 881:
     ///
     /// `LLBracket: <INITIAL, InParen, InBrace>/⟦|\\llbracket/;`
     ///
@@ -37960,7 +37996,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 881:
+    /// Semantic action for production 882:
     ///
     /// `RRBracket: <INITIAL, InParen, InBrace>/⟧|\\rrbracket/;`
     ///
@@ -37976,7 +38012,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 882:
+    /// Semantic action for production 883:
     ///
     /// `Square: <INITIAL, InParen, InBrace>/□|\\square/;`
     ///
@@ -37992,7 +38028,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 883:
+    /// Semantic action for production 884:
     ///
     /// `Turnstile: <INITIAL, InParen, InBrace>/⊢|\\vdash/;`
     ///
@@ -38008,7 +38044,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 884:
+    /// Semantic action for production 885:
     ///
     /// `TimesSign: <INITIAL, InParen, InBrace>/×|\\times/;`
     ///
@@ -38024,7 +38060,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 885:
+    /// Semantic action for production 886:
     ///
     /// `AndSign: <INITIAL, InParen, InBrace>/∧|\\land/;`
     ///
@@ -38040,7 +38076,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 886:
+    /// Semantic action for production 887:
     ///
     /// `OrSign: <INITIAL, InParen, InBrace>/∨|\\lor/;`
     ///
@@ -38056,7 +38092,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 887:
+    /// Semantic action for production 888:
     ///
     /// `IffSign: <INITIAL, InParen, InBrace>/↔|\\iff/;`
     ///
@@ -38072,7 +38108,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 888:
+    /// Semantic action for production 889:
     ///
     /// `NotSign: <INITIAL, InParen, InBrace>/¬|\\neg/;`
     ///
@@ -38088,7 +38124,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 889:
+    /// Semantic action for production 890:
     ///
     /// `KwLet: <INITIAL, InParen, InBrace>'let';`
     ///
@@ -38104,7 +38140,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 890:
+    /// Semantic action for production 891:
     ///
     /// `KwVar: <INITIAL, InParen, InBrace>'var';`
     ///
@@ -38120,7 +38156,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 891:
+    /// Semantic action for production 892:
     ///
     /// `KwFn: <INITIAL, InParen, InBrace>'fn';`
     ///
@@ -38136,7 +38172,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 892:
+    /// Semantic action for production 893:
     ///
     /// `KwReturn: <INITIAL, InParen, InBrace>'return';`
     ///
@@ -38152,7 +38188,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 893:
+    /// Semantic action for production 894:
     ///
     /// `KwWhile: <INITIAL, InParen, InBrace>'while';`
     ///
@@ -38168,7 +38204,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 894:
+    /// Semantic action for production 895:
     ///
     /// `KwFor: <INITIAL, InParen, InBrace>'for';`
     ///
@@ -38184,7 +38220,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 895:
+    /// Semantic action for production 896:
     ///
     /// `KwIn: <INITIAL, InParen, InBrace>'in';`
     ///
@@ -38200,7 +38236,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 896:
+    /// Semantic action for production 897:
     ///
     /// `KwLoop: <INITIAL, InParen, InBrace>'loop';`
     ///
@@ -38216,7 +38252,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 897:
+    /// Semantic action for production 898:
     ///
     /// `KwBreak: <INITIAL, InParen, InBrace>'break';`
     ///
@@ -38232,7 +38268,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 898:
+    /// Semantic action for production 899:
     ///
     /// `KwContinue: <INITIAL, InParen, InBrace>'continue';`
     ///
@@ -38248,7 +38284,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 899:
+    /// Semantic action for production 900:
     ///
     /// `KwIf: <INITIAL, InParen, InBrace>'if';`
     ///
@@ -38264,7 +38300,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 900:
+    /// Semantic action for production 901:
     ///
     /// `KwElse: <INITIAL, InParen, InBrace>'else';`
     ///
@@ -38280,7 +38316,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 901:
+    /// Semantic action for production 902:
     ///
     /// `KwMatch: <INITIAL, InParen, InBrace>'match';`
     ///
@@ -38296,7 +38332,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 902:
+    /// Semantic action for production 903:
     ///
     /// `KwStruct: <INITIAL, InParen, InBrace>'struct';`
     ///
@@ -38312,7 +38348,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 903:
+    /// Semantic action for production 904:
     ///
     /// `KwEnum: <INITIAL, InParen, InBrace>'enum';`
     ///
@@ -38328,7 +38364,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 904:
+    /// Semantic action for production 905:
     ///
     /// `KwEffect: <INITIAL, InParen, InBrace>'effect';`
     ///
@@ -38344,7 +38380,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 905:
+    /// Semantic action for production 906:
     ///
     /// `KwHandle: <INITIAL, InParen, InBrace>'handle';`
     ///
@@ -38360,7 +38396,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 906:
+    /// Semantic action for production 907:
     ///
     /// `KwWith: <INITIAL, InParen, InBrace>'with';`
     ///
@@ -38376,7 +38412,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 907:
+    /// Semantic action for production 908:
     ///
     /// `KwPerform: <INITIAL, InParen, InBrace>'perform';`
     ///
@@ -38392,7 +38428,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 908:
+    /// Semantic action for production 909:
     ///
     /// `KwBudget: <INITIAL, InParen, InBrace>'budget' ?= /[ \t]+[0-9]/;`
     ///
@@ -38408,7 +38444,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 909:
+    /// Semantic action for production 910:
     ///
     /// `KwKind: <INITIAL, InParen, InBrace>/copy|shared/;`
     ///
@@ -38424,7 +38460,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 910:
+    /// Semantic action for production 911:
     ///
     /// `KwFnKind: <INITIAL, InParen, InBrace>/affine|linear/;`
     ///
@@ -38440,7 +38476,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 911:
+    /// Semantic action for production 912:
     ///
     /// `KwBorrowKind: <INITIAL, InParen, InBrace>'borrow';`
     ///
@@ -38456,7 +38492,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 912:
+    /// Semantic action for production 913:
     ///
     /// `KwBorrows: <INITIAL, InParen, InBrace>'borrows';`
     ///
@@ -38472,7 +38508,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 913:
+    /// Semantic action for production 914:
     ///
     /// `KwResume: <INITIAL, InParen, InBrace>'resume';`
     ///
@@ -38488,7 +38524,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 914:
+    /// Semantic action for production 915:
     ///
     /// `KwDirect: <INITIAL, InParen, InBrace>'direct';`
     ///
@@ -38504,7 +38540,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 915:
+    /// Semantic action for production 916:
     ///
     /// `KwMut: <INITIAL, InParen, InBrace>'mut';`
     ///
@@ -38520,7 +38556,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 916:
+    /// Semantic action for production 917:
     ///
     /// `KwOrig: <INITIAL, InParen, InBrace>'orig';`
     ///
@@ -38536,7 +38572,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 917:
+    /// Semantic action for production 918:
     ///
     /// `KwCoerce: <INITIAL, InParen, InBrace>'coerce';`
     ///
@@ -38552,7 +38588,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 918:
+    /// Semantic action for production 919:
     ///
     /// `KwPubOpen: <INITIAL, InParen, InBrace>/pub\(open\)/;`
     ///
@@ -38568,7 +38604,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 919:
+    /// Semantic action for production 920:
     ///
     /// `KwPubHandle: <INITIAL, InParen, InBrace>/pub\(handle\)/;`
     ///
@@ -38584,7 +38620,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 920:
+    /// Semantic action for production 921:
     ///
     /// `KwPub: <INITIAL, InParen, InBrace>'pub';`
     ///
@@ -38600,7 +38636,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 921:
+    /// Semantic action for production 922:
     ///
     /// `KwModule: <INITIAL, InParen, InBrace>'module';`
     ///
@@ -38616,7 +38652,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 922:
+    /// Semantic action for production 923:
     ///
     /// `KwWhere: <INITIAL, InParen, InBrace>'where';`
     ///
@@ -38632,7 +38668,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 923:
+    /// Semantic action for production 924:
     ///
     /// `KwClass: <INITIAL, InParen, InBrace>'class';`
     ///
@@ -38648,7 +38684,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 924:
+    /// Semantic action for production 925:
     ///
     /// `KwInstance: <INITIAL, InParen, InBrace>'instance';`
     ///
@@ -38664,7 +38700,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 925:
+    /// Semantic action for production 926:
     ///
     /// `KwInfer: <INITIAL, InParen, InBrace>'infer';`
     ///
@@ -38680,7 +38716,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 926:
+    /// Semantic action for production 927:
     ///
     /// `KwExtern: <INITIAL, InParen, InBrace>'extern';`
     ///
@@ -38696,7 +38732,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 927:
+    /// Semantic action for production 928:
     ///
     /// `KwType: <INITIAL, InParen, InBrace>'type';`
     ///
@@ -38712,7 +38748,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 928:
+    /// Semantic action for production 929:
     ///
     /// `Omega: <INITIAL, InParen, InBrace>/ω|\\omega/;`
     ///
@@ -38728,7 +38764,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 929:
+    /// Semantic action for production 930:
     ///
     /// `True: <INITIAL, InParen, InBrace>'true';`
     ///
@@ -38744,7 +38780,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 930:
+    /// Semantic action for production 931:
     ///
     /// `False: <INITIAL, InParen, InBrace>'false';`
     ///
@@ -38760,7 +38796,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 931:
+    /// Semantic action for production 932:
     ///
     /// `Hole: <INITIAL, InParen, InBrace>/\?[\p{XID_Start}_][\p{XID_Continue}]*/;`
     ///
@@ -38776,7 +38812,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 932:
+    /// Semantic action for production 933:
     ///
     /// `Question: <INITIAL, InParen, InBrace>'?';`
     ///
@@ -38792,7 +38828,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 933:
+    /// Semantic action for production 934:
     ///
     /// `Nl: <INITIAL, InBrace>/\r?\n([ \t]*\r?\n)*/;`
     ///
@@ -38808,7 +38844,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 934:
+    /// Semantic action for production 935:
     ///
     /// `Comment: <INITIAL, InParen, InBrace>/\/\/[^\r\n]*/;`
     ///
@@ -38824,7 +38860,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 935:
+    /// Semantic action for production 936:
     ///
     /// `Semi: <INITIAL, InParen, InBrace>';';`
     ///
@@ -38840,7 +38876,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 936:
+    /// Semantic action for production 937:
     ///
     /// `Assign: <INITIAL, InParen, InBrace>':=';`
     ///
@@ -38856,7 +38892,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 937:
+    /// Semantic action for production 938:
     ///
     /// `ThinArrow: <INITIAL, InParen, InBrace>'->';`
     ///
@@ -38872,7 +38908,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 938:
+    /// Semantic action for production 939:
     ///
     /// `FatArrow: <INITIAL, InParen, InBrace>'=>';`
     ///
@@ -38888,7 +38924,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 939:
+    /// Semantic action for production 940:
     ///
     /// `EqEq: <INITIAL, InParen, InBrace>'==';`
     ///
@@ -38904,7 +38940,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 940:
+    /// Semantic action for production 941:
     ///
     /// `BangEq: <INITIAL, InParen, InBrace>'!=';`
     ///
@@ -38920,7 +38956,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 941:
+    /// Semantic action for production 942:
     ///
     /// `Le: <INITIAL, InParen, InBrace>'<=';`
     ///
@@ -38936,7 +38972,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 942:
+    /// Semantic action for production 943:
     ///
     /// `Ge: <INITIAL, InParen, InBrace>'>=';`
     ///
@@ -38952,7 +38988,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 943:
+    /// Semantic action for production 944:
     ///
     /// `AmpAmp: <INITIAL, InParen, InBrace>'&&';`
     ///
@@ -38968,7 +39004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 944:
+    /// Semantic action for production 945:
     ///
     /// `AmpRc: <INITIAL, InParen, InBrace>'&rc' ?! /[\p{XID_Continue}]/;`
     ///
@@ -38984,7 +39020,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 945:
+    /// Semantic action for production 946:
     ///
     /// `Amp: <INITIAL, InParen, InBrace>'&';`
     ///
@@ -39000,7 +39036,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 946:
+    /// Semantic action for production 947:
     ///
     /// `PipePipe: <INITIAL, InParen, InBrace>'||';`
     ///
@@ -39016,7 +39052,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 947:
+    /// Semantic action for production 948:
     ///
     /// `Lt: <INITIAL, InParen, InBrace>'<';`
     ///
@@ -39032,7 +39068,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 948:
+    /// Semantic action for production 949:
     ///
     /// `Gt: <INITIAL, InParen, InBrace>'>';`
     ///
@@ -39048,7 +39084,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 949:
+    /// Semantic action for production 950:
     ///
     /// `Eq: <INITIAL, InParen, InBrace>'=';`
     ///
@@ -39064,7 +39100,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 950:
+    /// Semantic action for production 951:
     ///
     /// `Bang: <INITIAL, InParen, InBrace>'!';`
     ///
@@ -39080,7 +39116,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 951:
+    /// Semantic action for production 952:
     ///
     /// `Pipe: <INITIAL, InParen, InBrace>'|';`
     ///
@@ -39096,7 +39132,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 952:
+    /// Semantic action for production 953:
     ///
     /// `At: <INITIAL, InParen, InBrace>'@';`
     ///
@@ -39112,7 +39148,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 953:
+    /// Semantic action for production 954:
     ///
     /// `Caret: <INITIAL, InParen, InBrace>'^';`
     ///
@@ -39128,7 +39164,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 954:
+    /// Semantic action for production 955:
     ///
     /// `Wild: <INITIAL, InParen, InBrace>'_';`
     ///
@@ -39144,7 +39180,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 955:
+    /// Semantic action for production 956:
     ///
     /// `MemberName: <INITIAL, InParen, InBrace>/::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*/;`
     ///
@@ -39160,7 +39196,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 956:
+    /// Semantic action for production 957:
     ///
     /// `Colon: <INITIAL, InParen, InBrace>':';`
     ///
@@ -39176,7 +39212,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 957:
+    /// Semantic action for production 958:
     ///
     /// `Comma: <INITIAL, InParen, InBrace>',';`
     ///
@@ -39192,7 +39228,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 958:
+    /// Semantic action for production 959:
     ///
     /// `QDot: <INITIAL, InParen, InBrace>'.' ?= /[ \t\r\n]/;`
     ///
@@ -39208,7 +39244,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 959:
+    /// Semantic action for production 960:
     ///
     /// `DotDot: <INITIAL, InParen, InBrace>'..';`
     ///
@@ -39224,7 +39260,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 960:
+    /// Semantic action for production 961:
     ///
     /// `Dot: <INITIAL, InParen, InBrace>'.';`
     ///
@@ -39240,7 +39276,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 961:
+    /// Semantic action for production 962:
     ///
     /// `Plus: <INITIAL, InParen, InBrace>'+';`
     ///
@@ -39256,7 +39292,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 962:
+    /// Semantic action for production 963:
     ///
     /// `Minus: <INITIAL, InParen, InBrace>'-';`
     ///
@@ -39272,7 +39308,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 963:
+    /// Semantic action for production 964:
     ///
     /// `Star: <INITIAL, InParen, InBrace>'*';`
     ///
@@ -39288,7 +39324,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 964:
+    /// Semantic action for production 965:
     ///
     /// `Slash: <INITIAL, InParen, InBrace>'/';`
     ///
@@ -39304,7 +39340,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 965:
+    /// Semantic action for production 966:
     ///
     /// `LParen: <INITIAL, InParen, InBrace>'(';`
     ///
@@ -39320,7 +39356,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 966:
+    /// Semantic action for production 967:
     ///
     /// `RParen: <INITIAL, InParen, InBrace>')';`
     ///
@@ -39336,7 +39372,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 967:
+    /// Semantic action for production 968:
     ///
     /// `RecordStart: <INITIAL, InParen, InBrace>'#{';`
     ///
@@ -39352,7 +39388,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 968:
+    /// Semantic action for production 969:
     ///
     /// `ProductStart: <INITIAL, InParen, InBrace>'#(';`
     ///
@@ -39368,7 +39404,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 969:
+    /// Semantic action for production 970:
     ///
     /// `LBrace: <INITIAL, InParen, InBrace>'{';`
     ///
@@ -39384,7 +39420,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 970:
+    /// Semantic action for production 971:
     ///
     /// `RBrace: <INITIAL, InParen, InBrace>'}';`
     ///
@@ -39400,7 +39436,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 971:
+    /// Semantic action for production 972:
     ///
     /// `Float: <INITIAL, InParen, InBrace>/[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/;`
     ///
@@ -39416,7 +39452,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 972:
+    /// Semantic action for production 973:
     ///
     /// `Decimal: <INITIAL, InParen, InBrace>/[0-9]+\.[0-9]+/;`
     ///
@@ -39432,7 +39468,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 973:
+    /// Semantic action for production 974:
     ///
     /// `Integer: <INITIAL, InParen, InBrace>/[0-9]+(_[0-9]+)*/;`
     ///
@@ -39448,7 +39484,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 974:
+    /// Semantic action for production 975:
     ///
     /// `Text: <INITIAL, InParen, InBrace>/"([^"\\]|\\[\\"'nrt0]|\\u\{[0-9a-fA-F]{1,6}\})*"|'[^']*'|plaintext`[^`\r\n]*`/;`
     ///
@@ -39464,7 +39500,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 975:
+    /// Semantic action for production 976:
     ///
     /// `MacroText: <INITIAL, InParen, InBrace>/([\p{XID_Start}_][\p{XID_Continue}]*)?`[^`\r\n]*`/;`
     ///
@@ -39480,7 +39516,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 976:
+    /// Semantic action for production 977:
     ///
     /// `MacroDelimStart3: <INITIAL, InParen, InBrace>/([\p{XID_Start}_][\p{XID_Continue}]*)?<<<`/;`
     ///
@@ -39497,7 +39533,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 977:
+    /// Semantic action for production 978:
     ///
     /// `MacroDelimStart2: <INITIAL, InParen, InBrace>/([\p{XID_Start}_][\p{XID_Continue}]*)?<<`/;`
     ///
@@ -39514,7 +39550,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 978:
+    /// Semantic action for production 979:
     ///
     /// `MacroDelimStart1: <INITIAL, InParen, InBrace>/([\p{XID_Start}_][\p{XID_Continue}]*)?<`/;`
     ///
@@ -39531,7 +39567,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 979:
+    /// Semantic action for production 980:
     ///
     /// `MacroBlockStart3: <INITIAL, InParen, InBrace>/`{3}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;`
     ///
@@ -39548,7 +39584,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 980:
+    /// Semantic action for production 981:
     ///
     /// `MacroBlockStart4: <INITIAL, InParen, InBrace>/`{4}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;`
     ///
@@ -39565,7 +39601,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 981:
+    /// Semantic action for production 982:
     ///
     /// `MacroBlockStart5: <INITIAL, InParen, InBrace>/`{5}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;`
     ///
@@ -39582,7 +39618,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 982:
+    /// Semantic action for production 983:
     ///
     /// `MacroBlockStart6: <INITIAL, InParen, InBrace>/`{6}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;`
     ///
@@ -39599,7 +39635,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 983:
+    /// Semantic action for production 984:
     ///
     /// `MacroDelimEnd3: <InMacroDelim3>'`>>>';`
     ///
@@ -39616,7 +39652,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 984:
+    /// Semantic action for production 985:
     ///
     /// `MacroDelimEnd2: <InMacroDelim2>'`>>';`
     ///
@@ -39633,7 +39669,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 985:
+    /// Semantic action for production 986:
     ///
     /// `MacroDelimEnd1: <InMacroDelim1>'`>';`
     ///
@@ -39650,7 +39686,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 986:
+    /// Semantic action for production 987:
     ///
     /// `MacroTick: <InMacroDelim1, InMacroDelim2, InMacroDelim3>'`';`
     ///
@@ -39666,7 +39702,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 987:
+    /// Semantic action for production 988:
     ///
     /// `MacroBlockEnd3: <InMacroBlock3>/`{3}/;`
     ///
@@ -39683,7 +39719,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 988:
+    /// Semantic action for production 989:
     ///
     /// `MacroTicks2: <InMacroBlock3>/`{1,2}/;`
     ///
@@ -39699,7 +39735,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 989:
+    /// Semantic action for production 990:
     ///
     /// `MacroBlockEnd4: <InMacroBlock4>/`{4}/;`
     ///
@@ -39716,7 +39752,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 990:
+    /// Semantic action for production 991:
     ///
     /// `MacroTicks3: <InMacroBlock4>/`{1,3}/;`
     ///
@@ -39732,7 +39768,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 991:
+    /// Semantic action for production 992:
     ///
     /// `MacroBlockEnd5: <InMacroBlock5>/`{5}/;`
     ///
@@ -39749,7 +39785,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 992:
+    /// Semantic action for production 993:
     ///
     /// `MacroTicks4: <InMacroBlock5>/`{1,4}/;`
     ///
@@ -39765,7 +39801,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 993:
+    /// Semantic action for production 994:
     ///
     /// `MacroBlockEnd6: <InMacroBlock6>/`{6}/;`
     ///
@@ -39782,7 +39818,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 994:
+    /// Semantic action for production 995:
     ///
     /// `MacroTicks5: <InMacroBlock6>/`{1,5}/;`
     ///
@@ -39798,7 +39834,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 995:
+    /// Semantic action for production 996:
     ///
     /// `MacroChunk: <InMacroDelim1, InMacroDelim2, InMacroDelim3, InMacroBlock3, InMacroBlock4, InMacroBlock5, InMacroBlock6>/[^`]+/;`
     ///
@@ -39814,7 +39850,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 996:
+    /// Semantic action for production 997:
     ///
     /// `SyntaxLit: MacroText;`
     ///
@@ -39831,7 +39867,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 997:
+    /// Semantic action for production 998:
     ///
     /// `SyntaxLit: MacroDelim;`
     ///
@@ -39848,7 +39884,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 998:
+    /// Semantic action for production 999:
     ///
     /// `SyntaxLit: MacroBlock;`
     ///
@@ -39865,7 +39901,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 999:
+    /// Semantic action for production 1000:
     ///
     /// `MacroDelim: MacroDelim3;`
     ///
@@ -39882,7 +39918,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1000:
+    /// Semantic action for production 1001:
     ///
     /// `MacroDelim: MacroDelim2;`
     ///
@@ -39899,7 +39935,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1001:
+    /// Semantic action for production 1002:
     ///
     /// `MacroDelim: MacroDelim1;`
     ///
@@ -39916,7 +39952,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1002:
+    /// Semantic action for production 1003:
     ///
     /// `MacroDelim1: MacroDelimStart1 MacroDelim1List /* Vec */ MacroDelimEnd1;`
     ///
@@ -39944,7 +39980,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1003:
+    /// Semantic action for production 1004:
     ///
     /// `MacroDelim1List /* Vec<T>::Push */: MacroDelim1ListGroup MacroDelim1List;`
     ///
@@ -39968,7 +40004,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1004:
+    /// Semantic action for production 1005:
     ///
     /// `MacroDelim1ListGroup: MacroChunk;`
     ///
@@ -39987,7 +40023,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1005:
+    /// Semantic action for production 1006:
     ///
     /// `MacroDelim1ListGroup: MacroTick;`
     ///
@@ -40006,7 +40042,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1006:
+    /// Semantic action for production 1007:
     ///
     /// `MacroDelim1List /* Vec<T>::New */: ;`
     ///
@@ -40019,7 +40055,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1007:
+    /// Semantic action for production 1008:
     ///
     /// `MacroDelim2: MacroDelimStart2 MacroDelim2List /* Vec */ MacroDelimEnd2;`
     ///
@@ -40047,7 +40083,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1008:
+    /// Semantic action for production 1009:
     ///
     /// `MacroDelim2List /* Vec<T>::Push */: MacroDelim2ListGroup MacroDelim2List;`
     ///
@@ -40071,7 +40107,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1009:
+    /// Semantic action for production 1010:
     ///
     /// `MacroDelim2ListGroup: MacroChunk;`
     ///
@@ -40090,7 +40126,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1010:
+    /// Semantic action for production 1011:
     ///
     /// `MacroDelim2ListGroup: MacroTick;`
     ///
@@ -40109,7 +40145,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1011:
+    /// Semantic action for production 1012:
     ///
     /// `MacroDelim2List /* Vec<T>::New */: ;`
     ///
@@ -40122,7 +40158,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1012:
+    /// Semantic action for production 1013:
     ///
     /// `MacroDelim3: MacroDelimStart3 MacroDelim3List /* Vec */ MacroDelimEnd3;`
     ///
@@ -40150,7 +40186,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1013:
+    /// Semantic action for production 1014:
     ///
     /// `MacroDelim3List /* Vec<T>::Push */: MacroDelim3ListGroup MacroDelim3List;`
     ///
@@ -40174,7 +40210,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1014:
+    /// Semantic action for production 1015:
     ///
     /// `MacroDelim3ListGroup: MacroChunk;`
     ///
@@ -40193,7 +40229,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1015:
+    /// Semantic action for production 1016:
     ///
     /// `MacroDelim3ListGroup: MacroTick;`
     ///
@@ -40212,7 +40248,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1016:
+    /// Semantic action for production 1017:
     ///
     /// `MacroDelim3List /* Vec<T>::New */: ;`
     ///
@@ -40225,7 +40261,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1017:
+    /// Semantic action for production 1018:
     ///
     /// `MacroBlock: MacroBlock3;`
     ///
@@ -40242,7 +40278,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1018:
+    /// Semantic action for production 1019:
     ///
     /// `MacroBlock: MacroBlock4;`
     ///
@@ -40259,7 +40295,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1019:
+    /// Semantic action for production 1020:
     ///
     /// `MacroBlock: MacroBlock5;`
     ///
@@ -40276,7 +40312,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1020:
+    /// Semantic action for production 1021:
     ///
     /// `MacroBlock: MacroBlock6;`
     ///
@@ -40293,7 +40329,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1021:
+    /// Semantic action for production 1022:
     ///
     /// `MacroBlock3: MacroBlockStart3 MacroBlock3List /* Vec */ MacroBlockEnd3;`
     ///
@@ -40321,7 +40357,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1022:
+    /// Semantic action for production 1023:
     ///
     /// `MacroBlock3List /* Vec<T>::Push */: MacroBlock3ListGroup MacroBlock3List;`
     ///
@@ -40345,7 +40381,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1023:
+    /// Semantic action for production 1024:
     ///
     /// `MacroBlock3ListGroup: MacroChunk;`
     ///
@@ -40364,7 +40400,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1024:
+    /// Semantic action for production 1025:
     ///
     /// `MacroBlock3ListGroup: MacroTicks2;`
     ///
@@ -40383,7 +40419,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1025:
+    /// Semantic action for production 1026:
     ///
     /// `MacroBlock3List /* Vec<T>::New */: ;`
     ///
@@ -40396,7 +40432,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1026:
+    /// Semantic action for production 1027:
     ///
     /// `MacroBlock4: MacroBlockStart4 MacroBlock4List /* Vec */ MacroBlockEnd4;`
     ///
@@ -40424,7 +40460,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1027:
+    /// Semantic action for production 1028:
     ///
     /// `MacroBlock4List /* Vec<T>::Push */: MacroBlock4ListGroup MacroBlock4List;`
     ///
@@ -40448,7 +40484,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1028:
+    /// Semantic action for production 1029:
     ///
     /// `MacroBlock4ListGroup: MacroChunk;`
     ///
@@ -40467,7 +40503,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1029:
+    /// Semantic action for production 1030:
     ///
     /// `MacroBlock4ListGroup: MacroTicks3;`
     ///
@@ -40486,7 +40522,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1030:
+    /// Semantic action for production 1031:
     ///
     /// `MacroBlock4List /* Vec<T>::New */: ;`
     ///
@@ -40499,7 +40535,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1031:
+    /// Semantic action for production 1032:
     ///
     /// `MacroBlock5: MacroBlockStart5 MacroBlock5List /* Vec */ MacroBlockEnd5;`
     ///
@@ -40527,7 +40563,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1032:
+    /// Semantic action for production 1033:
     ///
     /// `MacroBlock5List /* Vec<T>::Push */: MacroBlock5ListGroup MacroBlock5List;`
     ///
@@ -40551,7 +40587,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1033:
+    /// Semantic action for production 1034:
     ///
     /// `MacroBlock5ListGroup: MacroChunk;`
     ///
@@ -40570,7 +40606,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1034:
+    /// Semantic action for production 1035:
     ///
     /// `MacroBlock5ListGroup: MacroTicks4;`
     ///
@@ -40589,7 +40625,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1035:
+    /// Semantic action for production 1036:
     ///
     /// `MacroBlock5List /* Vec<T>::New */: ;`
     ///
@@ -40602,7 +40638,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1036:
+    /// Semantic action for production 1037:
     ///
     /// `MacroBlock6: MacroBlockStart6 MacroBlock6List /* Vec */ MacroBlockEnd6;`
     ///
@@ -40630,7 +40666,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1037:
+    /// Semantic action for production 1038:
     ///
     /// `MacroBlock6List /* Vec<T>::Push */: MacroBlock6ListGroup MacroBlock6List;`
     ///
@@ -40654,7 +40690,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1038:
+    /// Semantic action for production 1039:
     ///
     /// `MacroBlock6ListGroup: MacroChunk;`
     ///
@@ -40673,7 +40709,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1039:
+    /// Semantic action for production 1040:
     ///
     /// `MacroBlock6ListGroup: MacroTicks5;`
     ///
@@ -40692,7 +40728,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1040:
+    /// Semantic action for production 1041:
     ///
     /// `MacroBlock6List /* Vec<T>::New */: ;`
     ///
@@ -40705,7 +40741,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1041:
+    /// Semantic action for production 1042:
     ///
     /// `SyntaxDecl: SyntaxMacro LParen Expr Comma Expr SyntaxDeclOpt /* Option */ RParen Generates;`
     ///
@@ -40747,7 +40783,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1042:
+    /// Semantic action for production 1043:
     ///
     /// `SyntaxDeclOpt /* Option<T>::Some */: Comma SyntaxDeclOpt0 /* Option */;`
     ///
@@ -40772,7 +40808,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1043:
+    /// Semantic action for production 1044:
     ///
     /// `SyntaxDeclOpt0 /* Option<T>::Some */: SyntaxWith;`
     ///
@@ -40789,7 +40825,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1044:
+    /// Semantic action for production 1045:
     ///
     /// `SyntaxDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -40801,7 +40837,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1045:
+    /// Semantic action for production 1046:
     ///
     /// `SyntaxDeclOpt /* Option<T>::None */: ;`
     ///
@@ -40813,7 +40849,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1046:
+    /// Semantic action for production 1047:
     ///
     /// `SyntaxMacro: KwSyntaxMacro;`
     ///
@@ -40830,7 +40866,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1047:
+    /// Semantic action for production 1048:
     ///
     /// `SyntaxMacro: KwInductiveSyntaxMacro;`
     ///
@@ -40854,7 +40890,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1048:
+    /// Semantic action for production 1049:
     ///
     /// `SyntaxWith: KwWith LParen Item SyntaxWithList /* Vec */ SyntaxWithOpt /* Option */ RParen;`
     ///
@@ -40891,7 +40927,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1049:
+    /// Semantic action for production 1050:
     ///
     /// `SyntaxWithList /* Vec<T>::Push */: Comma Item SyntaxWithList;`
     ///
@@ -40914,7 +40950,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1050:
+    /// Semantic action for production 1051:
     ///
     /// `SyntaxWithList /* Vec<T>::New */: ;`
     ///
@@ -40927,7 +40963,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1051:
+    /// Semantic action for production 1052:
     ///
     /// `SyntaxWithOpt /* Option<T>::Some */: Comma;`
     ///
@@ -40944,7 +40980,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1052:
+    /// Semantic action for production 1053:
     ///
     /// `SyntaxWithOpt /* Option<T>::None */: ;`
     ///
@@ -40956,7 +40992,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1053:
+    /// Semantic action for production 1054:
     ///
     /// `KwSyntaxMacro: <INITIAL, InParen, InBrace>'syntax!';`
     ///
@@ -40972,7 +41008,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1054:
+    /// Semantic action for production 1055:
     ///
     /// `KwInductiveSyntaxMacro: <INITIAL, InParen, InBrace>'inductive_syntax!';`
     ///
@@ -40997,7 +41033,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1055:
+    /// Semantic action for production 1056:
     ///
     /// `KwMacro: <INITIAL, InParen, InBrace>'macro';`
     ///
@@ -41013,7 +41049,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1056:
+    /// Semantic action for production 1057:
     ///
     /// `MacroFnDecl: KwMacro FnDecl;`
     ///
@@ -41034,7 +41070,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1057:
+    /// Semantic action for production 1058:
     ///
     /// `MacroName: <INITIAL, InParen, InBrace>/[\p{XID_Start}_][\p{XID_Continue}]*(::[\p{XID_Start}_][\p{XID_Continue}]*)*!/;`
     ///
@@ -41050,7 +41086,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1058:
+    /// Semantic action for production 1059:
     ///
     /// `MacroCall: MacroName MacroCallGroup;`
     ///
@@ -41074,7 +41110,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1059:
+    /// Semantic action for production 1060:
     ///
     /// `MacroCallGroup: LParen MacroCallOpt /* Option */ RParen;`
     ///
@@ -41101,7 +41137,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1060:
+    /// Semantic action for production 1061:
     ///
     /// `MacroCallGroup: SyntaxLit;`
     ///
@@ -41116,7 +41152,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1061:
+    /// Semantic action for production 1062:
     ///
     /// `MacroCallOpt /* Option<T>::Some */: Expr;`
     ///
@@ -41130,7 +41166,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1062:
+    /// Semantic action for production 1063:
     ///
     /// `MacroCallOpt /* Option<T>::None */: ;`
     ///
@@ -41142,7 +41178,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1063:
+    /// Semantic action for production 1064:
     ///
     /// `KwQuote: <INITIAL, InParen, InBrace>'quote';`
     ///
@@ -41158,7 +41194,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1064:
+    /// Semantic action for production 1065:
     ///
     /// `QuoteExpr: KwQuote QuoteExprOpt /* Option */ Block;`
     ///
@@ -41185,7 +41221,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1065:
+    /// Semantic action for production 1066:
     ///
     /// `QuoteExprOpt /* Option<T>::Some */: Ident;`
     ///
@@ -41199,7 +41235,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1066:
+    /// Semantic action for production 1067:
     ///
     /// `QuoteExprOpt /* Option<T>::None */: ;`
     ///
@@ -41211,7 +41247,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1067:
+    /// Semantic action for production 1068:
     ///
     /// `Dollar: <INITIAL, InParen, InBrace>/\$/ ?= /\(/;`
     ///
@@ -41227,7 +41263,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1068:
+    /// Semantic action for production 1069:
     ///
     /// `SpliceExpr: Dollar LParen Expr RParen;`
     ///
@@ -41257,7 +41293,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1069:
+    /// Semantic action for production 1070:
     ///
     /// `Ident: <INITIAL, InParen, InBrace>/\$(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\.\.\.|\$\{(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\}|\$r#[\p{XID_Start}_][\p{XID_Continue}]*|\$?[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*|r#[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*/;`
     ///
@@ -41273,7 +41309,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1070:
+    /// Semantic action for production 1071:
     ///
     /// `Program: Stmts;`
     ///
@@ -41289,7 +41325,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1071:
+    /// Semantic action for production 1072:
     ///
     /// `TheoremDecl: KwTheorem BindName TheoremDeclOpt /* Option */ LParen TheoremDeclOpt0 /* Option */ RParen Colon BodyType TheoremDeclOpt1 /* Option */ TheoremDeclOpt2 /* Option */ TheoremDeclOpt3 /* Option */ Block;`
     ///
@@ -41343,7 +41379,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1072:
+    /// Semantic action for production 1073:
     ///
     /// `TheoremDeclOpt3 /* Option<T>::Some */: DecreasingBy;`
     ///
@@ -41360,7 +41396,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1073:
+    /// Semantic action for production 1074:
     ///
     /// `TheoremDeclOpt3 /* Option<T>::None */: ;`
     ///
@@ -41372,7 +41408,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1074:
+    /// Semantic action for production 1075:
     ///
     /// `TheoremDeclOpt2 /* Option<T>::Some */: DeclBudget;`
     ///
@@ -41389,7 +41425,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1075:
+    /// Semantic action for production 1076:
     ///
     /// `TheoremDeclOpt2 /* Option<T>::None */: ;`
     ///
@@ -41401,7 +41437,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1076:
+    /// Semantic action for production 1077:
     ///
     /// `TheoremDeclOpt1 /* Option<T>::Some */: WhereClause;`
     ///
@@ -41418,7 +41454,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1077:
+    /// Semantic action for production 1078:
     ///
     /// `TheoremDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -41430,7 +41466,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1078:
+    /// Semantic action for production 1079:
     ///
     /// `TheoremDeclOpt0 /* Option<T>::Some */: Param TheoremDeclOpt0List /* Vec */ TheoremDeclOpt4 /* Option */;`
     ///
@@ -41459,7 +41495,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1079:
+    /// Semantic action for production 1080:
     ///
     /// `TheoremDeclOpt0List /* Vec<T>::Push */: Comma Param TheoremDeclOpt0List;`
     ///
@@ -41486,7 +41522,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1080:
+    /// Semantic action for production 1081:
     ///
     /// `TheoremDeclOpt0List /* Vec<T>::New */: ;`
     ///
@@ -41502,7 +41538,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1081:
+    /// Semantic action for production 1082:
     ///
     /// `TheoremDeclOpt4 /* Option<T>::Some */: Comma;`
     ///
@@ -41519,7 +41555,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1082:
+    /// Semantic action for production 1083:
     ///
     /// `TheoremDeclOpt4 /* Option<T>::None */: ;`
     ///
@@ -41531,7 +41567,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1083:
+    /// Semantic action for production 1084:
     ///
     /// `TheoremDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -41543,7 +41579,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1084:
+    /// Semantic action for production 1085:
     ///
     /// `TheoremDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -41560,7 +41596,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1085:
+    /// Semantic action for production 1086:
     ///
     /// `TheoremDeclOpt /* Option<T>::None */: ;`
     ///
@@ -41572,7 +41608,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1086:
+    /// Semantic action for production 1087:
     ///
     /// `MutualDecl: KwMutual LBrace MutualItems RBrace;`
     ///
@@ -41602,7 +41638,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1087:
+    /// Semantic action for production 1088:
     ///
     /// `MutualItems: MutualItemsList /* Vec */ MutualItemsOpt /* Option */;`
     ///
@@ -41627,7 +41663,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1088:
+    /// Semantic action for production 1089:
     ///
     /// `MutualItemsList /* Vec<T>::Push */: MemberSep MutualItemsList;`
     ///
@@ -41648,7 +41684,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1089:
+    /// Semantic action for production 1090:
     ///
     /// `MutualItemsList /* Vec<T>::New */: ;`
     ///
@@ -41661,7 +41697,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1090:
+    /// Semantic action for production 1091:
     ///
     /// `MutualItemsOpt /* Option<T>::Some */: MutualItem MutualTail;`
     ///
@@ -41686,7 +41722,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1091:
+    /// Semantic action for production 1092:
     ///
     /// `MutualItemsOpt /* Option<T>::None */: ;`
     ///
@@ -41698,7 +41734,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1092:
+    /// Semantic action for production 1093:
     ///
     /// `MutualTail: MutualTailOpt /* Option */;`
     ///
@@ -41716,7 +41752,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1093:
+    /// Semantic action for production 1094:
     ///
     /// `MutualTailOpt /* Option<T>::Some */: MemberSep MutualTailOptList /* Vec */ MutualTailOpt0 /* Option */;`
     ///
@@ -41745,7 +41781,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1094:
+    /// Semantic action for production 1095:
     ///
     /// `MutualTailOptList /* Vec<T>::Push */: MemberSep MutualTailOptList;`
     ///
@@ -41767,7 +41803,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1095:
+    /// Semantic action for production 1096:
     ///
     /// `MutualTailOptList /* Vec<T>::New */: ;`
     ///
@@ -41783,7 +41819,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1096:
+    /// Semantic action for production 1097:
     ///
     /// `MutualTailOpt0 /* Option<T>::Some */: MutualItem MutualTail;`
     ///
@@ -41808,7 +41844,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1097:
+    /// Semantic action for production 1098:
     ///
     /// `MutualTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -41820,7 +41856,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1098:
+    /// Semantic action for production 1099:
     ///
     /// `MutualTailOpt /* Option<T>::None */: ;`
     ///
@@ -41832,7 +41868,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1099:
+    /// Semantic action for production 1100:
     ///
     /// `MutualItem: MutualItemOpt /* Option */ MutualMember;`
     ///
@@ -41856,7 +41892,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1100:
+    /// Semantic action for production 1101:
     ///
     /// `MutualItemOpt /* Option<T>::Some */: Visibility;`
     ///
@@ -41873,7 +41909,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1101:
+    /// Semantic action for production 1102:
     ///
     /// `MutualItemOpt /* Option<T>::None */: ;`
     ///
@@ -41885,7 +41921,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1102:
+    /// Semantic action for production 1103:
     ///
     /// `MutualMember: InductiveDecl;`
     ///
@@ -41902,7 +41938,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1103:
+    /// Semantic action for production 1104:
     ///
     /// `MutualMember: FnDecl;`
     ///
@@ -41919,7 +41955,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1104:
+    /// Semantic action for production 1105:
     ///
     /// `MutualMember: TheoremDecl;`
     ///
@@ -41936,7 +41972,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1105:
+    /// Semantic action for production 1106:
     ///
     /// `ImportDecl: KwImport ImportDeclGroup ImportDeclOpt /* Option */;`
     ///
@@ -41963,7 +41999,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1106:
+    /// Semantic action for production 1107:
     ///
     /// `ImportDeclGroup: Text;`
     ///
@@ -41978,7 +42014,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1107:
+    /// Semantic action for production 1108:
     ///
     /// `ImportDeclGroup: Ident;`
     ///
@@ -41993,7 +42029,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1108:
+    /// Semantic action for production 1109:
     ///
     /// `ImportDeclOpt /* Option<T>::Some */: ImportList;`
     ///
@@ -42010,7 +42046,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1109:
+    /// Semantic action for production 1110:
     ///
     /// `ImportDeclOpt /* Option<T>::None */: ;`
     ///
@@ -42022,7 +42058,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1110:
+    /// Semantic action for production 1111:
     ///
     /// `ImportList: LBrace ImportNames RBrace;`
     ///
@@ -42049,7 +42085,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1111:
+    /// Semantic action for production 1112:
     ///
     /// `ImportNames: ImportNamesList /* Vec */ ImportNamesOpt /* Option */;`
     ///
@@ -42074,7 +42110,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1112:
+    /// Semantic action for production 1113:
     ///
     /// `ImportNamesList /* Vec<T>::Push */: MemberSep ImportNamesList;`
     ///
@@ -42095,7 +42131,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1113:
+    /// Semantic action for production 1114:
     ///
     /// `ImportNamesList /* Vec<T>::New */: ;`
     ///
@@ -42108,7 +42144,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1114:
+    /// Semantic action for production 1115:
     ///
     /// `ImportNamesOpt /* Option<T>::Some */: Ident ImportNamesTail;`
     ///
@@ -42133,7 +42169,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1115:
+    /// Semantic action for production 1116:
     ///
     /// `ImportNamesOpt /* Option<T>::None */: ;`
     ///
@@ -42145,7 +42181,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1116:
+    /// Semantic action for production 1117:
     ///
     /// `ImportNamesTail: ImportNamesTailOpt /* Option */;`
     ///
@@ -42165,7 +42201,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1117:
+    /// Semantic action for production 1118:
     ///
     /// `ImportNamesTailOpt /* Option<T>::Some */: MemberSep ImportNamesTailOptList /* Vec */ ImportNamesTailOpt0 /* Option */;`
     ///
@@ -42199,7 +42235,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1118:
+    /// Semantic action for production 1119:
     ///
     /// `ImportNamesTailOptList /* Vec<T>::Push */: MemberSep ImportNamesTailOptList;`
     ///
@@ -42228,7 +42264,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1119:
+    /// Semantic action for production 1120:
     ///
     /// `ImportNamesTailOptList /* Vec<T>::New */: ;`
     ///
@@ -42244,7 +42280,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1120:
+    /// Semantic action for production 1121:
     ///
     /// `ImportNamesTailOpt0 /* Option<T>::Some */: Ident ImportNamesTail;`
     ///
@@ -42269,7 +42305,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1121:
+    /// Semantic action for production 1122:
     ///
     /// `ImportNamesTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -42281,7 +42317,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1122:
+    /// Semantic action for production 1123:
     ///
     /// `ImportNamesTailOpt /* Option<T>::None */: ;`
     ///
@@ -42293,7 +42329,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1123:
+    /// Semantic action for production 1124:
     ///
     /// `DefDecl: KwDef BindName DefDeclOpt /* Option */ LParen DefDeclOpt0 /* Option */ RParen Colon Type DefDeclOpt1 /* Option */ Assign Gap Type;`
     ///
@@ -42347,7 +42383,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1124:
+    /// Semantic action for production 1125:
     ///
     /// `DefDeclOpt1 /* Option<T>::Some */: DeclBudget;`
     ///
@@ -42361,7 +42397,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1125:
+    /// Semantic action for production 1126:
     ///
     /// `DefDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -42373,7 +42409,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1126:
+    /// Semantic action for production 1127:
     ///
     /// `DefDeclOpt0 /* Option<T>::Some */: Param DefDeclOpt0List /* Vec */ DefDeclOpt2 /* Option */;`
     ///
@@ -42399,7 +42435,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1127:
+    /// Semantic action for production 1128:
     ///
     /// `DefDeclOpt0List /* Vec<T>::Push */: Comma Param DefDeclOpt0List;`
     ///
@@ -42422,7 +42458,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1128:
+    /// Semantic action for production 1129:
     ///
     /// `DefDeclOpt0List /* Vec<T>::New */: ;`
     ///
@@ -42438,7 +42474,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1129:
+    /// Semantic action for production 1130:
     ///
     /// `DefDeclOpt2 /* Option<T>::Some */: Comma;`
     ///
@@ -42452,7 +42488,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1130:
+    /// Semantic action for production 1131:
     ///
     /// `DefDeclOpt2 /* Option<T>::None */: ;`
     ///
@@ -42464,7 +42500,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1131:
+    /// Semantic action for production 1132:
     ///
     /// `DefDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -42476,7 +42512,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1132:
+    /// Semantic action for production 1133:
     ///
     /// `DefDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -42490,7 +42526,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1133:
+    /// Semantic action for production 1134:
     ///
     /// `DefDeclOpt /* Option<T>::None */: ;`
     ///
@@ -42502,7 +42538,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1134:
+    /// Semantic action for production 1135:
     ///
     /// `AxiomDecl: KwAxiom BindName AxiomDeclOpt /* Option */ LParen AxiomDeclOpt0 /* Option */ RParen Colon Type;`
     ///
@@ -42544,7 +42580,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1135:
+    /// Semantic action for production 1136:
     ///
     /// `AxiomDeclOpt0 /* Option<T>::Some */: Param AxiomDeclOpt0List /* Vec */ AxiomDeclOpt1 /* Option */;`
     ///
@@ -42573,7 +42609,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1136:
+    /// Semantic action for production 1137:
     ///
     /// `AxiomDeclOpt0List /* Vec<T>::Push */: Comma Param AxiomDeclOpt0List;`
     ///
@@ -42597,7 +42633,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1137:
+    /// Semantic action for production 1138:
     ///
     /// `AxiomDeclOpt0List /* Vec<T>::New */: ;`
     ///
@@ -42613,7 +42649,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1138:
+    /// Semantic action for production 1139:
     ///
     /// `AxiomDeclOpt1 /* Option<T>::Some */: Comma;`
     ///
@@ -42630,7 +42666,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1139:
+    /// Semantic action for production 1140:
     ///
     /// `AxiomDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -42642,7 +42678,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1140:
+    /// Semantic action for production 1141:
     ///
     /// `AxiomDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -42654,7 +42690,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1141:
+    /// Semantic action for production 1142:
     ///
     /// `AxiomDeclOpt /* Option<T>::Some */: Generics;`
     ///
@@ -42668,7 +42704,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1142:
+    /// Semantic action for production 1143:
     ///
     /// `AxiomDeclOpt /* Option<T>::None */: ;`
     ///
@@ -42680,7 +42716,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1143:
+    /// Semantic action for production 1144:
     ///
     /// `InductiveDecl: KwInductive Ident InductiveDeclOpt /* Option */ Colon BodyType InductiveDeclOpt0 /* Option */ LBrace Constructors RBrace;`
     ///
@@ -42725,7 +42761,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1144:
+    /// Semantic action for production 1145:
     ///
     /// `InductiveDeclOpt0 /* Option<T>::Some */: Generates;`
     ///
@@ -42742,7 +42778,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1145:
+    /// Semantic action for production 1146:
     ///
     /// `InductiveDeclOpt0 /* Option<T>::None */: ;`
     ///
@@ -42754,7 +42790,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1146:
+    /// Semantic action for production 1147:
     ///
     /// `InductiveDeclOpt /* Option<T>::Some */: LParen Param InductiveDeclOptList /* Vec */ InductiveDeclOpt1 /* Option */ RParen;`
     ///
@@ -42789,7 +42825,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1147:
+    /// Semantic action for production 1148:
     ///
     /// `InductiveDeclOptList /* Vec<T>::Push */: Comma Param InductiveDeclOptList;`
     ///
@@ -42816,7 +42852,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1148:
+    /// Semantic action for production 1149:
     ///
     /// `InductiveDeclOptList /* Vec<T>::New */: ;`
     ///
@@ -42832,7 +42868,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1149:
+    /// Semantic action for production 1150:
     ///
     /// `InductiveDeclOpt1 /* Option<T>::Some */: Comma;`
     ///
@@ -42849,7 +42885,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1150:
+    /// Semantic action for production 1151:
     ///
     /// `InductiveDeclOpt1 /* Option<T>::None */: ;`
     ///
@@ -42861,7 +42897,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1151:
+    /// Semantic action for production 1152:
     ///
     /// `InductiveDeclOpt /* Option<T>::None */: ;`
     ///
@@ -42873,7 +42909,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1152:
+    /// Semantic action for production 1153:
     ///
     /// `Constructors: ConstructorsList /* Vec */ ConstructorsOpt /* Option */;`
     ///
@@ -42898,7 +42934,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1153:
+    /// Semantic action for production 1154:
     ///
     /// `ConstructorsList /* Vec<T>::Push */: MemberSep ConstructorsList;`
     ///
@@ -42919,7 +42955,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1154:
+    /// Semantic action for production 1155:
     ///
     /// `ConstructorsList /* Vec<T>::New */: ;`
     ///
@@ -42935,7 +42971,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1155:
+    /// Semantic action for production 1156:
     ///
     /// `ConstructorsOpt /* Option<T>::Some */: Constructor ConstructorsTail;`
     ///
@@ -42960,7 +42996,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1156:
+    /// Semantic action for production 1157:
     ///
     /// `ConstructorsOpt /* Option<T>::None */: ;`
     ///
@@ -42972,7 +43008,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1157:
+    /// Semantic action for production 1158:
     ///
     /// `ConstructorsTail: ConstructorsTailOpt /* Option */;`
     ///
@@ -42992,7 +43028,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1158:
+    /// Semantic action for production 1159:
     ///
     /// `ConstructorsTailOpt /* Option<T>::Some */: MemberSep ConstructorsTailOptList /* Vec */ ConstructorsTailOpt0 /* Option */;`
     ///
@@ -43026,7 +43062,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1159:
+    /// Semantic action for production 1160:
     ///
     /// `ConstructorsTailOptList /* Vec<T>::Push */: MemberSep ConstructorsTailOptList;`
     ///
@@ -43055,7 +43091,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1160:
+    /// Semantic action for production 1161:
     ///
     /// `ConstructorsTailOptList /* Vec<T>::New */: ;`
     ///
@@ -43071,7 +43107,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1161:
+    /// Semantic action for production 1162:
     ///
     /// `ConstructorsTailOpt0 /* Option<T>::Some */: Constructor ConstructorsTail;`
     ///
@@ -43096,7 +43132,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1162:
+    /// Semantic action for production 1163:
     ///
     /// `ConstructorsTailOpt0 /* Option<T>::None */: ;`
     ///
@@ -43108,7 +43144,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1163:
+    /// Semantic action for production 1164:
     ///
     /// `ConstructorsTailOpt /* Option<T>::None */: ;`
     ///
@@ -43120,7 +43156,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1164:
+    /// Semantic action for production 1165:
     ///
     /// `Constructor: ConstructorGroup ConstructorOpt /* Option */ ConstructorOpt0 /* Option */ Colon Type;`
     ///
@@ -43153,7 +43189,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1165:
+    /// Semantic action for production 1166:
     ///
     /// `ConstructorGroup: Ident;`
     ///
@@ -43171,7 +43207,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1166:
+    /// Semantic action for production 1167:
     ///
     /// `ConstructorGroup: True;`
     ///
@@ -43189,7 +43225,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1167:
+    /// Semantic action for production 1168:
     ///
     /// `ConstructorGroup: False;`
     ///
@@ -43207,7 +43243,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1168:
+    /// Semantic action for production 1169:
     ///
     /// `ConstructorOpt0 /* Option<T>::Some */: LParen Param ConstructorOpt0List /* Vec */ ConstructorOpt1 /* Option */ RParen;`
     ///
@@ -43242,7 +43278,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1169:
+    /// Semantic action for production 1170:
     ///
     /// `ConstructorOpt0List /* Vec<T>::Push */: Comma Param ConstructorOpt0List;`
     ///
@@ -43266,7 +43302,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1170:
+    /// Semantic action for production 1171:
     ///
     /// `ConstructorOpt0List /* Vec<T>::New */: ;`
     ///
@@ -43282,7 +43318,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1171:
+    /// Semantic action for production 1172:
     ///
     /// `ConstructorOpt1 /* Option<T>::Some */: Comma;`
     ///
@@ -43299,7 +43335,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1172:
+    /// Semantic action for production 1173:
     ///
     /// `ConstructorOpt1 /* Option<T>::None */: ;`
     ///
@@ -43311,7 +43347,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1173:
+    /// Semantic action for production 1174:
     ///
     /// `ConstructorOpt0 /* Option<T>::None */: ;`
     ///
@@ -43323,7 +43359,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1174:
+    /// Semantic action for production 1175:
     ///
     /// `ConstructorOpt /* Option<T>::Some */: Generics;`
     ///
@@ -43340,7 +43376,7 @@ impl<'t, 'u> GrammarAuto<'t, 'u> {
         Ok(())
     }
 
-    /// Semantic action for production 1175:
+    /// Semantic action for production 1176:
     ///
     /// `ConstructorOpt /* Option<T>::None */: ;`
     ///
@@ -43482,7 +43518,8 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
             93 => self.let_pattern_0(&children[0]),
             94 => self.let_pattern_1(&children[0]),
             95 => self.let_pattern_2(&children[0]),
-            96 => self.var_decl(
+            96 => self.let_pattern_3(&children[0]),
+            97 => self.var_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -43491,13 +43528,13 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[5],
                 &children[6],
             ),
-            97 => self.var_decl_opt0_0(&children[0], &children[1]),
-            98 => self.var_decl_opt0_1(),
-            99 => self.var_decl_opt_0(&children[0]),
-            100 => self.var_decl_opt_1(),
-            101 => self.fn_phase_0(&children[0]),
-            102 => self.fn_phase_1(&children[0]),
-            103 => self.fn_decl(
+            98 => self.var_decl_opt0_0(&children[0], &children[1]),
+            99 => self.var_decl_opt0_1(),
+            100 => self.var_decl_opt_0(&children[0]),
+            101 => self.var_decl_opt_1(),
+            102 => self.fn_phase_0(&children[0]),
+            103 => self.fn_phase_1(&children[0]),
+            104 => self.fn_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -43513,31 +43550,31 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[12],
                 &children[13],
             ),
-            104 => self.fn_decl_opt7_0(&children[0]),
-            105 => self.fn_decl_opt7_1(),
-            106 => self.fn_decl_opt6_0(&children[0]),
-            107 => self.fn_decl_opt6_1(),
-            108 => self.fn_decl_opt5_0(&children[0]),
-            109 => self.fn_decl_opt5_1(),
-            110 => self.fn_decl_opt4_0(&children[0]),
-            111 => self.fn_decl_opt4_1(),
-            112 => self.fn_decl_opt3_0(&children[0]),
-            113 => self.fn_decl_opt3_1(),
-            114 => self.fn_decl_opt2_0(&children[0]),
-            115 => self.fn_decl_opt2_1(),
-            116 => self.fn_decl_opt1_0(&children[0], &children[1], &children[2]),
-            117 => self.fn_decl_opt1_list_0(&children[0], &children[1], &children[2]),
-            118 => self.fn_decl_opt1_list_1(),
-            119 => self.fn_decl_opt8_0(&children[0]),
-            120 => self.fn_decl_opt8_1(),
-            121 => self.fn_decl_opt1_1(),
-            122 => self.fn_decl_opt0_0(&children[0]),
-            123 => self.fn_decl_opt0_1(),
-            124 => self.fn_decl_opt_0(&children[0]),
-            125 => self.fn_decl_opt_1(),
-            126 => self.decreasing_by(&children[0], &children[1]),
-            127 => self.decl_budget(&children[0], &children[1]),
-            128 => self.fn_borrows(
+            105 => self.fn_decl_opt7_0(&children[0]),
+            106 => self.fn_decl_opt7_1(),
+            107 => self.fn_decl_opt6_0(&children[0]),
+            108 => self.fn_decl_opt6_1(),
+            109 => self.fn_decl_opt5_0(&children[0]),
+            110 => self.fn_decl_opt5_1(),
+            111 => self.fn_decl_opt4_0(&children[0]),
+            112 => self.fn_decl_opt4_1(),
+            113 => self.fn_decl_opt3_0(&children[0]),
+            114 => self.fn_decl_opt3_1(),
+            115 => self.fn_decl_opt2_0(&children[0]),
+            116 => self.fn_decl_opt2_1(),
+            117 => self.fn_decl_opt1_0(&children[0], &children[1], &children[2]),
+            118 => self.fn_decl_opt1_list_0(&children[0], &children[1], &children[2]),
+            119 => self.fn_decl_opt1_list_1(),
+            120 => self.fn_decl_opt8_0(&children[0]),
+            121 => self.fn_decl_opt8_1(),
+            122 => self.fn_decl_opt1_1(),
+            123 => self.fn_decl_opt0_0(&children[0]),
+            124 => self.fn_decl_opt0_1(),
+            125 => self.fn_decl_opt_0(&children[0]),
+            126 => self.fn_decl_opt_1(),
+            127 => self.decreasing_by(&children[0], &children[1]),
+            128 => self.decl_budget(&children[0], &children[1]),
+            129 => self.fn_borrows(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -43545,19 +43582,19 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            129 => self.fn_borrows_list_0(&children[0], &children[1], &children[2]),
-            130 => self.fn_borrows_list_1(),
-            131 => self.fn_borrows_opt_0(&children[0]),
-            132 => self.fn_borrows_opt_1(),
-            133 => self.borrow_path(&children[0], &children[1], &children[2]),
-            134 => self.borrow_path_list_0(&children[0], &children[1], &children[2]),
-            135 => self.borrow_path_list_1(),
-            136 => self.borrow_path_opt_0(&children[0]),
-            137 => self.borrow_path_opt_1(),
-            138 => self.where_clause(&children[0], &children[1], &children[2]),
-            139 => self.where_clause_list_0(&children[0], &children[1], &children[2]),
-            140 => self.where_clause_list_1(),
-            141 => self.constraint(
+            130 => self.fn_borrows_list_0(&children[0], &children[1], &children[2]),
+            131 => self.fn_borrows_list_1(),
+            132 => self.fn_borrows_opt_0(&children[0]),
+            133 => self.fn_borrows_opt_1(),
+            134 => self.borrow_path(&children[0], &children[1], &children[2]),
+            135 => self.borrow_path_list_0(&children[0], &children[1], &children[2]),
+            136 => self.borrow_path_list_1(),
+            137 => self.borrow_path_opt_0(&children[0]),
+            138 => self.borrow_path_opt_1(),
+            139 => self.where_clause(&children[0], &children[1], &children[2]),
+            140 => self.where_clause_list_0(&children[0], &children[1], &children[2]),
+            141 => self.where_clause_list_1(),
+            142 => self.constraint(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -43565,166 +43602,166 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            142 => self.constraint_list_0(&children[0], &children[1], &children[2]),
-            143 => self.constraint_list_1(),
-            144 => self.constraint_opt_0(&children[0]),
-            145 => self.constraint_opt_1(),
-            146 => self.fn_result_0(&children[0], &children[1]),
-            147 => self.fn_result_1(&children[0]),
-            148 => self.effect_row(&children[0], &children[1]),
-            149 => self.effect_row_suffix_0(&children[0]),
-            150 => self.effect_row_suffix_1(&children[0]),
-            151 => self.effect_set(&children[0], &children[1]),
-            152 => self.effect_set_list_0(&children[0], &children[1], &children[2]),
-            153 => self.effect_set_list_1(),
-            154 => self.effect_term_0(&children[0]),
-            155 => self.effect_term_1(&children[0]),
-            156 => self.effect_lit(&children[0], &children[1], &children[2]),
-            157 => self.effect_names(&children[0], &children[1]),
-            158 => self.effect_names_list_0(&children[0], &children[1]),
-            159 => self.effect_names_list_1(),
-            160 => self.effect_names_opt_0(&children[0], &children[1]),
-            161 => self.effect_names_opt_1(),
-            162 => self.effect_names_tail(&children[0]),
-            163 => self.effect_names_tail_opt_0(&children[0], &children[1], &children[2]),
-            164 => self.effect_names_tail_opt_list_0(&children[0], &children[1]),
-            165 => self.effect_names_tail_opt_list_1(),
-            166 => self.effect_names_tail_opt0_0(&children[0], &children[1]),
-            167 => self.effect_names_tail_opt0_1(),
-            168 => self.effect_names_tail_opt_1(),
-            169 => self.effect_name(&children[0], &children[1], &children[2], &children[3]),
-            170 => self.effect_name_opt1_0(&children[0]),
-            171 => self.effect_name_opt1_1(),
-            172 => self.effect_name_opt0_0(&children[0]),
-            173 => self.effect_name_opt0_1(),
-            174 => self.effect_name_opt_0(&children[0]),
-            175 => self.effect_name_opt_1(),
-            176 => self.effect_forall(&children[0], &children[1], &children[2], &children[3]),
-            177 => self.effect_forall_list_0(&children[0], &children[1], &children[2]),
-            178 => self.effect_forall_list_1(),
-            179 => self.fn_name(&children[0]),
-            180 => self.param(&children[0], &children[1], &children[2]),
-            181 => self.param_opt0_0(&children[0], &children[1]),
-            182 => self.param_opt0_1(),
-            183 => self.param_opt_0(&children[0]),
-            184 => self.param_opt_1(),
-            185 => self.borrow_0(&children[0], &children[1]),
-            186 => self.borrow_1(&children[0]),
-            187 => self.borrow_opt_0(&children[0]),
-            188 => self.borrow_opt_1(),
-            189 => self.borrow_mode_0(&children[0]),
-            190 => self.borrow_mode_1(&children[0]),
-            191 => self.bind_name(&children[0], &children[1]),
-            192 => self.bind_name_opt_0(&children[0]),
-            193 => self.bind_name_opt_1(),
-            194 => self.generics(
+            143 => self.constraint_list_0(&children[0], &children[1], &children[2]),
+            144 => self.constraint_list_1(),
+            145 => self.constraint_opt_0(&children[0]),
+            146 => self.constraint_opt_1(),
+            147 => self.fn_result_0(&children[0], &children[1]),
+            148 => self.fn_result_1(&children[0]),
+            149 => self.effect_row(&children[0], &children[1]),
+            150 => self.effect_row_suffix_0(&children[0]),
+            151 => self.effect_row_suffix_1(&children[0]),
+            152 => self.effect_set(&children[0], &children[1]),
+            153 => self.effect_set_list_0(&children[0], &children[1], &children[2]),
+            154 => self.effect_set_list_1(),
+            155 => self.effect_term_0(&children[0]),
+            156 => self.effect_term_1(&children[0]),
+            157 => self.effect_lit(&children[0], &children[1], &children[2]),
+            158 => self.effect_names(&children[0], &children[1]),
+            159 => self.effect_names_list_0(&children[0], &children[1]),
+            160 => self.effect_names_list_1(),
+            161 => self.effect_names_opt_0(&children[0], &children[1]),
+            162 => self.effect_names_opt_1(),
+            163 => self.effect_names_tail(&children[0]),
+            164 => self.effect_names_tail_opt_0(&children[0], &children[1], &children[2]),
+            165 => self.effect_names_tail_opt_list_0(&children[0], &children[1]),
+            166 => self.effect_names_tail_opt_list_1(),
+            167 => self.effect_names_tail_opt0_0(&children[0], &children[1]),
+            168 => self.effect_names_tail_opt0_1(),
+            169 => self.effect_names_tail_opt_1(),
+            170 => self.effect_name(&children[0], &children[1], &children[2], &children[3]),
+            171 => self.effect_name_opt1_0(&children[0]),
+            172 => self.effect_name_opt1_1(),
+            173 => self.effect_name_opt0_0(&children[0]),
+            174 => self.effect_name_opt0_1(),
+            175 => self.effect_name_opt_0(&children[0]),
+            176 => self.effect_name_opt_1(),
+            177 => self.effect_forall(&children[0], &children[1], &children[2], &children[3]),
+            178 => self.effect_forall_list_0(&children[0], &children[1], &children[2]),
+            179 => self.effect_forall_list_1(),
+            180 => self.fn_name(&children[0]),
+            181 => self.param(&children[0], &children[1], &children[2]),
+            182 => self.param_opt0_0(&children[0], &children[1]),
+            183 => self.param_opt0_1(),
+            184 => self.param_opt_0(&children[0]),
+            185 => self.param_opt_1(),
+            186 => self.borrow_0(&children[0], &children[1]),
+            187 => self.borrow_1(&children[0]),
+            188 => self.borrow_opt_0(&children[0]),
+            189 => self.borrow_opt_1(),
+            190 => self.borrow_mode_0(&children[0]),
+            191 => self.borrow_mode_1(&children[0]),
+            192 => self.bind_name(&children[0], &children[1]),
+            193 => self.bind_name_opt_0(&children[0]),
+            194 => self.bind_name_opt_1(),
+            195 => self.generics(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            195 => self.generics_list_0(&children[0], &children[1], &children[2]),
-            196 => self.generics_list_1(),
-            197 => self.generics_opt_0(&children[0]),
-            198 => self.generics_opt_1(),
-            199 => self.generic_0(&children[0], &children[1], &children[2]),
-            200 => self.generic_1(&children[0], &children[1]),
-            201 => self.generic_opt0_0(&children[0], &children[1]),
-            202 => self.generic_opt0_1(),
-            203 => self.generic_opt_0(&children[0], &children[1]),
-            204 => self.generic_opt_1(),
-            205 => self.generic_kind(&children[0], &children[1]),
-            206 => self.generic_kind_list_0(&children[0], &children[1], &children[2]),
-            207 => self.generic_kind_list_1(),
-            208 => self.row_bound_0(&children[0], &children[1]),
-            209 => self.row_bound_1(&children[0]),
-            210 => self.row_bound_2(&children[0]),
-            211 => self.type_params(
+            196 => self.generics_list_0(&children[0], &children[1], &children[2]),
+            197 => self.generics_list_1(),
+            198 => self.generics_opt_0(&children[0]),
+            199 => self.generics_opt_1(),
+            200 => self.generic_0(&children[0], &children[1], &children[2]),
+            201 => self.generic_1(&children[0], &children[1]),
+            202 => self.generic_opt0_0(&children[0], &children[1]),
+            203 => self.generic_opt0_1(),
+            204 => self.generic_opt_0(&children[0], &children[1]),
+            205 => self.generic_opt_1(),
+            206 => self.generic_kind(&children[0], &children[1]),
+            207 => self.generic_kind_list_0(&children[0], &children[1], &children[2]),
+            208 => self.generic_kind_list_1(),
+            209 => self.row_bound_0(&children[0], &children[1]),
+            210 => self.row_bound_1(&children[0]),
+            211 => self.row_bound_2(&children[0]),
+            212 => self.type_params(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            212 => self.type_params_list_0(&children[0], &children[1], &children[2]),
-            213 => self.type_params_list_1(),
-            214 => self.type_params_opt_0(&children[0]),
-            215 => self.type_params_opt_1(),
-            216 => self.type_param_0(&children[0], &children[1], &children[2]),
-            217 => self.type_param_1(&children[0], &children[1], &children[2]),
-            218 => self.type_param_opt_0(&children[0], &children[1]),
-            219 => self.type_param_opt_1(),
-            220 => self.return_stmt(&children[0], &children[1]),
-            221 => self.return_stmt_opt_0(&children[0]),
-            222 => self.return_stmt_opt_1(),
-            223 => self.break_stmt(&children[0], &children[1]),
-            224 => self.break_stmt_opt_0(&children[0]),
-            225 => self.break_stmt_opt_1(),
-            226 => self.continue_stmt(&children[0]),
-            227 => self.while_stmt(&children[0], &children[1], &children[2]),
-            228 => self.for_stmt(
+            213 => self.type_params_list_0(&children[0], &children[1], &children[2]),
+            214 => self.type_params_list_1(),
+            215 => self.type_params_opt_0(&children[0]),
+            216 => self.type_params_opt_1(),
+            217 => self.type_param_0(&children[0], &children[1], &children[2]),
+            218 => self.type_param_1(&children[0], &children[1], &children[2]),
+            219 => self.type_param_opt_0(&children[0], &children[1]),
+            220 => self.type_param_opt_1(),
+            221 => self.return_stmt(&children[0], &children[1]),
+            222 => self.return_stmt_opt_0(&children[0]),
+            223 => self.return_stmt_opt_1(),
+            224 => self.break_stmt(&children[0], &children[1]),
+            225 => self.break_stmt_opt_0(&children[0]),
+            226 => self.break_stmt_opt_1(),
+            227 => self.continue_stmt(&children[0]),
+            228 => self.while_stmt(&children[0], &children[1], &children[2]),
+            229 => self.for_stmt(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            229 => self.expr_stmt(&children[0], &children[1]),
-            230 => self.expr_stmt_opt_0(&children[0], &children[1], &children[2]),
-            231 => self.expr_stmt_opt_1(),
-            232 => self.struct_decl(
+            230 => self.expr_stmt(&children[0], &children[1]),
+            231 => self.expr_stmt_opt_0(&children[0], &children[1], &children[2]),
+            232 => self.expr_stmt_opt_1(),
+            233 => self.struct_decl(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            233 => self.struct_decl_opt0_0(&children[0]),
-            234 => self.struct_decl_opt0_1(),
-            235 => self.struct_decl_opt_0(&children[0]),
-            236 => self.struct_decl_opt_1(),
-            237 => self.struct_head_0(&children[0], &children[1], &children[2]),
-            238 => self.struct_head_1(&children[0], &children[1]),
-            239 => self.struct_head_opt0_0(&children[0]),
-            240 => self.struct_head_opt0_1(),
-            241 => self.struct_head_opt_0(&children[0]),
-            242 => self.struct_head_opt_1(),
-            243 => self.decl_props(&children[0], &children[1], &children[2]),
-            244 => self.struct_body(&children[0], &children[1], &children[2]),
-            245 => self.fields(&children[0], &children[1]),
-            246 => self.fields_list_0(&children[0], &children[1]),
-            247 => self.fields_list_1(),
-            248 => self.fields_opt_0(&children[0], &children[1]),
-            249 => self.fields_opt_1(),
-            250 => self.fields_tail(&children[0]),
-            251 => self.fields_tail_opt_0(&children[0], &children[1], &children[2]),
-            252 => self.fields_tail_opt_list_0(&children[0], &children[1]),
-            253 => self.fields_tail_opt_list_1(),
-            254 => self.fields_tail_opt0_0(&children[0], &children[1]),
-            255 => self.fields_tail_opt0_1(),
-            256 => self.fields_tail_opt_1(),
-            257 => self.field_decl(
+            234 => self.struct_decl_opt0_0(&children[0]),
+            235 => self.struct_decl_opt0_1(),
+            236 => self.struct_decl_opt_0(&children[0]),
+            237 => self.struct_decl_opt_1(),
+            238 => self.struct_head_0(&children[0], &children[1], &children[2]),
+            239 => self.struct_head_1(&children[0], &children[1]),
+            240 => self.struct_head_opt0_0(&children[0]),
+            241 => self.struct_head_opt0_1(),
+            242 => self.struct_head_opt_0(&children[0]),
+            243 => self.struct_head_opt_1(),
+            244 => self.decl_props(&children[0], &children[1], &children[2]),
+            245 => self.struct_body(&children[0], &children[1], &children[2]),
+            246 => self.fields(&children[0], &children[1]),
+            247 => self.fields_list_0(&children[0], &children[1]),
+            248 => self.fields_list_1(),
+            249 => self.fields_opt_0(&children[0], &children[1]),
+            250 => self.fields_opt_1(),
+            251 => self.fields_tail(&children[0]),
+            252 => self.fields_tail_opt_0(&children[0], &children[1], &children[2]),
+            253 => self.fields_tail_opt_list_0(&children[0], &children[1]),
+            254 => self.fields_tail_opt_list_1(),
+            255 => self.fields_tail_opt0_0(&children[0], &children[1]),
+            256 => self.fields_tail_opt0_1(),
+            257 => self.fields_tail_opt_1(),
+            258 => self.field_decl(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            258 => self.field_decl_opt0_0(&children[0]),
-            259 => self.field_decl_opt0_1(),
-            260 => self.field_decl_opt_0(&children[0]),
-            261 => self.field_decl_opt_1(),
-            262 => self.field_coerce(&children[0], &children[1]),
-            263 => self.field_coerce_opt_0(&children[0], &children[1], &children[2]),
-            264 => self.field_coerce_opt_1(),
-            265 => self.coerce_level_0(&children[0]),
-            266 => self.coerce_level_1(&children[0]),
-            267 => self.member_sep_0(&children[0]),
-            268 => self.member_sep_1(&children[0]),
-            269 => self.kind_0(&children[0]),
-            270 => self.kind_1(&children[0]),
-            271 => self.enum_decl(
+            259 => self.field_decl_opt0_0(&children[0]),
+            260 => self.field_decl_opt0_1(),
+            261 => self.field_decl_opt_0(&children[0]),
+            262 => self.field_decl_opt_1(),
+            263 => self.field_coerce(&children[0], &children[1]),
+            264 => self.field_coerce_opt_0(&children[0], &children[1], &children[2]),
+            265 => self.field_coerce_opt_1(),
+            266 => self.coerce_level_0(&children[0]),
+            267 => self.coerce_level_1(&children[0]),
+            268 => self.member_sep_0(&children[0]),
+            269 => self.member_sep_1(&children[0]),
+            270 => self.kind_0(&children[0]),
+            271 => self.kind_1(&children[0]),
+            272 => self.enum_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -43732,418 +43769,153 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            272 => self.enum_decl_opt_0(&children[0]),
-            273 => self.enum_decl_opt_1(),
-            274 => self.enum_head_0(&children[0], &children[1], &children[2]),
-            275 => self.enum_head_1(&children[0], &children[1]),
-            276 => self.enum_head_opt0_0(&children[0]),
-            277 => self.enum_head_opt0_1(),
-            278 => self.enum_head_opt_0(&children[0]),
-            279 => self.enum_head_opt_1(),
-            280 => self.variants(&children[0], &children[1]),
-            281 => self.variants_list_0(&children[0], &children[1]),
-            282 => self.variants_list_1(),
-            283 => self.variants_opt_0(&children[0], &children[1]),
-            284 => self.variants_opt_1(),
-            285 => self.variants_tail(&children[0]),
-            286 => self.variants_tail_opt_0(&children[0], &children[1], &children[2]),
-            287 => self.variants_tail_opt_list_0(&children[0], &children[1]),
-            288 => self.variants_tail_opt_list_1(),
-            289 => self.variants_tail_opt0_0(&children[0], &children[1]),
-            290 => self.variants_tail_opt0_1(),
-            291 => self.variants_tail_opt_1(),
-            292 => self.variant(&children[0], &children[1]),
-            293 => self.variant_opt_0(&children[0]),
-            294 => self.variant_opt_1(),
-            295 => self.variant_body_0(&children[0], &children[1], &children[2]),
-            296 => self.variant_body_1(&children[0], &children[1], &children[2]),
-            297 => self.variant_body_opt_0(&children[0], &children[1], &children[2]),
-            298 => self.variant_body_opt_list_0(&children[0], &children[1], &children[2]),
-            299 => self.variant_body_opt_list_1(),
-            300 => self.variant_body_opt0_0(&children[0]),
-            301 => self.variant_body_opt0_1(),
-            302 => self.variant_body_opt_1(),
-            303 => self.effect_decl(
+            273 => self.enum_decl_opt_0(&children[0]),
+            274 => self.enum_decl_opt_1(),
+            275 => self.enum_head_0(&children[0], &children[1], &children[2]),
+            276 => self.enum_head_1(&children[0], &children[1]),
+            277 => self.enum_head_opt0_0(&children[0]),
+            278 => self.enum_head_opt0_1(),
+            279 => self.enum_head_opt_0(&children[0]),
+            280 => self.enum_head_opt_1(),
+            281 => self.variants(&children[0], &children[1]),
+            282 => self.variants_list_0(&children[0], &children[1]),
+            283 => self.variants_list_1(),
+            284 => self.variants_opt_0(&children[0], &children[1]),
+            285 => self.variants_opt_1(),
+            286 => self.variants_tail(&children[0]),
+            287 => self.variants_tail_opt_0(&children[0], &children[1], &children[2]),
+            288 => self.variants_tail_opt_list_0(&children[0], &children[1]),
+            289 => self.variants_tail_opt_list_1(),
+            290 => self.variants_tail_opt0_0(&children[0], &children[1]),
+            291 => self.variants_tail_opt0_1(),
+            292 => self.variants_tail_opt_1(),
+            293 => self.variant(&children[0], &children[1]),
+            294 => self.variant_opt_0(&children[0]),
+            295 => self.variant_opt_1(),
+            296 => self.variant_body_0(&children[0], &children[1], &children[2]),
+            297 => self.variant_body_1(&children[0], &children[1], &children[2]),
+            298 => self.variant_body_opt_0(&children[0], &children[1], &children[2]),
+            299 => self.variant_body_opt_list_0(&children[0], &children[1], &children[2]),
+            300 => self.variant_body_opt_list_1(),
+            301 => self.variant_body_opt0_0(&children[0]),
+            302 => self.variant_body_opt0_1(),
+            303 => self.variant_body_opt_1(),
+            304 => self.effect_decl(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            304 => self.effect_decl_opt0_0(&children[0]),
-            305 => self.effect_decl_opt0_1(),
-            306 => self.effect_decl_opt_0(&children[0]),
-            307 => self.effect_decl_opt_1(),
-            308 => self.effect_params(&children[0], &children[1], &children[2]),
-            309 => self.effect_params_opt_0(&children[0], &children[1], &children[2]),
-            310 => self.effect_params_opt_list_0(&children[0], &children[1], &children[2]),
-            311 => self.effect_params_opt_list_1(),
-            312 => self.effect_params_opt0_0(&children[0]),
-            313 => self.effect_params_opt0_1(),
-            314 => self.effect_params_opt_1(),
-            315 => self.effect_body_0(&children[0]),
-            316 => self.effect_body_1(&children[0]),
-            317 => self.effect_signature(&children[0], &children[1], &children[2]),
-            318 => self.effect_signature_opt_0(&children[0]),
-            319 => self.effect_signature_opt_1(),
-            320 => self.effect_mode_0(&children[0], &children[1]),
-            321 => self.effect_mode_1(&children[0]),
-            322 => self.quant_0(&children[0]),
-            323 => self.quant_1(&children[0], &children[1]),
-            324 => self.quant_2(&children[0]),
-            325 => self.effect_alias(&children[0], &children[1], &children[2], &children[3]),
-            326 => self.effect_alias_opt_0(&children[0], &children[1], &children[2]),
-            327 => {
+            305 => self.effect_decl_opt0_0(&children[0]),
+            306 => self.effect_decl_opt0_1(),
+            307 => self.effect_decl_opt_0(&children[0]),
+            308 => self.effect_decl_opt_1(),
+            309 => self.effect_params(&children[0], &children[1], &children[2]),
+            310 => self.effect_params_opt_0(&children[0], &children[1], &children[2]),
+            311 => self.effect_params_opt_list_0(&children[0], &children[1], &children[2]),
+            312 => self.effect_params_opt_list_1(),
+            313 => self.effect_params_opt0_0(&children[0]),
+            314 => self.effect_params_opt0_1(),
+            315 => self.effect_params_opt_1(),
+            316 => self.effect_body_0(&children[0]),
+            317 => self.effect_body_1(&children[0]),
+            318 => self.effect_signature(&children[0], &children[1], &children[2]),
+            319 => self.effect_signature_opt_0(&children[0]),
+            320 => self.effect_signature_opt_1(),
+            321 => self.effect_mode_0(&children[0], &children[1]),
+            322 => self.effect_mode_1(&children[0]),
+            323 => self.quant_0(&children[0]),
+            324 => self.quant_1(&children[0], &children[1]),
+            325 => self.quant_2(&children[0]),
+            326 => self.effect_alias(&children[0], &children[1], &children[2], &children[3]),
+            327 => self.effect_alias_opt_0(&children[0], &children[1], &children[2]),
+            328 => {
                 self.effect_alias_opt_list_0(&children[0], &children[1], &children[2], &children[3])
             }
-            328 => self.effect_alias_opt_list_1(),
-            329 => self.effect_alias_opt_1(),
-            330 => self.gap(&children[0]),
-            331 => self.gap_list_0(&children[0], &children[1]),
-            332 => self.gap_list_1(),
-            333 => self.module_decl(&children[0], &children[1], &children[2]),
-            334 => self.tag_prefix(&children[0], &children[1]),
-            335 => self.r#type(&children[0]),
-            336 => self.body_type(&children[0], &children[1], &children[2]),
-            337 => self.body_type_list_0(&children[0], &children[1], &children[2], &children[3]),
-            338 => self.body_type_list_1(),
-            339 => self.body_type_opt_0(&children[0]),
-            340 => self.body_type_opt_1(),
-            341 => self.seq(&children[0], &children[1], &children[2]),
-            342 => self.seq_list_0(&children[0], &children[1], &children[2], &children[3]),
-            343 => self.seq_list_1(),
-            344 => self.seq_opt_0(&children[0]),
-            345 => self.seq_opt_1(),
-            346 => self.op_0(&children[0]),
-            347 => self.op_1(&children[0]),
-            348 => self.cond_op_0(&children[0]),
-            349 => self.cond_op_1(&children[0]),
-            350 => self.cond_op_2(&children[0]),
-            351 => self.cond_op_3(&children[0]),
-            352 => self.cond_op_4(&children[0]),
-            353 => self.cond_op_5(&children[0]),
-            354 => self.cond_op_6(&children[0]),
-            355 => self.cond_op_7(&children[0]),
-            356 => self.cond_op_8(&children[0]),
-            357 => self.cond_op_9(&children[0]),
-            358 => self.cond_op_10(&children[0]),
-            359 => self.cond_op_11(&children[0]),
-            360 => self.cond_op_12(&children[0]),
-            361 => self.cond_op_13(&children[0]),
-            362 => self.cond_op_14(&children[0]),
-            363 => self.cond_op_15(&children[0]),
-            364 => self.cond_op_16(&children[0]),
-            365 => self.cond_op_17(&children[0]),
-            366 => self.fn_kind(&children[0]),
-            367 => self.type_call(&children[0], &children[1], &children[2]),
-            368 => self.type_call_opt_0(&children[0], &children[1], &children[2]),
-            369 => self.type_call_opt_list_0(&children[0], &children[1], &children[2]),
-            370 => self.type_call_opt_list_1(),
-            371 => self.type_call_opt0_0(&children[0]),
-            372 => self.type_call_opt0_1(),
-            373 => self.type_call_opt_1(),
-            374 => self.type_call_arg_0(&children[0]),
-            375 => self.type_call_arg_1(&children[0]),
-            376 => self.angle_type(&children[0], &children[1], &children[2]),
-            377 => self.angle_type_list_0(&children[0], &children[1], &children[2]),
-            378 => self.angle_type_list_1(),
-            379 => self.angle_type_opt_0(&children[0], &children[1]),
-            380 => self.angle_type_opt_1(),
-            381 => self.angle_expr(&children[0], &children[1]),
-            382 => self.angle_expr_opt_0(&children[0], &children[1], &children[2]),
-            383 => self.angle_expr_opt_1(),
-            384 => self.expr_0(&children[0]),
-            385 => self.expr_1(&children[0], &children[1]),
-            386 => self.expr_opt_0(&children[0], &children[1], &children[2]),
-            387 => self.expr_opt_group_0(&children[0]),
-            388 => self.expr_opt_group_1(&children[0], &children[1]),
-            389 => self.expr_opt_group_list_0(&children[0], &children[1], &children[2]),
-            390 => self.expr_opt_group_list_1(),
-            391 => self.expr_opt_1(),
-            392 => self.goal_expr(
+            329 => self.effect_alias_opt_list_1(),
+            330 => self.effect_alias_opt_1(),
+            331 => self.gap(&children[0]),
+            332 => self.gap_list_0(&children[0], &children[1]),
+            333 => self.gap_list_1(),
+            334 => self.module_decl(&children[0], &children[1], &children[2]),
+            335 => self.tag_prefix(&children[0], &children[1]),
+            336 => self.r#type(&children[0]),
+            337 => self.body_type(&children[0], &children[1], &children[2]),
+            338 => self.body_type_list_0(&children[0], &children[1], &children[2], &children[3]),
+            339 => self.body_type_list_1(),
+            340 => self.body_type_opt_0(&children[0]),
+            341 => self.body_type_opt_1(),
+            342 => self.seq(&children[0], &children[1], &children[2]),
+            343 => self.seq_list_0(&children[0], &children[1], &children[2], &children[3]),
+            344 => self.seq_list_1(),
+            345 => self.seq_opt_0(&children[0]),
+            346 => self.seq_opt_1(),
+            347 => self.op_0(&children[0]),
+            348 => self.op_1(&children[0]),
+            349 => self.cond_op_0(&children[0]),
+            350 => self.cond_op_1(&children[0]),
+            351 => self.cond_op_2(&children[0]),
+            352 => self.cond_op_3(&children[0]),
+            353 => self.cond_op_4(&children[0]),
+            354 => self.cond_op_5(&children[0]),
+            355 => self.cond_op_6(&children[0]),
+            356 => self.cond_op_7(&children[0]),
+            357 => self.cond_op_8(&children[0]),
+            358 => self.cond_op_9(&children[0]),
+            359 => self.cond_op_10(&children[0]),
+            360 => self.cond_op_11(&children[0]),
+            361 => self.cond_op_12(&children[0]),
+            362 => self.cond_op_13(&children[0]),
+            363 => self.cond_op_14(&children[0]),
+            364 => self.cond_op_15(&children[0]),
+            365 => self.cond_op_16(&children[0]),
+            366 => self.cond_op_17(&children[0]),
+            367 => self.fn_kind(&children[0]),
+            368 => self.type_call(&children[0], &children[1], &children[2]),
+            369 => self.type_call_opt_0(&children[0], &children[1], &children[2]),
+            370 => self.type_call_opt_list_0(&children[0], &children[1], &children[2]),
+            371 => self.type_call_opt_list_1(),
+            372 => self.type_call_opt0_0(&children[0]),
+            373 => self.type_call_opt0_1(),
+            374 => self.type_call_opt_1(),
+            375 => self.type_call_arg_0(&children[0]),
+            376 => self.type_call_arg_1(&children[0]),
+            377 => self.angle_type(&children[0], &children[1], &children[2]),
+            378 => self.angle_type_list_0(&children[0], &children[1], &children[2]),
+            379 => self.angle_type_list_1(),
+            380 => self.angle_type_opt_0(&children[0], &children[1]),
+            381 => self.angle_type_opt_1(),
+            382 => self.angle_expr(&children[0], &children[1]),
+            383 => self.angle_expr_opt_0(&children[0], &children[1], &children[2]),
+            384 => self.angle_expr_opt_1(),
+            385 => self.expr_0(&children[0]),
+            386 => self.expr_1(&children[0], &children[1]),
+            387 => self.expr_opt_0(&children[0], &children[1], &children[2]),
+            388 => self.expr_opt_group_0(&children[0]),
+            389 => self.expr_opt_group_1(&children[0], &children[1]),
+            390 => self.expr_opt_group_list_0(&children[0], &children[1], &children[2]),
+            391 => self.expr_opt_group_list_1(),
+            392 => self.expr_opt_1(),
+            393 => self.goal_expr(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            393 => self.operand(&children[0], &children[1]),
-            394 => self.operand_list_0(&children[0], &children[1]),
-            395 => self.operand_list_1(),
-            396 => self.prefix_op_0(&children[0]),
-            397 => self.prefix_op_1(&children[0]),
-            398 => self.prefix_op_2(&children[0]),
-            399 => self.prefix_op_3(&children[0]),
-            400 => self.prefix_op_4(&children[0]),
-            401 => self.prefix_op_5(&children[0]),
-            402 => self.prefix_op_6(&children[0]),
-            403 => self.prefix_op_7(&children[0]),
-            404 => self.binder(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-                &children[5],
-            ),
-            405 => self.binder_list_0(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            406 => self.binder_list_1(),
-            407 => self.quantifier_0(&children[0]),
-            408 => self.quantifier_1(&children[0]),
-            409 => self.postfix(&children[0], &children[1]),
-            410 => self.postfix_list_0(&children[0], &children[1]),
-            411 => self.postfix_list_1(),
-            412 => self.post_op_0(&children[0]),
-            413 => self.post_op_1(&children[0]),
-            414 => self.post_op_2(&children[0]),
-            415 => self.call(&children[0], &children[1], &children[2]),
-            416 => self.call_opt_0(&children[0]),
-            417 => self.call_opt_group_0(&children[0], &children[1]),
-            418 => self.call_opt_group_1(&children[0], &children[1], &children[2]),
-            419 => self.call_opt_group_list_0(&children[0], &children[1], &children[2]),
-            420 => self.call_opt_group_list_1(),
-            421 => self.call_opt1_0(&children[0]),
-            422 => self.call_opt1_1(),
-            423 => self.call_opt0_0(&children[0], &children[1]),
-            424 => self.call_opt2_0(&children[0], &children[1], &children[2]),
-            425 => self.call_opt2_list_0(&children[0], &children[1], &children[2]),
-            426 => self.call_opt2_list_1(),
-            427 => self.call_opt3_0(&children[0]),
-            428 => self.call_opt3_1(),
-            429 => self.call_opt2_1(),
-            430 => self.call_opt0_1(),
-            431 => self.call_opt_1(),
-            432 => self.call_implicits(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            433 => self.call_implicits_list_0(&children[0], &children[1], &children[2]),
-            434 => self.call_implicits_list_1(),
-            435 => self.call_implicits_opt_0(&children[0]),
-            436 => self.call_implicits_opt_1(),
-            437 => self.call_implicit(&children[0], &children[1], &children[2]),
-            438 => self.item_0(&children[0], &children[1], &children[2]),
-            439 => self.item_1(&children[0]),
-            440 => self.item_2(&children[0], &children[1]),
-            441 => self.item_3(&children[0]),
-            442 => self.item_opt0_0(&children[0], &children[1]),
-            443 => self.item_opt0_1(),
-            444 => self.item_opt_0(&children[0], &children[1]),
-            445 => self.item_opt_1(),
-            446 => self.field(&children[0], &children[1]),
-            447 => self.member(&children[0]),
-            448 => self.cond(&children[0], &children[1]),
-            449 => self.cond_list_0(&children[0], &children[1], &children[2], &children[3]),
-            450 => self.cond_list_1(),
-            451 => self.cond_operand(&children[0], &children[1]),
-            452 => self.cond_operand_list_0(&children[0], &children[1]),
-            453 => self.cond_operand_list_1(),
-            454 => self.cond_postfix(&children[0], &children[1]),
-            455 => self.cond_postfix_list_0(&children[0], &children[1]),
-            456 => self.cond_postfix_list_1(),
-            457 => self.cond_primary_0(&children[0]),
-            458 => self.cond_primary_1(&children[0]),
-            459 => self.cond_primary_2(&children[0]),
-            460 => self.cond_primary_3(&children[0]),
-            461 => self.cond_primary_4(&children[0]),
-            462 => self.cond_primary_5(&children[0]),
-            463 => self.cond_primary_6(&children[0]),
-            464 => self.cond_primary_7(&children[0]),
-            465 => self.cond_primary_8(&children[0]),
-            466 => self.cond_primary_9(&children[0]),
-            467 => self.cond_primary_10(&children[0]),
-            468 => self.cond_primary_11(&children[0]),
-            469 => self.cond_primary_12(&children[0]),
-            470 => self.cond_primary_13(&children[0]),
-            471 => self.cond_primary_14(&children[0]),
-            472 => self.cond_primary_15(&children[0]),
-            473 => self.cond_primary_16(&children[0]),
-            474 => self.cond_primary_17(&children[0]),
-            475 => self.cond_primary_18(&children[0]),
-            476 => self.cond_primary_19(&children[0]),
-            477 => self.cond_primary_20(&children[0]),
-            478 => self.cond_primary_21(&children[0]),
-            479 => self.cond_path(&children[0]),
-            480 => self.primary_0(&children[0]),
-            481 => self.primary_1(&children[0]),
-            482 => self.primary_2(&children[0]),
-            483 => self.primary_3(&children[0]),
-            484 => self.primary_4(&children[0]),
-            485 => self.primary_5(&children[0]),
-            486 => self.primary_6(&children[0]),
-            487 => self.primary_7(&children[0]),
-            488 => self.primary_8(&children[0]),
-            489 => self.primary_9(&children[0]),
-            490 => self.primary_10(&children[0]),
-            491 => self.primary_11(&children[0]),
-            492 => self.primary_12(&children[0]),
-            493 => self.primary_13(&children[0]),
-            494 => self.primary_14(&children[0]),
-            495 => self.primary_15(&children[0]),
-            496 => self.primary_16(&children[0]),
-            497 => self.primary_17(&children[0]),
-            498 => self.primary_18(&children[0]),
-            499 => self.primary_19(&children[0]),
-            500 => self.primary_20(&children[0]),
-            501 => self.primary_21(&children[0]),
-            502 => self.product_lit(&children[0], &children[1], &children[2]),
-            503 => self.product_lit_opt_0(&children[0], &children[1], &children[2]),
-            504 => self.product_lit_opt_list_0(&children[0], &children[1], &children[2]),
-            505 => self.product_lit_opt_list_1(),
-            506 => self.product_lit_opt0_0(&children[0]),
-            507 => self.product_lit_opt0_1(),
-            508 => self.product_lit_opt_1(),
-            509 => self.congr_expr(&children[0], &children[1], &children[2]),
-            510 => self.box_hole(&children[0]),
-            511 => self.list_lit(&children[0], &children[1], &children[2]),
-            512 => self.list_lit_opt_0(&children[0]),
-            513 => self.list_lit_opt_1(),
-            514 => self.list_items_0(&children[0]),
-            515 => self.list_items_1(&children[0], &children[1]),
-            516 => self.list_items_opt_0(&children[0], &children[1]),
-            517 => self.list_items_opt0_0(&children[0]),
-            518 => self.list_items_opt0_1(),
-            519 => self.list_items_opt_1(),
-            520 => self.list_rest(&children[0], &children[1]),
-            521 => self.hole_expr(&children[0]),
-            522 => self.perform_expr(&children[0], &children[1], &children[2]),
-            523 => self.operation_name(&children[0]),
-            524 => self.operation_types(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            525 => self.operation_types_list_0(&children[0], &children[1], &children[2]),
-            526 => self.operation_types_list_1(),
-            527 => self.operation_types_opt_0(&children[0]),
-            528 => self.operation_types_opt_1(),
-            529 => self.operation_type_0(&children[0]),
-            530 => self.operation_type_1(&children[0]),
-            531 => self.path_expr(&children[0], &children[1]),
-            532 => self.path_expr_opt_0(&children[0]),
-            533 => self.path_expr_opt_1(),
-            534 => self.number_0(&children[0]),
-            535 => self.number_1(&children[0]),
-            536 => self.number_2(&children[0]),
-            537 => self.paren(&children[0], &children[1], &children[2]),
-            538 => self.paren_opt_0(&children[0], &children[1], &children[2]),
-            539 => self.paren_opt_list_0(&children[0], &children[1], &children[2]),
-            540 => self.paren_opt_list_1(),
-            541 => self.paren_opt0_0(&children[0]),
-            542 => self.paren_opt0_1(),
-            543 => self.paren_opt_1(),
-            544 => self.brace_0(&children[0]),
-            545 => self.brace_1(&children[0], &children[1]),
-            546 => self.brace_body_0(&children[0], &children[1]),
-            547 => self.brace_body_1(&children[0]),
-            548 => self.brace_body_2(&children[0], &children[1], &children[2]),
-            549 => self.brace_body_3(&children[0], &children[1], &children[2]),
-            550 => self.brace_body_4(&children[0]),
-            551 => self.record_type(&children[0], &children[1], &children[2]),
-            552 => self.record_type_tail(&children[0], &children[1]),
-            553 => self.record_type_tail_list_0(&children[0], &children[1]),
-            554 => self.record_type_tail_list_1(),
-            555 => self.record_type_tail_opt_0(&children[0], &children[1]),
-            556 => self.record_type_tail_opt_1(),
-            557 => self.block(&children[0], &children[1], &children[2]),
-            558 => self.record_body(&children[0], &children[1], &children[2]),
-            559 => self.record_body_group_0(&children[0]),
-            560 => self.record_body_group_1(&children[0], &children[1], &children[2]),
-            561 => self.anon_record(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            562 => self.record_tail(&children[0], &children[1]),
-            563 => self.record_tail_list_0(&children[0], &children[1]),
-            564 => self.record_tail_list_1(),
-            565 => self.record_tail_opt_0(&children[0]),
-            566 => self.record_tail_opt_group_0(&children[0], &children[1]),
-            567 => self.record_tail_opt_group_1(&children[0]),
-            568 => self.record_tail_opt_1(),
-            569 => self.record_base(&children[0], &children[1], &children[2]),
-            570 => self.record_base_list_0(&children[0], &children[1]),
-            571 => self.record_base_list_1(),
-            572 => self.field_init(&children[0], &children[1], &children[2], &children[3]),
-            573 => self.if_expr(&children[0], &children[1], &children[2], &children[3]),
-            574 => self.if_expr_opt_0(&children[0], &children[1]),
-            575 => self.if_expr_opt_1(),
-            576 => self.else_branch_0(&children[0]),
-            577 => self.else_branch_1(&children[0]),
-            578 => self.loop_expr(&children[0], &children[1]),
-            579 => self.match_expr(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-                &children[5],
-                &children[6],
-            ),
-            580 => self.match_expr_opt0_0(&children[0], &children[1]),
-            581 => self.match_expr_opt0_1(),
-            582 => self.match_expr_opt_0(&children[0], &children[1]),
-            583 => self.match_expr_opt_1(),
-            584 => self.extern_decl(&children[0], &children[1], &children[2], &children[3]),
-            585 => self.extern_items(&children[0], &children[1]),
-            586 => self.extern_items_list_0(&children[0], &children[1]),
-            587 => self.extern_items_list_1(),
-            588 => self.extern_items_opt_0(&children[0], &children[1]),
-            589 => self.extern_items_opt_1(),
-            590 => self.extern_tail(&children[0]),
-            591 => self.extern_tail_opt_0(&children[0], &children[1], &children[2]),
-            592 => self.extern_tail_opt_list_0(&children[0], &children[1]),
-            593 => self.extern_tail_opt_list_1(),
-            594 => self.extern_tail_opt0_0(&children[0], &children[1]),
-            595 => self.extern_tail_opt0_1(),
-            596 => self.extern_tail_opt_1(),
-            597 => self.extern_item_0(&children[0]),
-            598 => self.extern_item_1(&children[0]),
-            599 => self.extern_item_2(&children[0]),
-            600 => self.extern_item_3(&children[0]),
-            601 => self.extern_item_4(&children[0]),
-            602 => self.extern_fn_item(&children[0], &children[1]),
-            603 => self.extern_fn_item_opt_0(&children[0]),
-            604 => self.extern_fn_item_opt_1(),
-            605 => self.extern_instance(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            606 => self.extern_type(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            607 => self.extern_type_opt1_0(&children[0]),
-            608 => self.extern_type_opt1_1(),
-            609 => self.extern_type_opt0_0(&children[0]),
-            610 => self.extern_type_opt0_1(),
-            611 => self.extern_type_opt_0(&children[0]),
-            612 => self.extern_type_opt_1(),
-            613 => self.extern_props(&children[0], &children[1], &children[2]),
-            614 => self.extern_prop_0(&children[0], &children[1]),
-            615 => self.extern_prop_1(&children[0]),
-            616 => self.extern_prop_opt_0(&children[0], &children[1]),
-            617 => self.extern_prop_opt_1(),
-            618 => self.extern_struct_item(
+            394 => self.operand(&children[0], &children[1]),
+            395 => self.operand_list_0(&children[0], &children[1]),
+            396 => self.operand_list_1(),
+            397 => self.prefix_op_0(&children[0]),
+            398 => self.prefix_op_1(&children[0]),
+            399 => self.prefix_op_2(&children[0]),
+            400 => self.prefix_op_3(&children[0]),
+            401 => self.prefix_op_4(&children[0]),
+            402 => self.prefix_op_5(&children[0]),
+            403 => self.prefix_op_6(&children[0]),
+            404 => self.prefix_op_7(&children[0]),
+            405 => self.binder(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44151,13 +43923,205 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            619 => self.extern_struct_item_opt1_0(&children[0]),
-            620 => self.extern_struct_item_opt1_1(),
-            621 => self.extern_struct_item_opt0_0(&children[0]),
-            622 => self.extern_struct_item_opt0_1(),
-            623 => self.extern_struct_item_opt_0(&children[0]),
-            624 => self.extern_struct_item_opt_1(),
-            625 => self.extern_enum_item(
+            406 => self.binder_list_0(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            407 => self.binder_list_1(),
+            408 => self.quantifier_0(&children[0]),
+            409 => self.quantifier_1(&children[0]),
+            410 => self.postfix(&children[0], &children[1]),
+            411 => self.postfix_list_0(&children[0], &children[1]),
+            412 => self.postfix_list_1(),
+            413 => self.post_op_0(&children[0]),
+            414 => self.post_op_1(&children[0]),
+            415 => self.post_op_2(&children[0]),
+            416 => self.call(&children[0], &children[1], &children[2]),
+            417 => self.call_opt_0(&children[0]),
+            418 => self.call_opt_group_0(&children[0], &children[1]),
+            419 => self.call_opt_group_1(&children[0], &children[1], &children[2]),
+            420 => self.call_opt_group_list_0(&children[0], &children[1], &children[2]),
+            421 => self.call_opt_group_list_1(),
+            422 => self.call_opt1_0(&children[0]),
+            423 => self.call_opt1_1(),
+            424 => self.call_opt0_0(&children[0], &children[1]),
+            425 => self.call_opt2_0(&children[0], &children[1], &children[2]),
+            426 => self.call_opt2_list_0(&children[0], &children[1], &children[2]),
+            427 => self.call_opt2_list_1(),
+            428 => self.call_opt3_0(&children[0]),
+            429 => self.call_opt3_1(),
+            430 => self.call_opt2_1(),
+            431 => self.call_opt0_1(),
+            432 => self.call_opt_1(),
+            433 => self.call_implicits(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            434 => self.call_implicits_list_0(&children[0], &children[1], &children[2]),
+            435 => self.call_implicits_list_1(),
+            436 => self.call_implicits_opt_0(&children[0]),
+            437 => self.call_implicits_opt_1(),
+            438 => self.call_implicit(&children[0], &children[1], &children[2]),
+            439 => self.item_0(&children[0], &children[1], &children[2]),
+            440 => self.item_1(&children[0]),
+            441 => self.item_2(&children[0], &children[1]),
+            442 => self.item_3(&children[0]),
+            443 => self.item_opt0_0(&children[0], &children[1]),
+            444 => self.item_opt0_1(),
+            445 => self.item_opt_0(&children[0], &children[1]),
+            446 => self.item_opt_1(),
+            447 => self.field(&children[0], &children[1]),
+            448 => self.member(&children[0]),
+            449 => self.cond(&children[0], &children[1]),
+            450 => self.cond_list_0(&children[0], &children[1], &children[2], &children[3]),
+            451 => self.cond_list_1(),
+            452 => self.cond_operand(&children[0], &children[1]),
+            453 => self.cond_operand_list_0(&children[0], &children[1]),
+            454 => self.cond_operand_list_1(),
+            455 => self.cond_postfix(&children[0], &children[1]),
+            456 => self.cond_postfix_list_0(&children[0], &children[1]),
+            457 => self.cond_postfix_list_1(),
+            458 => self.cond_primary_0(&children[0]),
+            459 => self.cond_primary_1(&children[0]),
+            460 => self.cond_primary_2(&children[0]),
+            461 => self.cond_primary_3(&children[0]),
+            462 => self.cond_primary_4(&children[0]),
+            463 => self.cond_primary_5(&children[0]),
+            464 => self.cond_primary_6(&children[0]),
+            465 => self.cond_primary_7(&children[0]),
+            466 => self.cond_primary_8(&children[0]),
+            467 => self.cond_primary_9(&children[0]),
+            468 => self.cond_primary_10(&children[0]),
+            469 => self.cond_primary_11(&children[0]),
+            470 => self.cond_primary_12(&children[0]),
+            471 => self.cond_primary_13(&children[0]),
+            472 => self.cond_primary_14(&children[0]),
+            473 => self.cond_primary_15(&children[0]),
+            474 => self.cond_primary_16(&children[0]),
+            475 => self.cond_primary_17(&children[0]),
+            476 => self.cond_primary_18(&children[0]),
+            477 => self.cond_primary_19(&children[0]),
+            478 => self.cond_primary_20(&children[0]),
+            479 => self.cond_primary_21(&children[0]),
+            480 => self.cond_path(&children[0]),
+            481 => self.primary_0(&children[0]),
+            482 => self.primary_1(&children[0]),
+            483 => self.primary_2(&children[0]),
+            484 => self.primary_3(&children[0]),
+            485 => self.primary_4(&children[0]),
+            486 => self.primary_5(&children[0]),
+            487 => self.primary_6(&children[0]),
+            488 => self.primary_7(&children[0]),
+            489 => self.primary_8(&children[0]),
+            490 => self.primary_9(&children[0]),
+            491 => self.primary_10(&children[0]),
+            492 => self.primary_11(&children[0]),
+            493 => self.primary_12(&children[0]),
+            494 => self.primary_13(&children[0]),
+            495 => self.primary_14(&children[0]),
+            496 => self.primary_15(&children[0]),
+            497 => self.primary_16(&children[0]),
+            498 => self.primary_17(&children[0]),
+            499 => self.primary_18(&children[0]),
+            500 => self.primary_19(&children[0]),
+            501 => self.primary_20(&children[0]),
+            502 => self.primary_21(&children[0]),
+            503 => self.product_lit(&children[0], &children[1], &children[2]),
+            504 => self.product_lit_opt_0(&children[0], &children[1], &children[2]),
+            505 => self.product_lit_opt_list_0(&children[0], &children[1], &children[2]),
+            506 => self.product_lit_opt_list_1(),
+            507 => self.product_lit_opt0_0(&children[0]),
+            508 => self.product_lit_opt0_1(),
+            509 => self.product_lit_opt_1(),
+            510 => self.congr_expr(&children[0], &children[1], &children[2]),
+            511 => self.box_hole(&children[0]),
+            512 => self.list_lit(&children[0], &children[1], &children[2]),
+            513 => self.list_lit_opt_0(&children[0]),
+            514 => self.list_lit_opt_1(),
+            515 => self.list_items_0(&children[0]),
+            516 => self.list_items_1(&children[0], &children[1]),
+            517 => self.list_items_opt_0(&children[0], &children[1]),
+            518 => self.list_items_opt0_0(&children[0]),
+            519 => self.list_items_opt0_1(),
+            520 => self.list_items_opt_1(),
+            521 => self.list_rest(&children[0], &children[1]),
+            522 => self.hole_expr(&children[0]),
+            523 => self.perform_expr(&children[0], &children[1], &children[2]),
+            524 => self.operation_name(&children[0]),
+            525 => self.operation_types(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            526 => self.operation_types_list_0(&children[0], &children[1], &children[2]),
+            527 => self.operation_types_list_1(),
+            528 => self.operation_types_opt_0(&children[0]),
+            529 => self.operation_types_opt_1(),
+            530 => self.operation_type_0(&children[0]),
+            531 => self.operation_type_1(&children[0]),
+            532 => self.path_expr(&children[0], &children[1]),
+            533 => self.path_expr_opt_0(&children[0]),
+            534 => self.path_expr_opt_1(),
+            535 => self.number_0(&children[0]),
+            536 => self.number_1(&children[0]),
+            537 => self.number_2(&children[0]),
+            538 => self.paren(&children[0], &children[1], &children[2]),
+            539 => self.paren_opt_0(&children[0], &children[1], &children[2]),
+            540 => self.paren_opt_list_0(&children[0], &children[1], &children[2]),
+            541 => self.paren_opt_list_1(),
+            542 => self.paren_opt0_0(&children[0]),
+            543 => self.paren_opt0_1(),
+            544 => self.paren_opt_1(),
+            545 => self.brace_0(&children[0]),
+            546 => self.brace_1(&children[0], &children[1]),
+            547 => self.brace_body_0(&children[0], &children[1]),
+            548 => self.brace_body_1(&children[0]),
+            549 => self.brace_body_2(&children[0], &children[1], &children[2]),
+            550 => self.brace_body_3(&children[0], &children[1], &children[2]),
+            551 => self.brace_body_4(&children[0]),
+            552 => self.record_type(&children[0], &children[1], &children[2]),
+            553 => self.record_type_tail(&children[0], &children[1]),
+            554 => self.record_type_tail_list_0(&children[0], &children[1]),
+            555 => self.record_type_tail_list_1(),
+            556 => self.record_type_tail_opt_0(&children[0], &children[1]),
+            557 => self.record_type_tail_opt_1(),
+            558 => self.block(&children[0], &children[1], &children[2]),
+            559 => self.record_body(&children[0], &children[1], &children[2]),
+            560 => self.record_body_group_0(&children[0]),
+            561 => self.record_body_group_1(&children[0], &children[1], &children[2]),
+            562 => self.anon_record(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            563 => self.record_tail(&children[0], &children[1]),
+            564 => self.record_tail_list_0(&children[0], &children[1]),
+            565 => self.record_tail_list_1(),
+            566 => self.record_tail_opt_0(&children[0]),
+            567 => self.record_tail_opt_group_0(&children[0], &children[1]),
+            568 => self.record_tail_opt_group_1(&children[0]),
+            569 => self.record_tail_opt_1(),
+            570 => self.record_base(&children[0], &children[1], &children[2]),
+            571 => self.record_base_list_0(&children[0], &children[1]),
+            572 => self.record_base_list_1(),
+            573 => self.field_init(&children[0], &children[1], &children[2], &children[3]),
+            574 => self.if_expr(&children[0], &children[1], &children[2], &children[3]),
+            575 => self.if_expr_opt_0(&children[0], &children[1]),
+            576 => self.if_expr_opt_1(),
+            577 => self.else_branch_0(&children[0]),
+            578 => self.else_branch_1(&children[0]),
+            579 => self.loop_expr(&children[0], &children[1]),
+            580 => self.match_expr(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44166,11 +44130,57 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[5],
                 &children[6],
             ),
-            626 => self.extern_enum_item_opt0_0(&children[0]),
-            627 => self.extern_enum_item_opt0_1(),
-            628 => self.extern_enum_item_opt_0(&children[0]),
-            629 => self.extern_enum_item_opt_1(),
-            630 => self.class_decl(
+            581 => self.match_expr_opt0_0(&children[0], &children[1]),
+            582 => self.match_expr_opt0_1(),
+            583 => self.match_expr_opt_0(&children[0], &children[1]),
+            584 => self.match_expr_opt_1(),
+            585 => self.extern_decl(&children[0], &children[1], &children[2], &children[3]),
+            586 => self.extern_items(&children[0], &children[1]),
+            587 => self.extern_items_list_0(&children[0], &children[1]),
+            588 => self.extern_items_list_1(),
+            589 => self.extern_items_opt_0(&children[0], &children[1]),
+            590 => self.extern_items_opt_1(),
+            591 => self.extern_tail(&children[0]),
+            592 => self.extern_tail_opt_0(&children[0], &children[1], &children[2]),
+            593 => self.extern_tail_opt_list_0(&children[0], &children[1]),
+            594 => self.extern_tail_opt_list_1(),
+            595 => self.extern_tail_opt0_0(&children[0], &children[1]),
+            596 => self.extern_tail_opt0_1(),
+            597 => self.extern_tail_opt_1(),
+            598 => self.extern_item_0(&children[0]),
+            599 => self.extern_item_1(&children[0]),
+            600 => self.extern_item_2(&children[0]),
+            601 => self.extern_item_3(&children[0]),
+            602 => self.extern_item_4(&children[0]),
+            603 => self.extern_fn_item(&children[0], &children[1]),
+            604 => self.extern_fn_item_opt_0(&children[0]),
+            605 => self.extern_fn_item_opt_1(),
+            606 => self.extern_instance(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            607 => self.extern_type(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            608 => self.extern_type_opt1_0(&children[0]),
+            609 => self.extern_type_opt1_1(),
+            610 => self.extern_type_opt0_0(&children[0]),
+            611 => self.extern_type_opt0_1(),
+            612 => self.extern_type_opt_0(&children[0]),
+            613 => self.extern_type_opt_1(),
+            614 => self.extern_props(&children[0], &children[1], &children[2]),
+            615 => self.extern_prop_0(&children[0], &children[1]),
+            616 => self.extern_prop_1(&children[0]),
+            617 => self.extern_prop_opt_0(&children[0], &children[1]),
+            618 => self.extern_prop_opt_1(),
+            619 => self.extern_struct_item(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44178,26 +44188,13 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            631 => self.class_decl_opt0_0(&children[0]),
-            632 => self.class_decl_opt0_1(),
-            633 => self.class_decl_opt_0(&children[0]),
-            634 => self.class_decl_opt_1(),
-            635 => self.class_body(&children[0], &children[1], &children[2]),
-            636 => self.class_items(&children[0], &children[1]),
-            637 => self.class_items_list_0(&children[0], &children[1]),
-            638 => self.class_items_list_1(),
-            639 => self.class_items_opt_0(&children[0], &children[1]),
-            640 => self.class_items_opt_1(),
-            641 => self.class_items_tail(&children[0]),
-            642 => self.class_items_tail_opt_0(&children[0], &children[1], &children[2]),
-            643 => self.class_items_tail_opt_list_0(&children[0], &children[1]),
-            644 => self.class_items_tail_opt_list_1(),
-            645 => self.class_items_tail_opt0_0(&children[0], &children[1]),
-            646 => self.class_items_tail_opt0_1(),
-            647 => self.class_items_tail_opt_1(),
-            648 => self.class_item_0(&children[0]),
-            649 => self.class_item_1(&children[0]),
-            650 => self.law_decl(
+            620 => self.extern_struct_item_opt1_0(&children[0]),
+            621 => self.extern_struct_item_opt1_1(),
+            622 => self.extern_struct_item_opt0_0(&children[0]),
+            623 => self.extern_struct_item_opt0_1(),
+            624 => self.extern_struct_item_opt_0(&children[0]),
+            625 => self.extern_struct_item_opt_1(),
+            626 => self.extern_enum_item(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44205,20 +44202,39 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
                 &children[6],
-                &children[7],
-                &children[8],
             ),
-            651 => self.law_decl_opt1_0(&children[0]),
-            652 => self.law_decl_opt1_1(),
-            653 => self.law_decl_opt0_0(&children[0], &children[1], &children[2]),
-            654 => self.law_decl_opt0_list_0(&children[0], &children[1], &children[2]),
-            655 => self.law_decl_opt0_list_1(),
-            656 => self.law_decl_opt2_0(&children[0]),
-            657 => self.law_decl_opt2_1(),
-            658 => self.law_decl_opt0_1(),
-            659 => self.law_decl_opt_0(&children[0]),
-            660 => self.law_decl_opt_1(),
-            661 => self.instance_decl(
+            627 => self.extern_enum_item_opt0_0(&children[0]),
+            628 => self.extern_enum_item_opt0_1(),
+            629 => self.extern_enum_item_opt_0(&children[0]),
+            630 => self.extern_enum_item_opt_1(),
+            631 => self.class_decl(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+                &children[5],
+            ),
+            632 => self.class_decl_opt0_0(&children[0]),
+            633 => self.class_decl_opt0_1(),
+            634 => self.class_decl_opt_0(&children[0]),
+            635 => self.class_decl_opt_1(),
+            636 => self.class_body(&children[0], &children[1], &children[2]),
+            637 => self.class_items(&children[0], &children[1]),
+            638 => self.class_items_list_0(&children[0], &children[1]),
+            639 => self.class_items_list_1(),
+            640 => self.class_items_opt_0(&children[0], &children[1]),
+            641 => self.class_items_opt_1(),
+            642 => self.class_items_tail(&children[0]),
+            643 => self.class_items_tail_opt_0(&children[0], &children[1], &children[2]),
+            644 => self.class_items_tail_opt_list_0(&children[0], &children[1]),
+            645 => self.class_items_tail_opt_list_1(),
+            646 => self.class_items_tail_opt0_0(&children[0], &children[1]),
+            647 => self.class_items_tail_opt0_1(),
+            648 => self.class_items_tail_opt_1(),
+            649 => self.class_item_0(&children[0]),
+            650 => self.class_item_1(&children[0]),
+            651 => self.law_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44228,240 +44244,18 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[6],
                 &children[7],
                 &children[8],
-                &children[9],
-                &children[10],
             ),
-            662 => self.instance_decl_list_0(&children[0], &children[1], &children[2]),
-            663 => self.instance_decl_list_1(),
-            664 => self.instance_decl_opt2_0(&children[0]),
-            665 => self.instance_decl_opt2_1(),
-            666 => self.instance_decl_opt1_0(&children[0]),
-            667 => self.instance_decl_opt1_1(),
-            668 => self.instance_decl_opt0_0(&children[0]),
-            669 => self.instance_decl_opt0_1(),
-            670 => self.instance_decl_opt_0(&children[0]),
-            671 => self.instance_decl_opt_1(),
-            672 => self.infer_from(&children[0], &children[1], &children[2]),
-            673 => self.infer_or(&children[0], &children[1]),
-            674 => self.infer_or_list_0(&children[0], &children[1], &children[2]),
-            675 => self.infer_or_list_1(),
-            676 => self.infer_and(&children[0], &children[1]),
-            677 => self.infer_and_list_0(&children[0], &children[1], &children[2]),
-            678 => self.infer_and_list_1(),
-            679 => self.infer_atom_0(&children[0]),
-            680 => self.infer_atom_1(&children[0], &children[1], &children[2]),
-            681 => self.instance_body(&children[0], &children[1], &children[2]),
-            682 => self.instance_items(&children[0], &children[1]),
-            683 => self.instance_items_list_0(&children[0], &children[1]),
-            684 => self.instance_items_list_1(),
-            685 => self.instance_items_opt_0(&children[0], &children[1]),
-            686 => self.instance_items_opt_1(),
-            687 => self.instance_items_tail(&children[0]),
-            688 => self.instance_items_tail_opt_0(&children[0], &children[1], &children[2]),
-            689 => self.instance_items_tail_opt_list_0(&children[0], &children[1]),
-            690 => self.instance_items_tail_opt_list_1(),
-            691 => self.instance_items_tail_opt0_0(&children[0], &children[1]),
-            692 => self.instance_items_tail_opt0_1(),
-            693 => self.instance_items_tail_opt_1(),
-            694 => self.instance_item_0(&children[0]),
-            695 => self.instance_item_1(&children[0]),
-            696 => self.extern_fn(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-                &children[5],
-                &children[6],
-                &children[7],
-                &children[8],
-                &children[9],
-            ),
-            697 => self.extern_fn_opt4_0(&children[0]),
-            698 => self.extern_fn_opt4_1(),
-            699 => self.extern_fn_opt3_0(&children[0]),
-            700 => self.extern_fn_opt3_1(),
-            701 => self.extern_fn_opt2_0(&children[0]),
-            702 => self.extern_fn_opt2_1(),
-            703 => self.extern_fn_opt1_0(&children[0]),
-            704 => self.extern_fn_opt1_1(),
-            705 => self.extern_fn_opt0_0(&children[0], &children[1], &children[2]),
-            706 => self.extern_fn_opt0_list_0(&children[0], &children[1], &children[2]),
-            707 => self.extern_fn_opt0_list_1(),
-            708 => self.extern_fn_opt5_0(&children[0]),
-            709 => self.extern_fn_opt5_1(),
-            710 => self.extern_fn_opt0_1(),
-            711 => self.extern_fn_opt_0(&children[0]),
-            712 => self.extern_fn_opt_1(),
-            713 => self.arms(&children[0], &children[1]),
-            714 => self.arms_list_0(&children[0], &children[1]),
-            715 => self.arms_list_1(),
-            716 => self.arms_opt_0(&children[0], &children[1]),
-            717 => self.arms_opt_1(),
-            718 => self.arms_tail(&children[0]),
-            719 => self.arms_tail_opt_0(&children[0], &children[1], &children[2]),
-            720 => self.arms_tail_opt_list_0(&children[0], &children[1]),
-            721 => self.arms_tail_opt_list_1(),
-            722 => self.arms_tail_opt0_0(&children[0], &children[1]),
-            723 => self.arms_tail_opt0_1(),
-            724 => self.arms_tail_opt_1(),
-            725 => self.arm(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-                &children[5],
-            ),
-            726 => self.arm_opt0_0(&children[0], &children[1]),
-            727 => self.arm_opt0_1(),
-            728 => self.arm_opt_0(&children[0]),
-            729 => self.arm_opt_1(),
-            730 => self.arm_body(&children[0]),
-            731 => self.arm_type(&children[0], &children[1], &children[2], &children[3]),
-            732 => self.arm_type_list_0(&children[0], &children[1], &children[2], &children[3]),
-            733 => self.arm_type_list_1(),
-            734 => self.arm_type_opt_0(&children[0]),
-            735 => self.arm_type_opt_1(),
-            736 => self.arm_type_op_0(&children[0]),
-            737 => self.arm_type_op_1(&children[0]),
-            738 => self.step_expr(&children[0], &children[1], &children[2], &children[3]),
-            739 => self.step_expr_opt_0(&children[0], &children[1]),
-            740 => self.step_expr_opt_1(),
-            741 => self.step_body(&children[0], &children[1], &children[2]),
-            742 => self.step_arms(&children[0], &children[1]),
-            743 => self.step_arms_list_0(&children[0], &children[1]),
-            744 => self.step_arms_list_1(),
-            745 => self.step_arms_opt_0(&children[0], &children[1]),
-            746 => self.step_arms_opt_1(),
-            747 => self.step_arms_tail(&children[0]),
-            748 => self.step_arms_tail_opt_0(&children[0], &children[1], &children[2]),
-            749 => self.step_arms_tail_opt_list_0(&children[0], &children[1]),
-            750 => self.step_arms_tail_opt_list_1(),
-            751 => self.step_arms_tail_opt0_0(&children[0], &children[1]),
-            752 => self.step_arms_tail_opt0_1(),
-            753 => self.step_arms_tail_opt_1(),
-            754 => self.step_arm(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-                &children[5],
-            ),
-            755 => self.step_arm_opt_0(&children[0], &children[1]),
-            756 => self.step_arm_opt_list_0(&children[0], &children[1], &children[2]),
-            757 => self.step_arm_opt_list_1(),
-            758 => self.step_arm_opt_1(),
-            759 => self.step_binder(&children[0], &children[1], &children[2]),
-            760 => self.pattern(&children[0], &children[1]),
-            761 => self.pattern_list_0(&children[0], &children[1], &children[2]),
-            762 => self.pattern_list_1(),
-            763 => self.pattern_alt_0(&children[0]),
-            764 => self.pattern_alt_1(&children[0]),
-            765 => self.pattern_alt_2(&children[0]),
-            766 => self.pattern_alt_3(&children[0]),
-            767 => self.pattern_alt_4(&children[0]),
-            768 => self.pattern_alt_5(&children[0]),
-            769 => self.lent_pattern(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            770 => self.list_pattern(&children[0], &children[1], &children[2]),
-            771 => self.list_pattern_opt_0(&children[0]),
-            772 => self.list_pattern_opt_1(),
-            773 => self.list_pattern_items_0(&children[0]),
-            774 => self.list_pattern_items_1(&children[0], &children[1]),
-            775 => self.list_pattern_items_opt_0(&children[0], &children[1]),
-            776 => self.list_pattern_items_opt0_0(&children[0]),
-            777 => self.list_pattern_items_opt0_1(),
-            778 => self.list_pattern_items_opt_1(),
-            779 => self.list_pattern_rest(&children[0], &children[1]),
-            780 => self.list_pattern_rest_suffix_0(&children[0]),
-            781 => self.list_pattern_rest_suffix_1(&children[0]),
-            782 => self.label_pattern(&children[0], &children[1]),
-            783 => self.product_pattern(&children[0], &children[1], &children[2]),
-            784 => self.product_pattern_opt_0(&children[0], &children[1], &children[2]),
-            785 => self.product_pattern_opt_list_0(&children[0], &children[1], &children[2]),
-            786 => self.product_pattern_opt_list_1(),
-            787 => self.product_pattern_opt0_0(&children[0]),
-            788 => self.product_pattern_opt0_1(),
-            789 => self.product_pattern_opt_1(),
-            790 => self.path_pattern_0(&children[0], &children[1], &children[2]),
-            791 => self.path_pattern_1(&children[0]),
-            792 => self.path_pattern_opt0_0(&children[0]),
-            793 => self.path_pattern_opt0_1(),
-            794 => self.path_pattern_opt_0(&children[0]),
-            795 => self.path_pattern_opt_1(),
-            796 => self.pattern_implicits(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            797 => self.pattern_implicits_list_0(&children[0], &children[1], &children[2]),
-            798 => self.pattern_implicits_list_1(),
-            799 => self.pattern_implicits_opt_0(&children[0]),
-            800 => self.pattern_implicits_opt_1(),
-            801 => self.pattern_implicit(&children[0], &children[1], &children[2]),
-            802 => self.pattern_args_0(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            803 => self.pattern_args_list_0(&children[0], &children[1], &children[2]),
-            804 => self.pattern_args_list_1(),
-            805 => self.pattern_args_1(&children[0], &children[1], &children[2]),
-            806 => self.pattern_args_opt_0(&children[0]),
-            807 => self.pattern_args_opt_1(),
-            808 => self.field_patterns(&children[0], &children[1]),
-            809 => self.field_patterns_list_0(&children[0], &children[1]),
-            810 => self.field_patterns_list_1(),
-            811 => self.field_patterns_opt_0(&children[0], &children[1]),
-            812 => self.field_patterns_opt_1(),
-            813 => self.field_patterns_tail(&children[0]),
-            814 => self.field_patterns_tail_opt_0(&children[0], &children[1], &children[2]),
-            815 => self.field_patterns_tail_opt_list_0(&children[0], &children[1]),
-            816 => self.field_patterns_tail_opt_list_1(),
-            817 => self.field_patterns_tail_opt0_0(&children[0], &children[1]),
-            818 => self.field_patterns_tail_opt0_1(),
-            819 => self.field_patterns_tail_opt_1(),
-            820 => self.field_pattern(&children[0], &children[1]),
-            821 => self.field_pattern_opt_0(&children[0], &children[1]),
-            822 => self.field_pattern_opt_1(),
-            823 => self.literal_pattern_0(&children[0], &children[1]),
-            824 => self.literal_pattern_1(&children[0]),
-            825 => self.literal_pattern_2(&children[0]),
-            826 => self.literal_pattern_3(&children[0]),
-            827 => self.literal_pattern_opt_0(&children[0]),
-            828 => self.literal_pattern_opt_1(),
-            829 => self.handle_expr(&children[0], &children[1]),
-            830 => self.handle_subject(&children[0], &children[1]),
-            831 => self.handle_tail(&children[0], &children[1]),
-            832 => self.handle_tail_list_0(&children[0], &children[1]),
-            833 => self.handle_tail_list_1(),
-            834 => self.handle_with(&children[0], &children[1], &children[2], &children[3]),
-            835 => self.handlers(&children[0], &children[1]),
-            836 => self.handlers_list_0(&children[0], &children[1]),
-            837 => self.handlers_list_1(),
-            838 => self.handlers_opt_0(&children[0], &children[1]),
-            839 => self.handlers_opt_1(),
-            840 => self.handlers_tail(&children[0]),
-            841 => self.handlers_tail_opt_0(&children[0], &children[1], &children[2]),
-            842 => self.handlers_tail_opt_list_0(&children[0], &children[1]),
-            843 => self.handlers_tail_opt_list_1(),
-            844 => self.handlers_tail_opt0_0(&children[0], &children[1]),
-            845 => self.handlers_tail_opt0_1(),
-            846 => self.handlers_tail_opt_1(),
-            847 => self.handler_0(&children[0]),
-            848 => self.handler_1(&children[0]),
-            849 => self.operation_handler(
+            652 => self.law_decl_opt1_0(&children[0]),
+            653 => self.law_decl_opt1_1(),
+            654 => self.law_decl_opt0_0(&children[0], &children[1], &children[2]),
+            655 => self.law_decl_opt0_list_0(&children[0], &children[1], &children[2]),
+            656 => self.law_decl_opt0_list_1(),
+            657 => self.law_decl_opt2_0(&children[0]),
+            658 => self.law_decl_opt2_1(),
+            659 => self.law_decl_opt0_1(),
+            660 => self.law_decl_opt_0(&children[0]),
+            661 => self.law_decl_opt_1(),
+            662 => self.instance_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44474,204 +44268,41 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[9],
                 &children[10],
             ),
-            850 => self.operation_handler_opt3_0(&children[0], &children[1]),
-            851 => self.operation_handler_opt3_1(),
-            852 => self.operation_handler_opt2_0(&children[0], &children[1]),
-            853 => self.operation_handler_opt2_1(),
-            854 => self.operation_handler_opt1_0(&children[0], &children[1], &children[2]),
-            855 => self.operation_handler_opt1_list_0(&children[0], &children[1], &children[2]),
-            856 => self.operation_handler_opt1_list_1(),
-            857 => self.operation_handler_opt4_0(&children[0]),
-            858 => self.operation_handler_opt4_1(),
-            859 => self.operation_handler_opt1_1(),
-            860 => self.operation_handler_opt0_0(&children[0]),
-            861 => self.operation_handler_opt0_1(),
-            862 => self.operation_handler_opt_0(&children[0]),
-            863 => self.operation_handler_opt_1(),
-            864 => self.return_handler(
-                &children[0],
-                &children[1],
-                &children[2],
-                &children[3],
-                &children[4],
-            ),
-            865 => self.kw_theorem(&children[0]),
-            866 => self.kw_def(&children[0]),
-            867 => self.kw_import(&children[0]),
-            868 => self.kw_mutual(&children[0]),
-            869 => self.kw_axiom(&children[0]),
-            870 => self.kw_inductive(&children[0]),
-            871 => self.kw_from(&children[0]),
-            872 => self.cup_sign(&children[0]),
-            873 => self.kw_forall(&children[0]),
-            874 => self.kw_exists(&children[0]),
-            875 => self.kw_decreasing_by(&children[0]),
-            876 => self.kw_opaque(&children[0]),
-            877 => self.kw_ghost(&children[0]),
-            878 => self.kw_eqn(&children[0]),
-            879 => self.kw_by(&children[0]),
-            880 => self.l_l_bracket(&children[0]),
-            881 => self.r_r_bracket(&children[0]),
-            882 => self.square(&children[0]),
-            883 => self.turnstile(&children[0]),
-            884 => self.times_sign(&children[0]),
-            885 => self.and_sign(&children[0]),
-            886 => self.or_sign(&children[0]),
-            887 => self.iff_sign(&children[0]),
-            888 => self.not_sign(&children[0]),
-            889 => self.kw_let(&children[0]),
-            890 => self.kw_var(&children[0]),
-            891 => self.kw_fn(&children[0]),
-            892 => self.kw_return(&children[0]),
-            893 => self.kw_while(&children[0]),
-            894 => self.kw_for(&children[0]),
-            895 => self.kw_in(&children[0]),
-            896 => self.kw_loop(&children[0]),
-            897 => self.kw_break(&children[0]),
-            898 => self.kw_continue(&children[0]),
-            899 => self.kw_if(&children[0]),
-            900 => self.kw_else(&children[0]),
-            901 => self.kw_match(&children[0]),
-            902 => self.kw_struct(&children[0]),
-            903 => self.kw_enum(&children[0]),
-            904 => self.kw_effect(&children[0]),
-            905 => self.kw_handle(&children[0]),
-            906 => self.kw_with(&children[0]),
-            907 => self.kw_perform(&children[0]),
-            908 => self.kw_budget(&children[0]),
-            909 => self.kw_kind(&children[0]),
-            910 => self.kw_fn_kind(&children[0]),
-            911 => self.kw_borrow_kind(&children[0]),
-            912 => self.kw_borrows(&children[0]),
-            913 => self.kw_resume(&children[0]),
-            914 => self.kw_direct(&children[0]),
-            915 => self.kw_mut(&children[0]),
-            916 => self.kw_orig(&children[0]),
-            917 => self.kw_coerce(&children[0]),
-            918 => self.kw_pub_open(&children[0]),
-            919 => self.kw_pub_handle(&children[0]),
-            920 => self.kw_pub(&children[0]),
-            921 => self.kw_module(&children[0]),
-            922 => self.kw_where(&children[0]),
-            923 => self.kw_class(&children[0]),
-            924 => self.kw_instance(&children[0]),
-            925 => self.kw_infer(&children[0]),
-            926 => self.kw_extern(&children[0]),
-            927 => self.kw_type(&children[0]),
-            928 => self.omega(&children[0]),
-            929 => self.r#true(&children[0]),
-            930 => self.r#false(&children[0]),
-            931 => self.hole(&children[0]),
-            932 => self.question(&children[0]),
-            933 => self.nl(&children[0]),
-            934 => self.comment(&children[0]),
-            935 => self.semi(&children[0]),
-            936 => self.assign(&children[0]),
-            937 => self.thin_arrow(&children[0]),
-            938 => self.fat_arrow(&children[0]),
-            939 => self.eq_eq(&children[0]),
-            940 => self.bang_eq(&children[0]),
-            941 => self.le(&children[0]),
-            942 => self.ge(&children[0]),
-            943 => self.amp_amp(&children[0]),
-            944 => self.amp_rc(&children[0]),
-            945 => self.amp(&children[0]),
-            946 => self.pipe_pipe(&children[0]),
-            947 => self.lt(&children[0]),
-            948 => self.gt(&children[0]),
-            949 => self.eq(&children[0]),
-            950 => self.bang(&children[0]),
-            951 => self.pipe(&children[0]),
-            952 => self.at(&children[0]),
-            953 => self.caret(&children[0]),
-            954 => self.wild(&children[0]),
-            955 => self.member_name(&children[0]),
-            956 => self.colon(&children[0]),
-            957 => self.comma(&children[0]),
-            958 => self.q_dot(&children[0]),
-            959 => self.dot_dot(&children[0]),
-            960 => self.dot(&children[0]),
-            961 => self.plus(&children[0]),
-            962 => self.minus(&children[0]),
-            963 => self.star(&children[0]),
-            964 => self.slash(&children[0]),
-            965 => self.l_paren(&children[0]),
-            966 => self.r_paren(&children[0]),
-            967 => self.record_start(&children[0]),
-            968 => self.product_start(&children[0]),
-            969 => self.l_brace(&children[0]),
-            970 => self.r_brace(&children[0]),
-            971 => self.float(&children[0]),
-            972 => self.decimal(&children[0]),
-            973 => self.integer(&children[0]),
-            974 => self.text(&children[0]),
-            975 => self.macro_text(&children[0]),
-            976 => self.macro_delim_start3(&children[0]),
-            977 => self.macro_delim_start2(&children[0]),
-            978 => self.macro_delim_start1(&children[0]),
-            979 => self.macro_block_start3(&children[0]),
-            980 => self.macro_block_start4(&children[0]),
-            981 => self.macro_block_start5(&children[0]),
-            982 => self.macro_block_start6(&children[0]),
-            983 => self.macro_delim_end3(&children[0]),
-            984 => self.macro_delim_end2(&children[0]),
-            985 => self.macro_delim_end1(&children[0]),
-            986 => self.macro_tick(&children[0]),
-            987 => self.macro_block_end3(&children[0]),
-            988 => self.macro_ticks2(&children[0]),
-            989 => self.macro_block_end4(&children[0]),
-            990 => self.macro_ticks3(&children[0]),
-            991 => self.macro_block_end5(&children[0]),
-            992 => self.macro_ticks4(&children[0]),
-            993 => self.macro_block_end6(&children[0]),
-            994 => self.macro_ticks5(&children[0]),
-            995 => self.macro_chunk(&children[0]),
-            996 => self.syntax_lit_0(&children[0]),
-            997 => self.syntax_lit_1(&children[0]),
-            998 => self.syntax_lit_2(&children[0]),
-            999 => self.macro_delim_0(&children[0]),
-            1000 => self.macro_delim_1(&children[0]),
-            1001 => self.macro_delim_2(&children[0]),
-            1002 => self.macro_delim1(&children[0], &children[1], &children[2]),
-            1003 => self.macro_delim1_list_0(&children[0], &children[1]),
-            1004 => self.macro_delim1_list_group_0(&children[0]),
-            1005 => self.macro_delim1_list_group_1(&children[0]),
-            1006 => self.macro_delim1_list_1(),
-            1007 => self.macro_delim2(&children[0], &children[1], &children[2]),
-            1008 => self.macro_delim2_list_0(&children[0], &children[1]),
-            1009 => self.macro_delim2_list_group_0(&children[0]),
-            1010 => self.macro_delim2_list_group_1(&children[0]),
-            1011 => self.macro_delim2_list_1(),
-            1012 => self.macro_delim3(&children[0], &children[1], &children[2]),
-            1013 => self.macro_delim3_list_0(&children[0], &children[1]),
-            1014 => self.macro_delim3_list_group_0(&children[0]),
-            1015 => self.macro_delim3_list_group_1(&children[0]),
-            1016 => self.macro_delim3_list_1(),
-            1017 => self.macro_block_0(&children[0]),
-            1018 => self.macro_block_1(&children[0]),
-            1019 => self.macro_block_2(&children[0]),
-            1020 => self.macro_block_3(&children[0]),
-            1021 => self.macro_block3(&children[0], &children[1], &children[2]),
-            1022 => self.macro_block3_list_0(&children[0], &children[1]),
-            1023 => self.macro_block3_list_group_0(&children[0]),
-            1024 => self.macro_block3_list_group_1(&children[0]),
-            1025 => self.macro_block3_list_1(),
-            1026 => self.macro_block4(&children[0], &children[1], &children[2]),
-            1027 => self.macro_block4_list_0(&children[0], &children[1]),
-            1028 => self.macro_block4_list_group_0(&children[0]),
-            1029 => self.macro_block4_list_group_1(&children[0]),
-            1030 => self.macro_block4_list_1(),
-            1031 => self.macro_block5(&children[0], &children[1], &children[2]),
-            1032 => self.macro_block5_list_0(&children[0], &children[1]),
-            1033 => self.macro_block5_list_group_0(&children[0]),
-            1034 => self.macro_block5_list_group_1(&children[0]),
-            1035 => self.macro_block5_list_1(),
-            1036 => self.macro_block6(&children[0], &children[1], &children[2]),
-            1037 => self.macro_block6_list_0(&children[0], &children[1]),
-            1038 => self.macro_block6_list_group_0(&children[0]),
-            1039 => self.macro_block6_list_group_1(&children[0]),
-            1040 => self.macro_block6_list_1(),
-            1041 => self.syntax_decl(
+            663 => self.instance_decl_list_0(&children[0], &children[1], &children[2]),
+            664 => self.instance_decl_list_1(),
+            665 => self.instance_decl_opt2_0(&children[0]),
+            666 => self.instance_decl_opt2_1(),
+            667 => self.instance_decl_opt1_0(&children[0]),
+            668 => self.instance_decl_opt1_1(),
+            669 => self.instance_decl_opt0_0(&children[0]),
+            670 => self.instance_decl_opt0_1(),
+            671 => self.instance_decl_opt_0(&children[0]),
+            672 => self.instance_decl_opt_1(),
+            673 => self.infer_from(&children[0], &children[1], &children[2]),
+            674 => self.infer_or(&children[0], &children[1]),
+            675 => self.infer_or_list_0(&children[0], &children[1], &children[2]),
+            676 => self.infer_or_list_1(),
+            677 => self.infer_and(&children[0], &children[1]),
+            678 => self.infer_and_list_0(&children[0], &children[1], &children[2]),
+            679 => self.infer_and_list_1(),
+            680 => self.infer_atom_0(&children[0]),
+            681 => self.infer_atom_1(&children[0], &children[1], &children[2]),
+            682 => self.instance_body(&children[0], &children[1], &children[2]),
+            683 => self.instance_items(&children[0], &children[1]),
+            684 => self.instance_items_list_0(&children[0], &children[1]),
+            685 => self.instance_items_list_1(),
+            686 => self.instance_items_opt_0(&children[0], &children[1]),
+            687 => self.instance_items_opt_1(),
+            688 => self.instance_items_tail(&children[0]),
+            689 => self.instance_items_tail_opt_0(&children[0], &children[1], &children[2]),
+            690 => self.instance_items_tail_opt_list_0(&children[0], &children[1]),
+            691 => self.instance_items_tail_opt_list_1(),
+            692 => self.instance_items_tail_opt0_0(&children[0], &children[1]),
+            693 => self.instance_items_tail_opt0_1(),
+            694 => self.instance_items_tail_opt_1(),
+            695 => self.instance_item_0(&children[0]),
+            696 => self.instance_item_1(&children[0]),
+            697 => self.extern_fn(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44680,14 +44311,38 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[5],
                 &children[6],
                 &children[7],
+                &children[8],
+                &children[9],
             ),
-            1042 => self.syntax_decl_opt_0(&children[0], &children[1]),
-            1043 => self.syntax_decl_opt0_0(&children[0]),
-            1044 => self.syntax_decl_opt0_1(),
-            1045 => self.syntax_decl_opt_1(),
-            1046 => self.syntax_macro_0(&children[0]),
-            1047 => self.syntax_macro_1(&children[0]),
-            1048 => self.syntax_with(
+            698 => self.extern_fn_opt4_0(&children[0]),
+            699 => self.extern_fn_opt4_1(),
+            700 => self.extern_fn_opt3_0(&children[0]),
+            701 => self.extern_fn_opt3_1(),
+            702 => self.extern_fn_opt2_0(&children[0]),
+            703 => self.extern_fn_opt2_1(),
+            704 => self.extern_fn_opt1_0(&children[0]),
+            705 => self.extern_fn_opt1_1(),
+            706 => self.extern_fn_opt0_0(&children[0], &children[1], &children[2]),
+            707 => self.extern_fn_opt0_list_0(&children[0], &children[1], &children[2]),
+            708 => self.extern_fn_opt0_list_1(),
+            709 => self.extern_fn_opt5_0(&children[0]),
+            710 => self.extern_fn_opt5_1(),
+            711 => self.extern_fn_opt0_1(),
+            712 => self.extern_fn_opt_0(&children[0]),
+            713 => self.extern_fn_opt_1(),
+            714 => self.arms(&children[0], &children[1]),
+            715 => self.arms_list_0(&children[0], &children[1]),
+            716 => self.arms_list_1(),
+            717 => self.arms_opt_0(&children[0], &children[1]),
+            718 => self.arms_opt_1(),
+            719 => self.arms_tail(&children[0]),
+            720 => self.arms_tail_opt_0(&children[0], &children[1], &children[2]),
+            721 => self.arms_tail_opt_list_0(&children[0], &children[1]),
+            722 => self.arms_tail_opt_list_1(),
+            723 => self.arms_tail_opt0_0(&children[0], &children[1]),
+            724 => self.arms_tail_opt0_1(),
+            725 => self.arms_tail_opt_1(),
+            726 => self.arm(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44695,29 +44350,155 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[4],
                 &children[5],
             ),
-            1049 => self.syntax_with_list_0(&children[0], &children[1], &children[2]),
-            1050 => self.syntax_with_list_1(),
-            1051 => self.syntax_with_opt_0(&children[0]),
-            1052 => self.syntax_with_opt_1(),
-            1053 => self.kw_syntax_macro(&children[0]),
-            1054 => self.kw_inductive_syntax_macro(&children[0]),
-            1055 => self.kw_macro(&children[0]),
-            1056 => self.macro_fn_decl(&children[0], &children[1]),
-            1057 => self.macro_name(&children[0]),
-            1058 => self.macro_call(&children[0], &children[1]),
-            1059 => self.macro_call_group_0(&children[0], &children[1], &children[2]),
-            1060 => self.macro_call_group_1(&children[0]),
-            1061 => self.macro_call_opt_0(&children[0]),
-            1062 => self.macro_call_opt_1(),
-            1063 => self.kw_quote(&children[0]),
-            1064 => self.quote_expr(&children[0], &children[1], &children[2]),
-            1065 => self.quote_expr_opt_0(&children[0]),
-            1066 => self.quote_expr_opt_1(),
-            1067 => self.dollar(&children[0]),
-            1068 => self.splice_expr(&children[0], &children[1], &children[2], &children[3]),
-            1069 => self.ident(&children[0]),
-            1070 => self.program(&children[0]),
-            1071 => self.theorem_decl(
+            727 => self.arm_opt0_0(&children[0], &children[1]),
+            728 => self.arm_opt0_1(),
+            729 => self.arm_opt_0(&children[0]),
+            730 => self.arm_opt_1(),
+            731 => self.arm_body(&children[0]),
+            732 => self.arm_type(&children[0], &children[1], &children[2], &children[3]),
+            733 => self.arm_type_list_0(&children[0], &children[1], &children[2], &children[3]),
+            734 => self.arm_type_list_1(),
+            735 => self.arm_type_opt_0(&children[0]),
+            736 => self.arm_type_opt_1(),
+            737 => self.arm_type_op_0(&children[0]),
+            738 => self.arm_type_op_1(&children[0]),
+            739 => self.step_expr(&children[0], &children[1], &children[2], &children[3]),
+            740 => self.step_expr_opt_0(&children[0], &children[1]),
+            741 => self.step_expr_opt_1(),
+            742 => self.step_body(&children[0], &children[1], &children[2]),
+            743 => self.step_arms(&children[0], &children[1]),
+            744 => self.step_arms_list_0(&children[0], &children[1]),
+            745 => self.step_arms_list_1(),
+            746 => self.step_arms_opt_0(&children[0], &children[1]),
+            747 => self.step_arms_opt_1(),
+            748 => self.step_arms_tail(&children[0]),
+            749 => self.step_arms_tail_opt_0(&children[0], &children[1], &children[2]),
+            750 => self.step_arms_tail_opt_list_0(&children[0], &children[1]),
+            751 => self.step_arms_tail_opt_list_1(),
+            752 => self.step_arms_tail_opt0_0(&children[0], &children[1]),
+            753 => self.step_arms_tail_opt0_1(),
+            754 => self.step_arms_tail_opt_1(),
+            755 => self.step_arm(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+                &children[5],
+            ),
+            756 => self.step_arm_opt_0(&children[0], &children[1]),
+            757 => self.step_arm_opt_list_0(&children[0], &children[1], &children[2]),
+            758 => self.step_arm_opt_list_1(),
+            759 => self.step_arm_opt_1(),
+            760 => self.step_binder(&children[0], &children[1], &children[2]),
+            761 => self.pattern(&children[0], &children[1]),
+            762 => self.pattern_list_0(&children[0], &children[1], &children[2]),
+            763 => self.pattern_list_1(),
+            764 => self.pattern_alt_0(&children[0]),
+            765 => self.pattern_alt_1(&children[0]),
+            766 => self.pattern_alt_2(&children[0]),
+            767 => self.pattern_alt_3(&children[0]),
+            768 => self.pattern_alt_4(&children[0]),
+            769 => self.pattern_alt_5(&children[0]),
+            770 => self.lent_pattern(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            771 => self.list_pattern(&children[0], &children[1], &children[2]),
+            772 => self.list_pattern_opt_0(&children[0]),
+            773 => self.list_pattern_opt_1(),
+            774 => self.list_pattern_items_0(&children[0]),
+            775 => self.list_pattern_items_1(&children[0], &children[1]),
+            776 => self.list_pattern_items_opt_0(&children[0], &children[1]),
+            777 => self.list_pattern_items_opt0_0(&children[0]),
+            778 => self.list_pattern_items_opt0_1(),
+            779 => self.list_pattern_items_opt_1(),
+            780 => self.list_pattern_rest(&children[0], &children[1]),
+            781 => self.list_pattern_rest_suffix_0(&children[0]),
+            782 => self.list_pattern_rest_suffix_1(&children[0]),
+            783 => self.label_pattern(&children[0], &children[1]),
+            784 => self.product_pattern(&children[0], &children[1], &children[2]),
+            785 => self.product_pattern_opt_0(&children[0], &children[1], &children[2]),
+            786 => self.product_pattern_opt_list_0(&children[0], &children[1], &children[2]),
+            787 => self.product_pattern_opt_list_1(),
+            788 => self.product_pattern_opt0_0(&children[0]),
+            789 => self.product_pattern_opt0_1(),
+            790 => self.product_pattern_opt_1(),
+            791 => self.path_pattern_0(&children[0], &children[1], &children[2]),
+            792 => self.path_pattern_1(&children[0]),
+            793 => self.path_pattern_opt0_0(&children[0]),
+            794 => self.path_pattern_opt0_1(),
+            795 => self.path_pattern_opt_0(&children[0]),
+            796 => self.path_pattern_opt_1(),
+            797 => self.pattern_implicits(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            798 => self.pattern_implicits_list_0(&children[0], &children[1], &children[2]),
+            799 => self.pattern_implicits_list_1(),
+            800 => self.pattern_implicits_opt_0(&children[0]),
+            801 => self.pattern_implicits_opt_1(),
+            802 => self.pattern_implicit(&children[0], &children[1], &children[2]),
+            803 => self.pattern_args_0(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            804 => self.pattern_args_list_0(&children[0], &children[1], &children[2]),
+            805 => self.pattern_args_list_1(),
+            806 => self.pattern_args_1(&children[0], &children[1], &children[2]),
+            807 => self.pattern_args_opt_0(&children[0]),
+            808 => self.pattern_args_opt_1(),
+            809 => self.field_patterns(&children[0], &children[1]),
+            810 => self.field_patterns_list_0(&children[0], &children[1]),
+            811 => self.field_patterns_list_1(),
+            812 => self.field_patterns_opt_0(&children[0], &children[1]),
+            813 => self.field_patterns_opt_1(),
+            814 => self.field_patterns_tail(&children[0]),
+            815 => self.field_patterns_tail_opt_0(&children[0], &children[1], &children[2]),
+            816 => self.field_patterns_tail_opt_list_0(&children[0], &children[1]),
+            817 => self.field_patterns_tail_opt_list_1(),
+            818 => self.field_patterns_tail_opt0_0(&children[0], &children[1]),
+            819 => self.field_patterns_tail_opt0_1(),
+            820 => self.field_patterns_tail_opt_1(),
+            821 => self.field_pattern(&children[0], &children[1]),
+            822 => self.field_pattern_opt_0(&children[0], &children[1]),
+            823 => self.field_pattern_opt_1(),
+            824 => self.literal_pattern_0(&children[0], &children[1]),
+            825 => self.literal_pattern_1(&children[0]),
+            826 => self.literal_pattern_2(&children[0]),
+            827 => self.literal_pattern_3(&children[0]),
+            828 => self.literal_pattern_opt_0(&children[0]),
+            829 => self.literal_pattern_opt_1(),
+            830 => self.handle_expr(&children[0], &children[1]),
+            831 => self.handle_subject(&children[0], &children[1]),
+            832 => self.handle_tail(&children[0], &children[1]),
+            833 => self.handle_tail_list_0(&children[0], &children[1]),
+            834 => self.handle_tail_list_1(),
+            835 => self.handle_with(&children[0], &children[1], &children[2], &children[3]),
+            836 => self.handlers(&children[0], &children[1]),
+            837 => self.handlers_list_0(&children[0], &children[1]),
+            838 => self.handlers_list_1(),
+            839 => self.handlers_opt_0(&children[0], &children[1]),
+            840 => self.handlers_opt_1(),
+            841 => self.handlers_tail(&children[0]),
+            842 => self.handlers_tail_opt_0(&children[0], &children[1], &children[2]),
+            843 => self.handlers_tail_opt_list_0(&children[0], &children[1]),
+            844 => self.handlers_tail_opt_list_1(),
+            845 => self.handlers_tail_opt0_0(&children[0], &children[1]),
+            846 => self.handlers_tail_opt0_1(),
+            847 => self.handlers_tail_opt_1(),
+            848 => self.handler_0(&children[0]),
+            849 => self.handler_1(&children[0]),
+            850 => self.operation_handler(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44729,60 +44510,251 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[8],
                 &children[9],
                 &children[10],
-                &children[11],
             ),
-            1072 => self.theorem_decl_opt3_0(&children[0]),
-            1073 => self.theorem_decl_opt3_1(),
-            1074 => self.theorem_decl_opt2_0(&children[0]),
-            1075 => self.theorem_decl_opt2_1(),
-            1076 => self.theorem_decl_opt1_0(&children[0]),
-            1077 => self.theorem_decl_opt1_1(),
-            1078 => self.theorem_decl_opt0_0(&children[0], &children[1], &children[2]),
-            1079 => self.theorem_decl_opt0_list_0(&children[0], &children[1], &children[2]),
-            1080 => self.theorem_decl_opt0_list_1(),
-            1081 => self.theorem_decl_opt4_0(&children[0]),
-            1082 => self.theorem_decl_opt4_1(),
-            1083 => self.theorem_decl_opt0_1(),
-            1084 => self.theorem_decl_opt_0(&children[0]),
-            1085 => self.theorem_decl_opt_1(),
-            1086 => self.mutual_decl(&children[0], &children[1], &children[2], &children[3]),
-            1087 => self.mutual_items(&children[0], &children[1]),
-            1088 => self.mutual_items_list_0(&children[0], &children[1]),
-            1089 => self.mutual_items_list_1(),
-            1090 => self.mutual_items_opt_0(&children[0], &children[1]),
-            1091 => self.mutual_items_opt_1(),
-            1092 => self.mutual_tail(&children[0]),
-            1093 => self.mutual_tail_opt_0(&children[0], &children[1], &children[2]),
-            1094 => self.mutual_tail_opt_list_0(&children[0], &children[1]),
-            1095 => self.mutual_tail_opt_list_1(),
-            1096 => self.mutual_tail_opt0_0(&children[0], &children[1]),
-            1097 => self.mutual_tail_opt0_1(),
-            1098 => self.mutual_tail_opt_1(),
-            1099 => self.mutual_item(&children[0], &children[1]),
-            1100 => self.mutual_item_opt_0(&children[0]),
-            1101 => self.mutual_item_opt_1(),
-            1102 => self.mutual_member_0(&children[0]),
-            1103 => self.mutual_member_1(&children[0]),
-            1104 => self.mutual_member_2(&children[0]),
-            1105 => self.import_decl(&children[0], &children[1], &children[2]),
-            1106 => self.import_decl_group_0(&children[0]),
-            1107 => self.import_decl_group_1(&children[0]),
-            1108 => self.import_decl_opt_0(&children[0]),
-            1109 => self.import_decl_opt_1(),
-            1110 => self.import_list(&children[0], &children[1], &children[2]),
-            1111 => self.import_names(&children[0], &children[1]),
-            1112 => self.import_names_list_0(&children[0], &children[1]),
-            1113 => self.import_names_list_1(),
-            1114 => self.import_names_opt_0(&children[0], &children[1]),
-            1115 => self.import_names_opt_1(),
-            1116 => self.import_names_tail(&children[0]),
-            1117 => self.import_names_tail_opt_0(&children[0], &children[1], &children[2]),
-            1118 => self.import_names_tail_opt_list_0(&children[0], &children[1]),
-            1119 => self.import_names_tail_opt_list_1(),
-            1120 => self.import_names_tail_opt0_0(&children[0], &children[1]),
-            1121 => self.import_names_tail_opt0_1(),
-            1122 => self.import_names_tail_opt_1(),
-            1123 => self.def_decl(
+            851 => self.operation_handler_opt3_0(&children[0], &children[1]),
+            852 => self.operation_handler_opt3_1(),
+            853 => self.operation_handler_opt2_0(&children[0], &children[1]),
+            854 => self.operation_handler_opt2_1(),
+            855 => self.operation_handler_opt1_0(&children[0], &children[1], &children[2]),
+            856 => self.operation_handler_opt1_list_0(&children[0], &children[1], &children[2]),
+            857 => self.operation_handler_opt1_list_1(),
+            858 => self.operation_handler_opt4_0(&children[0]),
+            859 => self.operation_handler_opt4_1(),
+            860 => self.operation_handler_opt1_1(),
+            861 => self.operation_handler_opt0_0(&children[0]),
+            862 => self.operation_handler_opt0_1(),
+            863 => self.operation_handler_opt_0(&children[0]),
+            864 => self.operation_handler_opt_1(),
+            865 => self.return_handler(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+            ),
+            866 => self.kw_theorem(&children[0]),
+            867 => self.kw_def(&children[0]),
+            868 => self.kw_import(&children[0]),
+            869 => self.kw_mutual(&children[0]),
+            870 => self.kw_axiom(&children[0]),
+            871 => self.kw_inductive(&children[0]),
+            872 => self.kw_from(&children[0]),
+            873 => self.cup_sign(&children[0]),
+            874 => self.kw_forall(&children[0]),
+            875 => self.kw_exists(&children[0]),
+            876 => self.kw_decreasing_by(&children[0]),
+            877 => self.kw_opaque(&children[0]),
+            878 => self.kw_ghost(&children[0]),
+            879 => self.kw_eqn(&children[0]),
+            880 => self.kw_by(&children[0]),
+            881 => self.l_l_bracket(&children[0]),
+            882 => self.r_r_bracket(&children[0]),
+            883 => self.square(&children[0]),
+            884 => self.turnstile(&children[0]),
+            885 => self.times_sign(&children[0]),
+            886 => self.and_sign(&children[0]),
+            887 => self.or_sign(&children[0]),
+            888 => self.iff_sign(&children[0]),
+            889 => self.not_sign(&children[0]),
+            890 => self.kw_let(&children[0]),
+            891 => self.kw_var(&children[0]),
+            892 => self.kw_fn(&children[0]),
+            893 => self.kw_return(&children[0]),
+            894 => self.kw_while(&children[0]),
+            895 => self.kw_for(&children[0]),
+            896 => self.kw_in(&children[0]),
+            897 => self.kw_loop(&children[0]),
+            898 => self.kw_break(&children[0]),
+            899 => self.kw_continue(&children[0]),
+            900 => self.kw_if(&children[0]),
+            901 => self.kw_else(&children[0]),
+            902 => self.kw_match(&children[0]),
+            903 => self.kw_struct(&children[0]),
+            904 => self.kw_enum(&children[0]),
+            905 => self.kw_effect(&children[0]),
+            906 => self.kw_handle(&children[0]),
+            907 => self.kw_with(&children[0]),
+            908 => self.kw_perform(&children[0]),
+            909 => self.kw_budget(&children[0]),
+            910 => self.kw_kind(&children[0]),
+            911 => self.kw_fn_kind(&children[0]),
+            912 => self.kw_borrow_kind(&children[0]),
+            913 => self.kw_borrows(&children[0]),
+            914 => self.kw_resume(&children[0]),
+            915 => self.kw_direct(&children[0]),
+            916 => self.kw_mut(&children[0]),
+            917 => self.kw_orig(&children[0]),
+            918 => self.kw_coerce(&children[0]),
+            919 => self.kw_pub_open(&children[0]),
+            920 => self.kw_pub_handle(&children[0]),
+            921 => self.kw_pub(&children[0]),
+            922 => self.kw_module(&children[0]),
+            923 => self.kw_where(&children[0]),
+            924 => self.kw_class(&children[0]),
+            925 => self.kw_instance(&children[0]),
+            926 => self.kw_infer(&children[0]),
+            927 => self.kw_extern(&children[0]),
+            928 => self.kw_type(&children[0]),
+            929 => self.omega(&children[0]),
+            930 => self.r#true(&children[0]),
+            931 => self.r#false(&children[0]),
+            932 => self.hole(&children[0]),
+            933 => self.question(&children[0]),
+            934 => self.nl(&children[0]),
+            935 => self.comment(&children[0]),
+            936 => self.semi(&children[0]),
+            937 => self.assign(&children[0]),
+            938 => self.thin_arrow(&children[0]),
+            939 => self.fat_arrow(&children[0]),
+            940 => self.eq_eq(&children[0]),
+            941 => self.bang_eq(&children[0]),
+            942 => self.le(&children[0]),
+            943 => self.ge(&children[0]),
+            944 => self.amp_amp(&children[0]),
+            945 => self.amp_rc(&children[0]),
+            946 => self.amp(&children[0]),
+            947 => self.pipe_pipe(&children[0]),
+            948 => self.lt(&children[0]),
+            949 => self.gt(&children[0]),
+            950 => self.eq(&children[0]),
+            951 => self.bang(&children[0]),
+            952 => self.pipe(&children[0]),
+            953 => self.at(&children[0]),
+            954 => self.caret(&children[0]),
+            955 => self.wild(&children[0]),
+            956 => self.member_name(&children[0]),
+            957 => self.colon(&children[0]),
+            958 => self.comma(&children[0]),
+            959 => self.q_dot(&children[0]),
+            960 => self.dot_dot(&children[0]),
+            961 => self.dot(&children[0]),
+            962 => self.plus(&children[0]),
+            963 => self.minus(&children[0]),
+            964 => self.star(&children[0]),
+            965 => self.slash(&children[0]),
+            966 => self.l_paren(&children[0]),
+            967 => self.r_paren(&children[0]),
+            968 => self.record_start(&children[0]),
+            969 => self.product_start(&children[0]),
+            970 => self.l_brace(&children[0]),
+            971 => self.r_brace(&children[0]),
+            972 => self.float(&children[0]),
+            973 => self.decimal(&children[0]),
+            974 => self.integer(&children[0]),
+            975 => self.text(&children[0]),
+            976 => self.macro_text(&children[0]),
+            977 => self.macro_delim_start3(&children[0]),
+            978 => self.macro_delim_start2(&children[0]),
+            979 => self.macro_delim_start1(&children[0]),
+            980 => self.macro_block_start3(&children[0]),
+            981 => self.macro_block_start4(&children[0]),
+            982 => self.macro_block_start5(&children[0]),
+            983 => self.macro_block_start6(&children[0]),
+            984 => self.macro_delim_end3(&children[0]),
+            985 => self.macro_delim_end2(&children[0]),
+            986 => self.macro_delim_end1(&children[0]),
+            987 => self.macro_tick(&children[0]),
+            988 => self.macro_block_end3(&children[0]),
+            989 => self.macro_ticks2(&children[0]),
+            990 => self.macro_block_end4(&children[0]),
+            991 => self.macro_ticks3(&children[0]),
+            992 => self.macro_block_end5(&children[0]),
+            993 => self.macro_ticks4(&children[0]),
+            994 => self.macro_block_end6(&children[0]),
+            995 => self.macro_ticks5(&children[0]),
+            996 => self.macro_chunk(&children[0]),
+            997 => self.syntax_lit_0(&children[0]),
+            998 => self.syntax_lit_1(&children[0]),
+            999 => self.syntax_lit_2(&children[0]),
+            1000 => self.macro_delim_0(&children[0]),
+            1001 => self.macro_delim_1(&children[0]),
+            1002 => self.macro_delim_2(&children[0]),
+            1003 => self.macro_delim1(&children[0], &children[1], &children[2]),
+            1004 => self.macro_delim1_list_0(&children[0], &children[1]),
+            1005 => self.macro_delim1_list_group_0(&children[0]),
+            1006 => self.macro_delim1_list_group_1(&children[0]),
+            1007 => self.macro_delim1_list_1(),
+            1008 => self.macro_delim2(&children[0], &children[1], &children[2]),
+            1009 => self.macro_delim2_list_0(&children[0], &children[1]),
+            1010 => self.macro_delim2_list_group_0(&children[0]),
+            1011 => self.macro_delim2_list_group_1(&children[0]),
+            1012 => self.macro_delim2_list_1(),
+            1013 => self.macro_delim3(&children[0], &children[1], &children[2]),
+            1014 => self.macro_delim3_list_0(&children[0], &children[1]),
+            1015 => self.macro_delim3_list_group_0(&children[0]),
+            1016 => self.macro_delim3_list_group_1(&children[0]),
+            1017 => self.macro_delim3_list_1(),
+            1018 => self.macro_block_0(&children[0]),
+            1019 => self.macro_block_1(&children[0]),
+            1020 => self.macro_block_2(&children[0]),
+            1021 => self.macro_block_3(&children[0]),
+            1022 => self.macro_block3(&children[0], &children[1], &children[2]),
+            1023 => self.macro_block3_list_0(&children[0], &children[1]),
+            1024 => self.macro_block3_list_group_0(&children[0]),
+            1025 => self.macro_block3_list_group_1(&children[0]),
+            1026 => self.macro_block3_list_1(),
+            1027 => self.macro_block4(&children[0], &children[1], &children[2]),
+            1028 => self.macro_block4_list_0(&children[0], &children[1]),
+            1029 => self.macro_block4_list_group_0(&children[0]),
+            1030 => self.macro_block4_list_group_1(&children[0]),
+            1031 => self.macro_block4_list_1(),
+            1032 => self.macro_block5(&children[0], &children[1], &children[2]),
+            1033 => self.macro_block5_list_0(&children[0], &children[1]),
+            1034 => self.macro_block5_list_group_0(&children[0]),
+            1035 => self.macro_block5_list_group_1(&children[0]),
+            1036 => self.macro_block5_list_1(),
+            1037 => self.macro_block6(&children[0], &children[1], &children[2]),
+            1038 => self.macro_block6_list_0(&children[0], &children[1]),
+            1039 => self.macro_block6_list_group_0(&children[0]),
+            1040 => self.macro_block6_list_group_1(&children[0]),
+            1041 => self.macro_block6_list_1(),
+            1042 => self.syntax_decl(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+                &children[5],
+                &children[6],
+                &children[7],
+            ),
+            1043 => self.syntax_decl_opt_0(&children[0], &children[1]),
+            1044 => self.syntax_decl_opt0_0(&children[0]),
+            1045 => self.syntax_decl_opt0_1(),
+            1046 => self.syntax_decl_opt_1(),
+            1047 => self.syntax_macro_0(&children[0]),
+            1048 => self.syntax_macro_1(&children[0]),
+            1049 => self.syntax_with(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+                &children[5],
+            ),
+            1050 => self.syntax_with_list_0(&children[0], &children[1], &children[2]),
+            1051 => self.syntax_with_list_1(),
+            1052 => self.syntax_with_opt_0(&children[0]),
+            1053 => self.syntax_with_opt_1(),
+            1054 => self.kw_syntax_macro(&children[0]),
+            1055 => self.kw_inductive_syntax_macro(&children[0]),
+            1056 => self.kw_macro(&children[0]),
+            1057 => self.macro_fn_decl(&children[0], &children[1]),
+            1058 => self.macro_name(&children[0]),
+            1059 => self.macro_call(&children[0], &children[1]),
+            1060 => self.macro_call_group_0(&children[0], &children[1], &children[2]),
+            1061 => self.macro_call_group_1(&children[0]),
+            1062 => self.macro_call_opt_0(&children[0]),
+            1063 => self.macro_call_opt_1(),
+            1064 => self.kw_quote(&children[0]),
+            1065 => self.quote_expr(&children[0], &children[1], &children[2]),
+            1066 => self.quote_expr_opt_0(&children[0]),
+            1067 => self.quote_expr_opt_1(),
+            1068 => self.dollar(&children[0]),
+            1069 => self.splice_expr(&children[0], &children[1], &children[2], &children[3]),
+            1070 => self.ident(&children[0]),
+            1071 => self.program(&children[0]),
+            1072 => self.theorem_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44796,17 +44768,82 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[10],
                 &children[11],
             ),
-            1124 => self.def_decl_opt1_0(&children[0]),
-            1125 => self.def_decl_opt1_1(),
-            1126 => self.def_decl_opt0_0(&children[0], &children[1], &children[2]),
-            1127 => self.def_decl_opt0_list_0(&children[0], &children[1], &children[2]),
-            1128 => self.def_decl_opt0_list_1(),
-            1129 => self.def_decl_opt2_0(&children[0]),
-            1130 => self.def_decl_opt2_1(),
-            1131 => self.def_decl_opt0_1(),
-            1132 => self.def_decl_opt_0(&children[0]),
-            1133 => self.def_decl_opt_1(),
-            1134 => self.axiom_decl(
+            1073 => self.theorem_decl_opt3_0(&children[0]),
+            1074 => self.theorem_decl_opt3_1(),
+            1075 => self.theorem_decl_opt2_0(&children[0]),
+            1076 => self.theorem_decl_opt2_1(),
+            1077 => self.theorem_decl_opt1_0(&children[0]),
+            1078 => self.theorem_decl_opt1_1(),
+            1079 => self.theorem_decl_opt0_0(&children[0], &children[1], &children[2]),
+            1080 => self.theorem_decl_opt0_list_0(&children[0], &children[1], &children[2]),
+            1081 => self.theorem_decl_opt0_list_1(),
+            1082 => self.theorem_decl_opt4_0(&children[0]),
+            1083 => self.theorem_decl_opt4_1(),
+            1084 => self.theorem_decl_opt0_1(),
+            1085 => self.theorem_decl_opt_0(&children[0]),
+            1086 => self.theorem_decl_opt_1(),
+            1087 => self.mutual_decl(&children[0], &children[1], &children[2], &children[3]),
+            1088 => self.mutual_items(&children[0], &children[1]),
+            1089 => self.mutual_items_list_0(&children[0], &children[1]),
+            1090 => self.mutual_items_list_1(),
+            1091 => self.mutual_items_opt_0(&children[0], &children[1]),
+            1092 => self.mutual_items_opt_1(),
+            1093 => self.mutual_tail(&children[0]),
+            1094 => self.mutual_tail_opt_0(&children[0], &children[1], &children[2]),
+            1095 => self.mutual_tail_opt_list_0(&children[0], &children[1]),
+            1096 => self.mutual_tail_opt_list_1(),
+            1097 => self.mutual_tail_opt0_0(&children[0], &children[1]),
+            1098 => self.mutual_tail_opt0_1(),
+            1099 => self.mutual_tail_opt_1(),
+            1100 => self.mutual_item(&children[0], &children[1]),
+            1101 => self.mutual_item_opt_0(&children[0]),
+            1102 => self.mutual_item_opt_1(),
+            1103 => self.mutual_member_0(&children[0]),
+            1104 => self.mutual_member_1(&children[0]),
+            1105 => self.mutual_member_2(&children[0]),
+            1106 => self.import_decl(&children[0], &children[1], &children[2]),
+            1107 => self.import_decl_group_0(&children[0]),
+            1108 => self.import_decl_group_1(&children[0]),
+            1109 => self.import_decl_opt_0(&children[0]),
+            1110 => self.import_decl_opt_1(),
+            1111 => self.import_list(&children[0], &children[1], &children[2]),
+            1112 => self.import_names(&children[0], &children[1]),
+            1113 => self.import_names_list_0(&children[0], &children[1]),
+            1114 => self.import_names_list_1(),
+            1115 => self.import_names_opt_0(&children[0], &children[1]),
+            1116 => self.import_names_opt_1(),
+            1117 => self.import_names_tail(&children[0]),
+            1118 => self.import_names_tail_opt_0(&children[0], &children[1], &children[2]),
+            1119 => self.import_names_tail_opt_list_0(&children[0], &children[1]),
+            1120 => self.import_names_tail_opt_list_1(),
+            1121 => self.import_names_tail_opt0_0(&children[0], &children[1]),
+            1122 => self.import_names_tail_opt0_1(),
+            1123 => self.import_names_tail_opt_1(),
+            1124 => self.def_decl(
+                &children[0],
+                &children[1],
+                &children[2],
+                &children[3],
+                &children[4],
+                &children[5],
+                &children[6],
+                &children[7],
+                &children[8],
+                &children[9],
+                &children[10],
+                &children[11],
+            ),
+            1125 => self.def_decl_opt1_0(&children[0]),
+            1126 => self.def_decl_opt1_1(),
+            1127 => self.def_decl_opt0_0(&children[0], &children[1], &children[2]),
+            1128 => self.def_decl_opt0_list_0(&children[0], &children[1], &children[2]),
+            1129 => self.def_decl_opt0_list_1(),
+            1130 => self.def_decl_opt2_0(&children[0]),
+            1131 => self.def_decl_opt2_1(),
+            1132 => self.def_decl_opt0_1(),
+            1133 => self.def_decl_opt_0(&children[0]),
+            1134 => self.def_decl_opt_1(),
+            1135 => self.axiom_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44816,15 +44853,15 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[6],
                 &children[7],
             ),
-            1135 => self.axiom_decl_opt0_0(&children[0], &children[1], &children[2]),
-            1136 => self.axiom_decl_opt0_list_0(&children[0], &children[1], &children[2]),
-            1137 => self.axiom_decl_opt0_list_1(),
-            1138 => self.axiom_decl_opt1_0(&children[0]),
-            1139 => self.axiom_decl_opt1_1(),
-            1140 => self.axiom_decl_opt0_1(),
-            1141 => self.axiom_decl_opt_0(&children[0]),
-            1142 => self.axiom_decl_opt_1(),
-            1143 => self.inductive_decl(
+            1136 => self.axiom_decl_opt0_0(&children[0], &children[1], &children[2]),
+            1137 => self.axiom_decl_opt0_list_0(&children[0], &children[1], &children[2]),
+            1138 => self.axiom_decl_opt0_list_1(),
+            1139 => self.axiom_decl_opt1_0(&children[0]),
+            1140 => self.axiom_decl_opt1_1(),
+            1141 => self.axiom_decl_opt0_1(),
+            1142 => self.axiom_decl_opt_0(&children[0]),
+            1143 => self.axiom_decl_opt_1(),
+            1144 => self.inductive_decl(
                 &children[0],
                 &children[1],
                 &children[2],
@@ -44835,56 +44872,56 @@ impl<'t> UserActionsTrait<'t> for GrammarAuto<'t, '_> {
                 &children[7],
                 &children[8],
             ),
-            1144 => self.inductive_decl_opt0_0(&children[0]),
-            1145 => self.inductive_decl_opt0_1(),
-            1146 => self.inductive_decl_opt_0(
+            1145 => self.inductive_decl_opt0_0(&children[0]),
+            1146 => self.inductive_decl_opt0_1(),
+            1147 => self.inductive_decl_opt_0(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            1147 => self.inductive_decl_opt_list_0(&children[0], &children[1], &children[2]),
-            1148 => self.inductive_decl_opt_list_1(),
-            1149 => self.inductive_decl_opt1_0(&children[0]),
-            1150 => self.inductive_decl_opt1_1(),
-            1151 => self.inductive_decl_opt_1(),
-            1152 => self.constructors(&children[0], &children[1]),
-            1153 => self.constructors_list_0(&children[0], &children[1]),
-            1154 => self.constructors_list_1(),
-            1155 => self.constructors_opt_0(&children[0], &children[1]),
-            1156 => self.constructors_opt_1(),
-            1157 => self.constructors_tail(&children[0]),
-            1158 => self.constructors_tail_opt_0(&children[0], &children[1], &children[2]),
-            1159 => self.constructors_tail_opt_list_0(&children[0], &children[1]),
-            1160 => self.constructors_tail_opt_list_1(),
-            1161 => self.constructors_tail_opt0_0(&children[0], &children[1]),
-            1162 => self.constructors_tail_opt0_1(),
-            1163 => self.constructors_tail_opt_1(),
-            1164 => self.constructor(
+            1148 => self.inductive_decl_opt_list_0(&children[0], &children[1], &children[2]),
+            1149 => self.inductive_decl_opt_list_1(),
+            1150 => self.inductive_decl_opt1_0(&children[0]),
+            1151 => self.inductive_decl_opt1_1(),
+            1152 => self.inductive_decl_opt_1(),
+            1153 => self.constructors(&children[0], &children[1]),
+            1154 => self.constructors_list_0(&children[0], &children[1]),
+            1155 => self.constructors_list_1(),
+            1156 => self.constructors_opt_0(&children[0], &children[1]),
+            1157 => self.constructors_opt_1(),
+            1158 => self.constructors_tail(&children[0]),
+            1159 => self.constructors_tail_opt_0(&children[0], &children[1], &children[2]),
+            1160 => self.constructors_tail_opt_list_0(&children[0], &children[1]),
+            1161 => self.constructors_tail_opt_list_1(),
+            1162 => self.constructors_tail_opt0_0(&children[0], &children[1]),
+            1163 => self.constructors_tail_opt0_1(),
+            1164 => self.constructors_tail_opt_1(),
+            1165 => self.constructor(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            1165 => self.constructor_group_0(&children[0]),
-            1166 => self.constructor_group_1(&children[0]),
-            1167 => self.constructor_group_2(&children[0]),
-            1168 => self.constructor_opt0_0(
+            1166 => self.constructor_group_0(&children[0]),
+            1167 => self.constructor_group_1(&children[0]),
+            1168 => self.constructor_group_2(&children[0]),
+            1169 => self.constructor_opt0_0(
                 &children[0],
                 &children[1],
                 &children[2],
                 &children[3],
                 &children[4],
             ),
-            1169 => self.constructor_opt0_list_0(&children[0], &children[1], &children[2]),
-            1170 => self.constructor_opt0_list_1(),
-            1171 => self.constructor_opt1_0(&children[0]),
-            1172 => self.constructor_opt1_1(),
-            1173 => self.constructor_opt0_1(),
-            1174 => self.constructor_opt_0(&children[0]),
-            1175 => self.constructor_opt_1(),
+            1170 => self.constructor_opt0_list_0(&children[0], &children[1], &children[2]),
+            1171 => self.constructor_opt0_list_1(),
+            1172 => self.constructor_opt1_0(&children[0]),
+            1173 => self.constructor_opt1_1(),
+            1174 => self.constructor_opt0_1(),
+            1175 => self.constructor_opt_0(&children[0]),
+            1176 => self.constructor_opt_1(),
             _ => Err(ParserError::InternalError(format!(
                 "Unhandled production number: {prod_num}"
             ))

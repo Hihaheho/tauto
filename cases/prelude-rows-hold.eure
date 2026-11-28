@@ -1,0 +1,57 @@
+@ cases.the-prelude-rows-hold-under-the-rows-check
+description = "The rows the prelude writes hold: the check of rows, in Rust and in the selfhost, which also checks the prelude's functions, finds none of them unverified, whatever the program declares."
+source = ```tauto
+struct Knot { f: (Knot) -> i64 ! {div} }
+struct Tree { v: i64, kids: List(Tree) }
+struct Thunk(T: Type) { f: () -> T }
+struct Lazy { b: Thunk(Lazy) }
+enum Stream { SNext(() -> Stream), SEnd }
+```
+rows = "ok"
+
+@ cases.sorting-ends-without-div
+description = "`Vec::sort` and `Vec::sort_by` recurse on strict parts of counts, so their rows have no `div`, and a caller writes only `overflow`."
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Vec::into_list` yet"
+source = ```tauto
+import std::builtin::classes
+
+fn sorted(a: i64, b: i64, c: i64): List(i64) ! {overflow} {
+  var v := Vec::new()
+  Vec::push(&mut v, a)
+  Vec::push(&mut v, b)
+  Vec::push(&mut v, c)
+  Vec::sort(&mut v)
+  Vec::into_list(v)
+}
+fn desc(a: i64, b: i64, c: i64): List(i64) ! {overflow} {
+  var v := Vec::new()
+  Vec::push(&mut v, a)
+  Vec::push(&mut v, b)
+  Vec::push(&mut v, c)
+  Vec::sort_by(&mut v, (x, y) => y < x)
+  Vec::into_list(v)
+}
+show(&sorted(3, 1, 2))
+show(&sorted(2, 1, 1))
+show(&desc(3, 1, 2))
+```
+stdout = "[1, 2, 3]\n[1, 1, 2]\n[3, 2, 1]\n"
+
+@ cases.path-names-and-parents
+description = "`path_name` and `path_parent` take off the `/`s a path ends with, as `basename` and `dirname` do, with no `div` in their rows."
+source = ```tauto
+import std::builtin::host
+
+fn both(p: Text): Unit ! {stdout} {
+  print(concat(concat(concat(path_name(p), " "), path_parent(p)), "\n"))
+}
+both("a/b/c")
+both("a/b//")
+both("/")
+both("//")
+both("name")
+both("/top")
+both("")
+```
+rows = "ok"
+stdout = "c a/b\nb a\n/ /\n/ /\nname .\ntop /\n .\n"

@@ -15,7 +15,7 @@
 llvm.unimplemented = "unsupported: a function value that performs a direct operation, in a continuation kept as a value"
 niri.bug = "Leak: a value is still alive at the end of the program and nothing owns it"
 source = ```tauto
-import std::builtin::par { Ref, ref_get, ref_new, ref_set }
+import std::builtin::host { Ref, ref_get, ref_new, ref_set }
 effect ask(): nat
 effect cells { ref_new, ref_get, ref_set }
 effect fork(): Forked resume ω

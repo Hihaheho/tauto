@@ -22,7 +22,7 @@ stdout = ```
 @ cases.a-program-matches-mapped-constructors
 description = "Code that is not extracted matches the constructors that extraction maps onto Nib literals (`true`, `false`, `Zero`) as those literals, on every backend; a pattern left as a name would bind anything and always take the first arm."
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn g(y: Bool): Text {
   ⊢ Text from match y {
     true => "Y"

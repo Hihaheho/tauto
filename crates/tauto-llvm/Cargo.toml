@@ -11,5 +11,6 @@ description = "Writes a checked Tauto program as LLVM IR"
 tauto-nir = { path = "../tauto-nir" }
 
 [dev-dependencies]
+tauto-rt = { path = "../tauto-rt" }
 tauto-messages = { path = "../tauto-messages" }
 tauto-test-suite = { path = "../../tools/tauto-test-suite" }

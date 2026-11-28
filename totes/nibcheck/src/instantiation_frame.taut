@@ -493,6 +493,7 @@ pub fn instantiation_scheme_ctors(s: Scheme): List(Text × Kind) { s.ctors }
 pub fn instantiation_scheme_preds(s: Scheme): List(Text × Text) { s.preds }
 
 pub fn instantiation_scheme_ty(s: Scheme): Ty { s.ty }
+pub fn instantiation_scheme_plain(s: Scheme): List(Text) { s.plain }
 
 // The use recorded and the type of the function at it.
 pub fn instantiation_scheme_done(
@@ -509,7 +510,7 @@ pub fn instantiation_scheme_done(
       c,
       name,
       ck_use_generics(instantiation_scheme_generics(s), instantiation_scheme_ty(s), map),
-      span
+      span, instantiation_scheme_plain(s)
     )
   )
 }

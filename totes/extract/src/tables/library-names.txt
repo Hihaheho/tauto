@@ -2406,6 +2406,7 @@ expect
 expose
 expr_of
 expr_span
+extract_internal_error
 fail
 failed
 false
@@ -5011,6 +5012,7 @@ std::prelude::exceeded
 std::prelude::exit
 std::prelude::expect
 std::prelude::expose
+std::prelude::extract_internal_error
 std::prelude::fail
 std::prelude::false
 std::prelude::false_ne_true

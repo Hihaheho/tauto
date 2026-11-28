@@ -1,4 +1,4 @@
-//! TLS over the byte streams of `tcp_*` (`tls_*` in `std/builtin/os.taut`),
+//! TLS over the byte streams of `tcp_*` (`tls_*` in `std/builtin/host.taut`),
 //! answered with [`crate::tls`] when the `tls` feature is on. A session is a
 //! number into a table of this process, like a stream of [`crate::tcp`]:
 //! `tls_accept` and `tls_connect` take the stream's socket out of that table,

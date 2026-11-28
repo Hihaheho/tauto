@@ -39,7 +39,6 @@ rustgen-extern-type-not-send =
     {"  "}Send + Sync でない値はホストに留まる。値の代わりに id (アフィン) を取る直接効果の背後に置き、ホストに留めておく。
 rustgen-write-failed = { $dir }: { $error }
 rustgen-cannot-run-cargo = cargo を実行できない: { $error }
-rustgen-lock-out-of-date = error: Cargo.lock が古い。tauto build --update-lock を実行する
 rustgen-lock-failed =
     error: Cargo.lock を解決できない:
     { $stderr }

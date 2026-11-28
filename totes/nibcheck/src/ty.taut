@@ -24,7 +24,7 @@ pub(open) inductive Width: Type {
   WidthU32: Width
   WidthU64: Width
   // `uhost`: the unsigned integer of the machine the program runs on. Its
-  // arithmetic is the host's effects (`uhost_add` of `std/builtin/os.taut`).
+  // arithmetic is the host's effects (`uhost_add` of `std/builtin/host.taut`).
   WidthHost: Width
   WidthNat: Width
 }
@@ -155,6 +155,24 @@ pub fn bound_parts_have(ps: List(Text)): Bool {
 // `shared+noborrow`): the generic takes no type that holds a borrow.
 pub fn bound_no_borrow(b: Text): Bool {
   bound_parts_have(text_split(b, "+"))
+}
+
+// The generics of a function bounded by `NoBorrow`.
+pub fn fn_no_borrow_generics(gs: List(Text), bounds: List(Option(Text))): List(Text) {
+  match gs {
+    Nil => Nil
+    Cons(g, rest) => ⊢ List(Text) from match bounds {
+      Nil => Nil
+      Cons(b, more) => ⊢ List(Text) from match b {
+        Some(x) => if bound_no_borrow(x) {
+          Cons(g, fn_no_borrow_generics(rest, more))
+        } else {
+          fn_no_borrow_generics(rest, more)
+        }
+        None => fn_no_borrow_generics(rest, more)
+      }
+    }
+  }
 }
 
 // A bound with `noborrow` taken out: `shared+noborrow` is `shared`, and
@@ -427,12 +445,26 @@ pub fn ty_cat(parts: List(Text)): Text {
   Text::concat_all(parts)
 }
 
-// A rigid name carries `#n` to keep it apart from other names; it is shown
-// as the name it was written with.
+// A local function's type parameter carries the identity of its body.
+pub fn local_param_name(name: Text, site: Text): Text {
+  Text::concat(name, Text::concat("@", site))
+}
+
+pub fn local_param_names(names: List(Text), site: Text): List(Text) {
+  match names {
+    Nil => Nil
+    Cons(n, rest) => Cons(local_param_name(n, site), local_param_names(rest, site))
+  }
+}
+
+// Local binders and handler rigids are displayed with their source spelling.
 pub fn ty_param_shown(n: Text): Text {
   match text_split(n, "#") {
     Nil => n
-    Cons(x, ^rest) => x
+    Cons(x, ^rest) => ⊢ Text from match text_split(x, "@") {
+      Nil => x
+      Cons(name, ^suffix) => name
+    }
   }
 }
 

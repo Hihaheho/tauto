@@ -18,15 +18,15 @@ def pick : Eff := .mk 2 []
 
 /-- `fn apply<e>(f: () -> i64 ! {e}) -> i64 ! {e} { f() }`, generic in its
 row variable `e` (variable `0`). -/
-def applyTy : Ty := .fn [.fn [] (.int .i64) [.rvar 0]] (.int .i64) [.rvar 0]
+def applyTy : Ty := .fn .shared [.fn .shared [] (.int .i64) [.rvar 0]] (.int .i64) [.rvar 0]
 
-def applyBody : Tm := .lam [.fn [] (.int .i64) [.rvar 0]] (.app (.var 0) [])
+def applyBody : Tm := .lam .shared [.fn .shared [] (.int .i64) [.rvar 0]] (.app (.var 0) [])
 
 /-- `fn id<A>(x: A) -> A { x }`, generic in its type variable `A`
 (variable `0`). -/
-def idTy : Ty := .fn [.tvar 0] (.tvar 0) []
+def idTy : Ty := .fn .shared [.tvar 0] (.tvar 0) []
 
-def idBody : Tm := .lam [.tvar 0] (.var 0)
+def idBody : Tm := .lam .shared [.tvar 0] (.var 0)
 
 /-- The declarations: `ask` and `pick`, the built-in `Exceeded(T)` and
 `Match(A)`, the generic functions `apply` (`0`) and `id` (`1`), and the types
@@ -146,7 +146,7 @@ theorem askSig_effOk : EffOk askSig := by
   intro e' he'
   have h₃ := Eff.size_pos e'
   obtain ⟨n, h₁, h₂⟩ : ∃ n, e'.size < n ∧ n ≤ A.size := by
-    rcases hr with hr | hr
+    rcases hr with ⟨κ, hr⟩ | hr
     · exact ⟨_, Ty.size_fn_eff (qs := qs) (B := B) he', askSig_reach_size hr⟩
     · refine ⟨_, ?_, askSig_reach_size hr⟩
       have := Effs.size_le he'; simp only [Ty.size]; omega
@@ -163,12 +163,12 @@ theorem askSig_dataOk : DataOk askSig := by
   · cases hd
     simp only [List.mem_singleton] at hF; subst hF
     simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at hA
-    subst hA; rcases hr with hr | hr <;> cases hr
+    subst hA; rcases hr with ⟨κ, hr⟩ | hr <;> cases hr
   · cases hd
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hF
     rcases hF with rfl | rfl
     · simp at hA
-    · simp only [List.mem_singleton] at hA; subst hA; rcases hr with hr | hr <;> cases hr
+    · simp only [List.mem_singleton] at hA; subst hA; rcases hr with ⟨κ, hr⟩ | hr <;> cases hr
   · cases hd
 
 theorem askSig_divOk : DivOk askSig := ⟨askSig_defsOrdered, askSig_effOk, askSig_dataOk⟩
@@ -263,7 +263,7 @@ theorem perform_ask : HasType askSig [] (.perform ask []) (.int .i64) [ask] :=
   by simpa using h
 
 /-- A function value that performs when called is not performing it now. -/
-example : HasType askSig [] (.lam [] (.perform ask [])) (.fn [] (.int .i64) [ask]) [] :=
+example : HasType askSig [] (.lam .shared [] (.perform ask [])) (.fn .shared [] (.int .i64) [ask]) [] :=
   .lam (by simpa using perform_ask)
 
 /-- The arm `ask(), _ => 0`: no values, and `k` is not used. -/
@@ -415,7 +415,7 @@ example (T : Ty) (ρ : Row) (hn : matchEff (.int .i64) ∉ ρ) :
 /-! ## Type parameters -/
 
 /-- `id` at `Bool` is a function from `Bool` to `Bool`. -/
-example : HasType askSig [] (.ref 1 [.bool] []) (.fn [.bool] .bool []) [] := by
+example : HasType askSig [] (.ref 1 [.bool] []) (.fn .shared [.bool] .bool []) [] := by
   have h := HasType.ref (sg := askSig) (Γ := []) (d := 1) (ts := [.bool]) (rs := [])
     (A := idTy) (b := idBody) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
   simpa [idTy, Ty.inst, instOf] using h
@@ -441,13 +441,13 @@ example : Steps askSig (.tag price (.int .i64 3)) (.int .i64 3) :=
   .step (.untag .int) .refl
 
 /-- `fn f(x: @price i64) -> i64 { x }`: a tag is forgotten. -/
-example : HasType askSig [] (.lam [.tag price (.int .i64)] (.var 0))
-    (.fn [.tag price (.int .i64)] (.int .i64) []) [] :=
+example : HasType askSig [] (.lam .shared [.tag price (.int .i64)] (.var 0))
+    (.fn .shared [.tag price (.int .i64)] (.int .i64) []) [] :=
   .lam (.fits (.var rfl trivial) .untag)
 
 /-- `fn f(x: i64) -> @price i64 { x }`: a tag is not added. -/
 example (ρ ρ' : Row) :
-    ¬ HasType askSig [] (.lam [.int .i64] (.var 0)) (.fn [.int .i64] (.tag price (.int .i64)) ρ) ρ' := by
+    ¬ HasType askSig [] (.lam .shared [.int .i64] (.var 0)) (.fn .shared [.int .i64] (.tag price (.int .i64)) ρ) ρ' := by
   intro h
   obtain ⟨H, ρ0, ⟨-, B, ρl, rfl, hb⟩, -, hc⟩ := h.head
   have := (hb.fitsStar hc.fn.2.1).var_tags (A := .int .i64) rfl (by simp [Ty.strip, IsUnion]) (by simp [Ty.strip, IsUnion]) (by simp [Ty.strip])
@@ -457,24 +457,24 @@ example (ρ ρ' : Row) :
 
 /-- `fn() -> i64 { 1 }` where `() -> i64 ! {ask}` is expected: a function may
 perform less than its type allows. -/
-example : HasType askSig [] (.lam [] (.int .i64 1)) (.fn [] (.int .i64) [ask]) [] :=
+example : HasType askSig [] (.lam .shared [] (.int .i64 1)) (.fn .shared [] (.int .i64) [ask]) [] :=
   .fits (.lam (int_ok 1)) (.row (ListSet.nil_sub _))
 
 /-- `fn(x: i64) -> i64 { x }` where `(@price i64) -> i64` is expected: it takes
 any `i64`, so also a tagged one (parameters are contravariant). -/
-example : HasType askSig [] (.lam [.int .i64] (.var 0))
-    (.fn [.tag price (.int .i64)] (.int .i64) []) [] :=
+example : HasType askSig [] (.lam .shared [.int .i64] (.var 0))
+    (.fn .shared [.tag price (.int .i64)] (.int .i64) []) [] :=
   .fits (.lam (.var rfl trivial)) (.param (xs := []) .untag)
 
 /-- `fn() -> @price i64 { @price 3 }` where `() -> i64` is expected (results
 are covariant). -/
-example : HasType askSig [] (.lam [] (.tag price (.int .i64 3))) (.fn [] (.int .i64) []) [] :=
+example : HasType askSig [] (.lam .shared [] (.tag price (.int .i64 3))) (.fn .shared [] (.int .i64) []) [] :=
   .fits (.lam (.tag (int_ok 3))) (.ret .untag)
 
 /-- `fn() { perform ask() }` is not a `() -> i64 ! {}`: a function does not
 perform more than its type says. -/
 example (ρ : Row) :
-    ¬ HasType askSig [] (.lam [] (.perform ask [])) (.fn [] (.int .i64) []) ρ := by
+    ¬ HasType askSig [] (.lam .shared [] (.perform ask [])) (.fn .shared [] (.int .i64) []) ρ := by
   intro h
   obtain ⟨H, ρ0, ⟨-, B, ρl, rfl, hb⟩, -, hc⟩ := h.head
   exact absurd (hc.fn.2.2 _ hb.perform_mem) (by simp)
@@ -568,8 +568,8 @@ example (t : Tm) (T : Ty) (ρ : Row) (hn : matchEff (.data 1 [.int .i64]) ∉ ρ
 
 /-- `fn(x: i64 | Bool) -> i64 | Bool | () { x }`: a union fits where each
 of its members fits. -/
-example : HasType askSig [] (.lam [.union [.int .i64, .bool]] (.var 0))
-    (.fn [.union [.int .i64, .bool]] (.union [.int .i64, .bool, .unit]) []) [] := by
+example : HasType askSig [] (.lam .shared [.union [.int .i64, .bool]] (.var 0))
+    (.fn .shared [.union [.int .i64, .bool]] (.union [.int .i64, .bool, .unit]) []) [] := by
   refine .lam (.fits (.var rfl trivial) (.exit fun t ht => ?_))
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
   rcases ht with rfl | rfl <;> exact .union (by simp)
@@ -652,7 +652,7 @@ example : ¬ PatOk askSig (.narrow [.data 1]) (.union [.data 1 [.int .i64], .dat
     intro X hX h
     obtain ⟨T, P, hP, -, l⟩ := h.atom hX
     obtain ⟨-, rfl⟩ := hP.plain_inv trivial
-    rcases l with h | ⟨_, _, _, _, _, _, h, -⟩ <;> cases h
+    rcases l with h | ⟨_, _, _, _, _, _, _, h, -⟩ <;> cases h
   have noapart : ∀ args, ¬ Apart [.data 1] (.data 1 args) := by
     intro args h
     cases h with
@@ -680,15 +680,15 @@ besides `Div`. What leaves it (an `i64`, and `ask`'s values: none) has no
 function without `Div` (rule 5). -/
 example :
     HasType askSig []
-      (.app (.prim .budget (.int .i64) [ask]) [.int .u64 100, .lam [] (.perform ask [])])
+      (.app (.prim .budget (.int .i64) [ask]) [.int .u64 100, .lam .shared [] (.perform ask [])])
       (.int .i64) [exceededEff (.int .i64) [ask], ask] := by
-  have body : HasType askSig [] (.lam [] (.perform ask []))
-      (.fn [] (.int .i64) [divEff, ask]) [] :=
+  have body : HasType askSig [] (.lam .shared [] (.perform ask []))
+      (.fn .shared [] (.int .i64) [divEff, ask]) [] :=
     .lam (.weaken (by simpa using perform_ask) (by intro e h; simp_all))
   have h := HasType.app (sg := askSig) (Γ := []) (f := .prim .budget (.int .i64) [ask])
-    (args := [.int .u64 100, .lam [] (.perform ask [])])
+    (args := [.int .u64 100, .lam .shared [] (.perform ask [])])
     (ρf := []) (ρa := [] ++ ([] ++ []))
-    (HasType.prim ⟨fun B hB => by cases hB; exact ⟨fun _ h => (by cases h), fun _ _ _ h => (by cases h)⟩,
+    (HasType.prim ⟨fun B hB => by cases hB; exact ⟨fun _ h => (by cases h), fun _ _ _ _ h => (by cases h)⟩,
       fun e he => by simp at he; subst he; exact Or.inr ⟨[], .int .i64, rfl, by simp⟩,
       fun h => by cases h⟩)
     (.cons (.int (w := .u64) (n := 100) (by decide)) (.cons body .nil))
@@ -780,7 +780,7 @@ example (w : Width) (T : Ty) (ρ : List Eff) (A : Ty) (ρ' : Row) :
   intro h
   obtain ⟨ps, B, ρl, ρa, hty, ha, -, -⟩ := prim_call h
   simp only [Prim.ty, Ty.fn.injEq] at hty
-  obtain ⟨rfl, -, -⟩ := hty
+  obtain ⟨-, rfl, -, -⟩ := hty
   cases ha with
   | cons h₁ _ =>
       obtain ⟨H, ρ0, ⟨rfl, -⟩, -, hc⟩ := h₁.head
@@ -834,7 +834,7 @@ example : Steps askSig
 
 /-- `apply` at the row `{ask}` is a function of a function that asks. -/
 example : HasType askSig [] (.ref 0 [] [[ask]])
-    (.fn [.fn [] (.int .i64) [ask]] (.int .i64) [ask]) [] := by
+    (.fn .shared [.fn .shared [] (.int .i64) [ask]] (.int .i64) [ask]) [] := by
   have h := HasType.ref (sg := askSig) (Γ := []) (d := 0) (ts := []) (rs := [[ask]])
     (A := applyTy) (b := applyBody) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
   simpa [applyTy, Ty.inst, instOf, ask] using h
@@ -897,7 +897,7 @@ abbrev dTy : Ty := .data 2 []
 built-in `Exceeded(T)` and `Match(A)`. -/
 def loopSig : Sig where
   op
-    | .mk 3 [] => some ([], .fn [] (.int .i64) [.mk 3 []])
+    | .mk 3 [] => some ([], .fn .shared [] (.int .i64) [.mk 3 []])
     | .mk 1001 [T, .info T' ρ] => some ([.info T' ρ], T)
     | .mk 1002 [A] => some ([A], .never)
     | .mk 1003 [T] => some ([], T)
@@ -905,10 +905,10 @@ def loopSig : Sig where
     | .mk 1005 [] => some ([], .never)
     | _ => none
   defs
-    | 2 => some (.fn [] (.int .i64) [], .lam [] (.app (.ref 2 [] []) []))
+    | 2 => some (.fn .shared [] (.int .i64) [], .lam .shared [] (.app (.ref 2 [] []) []))
     | _ => none
   data
-    | 2 => some [[.fn [.data 2 []] (.int .i64) []]]
+    | 2 => some [[.fn .shared [.data 2 []] (.int .i64) []]]
     | _ => none
 
 theorem loopSig_builtins : Builtins loopSig :=
@@ -932,7 +932,7 @@ theorem loopSig_defsOk : DefsOk loopSig := by
   split at h
   · cases h
     have h := HasType.ref (sg := loopSig) (Γ := []) (d := 2) (ts := []) (rs := [])
-      (A := .fn [] (.int .i64) []) (b := .lam [] (.app (.ref 2 [] []) [])) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
+      (A := .fn .shared [] (.int .i64) []) (b := .lam .shared [] (.app (.ref 2 [] []) [])) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
     simp only [Ty.inst, List.map_nil, List.flatMap_nil] at h
     exact .lam (by simpa using HasType.app h .nil)
   · cases h
@@ -946,7 +946,7 @@ example :
       Steps loopSig (.app (.ref 2 [] []) []) (.app (.ref 2 [] []) []) := by
   refine ⟨?_, ?_⟩
   · have h := HasType.ref (sg := loopSig) (Γ := []) (d := 2) (ts := []) (rs := [])
-      (A := .fn [] (.int .i64) []) (b := .lam [] (.app (.ref 2 [] []) [])) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
+      (A := .fn .shared [] (.int .i64) []) (b := .lam .shared [] (.app (.ref 2 [] []) [])) rfl (by intro t ht h; simp at ht <;> subst_vars <;> cases h)
     simp only [Ty.inst, List.map_nil, List.flatMap_nil] at h
     simpa using HasType.app h .nil
   · refine .step (.frame (F := .appF []) trivial rfl (.ref rfl)) ?_
@@ -961,7 +961,7 @@ theorem loopSig_not_defsOrdered : ¬ DefsOrdered loopSig := by
   intro h
   obtain ⟨-, ht⟩ := h 2 _ _ rfl
   obtain ⟨_, _, ⟨-, _, _, -, hb⟩, -, -⟩ := ht.head
-  obtain ⟨_, _, ⟨_, _, _, _, hf, -, -⟩, -, -⟩ := hb.head
+  obtain ⟨_, _, ⟨_, _, _, _, _, hf, -, -⟩, -, -⟩ := hb.head
   rcases hf with hf | hf <;>
   · obtain ⟨_, _, ⟨_, _, hd, -, -⟩, -, -⟩ := hf.head
     simp [Sig.upTo, loopSig] at hd
@@ -973,7 +973,7 @@ recursion, the arm only calls `k`, and the handle has the empty row; it
 comes back to itself. -/
 def fixLoop : Tm :=
   .handle (.app (.perform fixE []) []) none
-    [.mk fixE [.bind] none (.app (.var 0) [.lam [] (.app (.perform fixE []) [])])]
+    [.mk fixE [.bind] none (.app (.var 0) [.lam .shared [] (.app (.perform fixE []) [])])]
 
 example : HasType loopSig [] fixLoop (.int .i64) [] := by
   have hb : HasType loopSig [] (.app (.perform fixE []) []) (.int .i64) [fixE] :=
@@ -986,17 +986,17 @@ example : HasType loopSig [] fixLoop (.int .i64) [] := by
     exact ⟨_, List.mem_cons_self, rfl, rfl, by simp [Clause.pats, Pat.takeAll, Pat.take]⟩
   · intro c hc
     simp only [List.mem_singleton] at hc; subst hc
-    refine .mk (ps := []) (R := .fn [] (.int .i64) [fixE]) rfl (.cons .bind .nil) ?_ (Fits.refl _)
+    refine .mk (ps := []) (R := .fn .shared [] (.int .i64) [fixE]) rfl (.cons .bind .nil) ?_ (Fits.refl _)
       (ListSet.nil_sub _)
-    have hg : HasType loopSig [.lfn [.fn [] (.int .i64) [fixE]] (.int .i64) []]
-        (.lam [] (.app (.perform fixE []) [])) (.fn [] (.int .i64) [fixE]) [] :=
+    have hg : HasType loopSig [.lfn [.fn .shared [] (.int .i64) [fixE]] (.int .i64) []]
+        (.lam .shared [] (.app (.perform fixE []) [])) (.fn .shared [] (.int .i64) [fixE]) [] :=
       .lam (.weaken (.app (.perform (args := []) rfl (by simp) (fun h => by cases h) .nil) .nil)
         (by intro e he; simp at he; simp [he]))
     simpa using HasType.lapp (.var rfl trivial) (.cons hg .nil)
 
 example : Steps loopSig fixLoop fixLoop := by
   have h₁ := Step.capture (sg := loopSig) (e := fixE) (E := [.appF []]) (vs := [])
-    (ret := none) (cls := [.mk fixE [.bind] none (.app (.var 0) [.lam [] (.app (.perform fixE []) [])])])
+    (ret := none) (cls := [.mk fixE [.bind] none (.app (.var 0) [.lam .shared [] (.app (.perform fixE []) [])])])
     (by simp [Frame.Ok]) (by simp) (by simp [Frame.Handles]) (by simp [Clause.eff]) rfl
   refine .step (by simpa [plug, Frame.plug, fixLoop] using h₁) ?_
   refine .step (.selArm rfl) ?_
@@ -1012,7 +1012,7 @@ example : Steps loopSig fixLoop fixLoop := by
 /-- Rule 3 rejects it: `Fix` would have to be before itself. -/
 theorem loopSig_not_effOk : ¬ EffOk loopSig := by
   rintro ⟨r, hwf, h⟩
-  rcases h fixE [] _ rfl _ List.mem_cons_self [] _ _ (Or.inl .refl) with hd | hr
+  rcases h fixE [] _ rfl _ List.mem_cons_self [] _ _ (Or.inl ⟨_, .refl⟩) with hd | hr
   · simp [divEff, divDecl] at hd
   · exact wf_not_self hwf _ (hr fixE List.mem_cons_self)
 
@@ -1029,21 +1029,21 @@ theorem dTy_portable : Portable loopSig dTy := by
 
 /-- `fn f(x: D) -> i64 { match x { D(g) => g(x) } }` -/
 def selfApp : Tm :=
-  .lam [dTy] (.mtch dTy (.var 0) [(.con 2 0 [.bind], none, .app (.var 0) [.var 1])])
+  .lam .shared [dTy] (.mtch dTy (.var 0) [(.con 2 0 [.bind], none, .app (.var 0) [.var 1])])
 
 /-- `f(D(f))`: no `var`, no recursion, no effect; it comes back to itself. -/
 def omega : Tm := .app selfApp [.con 2 [] 0 [selfApp]]
 
 example : HasType loopSig [] omega (.int .i64) [] := by
-  have hf : HasType loopSig [] selfApp (.fn [dTy] (.int .i64) []) [] := by
+  have hf : HasType loopSig [] selfApp (.fn .shared [dTy] (.int .i64) []) [] := by
     refine .lam (HasType.mtch loopSig_builtins dTy_portable (.var rfl trivial) (ListSet.nil_sub _) ?_ ?_)
     · intro a ha
       simp only [List.mem_singleton] at ha; subst ha
-      refine Arm.clauseOk loopSig_builtins (Δ := [.fn [dTy] (.int .i64) []])
+      refine Arm.clauseOk loopSig_builtins (Δ := [.fn .shared [dTy] (.int .i64) []])
         (.con .refl rfl rfl ?_) ?_ (Fits.refl _) (ListSet.nil_sub _)
-      · simpa [fieldsOf, Ty.inst] using PatsOk.cons (sg := loopSig) (PatOk.bind (A := .fn [dTy] (.int .i64) [])) .nil
-      · simpa using HasType.app (sg := loopSig) (Γ := [.fn [dTy] (.int .i64) [], dTy])
-          (.var (A := .fn [dTy] (.int .i64) []) rfl trivial) (.cons (.var (A := dTy) rfl trivial) .nil)
+      · simpa [fieldsOf, Ty.inst] using PatsOk.cons (sg := loopSig) (PatOk.bind (A := .fn .shared [dTy] (.int .i64) [])) .nil
+      · simpa using HasType.app (sg := loopSig) (Γ := [.fn .shared [dTy] (.int .i64) [], dTy])
+          (.var (A := .fn .shared [dTy] (.int .i64) []) rfl trivial) (.cons (.var (A := dTy) rfl trivial) .nil)
     · intro v hv
       cases hv with
       | @con _ _ _ c fs cs F hd hc hfs =>
@@ -1074,7 +1074,7 @@ example : Steps loopSig omega omega := by
 /-- Rule 4 rejects it: `D -> i64` in `D` takes a `D`. -/
 theorem loopSig_not_dataOk : ¬ DataOk loopSig := by
   intro h
-  have := h 2 _ _ _ [dTy] (.int .i64) [] rfl List.mem_cons_self List.mem_cons_self (Or.inl .refl)
+  have := h 2 _ _ _ [dTy] (.int .i64) [] rfl List.mem_cons_self List.mem_cons_self (Or.inl ⟨_, .refl⟩)
     (Or.inl ⟨dTy, List.mem_cons_self, [], .refl⟩)
   simp [divEff] at this
 
@@ -1098,20 +1098,20 @@ rejects both: what leaves a budget has `Div` on its functions. -/
 /-- The `budget` of `mk` is rejected: its result `() -> i64` is a function
 without `Div`. -/
 example (sg : Sig) (Γ : Ctx) (ρ : Row) (X : Ty) (ρ' : Row) :
-    ¬ HasType sg Γ (.prim .budget (.fn [] (.int .i64) []) ρ) X ρ' := by
+    ¬ HasType sg Γ (.prim .budget (.fn .shared [] (.int .i64) []) ρ) X ρ' := by
   intro h
   obtain ⟨A, ρ0, ⟨-, -, hp⟩, -⟩ := h.head
-  simpa [divEff] using (hp.1 _ .refl).2 _ _ _ rfl
+  simpa [divEff] using (hp.1 _ .refl).2 _ _ _ _ rfl
 
 /-- So is a budget whose body may perform an operation that takes such a
 function, `effect yield: (() -> i64) -> ()`. -/
-example (sg : Sig) (T : Ty) (e : Eff) (he : sg.op e = some ([.fn [] (.int .i64) []], .unit))
+example (sg : Sig) (T : Ty) (e : Eff) (he : sg.op e = some ([.fn .shared [] (.int .i64) []], .unit))
     (hb : Builtins sg) : ¬ BudgetOk sg T [e] := by
   intro h
   rcases h.2.1 e List.mem_cons_self with rfl | ⟨ps, R, hop, hps⟩
   · rw [hb.1] at he; cases he
   · rw [he] at hop; cases hop
-    simpa [divEff] using ((hps _ List.mem_cons_self) _ .refl).2 _ _ _ rfl
+    simpa [divEff] using ((hps _ List.mem_cons_self) _ .refl).2 _ _ _ _ rfl
 
 /-! ## A stream is allowed, and its programs stop
 
@@ -1121,7 +1121,7 @@ so a program over these declarations whose row has no `Div` stops. -/
 
 def streamTy : Ty := .data 0 []
 
-def tailTy : Ty := .fn [] streamTy []
+def tailTy : Ty := .fn .shared [] streamTy []
 
 /-- `Stream` (`0`) and the built-in operations. -/
 def streamSig : Sig where
@@ -1244,10 +1244,10 @@ theorem streamSig_effOk : EffOk streamSig := by
   intro e ps R h A hA qs B ρ hr
   right
   intro e' he'
-  obtain ⟨T, hT, hr, hTe⟩ : ∃ T, (T = Ty.fn qs B ρ ∨ T = Ty.lfn qs B ρ) ∧ Reach streamSig A T ∧
+  obtain ⟨T, hT, hr, hTe⟩ : ∃ T, ((∃ κ, T = Ty.fn κ qs B ρ) ∨ T = Ty.lfn qs B ρ) ∧ Reach streamSig A T ∧
       e'.size < T.size := by
-    rcases hr with hr | hr
-    · exact ⟨_, .inl rfl, hr, Ty.size_fn_eff he'⟩
+    rcases hr with ⟨κ, hr⟩ | hr
+    · exact ⟨_, .inl ⟨_, rfl⟩, hr, Ty.size_fn_eff he'⟩
     · refine ⟨_, .inr rfl, hr, ?_⟩
       have := Effs.size_le he'; simp only [Ty.size]; omega
   rcases streamSig_reach hr with h₂ | h₂
@@ -1259,7 +1259,7 @@ theorem streamSig_effOk : EffOk streamSig := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hA <;>
       rcases hA with rfl | rfl <;>
       simp only [Ty.size, Eff.size, Tys.size] at h₂ ⊢ <;> omega
-  · rcases hT with rfl | rfl <;> rcases h₂ with h₂ | h₂ | h₂ <;> cases h₂
+  · rcases hT with ⟨κ, rfl⟩ | rfl <;> rcases h₂ with h₂ | h₂ | h₂ <;> cases h₂
     cases he'
 
 theorem streamSig_dataOk : DataOk streamSig := by
@@ -1272,8 +1272,8 @@ theorem streamSig_dataOk : DataOk streamSig := by
       rcases hA with rfl | rfl <;> simp [fieldsOf, Ty.inst, tailTy, streamTy]
     · cases hd'
   rcases streamSig_fields hd hF hA' with rfl | rfl
-  · rcases hr with hr | hr <;> cases hr
-  · rcases hr with hr | hr <;>
+  · rcases hr with ⟨κ, hr⟩ | hr <;> cases hr
+  · rcases hr with ⟨κ, hr⟩ | hr <;>
       rcases streamSig_reach_closed hr (.inr (.inr rfl)) with h | h | h <;> cases h
     all_goals simp at hm
 
@@ -1401,13 +1401,13 @@ theorem listSig_effOk : EffOk listSig := by
   have h₄ := Ty.size_pos A
   have h₅ : e'.size < A.size + 1 := by
     obtain ⟨T, hr', hT⟩ : ∃ T, Reach listSig A T ∧ e'.size < T.size := by
-      rcases hr with hr | hr
+      rcases hr with ⟨κ, hr⟩ | hr
       · exact ⟨_, hr, Ty.size_fn_eff he'⟩
       · refine ⟨_, hr, ?_⟩
         have := Effs.size_le he'; simp only [Ty.size]; omega
     rcases listSig_reach hr' with h | h <;> omega
   by_cases hn : A = .never
-  · subst hn; rcases hr with hr | hr <;> cases hr
+  · subst hn; rcases hr with ⟨κ, hr⟩ | hr <;> cases hr
   simp only [listSig] at h
   split at h <;> cases h <;>
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hA <;>
@@ -1446,7 +1446,7 @@ theorem listSig_dataOk : DataOk listSig := by
     rcases hF with rfl | rfl
     · cases hA
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hA
-      rcases hr with hr | hr <;> rcases listSig_reach_closed hr hA with h | h <;> cases h
+      rcases hr with ⟨κ, hr⟩ | hr <;> rcases listSig_reach_closed hr hA with h | h <;> cases h
   · cases hd'
 
 theorem listSig_divOk : DivOk listSig :=
@@ -1506,10 +1506,11 @@ theorem askOwn_ok : OwnSigOk askOwn askSig := by
           exact Kind.le_trans (Tys.kind_le_of_mem askOwn List.mem_cons_self) (Kind.le_join_right _ _)
   · cases hd
 
-theorem noOwned_nil (os : OwnSig) (t : Tm) : NoOwned os [] [] t := by
+theorem noOwned_nil (t : Tm) : NoOwned askOwn [] [] t := by
   intro a ha
   cases a with
   | var i => simp [Owned] at ha
+  | tok d c => exact ha.1.elim
 
 /-- The generic functions `apply` and `id` pass the use check. -/
 theorem askOwn_defsLin : DefsLin askOwn askSig := by
@@ -1517,10 +1518,10 @@ theorem askOwn_defsLin : DefsLin askOwn askSig := by
   simp only [askSig] at h
   split at h
   · cases h
-    have hv : HasType askSig [.fn [] (.int .i64) [.rvar 0]] (.var 0) (.fn [] (.int .i64) [.rvar 0]) [] :=
+    have hv : HasType askSig [.fn .shared [] (.int .i64) [.rvar 0]] (.var 0) (.fn .shared [] (.int .i64) [.rvar 0]) [] :=
       .var rfl trivial
-    refine .lam (.app (.var rfl rfl) .nil (fun i c hc => ?_) (fun _ i c hc => ?_)) (fun j hj => ?_)
-      (noOwned_nil _ _)
+    refine ⟨.lam (.app (.var rfl rfl) .nil (fun i c hc => ?_) (fun _ i c hc => ?_)) (fun j hj => ?_)
+      (fun _ => noOwned_nil _) (fun _ _ => (noOwned_nil _).noLin), noOwned_nil _⟩
     · match i, hc with
       | 0, hc => cases hc; exact Or.inr (Or.inl ⟨_, [], hv, by simp [Row.quants]⟩)
     · match i, hc with
@@ -1531,7 +1532,7 @@ theorem askOwn_defsLin : DefsLin askOwn askSig := by
       simp at hA; subst hA
       exact ⟨fun h => by simp [Ty.kind] at h, fun h => by simp [Ty.kind] at h⟩
   · cases h
-    refine .lam (.var rfl rfl) (fun j hj => ?_) (noOwned_nil _ _)
+    refine ⟨.lam (.var rfl rfl) (fun j hj => ?_) (fun _ => noOwned_nil _) (fun _ _ => (noOwned_nil _).noLin), noOwned_nil _⟩
     have : j = 0 := by simpa using hj
     subst this
     intro A hA
@@ -1603,12 +1604,13 @@ theorem pick_twice_ok :
           | 0, hA => cases hA; exact hd (by decide)
           | 1, hA => cases hA; exact hd (by decide)
           | n + 2, hA => simp at hA
+    | tok d c => exact ha.1.elim
   refine .mk (Δ := [.bool]) (R := .int .i64) askSig_pick (.cons .bind .nil)
     (Or.inl ⟨rfl, rfl, rfl⟩) ?_ ?_ (fun _ e => by cases e) (fun _ e => by cases e)
     (fun a ha => ?_) (fun _ e => by cases e) (fun _ => ⟨.cons PatKeep.bind .nil, fun h => by cases h⟩)
   · rw [hΓ]
     refine .con (.cons (hcallL 1 (by decide)) (.cons (hcallL 2 (by decide)) .nil)) (fun i c hc => ?_)
-      (fun _ i c hc => ?_)
+      (fun _ i c hc => ?_) (fun h => h.elim)
     · match i, hc with
       | 0, hc => cases hc; exact Or.inr (Or.inl ⟨_, [], hcall 1 (by decide), by simp [Row.quants]⟩)
       | 1, hc => cases hc; exact Or.inr (Or.inl ⟨_, [], hcall 2 (by decide), by simp [Row.quants]⟩)
@@ -1622,6 +1624,7 @@ theorem pick_twice_ok :
     | 1, _ => unfold UseOk; simp [Flags.byType, contFlag, askOwn, pick, Ty.kind]
   · cases a with
     | var i => simp [Owned] at ha
+    | tok d c => exact ha.1.elim
 
 /-! ### A linear value lives across nothing that may not resume
 
@@ -1633,7 +1636,7 @@ def askOwnL : OwnSig := { askOwn with dataKind := fun d => if d = 0 then .linear
 
 /-- `perform ask(); h`, with `h` the variable `0`: a block whose body uses
 `h` after `ask`. -/
-def acrossAsk : Tm := .app (.lam [.int .i64] (.var 1)) [.perform ask []]
+def acrossAsk : Tm := .app (.lam .shared [.int .i64] (.var 1)) [.perform ask []]
 
 theorem perform_not_firm {os sg Γ} (hq : os.quant ask ≠ .one) : ¬ Firm os sg Γ (.perform ask []) := by
   rintro ⟨A, ρ, ht, hn⟩
@@ -1647,13 +1650,13 @@ theorem across_ask_rejected :
   cases h with
   | app hf _ _ _ =>
       cases hf with
-      | lam _ _ hn => have := hn _ hlin.owned; simp [Tm.occ] at this
+      | lam _ _ hn _ => have := hn (by decide) _ hlin.owned; simp [Tm.occ] at this
   | block _ _ _ _ hsL =>
       rcases hsL rfl 1 _ rfl with hv | hfm | ⟨hl, -⟩
       · cases hv
       · exact perform_not_firm (by decide) hfm
       · obtain ⟨-, hlam, -⟩ := hl 0 _ (by omega) rfl
-        have := hlam _ _ rfl _ hlin
+        have := hlam rfl _ _ _ (Or.inl rfl) _ hlin
         simp [Tm.occ] at this
 
 end Proto.Nib

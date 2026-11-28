@@ -752,21 +752,27 @@ pub fn comp_heads(es: List(CompEffect), row: List(Text), op: Text): List(Text) {
   }
 }
 
-// The entry of the row an `op` of `perform` is: the effect itself or its only instance.
-pub fn comp_instance_in(cx: CompCx, op: Text): Option(Text) {
+// An exact entry takes precedence over the entries with a matching head.
+pub fn comp_instance_candidates(cx: CompCx, op: Text): List(Text) {
   let name := match comp_effect_get(cx.effects, op) {
     None => op
     Some(operation) => operation.name
   }
-  if comp_has(cx.row, name) { Some(name) } else {
-    ⊢ Option(Text) from match comp_heads(cx.effects, cx.row, name) {
-      Cons(k, rest) => ⊢ Option(Text) from match rest {
-        Nil => Some(k)
-        Cons(^a, ^b) => None
-      }
-      Nil => None
+  if comp_has(cx.row, name) { [name] } else { comp_heads(cx.effects, cx.row, name) }
+}
+
+pub fn comp_only_instance(candidates: List(Text)): Option(Text) {
+  match candidates {
+    Nil => None
+    Cons(first, rest) => match rest {
+      Nil => Some(first)
+      Cons(^second, ^others) => None
     }
   }
+}
+
+pub fn comp_instance_in(cx: CompCx, op: Text): Option(Text) {
+  comp_only_instance(comp_instance_candidates(cx, op))
 }
 
 // ---- building terms ----------------------------------------------------------------

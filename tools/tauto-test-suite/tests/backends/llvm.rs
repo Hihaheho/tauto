@@ -132,12 +132,19 @@ fn prepare(case: &RustCase) -> Result<tauto_nir::Package, String> {
 }
 
 /// Ask the self-hosted tote for the module of `pkg`.
-fn emit_module(emitter: &Path, work: &Path, name: &str, pkg: &tauto_nir::Package) -> Result<String, String> {
+fn emit_module(
+    emitter: &Path,
+    work: &Path,
+    name: &str,
+    pkg: &tauto_nir::Package,
+    limit: &[String],
+) -> Result<String, String> {
     let nir = tauto_nir::text::print(pkg).map_err(|e| e.to_string())?;
     let nir_path = work.join(format!("{name}.nir"));
     std::fs::write(&nir_path, &nir).map_err(|e| e.to_string())?;
     let out = Command::new(emitter)
         .args(["--allow-read", "--allow-write", "--", "emit"])
+        .args(limit)
         .arg(&nir_path)
         .output()
         .map_err(|e| format!("llvm tote: {e}"))?;
@@ -208,7 +215,20 @@ fn run_case(
         Ok(e) => e,
         Err(e) => return status("fail", &format!("the llvm tote does not build: {e}")),
     };
-    let module = match emit_module(emitter, work, &format!("{i}"), &pkg) {
+    // A case's `budget` is the session's step limit, as the tote's `--steps`
+    // says it; a case allowed `div` has none.
+    let mut permissions = tauto_rt::permissions::Permissions::default();
+    for flag in &case.permissions {
+        // A flag that names a place is not about `div`.
+        let _ = permissions.parse_flag(flag);
+    }
+    let allowed_div = permissions.div == tauto_rt::permissions::Grant::All;
+    let limit: Vec<String> = match case.budget {
+        _ if allowed_div => vec!["--allow-div".into()],
+        Some(n) => vec!["--steps".into(), n.to_string()],
+        None => Vec::new(),
+    };
+    let module = match emit_module(emitter, work, &format!("{i}"), &pkg, &limit) {
         Ok(m) => m,
         Err(e) => {
             return declared_failure(case, "generate", &e)

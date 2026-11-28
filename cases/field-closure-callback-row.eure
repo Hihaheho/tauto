@@ -34,7 +34,7 @@ stdout = "42\n"
 // call takes (`Lift(!{log})`).
 @ cases.field-closure-passes-a-suspending-parameter-as-a-callback
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 
@@ -69,3 +69,15 @@ let r := handle {
 show(&r)
 ```
 stdout = "xx2\n"
+
+@ cases.inferred-record-binding-keeps-function-type-argument-row
+source = ```tauto
+struct Reader(F: Type) { read: F }
+effect ask(): i64
+fn read(): i64 ! {ask} { perform ask() }
+fn reader(): Reader(() -> i64 ! {ask}) { Reader { read: read } }
+let held := reader()
+let answer := handle { (held.read)() } with { ask(), k => k(42) }
+show(&answer)
+```
+stdout = "42\n"

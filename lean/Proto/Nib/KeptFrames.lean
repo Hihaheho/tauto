@@ -63,4 +63,18 @@ theorem capture_covered {A : Analysis.Sets} {σ : Analysis.State} {K : List Eff}
     obtain ⟨c, hc, hp⟩ := (hinv.1 f.node).2 a hs
     exact ⟨c, hc, hheld f hf ⟨e, hrow f hf, hK⟩ _ hp⟩
 
+/-- Binding the captured frames to the continuation node, then storing it in
+a live cell, preserves the strong-cycle guarantee of the site analysis. -/
+theorem capture_store_acyclic {A : Analysis.Sets} {σ τ : Analysis.State}
+    {K : List Eff} {dst k : Nat} {e : Eff} {fs : List RunFrame}
+    (hinv : Analysis.Inv A σ) (hK : e ∈ K) (hrow : ∀ f ∈ fs, e ∈ f.row)
+    (hheld : ∀ f ∈ fs, HeldBy A K k f) (hs : Analysis.Solves A (.store dst k))
+    (hstore : Analysis.Step (.store dst k)
+      ⟨Analysis.set σ.env k (stackVal σ.env fs), σ.heap⟩ τ)
+    (hacyc : ¬ ∃ s, Analysis.Plus (Analysis.SiteEdge A) s s) :
+    ¬ ∃ a, Analysis.Plus (Analysis.Edge τ.heap) a a := by
+  have hc := capture_covered hinv hK hrow hheld
+  exact Analysis.covered_heap_acyclic
+    (Analysis.step_inv hs hstore ⟨Analysis.env_set hinv.1 hc, hinv.2⟩) hacyc
+
 end Proto.Nib

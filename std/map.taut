@@ -226,11 +226,19 @@ pub fn Ordmap::tree_get<K: Shared, V: Shared>(
   }
 }
 
-pub fn Ordmap::get<K: Shared, V: Shared>(m: Ordmap(K, V), k: K, cmp: (K, K) -> Ordering): Option(V) {
+pub fn Ordmap::get<K: Shared, V: Shared>(
+  m: Ordmap(K, V),
+  k: K,
+  cmp: (K, K) -> Ordering
+): Option(V) {
   Ordmap::tree_get(Ordmap::tree(m), k, cmp)
 }
 
-pub fn Ordmap::contains<K: Shared, V: Shared>(m: Ordmap(K, V), k: K, cmp: (K, K) -> Ordering): Bool {
+pub fn Ordmap::contains<K: Shared, V: Shared>(
+  m: Ordmap(K, V),
+  k: K,
+  cmp: (K, K) -> Ordering
+): Bool {
   match Ordmap::get(m, k, cmp) {
     None => false
     Some(v) => true
@@ -290,7 +298,10 @@ pub fn Ordmap::tree_remove_min<K: Shared, V: Shared>(t: OrdmapTree(K, V)): Ordma
 }
 
 // `l` and `r` joined, every key of `l` before every key of `r`.
-pub fn Ordmap::join<K: Shared, V: Shared>(l: OrdmapTree(K, V), r: OrdmapTree(K, V)): OrdmapTree(K, V) {
+pub fn Ordmap::join<K: Shared, V: Shared>(
+  l: OrdmapTree(K, V),
+  r: OrdmapTree(K, V)
+): OrdmapTree(K, V) {
   match Ordmap::tree_min(r) {
     None => l
     Some(least) => ⊢ OrdmapTree(K, V) from match least {
@@ -325,10 +336,16 @@ pub fn Ordmap::remove<K: Shared, V: Shared>(
   }
 }
 
-pub fn Ordmap::tree_entries<K: Shared, V: Shared>(t: OrdmapTree(K, V), done: List(K × V)): List(K × V) {
+pub fn Ordmap::tree_entries<K: Shared, V: Shared>(
+  t: OrdmapTree(K, V),
+  done: List(K × V)
+): List(K × V) {
   match t {
     OrdmapLeaf => done
-    OrdmapNode(l, k, v, r, h) => Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, done)))
+    OrdmapNode(l, k, v, r, h) => Ordmap::tree_entries(
+      l,
+      Cons(#(k, v), Ordmap::tree_entries(r, done))
+    )
   }
 }
 
@@ -371,7 +388,10 @@ pub theorem Ordmap::rotate_left_entries<K: Type, V: Type>(
   v: V,
   r: OrdmapTree(K, V),
   d: List(K × V)
-): Ordmap::tree_entries(Ordmap::rotate_left(l, k, v, r), d) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
+): Ordmap::tree_entries(
+  Ordmap::rotate_left(l, k, v, r),
+  d
+) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
   ⊢ Ordmap::tree_entries(
     Ordmap::rotate_left(l, k, v, r),
     d
@@ -387,7 +407,10 @@ pub theorem Ordmap::rotate_right_entries<K: Type, V: Type>(
   v: V,
   r: OrdmapTree(K, V),
   d: List(K × V)
-): Ordmap::tree_entries(Ordmap::rotate_right(l, k, v, r), d) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
+): Ordmap::tree_entries(
+  Ordmap::rotate_right(l, k, v, r),
+  d
+) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
   ⊢ Ordmap::tree_entries(
     Ordmap::rotate_right(l, k, v, r),
     d
@@ -452,7 +475,10 @@ pub theorem Ordmap::fix_right_by_entries<K: Type, V: Type>(
     true => Refl
     false => Eq::trans(
       Ordmap::rotate_left_entries(l, k, v, Ordmap::rotate_right(rl, rk, rv, rr), d),
-      Eq::congr(⟦Ordmap::tree_entries(l, Cons(#(k, v), □))⟧, Ordmap::rotate_right_entries(rl, rk, rv, rr, d))
+      Eq::congr(
+        ⟦Ordmap::tree_entries(l, Cons(#(k, v), □))⟧,
+        Ordmap::rotate_right_entries(rl, rk, rv, rr, d)
+      )
     )
   }
 }
@@ -463,7 +489,10 @@ pub theorem Ordmap::fix_left_entries<K: Type, V: Type>(
   v: V,
   r: OrdmapTree(K, V),
   d: List(K × V)
-): Ordmap::tree_entries(Ordmap::fix_left(l, k, v, r), d) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
+): Ordmap::tree_entries(
+  Ordmap::fix_left(l, k, v, r),
+  d
+) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
   ⊢ Ordmap::tree_entries(
     Ordmap::fix_left(l, k, v, r),
     d
@@ -490,7 +519,10 @@ pub theorem Ordmap::fix_right_entries<K: Type, V: Type>(
   v: V,
   r: OrdmapTree(K, V),
   d: List(K × V)
-): Ordmap::tree_entries(Ordmap::fix_right(l, k, v, r), d) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
+): Ordmap::tree_entries(
+  Ordmap::fix_right(l, k, v, r),
+  d
+) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
   ⊢ Ordmap::tree_entries(
     Ordmap::fix_right(l, k, v, r),
     d
@@ -558,7 +590,10 @@ pub theorem Ordmap::balance_entries<K: Type, V: Type>(
   v: V,
   r: OrdmapTree(K, V),
   d: List(K × V)
-): Ordmap::tree_entries(Ordmap::balance(l, k, v, r), d) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
+): Ordmap::tree_entries(
+  Ordmap::balance(l, k, v, r),
+  d
+) = Ordmap::tree_entries(l, Cons(#(k, v), Ordmap::tree_entries(r, d))) {
   Ordmap::balance_by_entries(
     Succ(Ordmap::tree_height(r)) < Ordmap::tree_height(l),
     Succ(Ordmap::tree_height(l)) < Ordmap::tree_height(r),

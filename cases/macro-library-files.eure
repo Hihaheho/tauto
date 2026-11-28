@@ -1,0 +1,90 @@
+@ cases.macros-of-several-files-are-called-by-files-read-after-any-of-them
+description = "A dependency declares attribute macros in two files, and a file of the tote declares a third that calls one of them. Each file calls a macro of a different file, whichever of the files is read first."
+files_tote = "app"
+stdout = "121\n"
+files."app/Tauto.eure" = ```eure
+package { name = "app" version = "0.1.0" }
+dependencies {
+  macros { path = "../macros" }
+}
+```
+files."macros/Tauto.eure" = 'package { name = "macros" version = "0.1.0" }'
+files."macros/src/base.taut" = ```tauto
+pub fn suffix(): Text { "::made" }
+```
+files."macros/src/one.taut" = ```tauto
+import std::builtin::macro
+import "base.taut" { suffix }
+
+pub macro fn one(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, concat(f.name.name, suffix()))
+      quote stmts { fn $n(): i64 { 1 } }
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."macros/src/two.taut" = ```tauto
+import std::builtin::macro
+import "base.taut" { suffix }
+
+pub macro fn two(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, concat(f.name.name, suffix()))
+      quote stmts { fn $n(): i64 { 20 } }
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."app/src/a.taut" = ```tauto
+import macros::one { one }
+
+@one!() => fn first::made
+fn first(): i64 { 0 }
+
+pub fn a(): i64 { first::made() }
+```
+files."app/src/b.taut" = ```tauto
+import macros::two { two }
+
+@two!() => fn second::made
+fn second(): i64 { 0 }
+
+pub fn b(): i64 { second::made() }
+```
+files."app/src/three.taut" = ```tauto
+import std::builtin::macro
+import macros::one { one }
+
+@one!() => fn hundreds::made
+fn hundreds(): i64 { 0 }
+
+pub macro fn three(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, concat(f.name.name, "::made"))
+      quote stmts { fn $n(): i64 { 100 } }
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."app/src/c.taut" = ```tauto
+import "three.taut" { three }
+
+@three!() => fn third::made
+fn third(): i64 { 0 }
+
+pub fn c(): i64 { third::made() }
+```
+files."app/src/main.taut" = ```tauto
+import "a.taut" { a }
+import "b.taut" { b }
+import "c.taut" { c }
+
+perform main(() => show(&(a() + b() + c())))
+```

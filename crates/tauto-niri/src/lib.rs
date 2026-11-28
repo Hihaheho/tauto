@@ -21,6 +21,9 @@
 //!   that is for sanitizers and differential tests.
 //! - The aliasing rules of borrows (two `&mut` at once, `&` and `&mut`
 //!   overlapping): only that a borrow is used while what it borrows lives.
+//! - The host's step limit is counted only when a limit is given
+//!   (`Options::host_steps`): the run then ends as the other backends end it,
+//!   with the error `interrupted: the step limit ran out`.
 //! - Effects past the tier A: a handler that resumes (`k` called, or kept),
 //!   `budget`, and the functions of the tiers O and M stop the run as
 //!   `Outcome::Unsupported`. Direct arms and arms that abort run; an
@@ -139,6 +142,10 @@ impl std::fmt::Display for Violation {
 pub struct Options {
     /// Evaluation steps before the run stops as unsupported.
     pub steps: u64,
+    /// The host's step limit: the rounds of a `while` and the calls marked
+    /// `tick host` the run may take before it ends as interrupted (`None`:
+    /// no limit).
+    pub host_steps: Option<u64>,
     /// Record the address of every expression evaluated (`Run::visited`).
     pub coverage: bool,
     /// Run each function of the tier `O` or `M` that `tauto_nir::kont`
@@ -153,6 +160,7 @@ impl Default for Options {
     fn default() -> Self {
         Options {
             steps: 2_000_000,
+            host_steps: None,
             coverage: false,
             split: false,
             blocks: false,

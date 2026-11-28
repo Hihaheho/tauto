@@ -18,7 +18,7 @@ import "../../unicode/src/classes.taut"
 import "../../text/src/text.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 import surface::resolve
 
 // The kernel's prelude, as the host reads it: `crates/tauto-kernel/src/prelude*.taut`
@@ -162,7 +162,7 @@ pub fn elab_skip_item_texts(items: List(ElabItem)): List(Text) {
   match items {
     Nil => Nil
     Cons(i, rest) => ⊢ List(Text) from match i {
-      ItemSkipped(n, ^why) => Cons(Text::concat("#skip ", n), elab_skip_item_texts(rest))
+      ItemSkipped(n, ^why, _) => Cons(Text::concat("#skip ", n), elab_skip_item_texts(rest))
       _ => elab_skip_item_texts(rest)
     }
   }
@@ -183,7 +183,7 @@ pub fn elab_skip_items(items: List(ElabItem), env: List(ElabBinding)): List(Elab
   match items {
     Nil => env
     Cons(i, rest) => ⊢ List(ElabBinding) from match i {
-      ItemSkipped(n, ^why) => elab_skip_items(rest, Cons(elab_skip_mark(n), env))
+      ItemSkipped(n, ^why, _) => elab_skip_items(rest, Cons(elab_skip_mark(n), env))
       _ => elab_skip_items(rest, env)
     }
   }
@@ -272,6 +272,65 @@ pub fn elab_import_paths(stmts: List(SurfaceStmt)): List(Text) {
     Cons(s, rest) => ⊢ List(Text) from match s {
       StImport(path, ^start, ^end) => Cons(path, elab_import_paths(rest))
       _ => List::append(elab_body_import_paths(s), elab_import_paths(rest))
+    }
+  }
+}
+
+pub fn elab_machine_module(name: Text): Text {
+  if name == "i8" || name == "i16" || name == "i32" || name == "i64" { "sint" } else if name == "u8" || name == "u16" || name == "u32" || name == "u64" { "uint" } else if name == "uhost" { "uhost" } else { "" }
+}
+
+// Install the program spellings only for the standard library file owning
+// the family. The kernel checks each application wherever it is used.
+pub fn elab_model_bindings(library: Text, file: Text, env: List(ElabBinding)): List(ElabBinding) {
+  if library == "" { env } else if file == Text::concat(library, "/sint.taut") {
+    elab_width_bindings([8, 16, 32, 64], "i", "SInt", env)
+  } else if file == Text::concat(library, "/uint.taut") {
+    elab_width_bindings([8, 16, 32, 64], "u", "UInt", env)
+  } else if file == Text::concat(library, "/uhost.taut") {
+    Cons(ElabBinding::Mk("uhost", KernelConst("UHost"), elab_nc_ty0()), elab_unskip(env, "uhost"))
+  } else { env }
+}
+
+pub fn elab_width_bindings(widths: List(Nat), prefix: Text, family: Text, env: List(ElabBinding)): List(ElabBinding) {
+  match widths {
+    Nil => env
+    Cons(w, rest) => {
+      let name := Text::concat(prefix, Text::of_nat(w))
+      let word := kernel_app(KernelConst(family), KernelLit(w))
+      Cons(ElabBinding::Mk(name, word, elab_nc_ty0()), elab_unskip(elab_width_bindings(rest, prefix, family, env), name))
+    }
+  }
+}
+
+// Fixed-width integer names bring their proof families and ordering instances
+// into a source that sees the standard prelude.
+pub fn elab_integer_modules(uses: List(SurfaceUse), modules: List(Text)): List(Text) {
+  match uses {
+    Nil => modules
+    Cons(u, rest) => {
+      let name := elab_last_text(text_split(u.spelling, "::"), u.spelling)
+      let family := elab_machine_module(name)
+      if family == "" || elab_text_in(modules, family) { elab_integer_modules(rest, modules) } else {
+        elab_integer_modules(rest, Cons(family, modules))
+      }
+    }
+  }
+}
+
+pub fn elab_file_imports(lib: ElabRoots, file: Text, stmts: List(SurfaceStmt)): List(Text) ! {fs_read, fs_canonicalize} {
+  let written := elab_import_paths(stmts)
+  let extension := elab_last_text(text_split(file, "."), "")
+  if extension == "nib" || (lib.library != "" && text_starts_with(file, Text::concat(lib.library, "/"), 0)) { written } else {
+    let models := elab_integer_modules(surface_resolve(stmts).uses, Nil)
+    match models {
+      Nil => written
+      Cons(_, _) => if elab_file_no_prelude(file) { written } else {
+        let signed: List(Text) := if elab_text_in(models, "sint") { ["std::sint", "std::sint_ord"] } else { Nil }
+        let unsigned: List(Text) := if elab_text_in(models, "uint") { ["std::uint", "std::uint_ord"] } else { Nil }
+        let host: List(Text) := if elab_text_in(models, "uhost") { ["std::uhost"] } else { Nil }
+        List::append(written, List::append(signed, List::append(unsigned, host)))
+      }
     }
   }
 }
@@ -436,6 +495,7 @@ fn elab_exported_effects(stmts: List(SurfaceStmt), bindings: List(ElabBinding), 
 }
 
 pub(open) struct ElabImports {
+  source: List(SurfaceStmt),
   files: List(Text),
   bindings: List(ElabBinding),
   classes: List(SurfaceClass),
@@ -577,7 +637,7 @@ pub fn elab_load(
                 None => Err(Text::concat(file, ": cannot parse"))
                 Some(stmts) => {
                   let visiting := ElabImports { files: Cons(file, loaded.files), ..loaded }
-                  match elab_load(j, k, &mut core, tables, lib, elab_dir_of(file), elab_import_paths(stmts), visiting) {
+                  match elab_load(j, k, &mut core, tables, lib, elab_dir_of(file), elab_file_imports(lib, file, stmts), visiting) {
                     Err(e) => Err(e)
                     Ok(imported) => {
                       let flat := elab_flatten_modules(k, elab_strip_body_imports(stmts))
@@ -591,8 +651,9 @@ pub fn elab_load(
                             _ => elab_alias_bindings(roots, elab_file_module(file), elab_declare_library_at(k, &mut core, Cons(StOther(Text::concat("#enter ", elab_file_module(file)), 0, 0), List::append(elab_requalify_roots(expanded.fst, roots, elab_file_module(file)), Cons(StOther("#leave", 0, 0), Nil))), imported.bindings, elab_owner_root(file, lib.library)))
                           }
                           let next := ElabImports {
+                            source: List::append(imported.source, flat),
                             files: imported.files,
-                            bindings: bindings,
+                            bindings: elab_model_bindings(lib.library, file, bindings),
                             classes: List::append(superclass_classes(flat), imported.classes),
                             effects: List::append(comp_effect_aliases(flat, elab_exported_effects(flat, bindings, flat)), imported.effects),
                             visible: Cons(elab_vis_file(lib, file, src, stmts, lib.library == "" || not(text_starts_with(file, lib.library, 0))), imported.visible)

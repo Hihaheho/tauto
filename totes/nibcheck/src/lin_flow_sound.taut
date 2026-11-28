@@ -1,0 +1,138 @@
+import "lin_flow.taut" {
+  binding_duplicated,
+  event_live_indexes,
+  handle_extra,
+  handle_start,
+  range_from,
+  range_list
+}
+import "lin_state.taut" { Binding, Frame, Lin, LinMode, lin_frame, lin_get, state_is_moved }
+import std::base { Nat }
+import std::row { Mem }
+import std::nat { Nat }
+
+theorem range_from_at(
+  n: Nat,
+  offset: Nat,
+  base: Nat,
+  bound: offset < n = true
+): Mem(Nat, base + offset, range_from(n, base)) {
+  match n {
+    Zero => False::elim(false_ne_true(bound))
+    Succ(k) => match offset {
+      Zero => MemHere(range_from(k, base + 1))
+      Succ(j) => MemThere(
+        base,
+        range_from(k, base + 1),
+        Eq::subst(
+          i => Mem(Nat, i, range_from(k, base + 1)),
+          Nat::add_succ_left(base, j),
+          range_from_at(k, j, base + 1, bound)
+        )
+      )
+    }
+  }
+}
+
+theorem duplicated_borrow(
+  b: Binding,
+  mutable: Bool,
+  mode: b.mode = ModeBorrow(mutable)
+): binding_duplicated(b) = mutable {
+  match b {
+    BindingMk(name, cls, bm, state, frozen, alias_places, held, shared_view, param, lam_param, nll, lent, fn_borrow, origins, ty, once) =>
+    match mode { Refl => Refl }
+  }
+}
+
+// Both predicates used by lin_event_one: the operand is visited by the
+// event scan, and the unmoved mutable binding is rejected for a many-shot event.
+pub theorem event_tracks_mutable_operand(
+  c: Lin,
+  eff: Text,
+  base: Nat,
+  offset: Nat,
+  boundary: base = handle_start(lin_frame(c), eff),
+  in_frame: offset < Nat::sub(c.count, base) = true,
+  present: state_is_moved(lin_get(c, base + offset).state) = false,
+  borrow_mode: lin_get(c, base + offset).mode = ModeBorrow(true)
+): Mem(
+  Nat,
+  base + offset,
+  event_live_indexes(lin_frame(c), eff, handle_start(lin_frame(c), eff), c.count)
+) ∧
+(
+  not(
+    state_is_moved(lin_get(c, base + offset).state)
+  ) && binding_duplicated(lin_get(c, base + offset)) = true
+) {
+  AndIntro(
+    Eq::subst(
+      start => Mem(Nat, base + offset, event_live_indexes(lin_frame(c), eff, start, c.count)),
+      boundary,
+      Mem::append_right(
+        handle_extra(lin_frame(c), eff, base),
+        range_list(base, c.count),
+        range_from_at(Nat::sub(c.count, base), offset, base, in_frame)
+      )
+    ),
+    Bool::and_intro(
+      not(state_is_moved(lin_get(c, base + offset).state)),
+      binding_duplicated(lin_get(c, base + offset)),
+      Eq::congr(not, present),
+      duplicated_borrow(lin_get(c, base + offset), true, borrow_mode)
+    )
+  )
+}
+
+theorem range_from_lower_bound(
+  n: Nat,
+  base: Nat,
+  i: Nat,
+  member: Mem(Nat, i, range_from(n, base))
+): base <= i = true {
+  match n {
+    Zero => Mem::nil(base <= i = true, member)
+    Succ(k) => match member {
+      MemHere(tail) => Nat::le_refl(i)
+      MemThere(head, tail, inner) => Nat::le_trans(
+        base,
+        Succ(base),
+        i,
+        Nat::le_succ(base),
+        range_from_lower_bound(k, Succ(base), i, inner)
+      )
+    }
+  }
+}
+
+// An operand evaluated before the answering delimiter can enter the
+// continuation only through the handler's captured outer slots.
+pub theorem event_outer_slot_is_captured(
+  frame: Frame,
+  eff: Text,
+  count: Nat,
+  i: Nat,
+  before: i < handle_start(frame, eff) = true,
+  visited: Mem(Nat, i, event_live_indexes(frame, eff, handle_start(frame, eff), count))
+): Mem(Nat, i, handle_extra(frame, eff, handle_start(frame, eff))) {
+  let base := handle_start(frame, eff)
+  Or::elim(
+    Mem::append_inv(Nat, i, handle_extra(frame, eff, base), range_list(base, count), visited),
+    captured => captured,
+    local => False::elim(
+      false_ne_true(
+        Eq::trans(
+          Eq::sym(Nat::lt_irrefl(i)),
+          Nat::le_trans(
+            Succ(i),
+            base,
+            i,
+            before,
+            range_from_lower_bound(Nat::sub(count, base), base, i, local)
+          )
+        )
+      )
+    )
+  )
+}

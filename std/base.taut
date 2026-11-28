@@ -200,7 +200,12 @@ pub theorem Nat::lt_trans(
 }
 
 // Neither is less than the other: they are equal.
-pub theorem Nat::lt_total(a: Nat, b: Nat, h1: Nat::lt(a, b) = false, h2: Nat::lt(b, a) = false): a = b {
+pub theorem Nat::lt_total(
+  a: Nat,
+  b: Nat,
+  h1: Nat::lt(a, b) = false,
+  h2: Nat::lt(b, a) = false
+): a = b {
   match a {
     Zero => match b {
       Zero => Refl
@@ -212,7 +217,6 @@ pub theorem Nat::lt_total(a: Nat, b: Nat, h1: Nat::lt(a, b) = false, h2: Nat::lt
     }
   }
 }
-
 
 pub fn List::length<A>(l: List(A)): Nat {
   match l {
@@ -288,7 +292,6 @@ pub theorem List::append_assoc<A: Type>(
     Cons(h, t) => Eq::congr(⟦Cons(h, □)⟧, List::append_assoc(t, b, c))
   }
 }
-
 
 // Case analysis on a term `o`: `P(o)` from each case, given that `o` is it.
 // `P` is written with a `match` on its parameter, so a goal that unfolds to

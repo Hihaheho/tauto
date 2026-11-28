@@ -15,7 +15,7 @@ import "../../text/src/text.taut"
 import std::text
 import std::float
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 pub fn niri_line(parts: List(Text)): Unit ! {stdout} {
   print(Text::concat_all(parts))

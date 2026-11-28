@@ -8,3 +8,185 @@ show(&keep(1))
 checks.keep = "ok"
 types = "ok"
 stdout = "1\n"
+
+@ cases.borrowing-struct-cannot-instantiate-a-no-borrow-parameter
+source = ```tauto
+struct Item { n: i64 }
+struct Holder { r: &Item }
+fn keep<A: Linear + NoBorrow>(a: A): A { a }
+fn bad(h: Holder): Holder { keep(h) }
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.unbounded-parameter-cannot-forward-a-container-to-no-borrow
+source = ```tauto
+fn keep<A: Linear + NoBorrow>(a: A): A { a }
+fn bad<T: Linear>(values: List(T)): List(T) { keep(values) }
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.no-borrow-parameter-can-forward-a-container
+source = ```tauto
+fn keep<A: Linear + NoBorrow>(a: A): A { a }
+fn forward<T: Linear + NoBorrow>(values: List(T)): List(T) { keep(values) }
+```
+differential = "types"
+types = "ok"
+
+@ cases.local-generic-rejects-a-borrowing-argument
+source = ```tauto
+struct Item { n: i64 }
+struct Holder { r: &Item }
+fn bad(h: Holder): Holder {
+  fn keep<A: Linear + NoBorrow>(v: A): A { v }
+  keep(h)
+}
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.local-generic-alias-keeps-its-no-borrow-bound
+source = ```tauto
+struct Item { n: i64 }
+struct Holder { r: &Item }
+fn bad(h: Holder): Holder {
+  fn keep<A: Linear + NoBorrow>(v: A): A { v }
+  let alias := keep
+  alias(h)
+}
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.unbounded-local-function-shadows-a-no-borrow-function
+source = ```tauto
+struct Item { n: i64 }
+struct Holder { r: &Item }
+fn keep<A: Linear + NoBorrow>(v: A): A { v }
+fn good(h: Holder): Holder {
+  fn keep<B: Linear>(v: B): B { v }
+  keep(h)
+}
+```
+differential = "types"
+types = "ok"
+
+@ cases.inner-no-borrow-binder-can-be-forwarded-under-an-unbounded-binder
+source = ```tauto
+fn keep<A: Linear + NoBorrow>(v: A): A { v }
+fn outer<T: Linear>(value: T): T {
+  fn inner<T: Linear + NoBorrow>(n: T): T { keep(n) }
+  value
+}
+```
+differential = "types"
+types = "ok"
+
+@ cases.inner-no-borrow-binder-does-not-cover-a-captured-outer-value
+source = ```tauto
+fn keep<A: Linear + NoBorrow>(v: A): A { v }
+fn outer<T: Linear>(value: T): Unit {
+  fn inner<T: Linear + NoBorrow>(n: T): T {
+    let saved := keep(value)
+    n
+  }
+}
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.struct-no-borrow-parameter-rejects-a-bound-free-type-parameter
+description = "A struct's `NoBorrow` parameter takes no type that may hold a borrow: an unbounded type parameter is rejected where the struct is applied to it."
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn get<T: Shared>(s: Box(T)): T { s.v }
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.struct-no-borrow-parameter-rejects-a-borrowing-struct
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+struct Holder { r: &i64 }
+fn f(s: Box(Holder)): i64 { 1 }
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.struct-no-borrow-parameter-in-a-class-instance
+description = "An instance on a struct with a `NoBorrow` parameter, for a class method whose own parameter lacks `NoBorrow`, is rejected."
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+class Readable(F: (Shared) -> Shared) { fn read<T: Shared>(s: F(T)): T }
+instance Readable(Box) { fn read<T: Shared>(s: Box(T)): T { s.v } }
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.struct-no-borrow-parameter-accepts-a-no-borrow-parameter
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn get<T: Shared + NoBorrow>(s: Box(T)): T { s.v }
+show(&get(Box { v: 1 }))
+```
+differential = "types"
+types = "ok"
+stdout = "1\n"
+
+@ cases.struct-no-borrow-parameter-rejects-a-bound-free-type-parameter-in-a-body
+description = "A type written in a function body is checked as one in a signature."
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn wrap<T: Shared>(x: T): Unit {
+  let ^b: Option(Box(T)) := None
+}
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"
+
+@ cases.struct-no-borrow-parameter-accepts-a-no-borrow-parameter-in-a-body
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn wrap<T: Shared + NoBorrow>(x: T): Unit {
+  let ^b: Option(Box(T)) := None
+}
+```
+differential = "types"
+types = "ok"
+
+@ cases.class-method-no-borrow-generic-fits-its-instance
+description = "A class method's `NoBorrow` generic is compared with the instance's as a rigid type that is `NoBorrow` too: the instance's `Box(T)` takes it."
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+pub class Readable(F: (Shared) -> Shared) { fn read<T: Shared + NoBorrow>(s: F(T)): T }
+instance Readable(Box) { fn read<T: Shared + NoBorrow>(s: Box(T)): T { s.v } }
+```
+differential = "types"
+types = "ok"
+
+@ cases.local-function-body-reads-its-own-no-borrow-generic
+description = "A type written in the body of a function declared in a function is read with the generics of the inner function."
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn outer<T: Shared>(x: T): Unit {
+  fn inner<T: Shared + NoBorrow>(y: T): Unit {
+    let ^b: Option(Box(T)) := None
+  }
+}
+```
+differential = "types"
+types = "ok"
+
+@ cases.local-function-body-rejects-its-own-bound-free-generic
+source = ```tauto
+pub(open) struct(shared) Box(T: Shared + NoBorrow) { v: T }
+fn outer<T: Shared + NoBorrow>(x: T): Unit {
+  fn inner<T: Shared>(y: T): Unit {
+    let ^b: Option(Box(T)) := None
+  }
+}
+```
+differential = "types"
+types = "error: a type that holds a borrow cannot be a type argument here"

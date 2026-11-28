@@ -20,8 +20,8 @@ instance Marker(Bool, Bool) {
 }
 ````
 entry = "probe.taut"
-checks."Ord::inst@i64" = "skipped"
-check_report = "skipped Ord::compare@i64"
+checks."Ord::inst@Text" = "skipped"
+check_report = "skipped 13 of "
 
 @ cases.std-vec-by-path-checks
 description = "`std/vec.taut` checks by its real path. The drains that fill a `Vec` run as written: the kernel has no `Vec`, so they are not its declarations."

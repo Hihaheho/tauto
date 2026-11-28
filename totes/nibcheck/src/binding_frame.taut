@@ -136,64 +136,6 @@ pub theorem ck_let_borrow_frame(
   )
 }
 
-pub fn binding_stored_borrow(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  p: Ty,
-  r#borrow: Bool
-): Mut1(Ty, Checker) {
-  match r#borrow {
-    true => mut1(t, c)
-    false => mut1(p, c)
-  }
-}
-
-pub theorem binding_stored_borrow_frame(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  p: Ty,
-  r#borrow: Bool
-): CkReadFrame(c, binding_stored_borrow(c, name, t, resolved, value, p, r#borrow)) {
-  match r#borrow {
-    true => Refl
-    false => Refl
-  }
-}
-
-pub fn binding_stored_found(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  found: Option(Ty)
-): Mut1(Ty, Checker) {
-  match found {
-    None => mut1(t, c)
-    Some(p) => binding_stored_borrow(c, name, t, resolved, value, p, term_is_borrow(value))
-  }
-}
-
-pub theorem binding_stored_found_frame(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  found: Option(Ty)
-): CkReadFrame(c, binding_stored_found(c, name, t, resolved, value, found)) {
-  match found {
-    None => Refl
-    Some(p) => binding_stored_borrow_frame(c, name, t, resolved, value, p, term_is_borrow(value))
-  }
-}
-
 pub fn binding_stored(
   c: Checker,
   name: Text,
@@ -202,10 +144,7 @@ pub fn binding_stored(
   value: SurfaceTerm,
   stored: Bool
 ): Mut1(Ty, Checker) {
-  match stored {
-    true => binding_stored_found(c, name, t, resolved, value, ck_view_value(c, resolved))
-    false => mut1(t, c)
-  }
+  mut1(t, c)
 }
 
 pub theorem binding_stored_frame(
@@ -216,10 +155,7 @@ pub theorem binding_stored_frame(
   value: SurfaceTerm,
   stored: Bool
 ): CkReadFrame(c, binding_stored(c, name, t, resolved, value, stored)) {
-  match stored {
-    true => binding_stored_found_frame(c, name, t, resolved, value, ck_view_value(c, resolved))
-    false => Refl
-  }
+  Refl
 }
 
 pub theorem binding_stored_unf(

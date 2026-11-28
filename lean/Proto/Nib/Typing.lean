@@ -160,19 +160,19 @@ with the row variable `e` taken to be `ρ`. The arithmetic at width `w` is
 `Float32` performs `divzero`: an operator whose result does not exist
 performs one of them (`Op.fault`). -/
 def Prim.ty : Prim → Ty → List Eff → Ty
-  | .budget, T, ρ => .fn [.int .u64, .fn [] T (divEff :: ρ)] T (exceededEff T ρ :: ρ)
-  | .budgetDrop, T, ρ => .fn [.int .u64, .fn [] T (divEff :: ρ)] T (stoppedEff T :: ρ)
-  | .arith _ w, _, _ => .fn [.int w, .int w] (.int w) [overflowEff, divZeroEff]
-  | .more, T, ρ => .fn [.info T ρ, .int .u64] T (exceededEff T ρ :: ρ)
-  | .unbounded, T, ρ => .fn [.info T ρ] T (divEff :: ρ)
-  | .decArith _, _, _ => .fn [.decimal, .decimal] .decimal [divZeroEff]
-  | .floatArith _, _, _ => .fn [.float, .float] .float [divZeroEff]
-  | .float32Arith _, _, _ => .fn [.float32, .float32] .float32 [divZeroEff]
-  | .decimal w, _, _ => .fn [.int w] .decimal []
-  | .concat, _, _ => .fn [.text, .text] .text []
-  | .reborrow, T, _ => .fn [.brw T] (.brw T) []
-  | .reborrowMut, T, _ => .fn [.mbrw T] (.mbrw T) []
-  | .vcall _ ps, T, _ => .fn ps T []
+  | .budget, T, ρ => .fn .shared [.int .u64, .fn .shared [] T (divEff :: ρ)] T (exceededEff T ρ :: ρ)
+  | .budgetDrop, T, ρ => .fn .shared [.int .u64, .fn .shared [] T (divEff :: ρ)] T (stoppedEff T :: ρ)
+  | .arith _ w, _, _ => .fn .shared [.int w, .int w] (.int w) [overflowEff, divZeroEff]
+  | .more, T, ρ => .fn .shared [.info T ρ, .int .u64] T (exceededEff T ρ :: ρ)
+  | .unbounded, T, ρ => .fn .shared [.info T ρ] T (divEff :: ρ)
+  | .decArith _, _, _ => .fn .shared [.decimal, .decimal] .decimal [divZeroEff]
+  | .floatArith _, _, _ => .fn .shared [.float, .float] .float [divZeroEff]
+  | .float32Arith _, _, _ => .fn .shared [.float32, .float32] .float32 [divZeroEff]
+  | .decimal w, _, _ => .fn .shared [.int w] .decimal []
+  | .concat, _, _ => .fn .shared [.text, .text] .text []
+  | .reborrow, T, _ => .fn .shared [.brw T] (.brw T) []
+  | .reborrowMut, T, _ => .fn .shared [.mbrw T] (.mbrw T) []
+  | .vcall _ ps, T, _ => .fn .shared ps T []
 
 /-- The head of a value that a typed arm `y: T` tests: a width, `Bool`,
 `Unit`, `Text`, `Decimal`, `Float`, `Float32`, the declaration of a `struct`
@@ -201,7 +201,7 @@ def Ty.former : Ty → Option Former
   | .float => some .float
   | .float32 => some .float32
   | .data d _ => some (.data d)
-  | .fn _ _ _ => some .fn
+  | .fn _ _ _ _ => some .fn
   | _ => none
 
 /-- A pattern of an arm, for one value. -/
@@ -254,8 +254,9 @@ mutual
     /-- A built-in function of the standard library, at the type and row it is
     used with. -/
     | prim (p : Prim) (T : Ty) (ρ : List Eff)
-    /-- `(ps) => body`; the parameters are variables `0 … ps.length - 1`. -/
-    | lam (ps : List Ty) (body : Tm)
+    /-- `(ps) => body`; the parameters are variables `0 … ps.length - 1`.
+    `κ` is the kind of its type. -/
+    | lam (κ : Kind) (ps : List Ty) (body : Tm)
     | app (f : Tm) (args : List Tm)
     /-- `if c { t } else { f }` -/
     | ite (c t f : Tm)
@@ -345,7 +346,7 @@ def Tm.former : Tm → Option Former
   | .flt _ => some .float
   | .flt32 _ => some .float32
   | .con d _ _ _ => some (.data d)
-  | .lam _ _ => some .fn
+  | .lam _ _ _ => some .fn
   | .prim _ _ _ => some .fn
   | _ => none
 
@@ -405,7 +406,7 @@ inductive Value : Tm → Prop where
   | flt {f} : Value (.flt f)
   | flt32 {f} : Value (.flt32 f)
   | prim {p T ρ} : Value (.prim p T ρ)
-  | lam {ps b} : Value (.lam ps b)
+  | lam {κ ps b} : Value (.lam κ ps b)
   | llam {ps b} : Value (.llam ps b)
   | info {T ρ b} : Value (.info T ρ b)
   | con {d args c fs} : (∀ v ∈ fs, Value v) → Value (.con d args c fs)
@@ -420,13 +421,18 @@ theorem BorrowVal.value {v : Tm} (h : BorrowVal v) : Value v := by
   · exact .brw
   · exact .mbrw
 
-/-- An argument of a view call that is a value: a borrow of a place, or a
-`bool` the view function branches on. -/
-def ViewVal (v : Tm) : Prop := BorrowVal v ∨ ∃ b, v = .bool b
+/-- An argument of a view call that is a value: a borrow of a place, a
+`bool` the view function branches on, or a `struct &T` whose fields are
+shared borrows of places. -/
+def ViewVal (v : Tm) : Prop :=
+  BorrowVal v ∨ (∃ b, v = .bool b) ∨ ∃ d args fs, v = .con d args 0 fs ∧ ∀ f ∈ fs, ∃ n π, f = .brw n π
 
 theorem ViewVal.value {v : Tm} : ViewVal v → Value v
   | .inl h => h.value
-  | .inr ⟨_, e⟩ => e ▸ .bool
+  | .inr (.inl ⟨_, e⟩) => e ▸ .bool
+  | .inr (.inr ⟨_, _, _, e, hfs⟩) => e ▸ .con fun f hf => by
+      obtain ⟨_, _, rfl⟩ := hfs f hf
+      exact .brw
 
 /-- What a program declares:
 * its effects: the parameter types and the result type of each operation,
@@ -497,8 +503,8 @@ mutual
     | dec {q} : Inhab sg .decimal (.dec q)
     | flt {f} : Inhab sg .float (.flt f)
     | flt32 {f} : Inhab sg .float32 (.flt32 f)
-    | lam {ps B ρ qs b} : Inhab sg (.fn ps B ρ) (.lam qs b)
-    | prim {ps B ρ p T ρ'} : Inhab sg (.fn ps B ρ) (.prim p T ρ')
+    | lam {κ ps B ρ qs b} : Inhab sg (.fn κ ps B ρ) (.lam κ qs b)
+    | prim {κ ps B ρ p T ρ'} : Inhab sg (.fn κ ps B ρ) (.prim p T ρ')
     | llam {ps B ρ qs b} : Inhab sg (.lfn ps B ρ) (.llam qs b)
     | brw {A n π} : Inhab sg (.brw A) (.brw n π)
     | mbrw {A n π} : Inhab sg (.mbrw A) (.mbrw n π)
@@ -573,9 +579,9 @@ inductive Fits : Ty → Ty → Prop where
   | swap {a b T} : Fits (.tag a (.tag b T)) (.tag b (.tag a T))
   | dup {a T} : Fits (.tag a T) (.tag a (.tag a T))
   | never {T} : Fits .never T
-  | ret {ps B A ρ} : Fits B A → Fits (.fn ps B ρ) (.fn ps A ρ)
-  | row {ps B ρ ρ'} : Row.Sub ρ ρ' → Fits (.fn ps B ρ) (.fn ps B ρ')
-  | param {xs p p' ys B ρ} : Fits p' p → Fits (.fn (xs ++ p :: ys) B ρ) (.fn (xs ++ p' :: ys) B ρ)
+  | ret {κ ps B A ρ} : Fits B A → Fits (.fn κ ps B ρ) (.fn κ ps A ρ)
+  | row {κ ps B ρ ρ'} : Row.Sub ρ ρ' → Fits (.fn κ ps B ρ) (.fn κ ps B ρ')
+  | param {κ xs p p' ys B ρ} : Fits p' p → Fits (.fn κ (xs ++ p :: ys) B ρ) (.fn κ (xs ++ p' :: ys) B ρ)
   | exit {ts c} : (∀ t ∈ ts, Fits t c) → Fits (.union ts) c
   | trans {a b c} : Fits a b → Fits b c → Fits a c
 
@@ -667,8 +673,8 @@ place holds, a tagged type, and the fields of a `struct` or `enum` at its type
 arguments. An `info` and the effects of a row are not looked into. -/
 inductive Reach (sg : Sig) : Ty → Ty → Prop where
   | refl {A} : Reach sg A A
-  | param {ps r ρ p B} : p ∈ ps → Reach sg p B → Reach sg (.fn ps r ρ) B
-  | ret {ps r ρ B} : Reach sg r B → Reach sg (.fn ps r ρ) B
+  | param {κ ps r ρ p B} : p ∈ ps → Reach sg p B → Reach sg (.fn κ ps r ρ) B
+  | ret {κ ps r ρ B} : Reach sg r B → Reach sg (.fn κ ps r ρ) B
   | lparam {ps r ρ p B} : p ∈ ps → Reach sg p B → Reach sg (.lfn ps r ρ) B
   | lret {ps r ρ B} : Reach sg r B → Reach sg (.lfn ps r ρ) B
   | union {ts t B} : t ∈ ts → Reach sg t B → Reach sg (.union ts) B
@@ -684,7 +690,7 @@ and it has no type variable (which could be put a function type without
 `Div`). A function kept in a `var` may be one that calls what the `var`
 holds; with `Div` in its row, a call of it performs `Div`. -/
 def DivClosed (sg : Sig) (A : Ty) : Prop :=
-  ∀ B, Reach sg A B → (∀ i, B ≠ .tvar i) ∧ ∀ ps r ρ, B = .fn ps r ρ → divEff ∈ ρ
+  ∀ B, Reach sg A B → (∀ i, B ≠ .tvar i) ∧ ∀ κ ps r ρ, B = .fn κ ps r ρ → divEff ∈ ρ
 
 /-- What leaves a budget whose body is `T ! {Div | ρ}`: its result, and the
 values of the operations of `ρ` that go out of it. They have `Div` on their
@@ -702,9 +708,16 @@ def Ty.IsBrw : Ty → Prop
   | .mbrw _ => True
   | _ => False
 
-/-- A parameter of a view function: a borrow, which the result may be, or a
-`bool`, which the body may branch on. -/
-def ViewParam (p : Ty) : Prop := p.IsBrw ∨ p = .bool
+/-- A `struct &T` parameter of a view function: a `struct` of one
+constructor whose fields are shared borrows, which the result may be one of
+(`docs/design/ownership.md`「Borrowed structs」). -/
+def LentParam (sg : Sig) (p : Ty) : Prop :=
+  ∃ d args F, p = .data d args ∧ sg.data d = some [F] ∧ ∀ B ∈ fieldsOf F args, ∃ A, B = .brw A
+
+/-- A parameter of a view function: a borrow, which the result may be, a
+`bool`, which the body may branch on, or a `struct &T` (`LentParam`), a
+field of which the result may be. -/
+def ViewParam (sg : Sig) (p : Ty) : Prop := p.IsBrw ∨ p = .bool ∨ LentParam sg p
 
 /-- `is` passes the caller's parameters `ps` on as the callee's `qs`, one for one,
 each at the type the callee expects. -/
@@ -717,6 +730,8 @@ whose result may borrow only the parameters `bs` (the contract
 parameters, which it picks by
 
 * `param`: the parameter `j`, listed, of the result's type;
+* `field`: the field `k`, of the result's type, of the parameter `j`,
+  listed, a `struct &T`;
 * `ite`: by an `if` on a `bool` parameter;
 * `call`: by a call of a view function declared before (`d' < d`, so no
   recursion) on parameters of its own, whose listed parameters it passes
@@ -726,10 +741,12 @@ Whichever it picks, the result is one of the listed arguments, at the result
 type. -/
 inductive ViewBody (sg : Sig) : Nat → List Ty → Ty → List Nat → Tm → Prop where
   | param {d ps T bs j} : ps[j]? = some T → j ∈ bs → ViewBody sg d ps T bs (.var j)
+  | field {d ps T bs j k e args F B} : ps[j]? = some (.data e args) → sg.data e = some [F] → F[k]? = some B →
+      T = B.inst (instOf args []) → j ∈ bs → ViewBody sg d ps T bs (.proj k (.var j))
   | ite {d ps T bs c t f} : ps[c]? = some .bool → ViewBody sg d ps T bs t → ViewBody sg d ps T bs f →
       ViewBody sg d ps T bs (.ite (.var c) t f)
-  | call {d d' ps qs T bs bs' is b} : d' < d → sg.defs d' = some (.fn qs T [], .lam qs b) →
-      (∀ p ∈ qs, ViewParam p) → ViewPass ps qs is → ViewBody sg d' qs T bs' b →
+  | call {d d' ps qs T bs bs' is b} : d' < d → sg.defs d' = some (.fn .shared qs T [], .lam .shared qs b) →
+      (∀ p ∈ qs, ViewParam sg p) → ViewPass ps qs is → ViewBody sg d' qs T bs' b →
       (∀ k j, k ∈ bs' → is[k]? = some j → j ∈ bs) →
       ViewBody sg d ps T bs (.app (.prim (.vcall d' qs) T []) (is.map .var))
 
@@ -739,30 +756,58 @@ picks one of the parameters its contract lists (`ViewBody`). So the result
 is one of the listed borrowed arguments, which the signature alone says (it
 is derived from them, `docs/design/rust-backend.md`). -/
 def ViewDecl (sg : Sig) (d : Nat) (ps : List Ty) (B : Ty) : Prop :=
-  (∀ p ∈ ps, ViewParam p) ∧ B.IsBrw ∧ ∃ b bs, sg.defs d = some (.fn ps B [], .lam ps b) ∧ ViewBody sg d ps B bs b
+  (∀ p ∈ ps, ViewParam sg p) ∧ B.IsBrw ∧ ∃ b bs, sg.defs d = some (.fn .shared ps B [], .lam .shared ps b) ∧ ViewBody sg d ps B bs b
+
+/-- What the result of a view call is, of the argument picked: the argument
+itself (`none`) or its field `k` (`some k`). -/
+def Tm.pick : Option Nat → Tm → Tm
+  | none, w => w
+  | some k, w => .proj k w
+
+/-- What the parameter `i` picked with `o` says of the result's type `T`:
+the parameter has it, or it is a `struct` whose field `k` has it. -/
+def PickTy (sg : Sig) (ps : List Ty) (T : Ty) (i : Nat) : Option Nat → Prop
+  | none => ps[i]? = some T
+  | some k => ∃ e args F B, ps[i]? = some (.data e args) ∧ sg.data e = some [F] ∧ F[k]? = some B ∧
+      T = B.inst (instOf args [])
 
 /-- The parameter picked by the body `b` of a view function, run on the
-arguments `vs`. The facts about types are in the derivation: the parameter
-has the result's type (`ViewRun.ty`). -/
-inductive ViewRun (sg : Sig) : List Ty → Ty → Tm → List Tm → Nat → Prop where
-  | param {ps T j vs} : ps[j]? = some T → ViewRun sg ps T (.var j) vs j
-  | ite {ps T c t f vs b i} : vs[c]? = some (.bool b) →
-      ViewRun sg ps T (if b then t else f) vs i → ViewRun sg ps T (.ite (.var c) t f) vs i
-  | call {ps qs T d' is b vs j i} : sg.defs d' = some (.fn qs T [], .lam qs b) → ViewPass ps qs is →
-      ViewRun sg qs T b (is.map (fun x => vs.getD x .unit)) j → is[j]? = some i →
-      ViewRun sg ps T (.app (.prim (.vcall d' qs) T []) (is.map .var)) vs i
+arguments `vs`, and whether the result is it or a field of it. The facts
+about types are in the derivation (`ViewRun.ty`). -/
+inductive ViewRun (sg : Sig) : List Ty → Ty → Tm → List Tm → Nat → Option Nat → Prop where
+  | param {ps T j vs} : ps[j]? = some T → ViewRun sg ps T (.var j) vs j none
+  | field {ps T j k vs e args F B} : ps[j]? = some (.data e args) → sg.data e = some [F] → F[k]? = some B →
+      T = B.inst (instOf args []) → ViewRun sg ps T (.proj k (.var j)) vs j (some k)
+  | ite {ps T c t f vs b i o} : vs[c]? = some (.bool b) →
+      ViewRun sg ps T (if b then t else f) vs i o → ViewRun sg ps T (.ite (.var c) t f) vs i o
+  | call {ps qs T d' is b vs j i o} : sg.defs d' = some (.fn .shared qs T [], .lam .shared qs b) → ViewPass ps qs is →
+      ViewRun sg qs T b (is.map (fun x => vs.getD x .unit)) j o → is[j]? = some i →
+      ViewRun sg ps T (.app (.prim (.vcall d' qs) T []) (is.map .var)) vs i o
 
-/-- The parameter picked has the result's type. -/
-theorem ViewRun.ty {sg ps T b vs i} (h : ViewRun sg ps T b vs i) : ps[i]? = some T := by
+/-- The parameter picked has the result's type, or is a `struct` whose
+picked field has it. -/
+theorem ViewRun.ty {sg ps T b vs i o} (h : ViewRun sg ps T b vs i o) : PickTy sg ps T i o := by
   induction h with
   | param hj => exact hj
+  | field hj hd hk hT => exact ⟨_, _, _, _, hj, hd, hk, hT⟩
   | ite _ _ ih => exact ih
-  | call _ hp _ hi ih => rw [hp.2 _ _ hi]; exact ih
+  | @call ps qs T d' is b vs j i o _ hp _ hi ih =>
+      cases o with
+      | none => show ps[i]? = some T; rw [hp.2 _ _ hi]; exact ih
+      | some k =>
+          obtain ⟨e, args, F, B, hj, hd, hk, hT⟩ := ih
+          exact ⟨e, args, F, B, by rw [hp.2 _ _ hi]; exact hj, hd, hk, hT⟩
+
+/-- The parameter picked is one of the parameters. -/
+theorem PickTy.lt {sg ps T i} : ∀ {o}, PickTy sg ps T i o → i < ps.length
+  | none, h => (List.getElem?_eq_some_iff.mp h).1
+  | some _, ⟨_, _, _, _, h, _⟩ => (List.getElem?_eq_some_iff.mp h).1
 
 /-- A view function has a parameter: the result is one of them. -/
 theorem ViewBody.ne_nil {sg d ps T bs b} (h : ViewBody sg d ps T bs b) : ps ≠ [] := by
   induction h with
   | param hj => rintro rfl; simp at hj
+  | field hj => rintro rfl; simp at hj
   | ite hc => rintro rfl; simp at hc
   | @call d d' ps qs T bs bs' is b _ _ _ hp _ _ ih =>
       rintro rfl
@@ -775,30 +820,31 @@ theorem ViewBody.ne_nil {sg d ps T bs b} (h : ViewBody sg d ps T bs b) : ps ≠ 
 as many as parameters, and a `bool` where the parameter is one. -/
 theorem ViewBody.run {sg d ps T bs b} (h : ViewBody sg d ps T bs b) :
     ∀ vs : List Tm, vs.length = ps.length → (∀ j : Nat, ps[j]? = some Ty.bool → ∃ bb, vs[j]? = some (Tm.bool bb)) →
-      ∃ i, ViewRun sg ps T b vs i := by
+      ∃ i o, ViewRun sg ps T b vs i o := by
   induction h with
-  | param hj => exact fun _ _ _ => ⟨_, .param hj⟩
+  | param hj => exact fun _ _ _ => ⟨_, _, .param hj⟩
+  | field hj hd hk hT => exact fun _ _ _ => ⟨_, _, .field hj hd hk hT⟩
   | @ite d ps T bs c t f hc _ _ iht ihf =>
       intro vs hl hb
       obtain ⟨bb, hbb⟩ := hb c hc
       cases bb
-      · obtain ⟨i, hi⟩ := ihf vs hl hb
-        exact ⟨i, .ite hbb hi⟩
-      · obtain ⟨i, hi⟩ := iht vs hl hb
-        exact ⟨i, .ite hbb hi⟩
+      · obtain ⟨i, o, hi⟩ := ihf vs hl hb
+        exact ⟨i, o, .ite hbb hi⟩
+      · obtain ⟨i, o, hi⟩ := iht vs hl hb
+        exact ⟨i, o, .ite hbb hi⟩
   | @call d d' ps qs T bs bs' is b hlt hdef hqs hp _ _ ih =>
       intro vs hl hb
       have hlen : (is.map (fun x => vs.getD x .unit)).length = qs.length := by simpa using hp.1
-      obtain ⟨j, hj⟩ := ih _ hlen (fun k hk => by
+      obtain ⟨j, o, hj⟩ := ih _ hlen (fun k hk => by
         have hk' : k < is.length := by
           have := (List.getElem?_eq_some_iff.mp hk).1
           have := hp.1
           omega
         obtain ⟨bb, hbb⟩ := hb (is[k]) (by rw [hp.2 k _ (by simp)]; exact hk)
         exact ⟨bb, by simp [hk', List.getD_eq_getElem?_getD, hbb]⟩)
-      have hjq : j < qs.length := (List.getElem?_eq_some_iff.mp hj.ty).1
+      have hjq : j < qs.length := hj.ty.lt
       have hji : j < is.length := by have := hp.1; omega
-      exact ⟨is[j], .call hdef hp hj (by simp)⟩
+      exact ⟨is[j], o, .call hdef hp hj (by simp)⟩
 
 theorem map_var_inj : ∀ {xs ys : List Nat}, xs.map Tm.var = ys.map Tm.var → xs = ys
   | [], [], _ => rfl
@@ -810,21 +856,23 @@ theorem map_var_inj : ∀ {xs ys : List Nat}, xs.map Tm.var = ys.map Tm.var → 
 
 /-- The parameter a view function's body picks is one its contract lists. -/
 theorem ViewBody.listed {sg d ps T bs b} (h : ViewBody sg d ps T bs b) :
-    ∀ {vs i}, ViewRun sg ps T b vs i → i ∈ bs := by
+    ∀ {vs i o}, ViewRun sg ps T b vs i o → i ∈ bs := by
   induction h with
-  | param _ hm => intro vs i hr; cases hr; exact hm
+  | param _ hm => intro vs i o hr; cases hr; exact hm
+  | field _ _ _ _ hm => intro vs i o hr; cases hr; exact hm
   | ite _ _ _ iht ihf =>
-      intro vs i hr
+      intro vs i o hr
       cases hr with
       | ite _ hr' =>
         split at hr'
         · exact iht hr'
         · exact ihf hr'
   | @call d d' ps qs T bs bs' is b _ hdef _ _ _ hbs ih =>
-      intro vs i hr
+      intro vs i o hr
       generalize he : Tm.app (.prim (.vcall d' qs) T []) (is.map .var) = t at hr
       cases hr with
       | param => cases he
+      | field => cases he
       | ite => cases he
       | call hdef' _ hj hi =>
         simp only [Tm.app.injEq, Tm.prim.injEq, Prim.vcall.injEq] at he
@@ -834,17 +882,28 @@ theorem ViewBody.listed {sg d ps T bs b} (h : ViewBody sg d ps T bs b) :
         rw [hdef] at hdef'; cases hdef'
         exact hbs _ _ (ih hj) hi
 
-theorem ViewBody.transfer {sg sg' : Sig} (hdefs : ∀ d x, sg'.defs d = some x → sg.defs d = some x)
+theorem ViewParam.transfer {sg sg' : Sig} (hdata : sg'.data = sg.data) {p} (h : ViewParam sg' p) :
+    ViewParam sg p := by
+  rcases h with h | h | ⟨e, args, F, rfl, hd, hF⟩
+  · exact .inl h
+  · exact .inr (.inl h)
+  · exact .inr (.inr ⟨e, args, F, rfl, hdata ▸ hd, hF⟩)
+
+theorem ViewBody.transfer {sg sg' : Sig} (hdata : sg'.data = sg.data)
+    (hdefs : ∀ d x, sg'.defs d = some x → sg.defs d = some x)
     {d ps T bs b} (h : ViewBody sg' d ps T bs b) : ViewBody sg d ps T bs b := by
   induction h with
   | param hj hm => exact .param hj hm
+  | field hj hd hk hT hm => exact .field hj (hdata ▸ hd) hk hT hm
   | ite hc _ _ ih1 ih2 => exact .ite hc ih1 ih2
-  | call hlt hdef hqs hp _ hbs ih => exact .call hlt (hdefs _ _ hdef) hqs hp ih hbs
+  | call hlt hdef hqs hp _ hbs ih =>
+      exact .call hlt (hdefs _ _ hdef) (fun p hq => (hqs p hq).transfer hdata) hp ih hbs
 
-theorem ViewDecl.transfer {sg sg' : Sig} (hdefs : ∀ d x, sg'.defs d = some x → sg.defs d = some x)
+theorem ViewDecl.transfer {sg sg' : Sig} (hdata : sg'.data = sg.data)
+    (hdefs : ∀ d x, sg'.defs d = some x → sg.defs d = some x)
     {d ps B} (h : ViewDecl sg' d ps B) : ViewDecl sg d ps B := by
   obtain ⟨hp, hB, b, bs, hdef, hb⟩ := h
-  exact ⟨hp, hB, b, bs, hdefs _ _ hdef, hb.transfer hdefs⟩
+  exact ⟨fun p hq => (hp p hq).transfer hdata, hB, b, bs, hdefs _ _ hdef, hb.transfer hdata hdefs⟩
 
 /-- `d` is declared as a view function. -/
 def ViewDef (sg : Sig) (d : Nat) : Prop := ∃ ps B, ViewDecl sg d ps B
@@ -855,7 +914,7 @@ def Prim.Ok (sg : Sig) : Prim → Ty → List Eff → Prop
   | .budget, T, ρ => BudgetOk sg T ρ
   | .budgetDrop, T, ρ => BudgetOk sg T ρ
   | .more, T, ρ => BudgetOk sg T ρ
-  | .vcall d ps, T, ρ => ρ = [] ∧ (∀ θ, (Ty.fn ps T []).inst θ = .fn ps T []) ∧ ViewDecl sg d ps T
+  | .vcall d ps, T, ρ => ρ = [] ∧ (∀ θ, (Ty.fn .shared ps T []).inst θ = .fn .shared ps T []) ∧ ViewDecl sg d ps T
   | _, _, _ => True
 
 mutual
@@ -901,16 +960,16 @@ mutual
     /-- Making a function performs nothing; the body's row is its latent row.
     A first-class function sees the places around it, and what names them,
     hidden (`Ty.mask`): it may be kept anywhere. -/
-    | lam {sg Γ ps body A ρ} :
+    | lam {sg Γ κ ps body A ρ} :
         HasType sg (ps ++ Γ.map (Ty.mask sg)) body A ρ →
-        HasType sg Γ (.lam ps body) (.fn ps A ρ) []
+        HasType sg Γ (.lam κ ps body) (.fn κ ps A ρ) []
     /-- A local function sees them: a closure capturing a `var`. -/
     | llam {sg Γ ps body A ρ} :
         HasType sg (ps ++ Γ) body A ρ →
         HasType sg Γ (.llam ps body) (.lfn ps A ρ) []
     /-- A call performs the callee's row, the arguments' rows and the latent row. -/
     | app {sg Γ f args ps A ρf ρa ρ} :
-        HasType sg Γ f (.fn ps A ρ) ρf →
+        HasType sg Γ f (.fn κ ps A ρ) ρf →
         HasTypes sg Γ args ps ρa →
         HasType sg Γ (.app f args) A (ρf ++ ρa ++ ρ)
     | lapp {sg Γ f args ps A ρf ρa ρ} :

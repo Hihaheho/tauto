@@ -37,6 +37,29 @@ pub(open) inductive CyAtom: Type {
   // A `Weak` on the storage of a site: no edge, an `AtCell` again through
   // `Weak.get`.
   AtWeak(site: Nat): CyAtom
+  // A record made by a literal, or a pair: what it holds, field by field, so that
+  // reading one field holds only what that field holds.
+  AtRec(rec: Nat): CyAtom
+  // A place inside the storage of a site (`&mut x.f`): read and written as the
+  // place of the whole storage, with records flattened, since which part of the
+  // content it is is not kept.
+  AtPart(site: Nat): CyAtom
+}
+
+// A constraint the solver may add while it runs, kept by the node whose atoms it
+// reads (`cycle/analysis.rs`): each is applied to every atom that node has and gets.
+pub(open) inductive CyDyn: Type {
+  // `dst ⊇ src` with every record replaced by everything it holds.
+  DyFlatten(dst: Nat): CyDyn
+  // `dst ⊇` field `field` of each record in `src`, and every other atom of it.
+  DyProject(dst: Nat, field: Text): CyDyn
+  // `dst ⊇ src` without its places, and the content of each place.
+  DyRead(dst: Nat): CyDyn
+  // `dst ∋ Part(c)` for each storage or place `c` in `src`, and the flattened rest of it.
+  DyPart(dst: Nat): CyDyn
+  // `dst ∋ Part(c)` for each place `c` in `src`, and every other atom of it: a field
+  // borrowed from a value that may be a borrow.
+  DyFieldPart(dst: Nat): CyDyn
 }
 
 pub(open) inductive CyCell: Type {
@@ -122,6 +145,14 @@ pub(open) inductive Cy: Type {
     lam_count: Nat,
     unknowns: Ordmap(Nat, Text × Nat),
     unknown_count: Nat,
+    // The fields of each record atom.
+    recs: Ordmap(Nat, List(Text × Nat)),
+    rec_count: Nat,
+    // The constraints of `CyDyn` by the node they read.
+    dyns: Ordmap(Nat, List(CyDyn)),
+    // By storage, the node of a read of a part of it: its content taken apart and
+    // read through, made once.
+    part_reads: Ordmap(Nat, Nat),
     effect_args: Ordmap(Text, List(Nat)),
     effect_resume: Ordmap(Text, Nat),
     globals: Ordmap(Text, Nat),
@@ -131,8 +162,15 @@ pub(open) inductive Cy: Type {
     // The generic global functions, analysed afresh at each direct call.
     generic_fns: Ordmap(Text, SurfaceFn),
     cloning: List(Text),
-    // How many fresh copies have been made (`cy_max_clones`).
-    clones: Nat,
+    // The copies made so far, with the lambda each is read through and the types its call
+    // gave its type parameters: a later call for the same types, from inside the copy or
+    // anywhere else, is that copy again. How many copies there are depends only on which
+    // functions are called with which types, not on how many calls the program makes.
+    copies: List(Text × (Nat × Ordmap(Text, Ty))),
+    // The types the call the copy is made for gives its type parameters, so that the
+    // body reads `P` as that type. Empty in the shared copy, where a parameter stands
+    // for any type.
+    subst: Ordmap(Text, Ty),
     bindings: List(CyBinding),
     frames: List(CyFrame),
     // The frames being built, the innermost first: every value made and
@@ -140,6 +178,11 @@ pub(open) inductive Cy: Type {
     scopes: List(Nat),
     depth: Nat,
     changed: Bool,
+    // The atoms each node got and no constraint has read yet: the solver reads those it was
+    // given at the start of a round (`fresh_now`) and collects what the round adds
+    // (`fresh_next`).
+    fresh_now: Ordmap(Nat, List(CyAtom)),
+    fresh_next: Ordmap(Nat, List(CyAtom)),
     steps: Nat
   ): Cy
 }
@@ -165,6 +208,10 @@ pub fn cy_new(types: TypeReport, steps: Nat): Cy {
     lam_count: 0,
     unknowns: Ordmap::empty(),
     unknown_count: 0,
+    recs: Ordmap::empty(),
+    rec_count: 0,
+    dyns: Ordmap::empty(),
+    part_reads: Ordmap::empty(),
     effect_args: Ordmap::empty(),
     effect_resume: Ordmap::empty(),
     globals: Ordmap::empty(),
@@ -173,12 +220,15 @@ pub fn cy_new(types: TypeReport, steps: Nat): Cy {
     host_fns: Ordmap::empty(),
     generic_fns: Ordmap::empty(),
     cloning: Nil,
-    clones: 0,
+    copies: Nil,
+    subst: Ordmap::empty(),
     bindings: Nil,
     frames: Nil,
     scopes: Nil,
     depth: 0,
     changed: false,
+    fresh_now: Ordmap::empty(),
+    fresh_next: Ordmap::empty(),
     steps: steps
   }
 }
@@ -316,141 +366,192 @@ pub fn cy_flatten_names(): List(Text) {
                                                         "U32::of_u64",
                                                         Cons(
                                                           "U64::of_u8",
-                                                          Cons("U64::of_uhost",
-                                                          Cons("I64::of_i8", Cons("I8::of_i64", Cons("I64::of_i16", Cons("I16::of_i64", Cons("U64::of_u16", Cons("U16::of_u64", Cons("UHost::succ_below",
-                                                          Cons("UHost::pred_nz",
-                                                          Cons("UHost::add_within",
-                                                          Cons("UHost::sub",
-                                                          Cons("UHost::of_u64_below",
                                                           Cons(
-                                                            "U8::of_u64",
+                                                            "U64::of_uhost",
                                                             Cons(
-                                                              "Os::args",
+                                                              "I64::of_i8",
                                                               Cons(
-                                                                "Os::read_file",
+                                                                "I8::of_i64",
                                                                 Cons(
-                                                                  "Os::write_file",
+                                                                  "I64::of_i16",
                                                                   Cons(
-                                                                    "Os::read_bytes",
+                                                                    "I16::of_i64",
                                                                     Cons(
-                                                                      "Os::write_bytes",
+                                                                      "U64::of_u16",
                                                                       Cons(
-                                                                        "Os::create_dir",
+                                                                        "U16::of_u64",
                                                                         Cons(
-                                                                          "Os::tcp_listen",
+                                                                          "UHost::succ_below",
                                                                           Cons(
-                                                                            "Os::tcp_accept",
+                                                                            "UHost::pred_nz",
                                                                             Cons(
-                                                                              "Os::tcp_connect",
+                                                                              "UHost::add_within",
                                                                               Cons(
-                                                                                "Os::tcp_read",
+                                                                                "UHost::sub",
                                                                                 Cons(
-                                                                                  "Os::tcp_write",
+                                                                                  "UHost::of_u64_below",
                                                                                   Cons(
-                                                                                    "Os::tcp_shutdown",
+                                                                                    "U8::of_u64",
                                                                                     Cons(
-                                                                                      "Os::tcp_close",
+                                                                                      "Os::args",
                                                                                       Cons(
-                                                                                        "Os::tcp_unlisten",
+                                                                                        "Os::read_file",
                                                                                         Cons(
-                                                                                          "Os::tls_accept",
+                                                                                          "Os::write_file",
                                                                                           Cons(
-                                                                                            "Os::tls_connect",
+                                                                                            "Os::read_bytes",
                                                                                             Cons(
-                                                                                              "Os::tls_read",
+                                                                                              "Os::write_bytes",
                                                                                               Cons(
-                                                                                                "Os::tls_write",
+                                                                                                "Os::create_dir",
                                                                                                 Cons(
-                                                                                                  "Os::tls_shutdown",
+                                                                                                  "Os::tcp_listen",
                                                                                                   Cons(
-                                                                                                    "Os::tls_close",
+                                                                                                    "Os::tcp_accept",
                                                                                                     Cons(
-                                                                                                      "Os::print",
+                                                                                                      "Os::tcp_connect",
                                                                                                       Cons(
-                                                                                                        "Os::eprint",
+                                                                                                        "Os::tcp_read",
                                                                                                         Cons(
-                                                                                                          "Os::exit",
+                                                                                                          "Os::tcp_write",
                                                                                                           Cons(
-                                                                                                            "Os::stop",
+                                                                                                            "Os::tcp_shutdown",
                                                                                                             Cons(
-                                                                                                              "Os::sleep_pending",
+                                                                                                              "Os::tcp_close",
                                                                                                               Cons(
-                                                                                                                "Os::offload",
+                                                                                                                "Os::tcp_unlisten",
                                                                                                                 Cons(
-                                                                                                                  "Pending::ready",
+                                                                                                                  "Os::tls_accept",
                                                                                                                   Cons(
-                                                                                                                    "Pending::take",
+                                                                                                                    "Os::tls_connect",
                                                                                                                     Cons(
-                                                                                                                      "Pending::is_ready",
+                                                                                                                      "Os::tls_read",
                                                                                                                       Cons(
-                                                                                                                        "Pending::signal",
+                                                                                                                        "Os::tls_write",
                                                                                                                         Cons(
-                                                                                                                          "Mutex::claim",
+                                                                                                                          "Os::tls_shutdown",
                                                                                                                           Cons(
-                                                                                                                            "Atomic::new",
+                                                                                                                            "Os::tls_close",
                                                                                                                             Cons(
-                                                                                                                              "Atomic::load",
+                                                                                                                              "Os::print",
                                                                                                                               Cons(
-                                                                                                                                "Atomic::store",
+                                                                                                                                "Os::eprint",
                                                                                                                                 Cons(
-                                                                                                                                  "Atomic::fetch_add",
+                                                                                                                                  "Os::exit",
                                                                                                                                   Cons(
-                                                                                                                                    "words",
+                                                                                                                                    "Os::stop",
                                                                                                                                     Cons(
-                                                                                                                                      "concat",
+                                                                                                                                      "Os::sleep_pending",
                                                                                                                                       Cons(
-                                                                                                                                        "Array::of_list",
+                                                                                                                                        "Os::offload",
                                                                                                                                         Cons(
-                                                                                                                                          "Array::get",
+                                                                                                                                          "Pending::ready",
                                                                                                                                           Cons(
-                                                                                                                                            "Array::len",
+                                                                                                                                            "Pending::take",
                                                                                                                                             Cons(
-                                                                                                                                              "Array::to_list",
+                                                                                                                                              "Pending::is_ready",
                                                                                                                                               Cons(
-                                                                                                                                                "Text::len",
+                                                                                                                                                "Pending::signal",
                                                                                                                                                 Cons(
-                                                                                                                                                  "Text::byte",
+                                                                                                                                                  "Mutex::claim",
                                                                                                                                                   Cons(
-                                                                                                                                                    "Text::slice",
+                                                                                                                                                    "Atomic::new",
                                                                                                                                                     Cons(
-                                                                                                                                                      "Text::compare",
+                                                                                                                                                      "Atomic::load",
                                                                                                                                                       Cons(
-                                                                                                                                                        "Text::of_code_point",
+                                                                                                                                                        "Atomic::store",
                                                                                                                                                         Cons(
-                                                                                                                                                          "Text::of_utf8",
+                                                                                                                                                          "Atomic::fetch_add",
                                                                                                                                                           Cons(
-                                                                                                                                                            "Text::of_i64",
+                                                                                                                                                            "words",
                                                                                                                                                             Cons(
-                                                                                                                                                              "Text::of_u64",
+                                                                                                                                                              "concat",
                                                                                                                                                               Cons(
-                                                                                                                                                                "U32::and",
+                                                                                                                                                                "Array::of_list",
                                                                                                                                                                 Cons(
-                                                                                                                                                                  "U32::or",
+                                                                                                                                                                  "Array::get",
                                                                                                                                                                   Cons(
-                                                                                                                                                                    "U32::xor",
+                                                                                                                                                                    "Array::len",
                                                                                                                                                                     Cons(
-                                                                                                                                                                      "U32::shl",
+                                                                                                                                                                      "Array::to_list",
                                                                                                                                                                       Cons(
-                                                                                                                                                                        "U32::shr",
+                                                                                                                                                                        "Text::len",
                                                                                                                                                                         Cons(
-                                                                                                                                                                          "U32::rotl",
+                                                                                                                                                                          "Text::byte",
                                                                                                                                                                           Cons(
-                                                                                                                                                                            "U32::rotr",
+                                                                                                                                                                            "Text::slice",
                                                                                                                                                                             Cons(
-                                                                                                                                                                              "U64::and",
+                                                                                                                                                                              "Text::compare",
                                                                                                                                                                               Cons(
-                                                                                                                                                                                "U64::or",
+                                                                                                                                                                                "Text::of_code_point",
                                                                                                                                                                                 Cons(
-                                                                                                                                                                                  "U64::xor",
+                                                                                                                                                                                  "Text::of_utf8",
                                                                                                                                                                                   Cons(
-                                                                                                                                                                                    "U64::shl",
+                                                                                                                                                                                    "Text::of_i64",
                                                                                                                                                                                     Cons(
-                                                                                                                                                                                      "U64::shr",
+                                                                                                                                                                                      "Text::of_u64",
                                                                                                                                                                                       Cons(
-                                                                                                                                                                                        "U64::rotl",
+                                                                                                                                                                                        "U32::and",
                                                                                                                                                                                         Cons(
-                                                                                                                                                                                          "U64::rotr",
-                                                                                                                                                                                          Cons("U64::wrapping_add", Cons("U64::wrapping_sub", Cons("U64::wrapping_mul", Cons("Os::tcp_ready", Cons("Os::tcp_send", Cons("Os::tls_ready", Cons("Os::tls_send", Nil)))))))))))))
+                                                                                                                                                                                          "U32::or",
+                                                                                                                                                                                          Cons(
+                                                                                                                                                                                            "U32::xor",
+                                                                                                                                                                                            Cons(
+                                                                                                                                                                                              "U32::shl",
+                                                                                                                                                                                              Cons(
+                                                                                                                                                                                                "U32::shr",
+                                                                                                                                                                                                Cons(
+                                                                                                                                                                                                  "U32::rotl",
+                                                                                                                                                                                                  Cons(
+                                                                                                                                                                                                    "U32::rotr",
+                                                                                                                                                                                                    Cons(
+                                                                                                                                                                                                      "U64::and",
+                                                                                                                                                                                                      Cons(
+                                                                                                                                                                                                        "U64::or",
+                                                                                                                                                                                                        Cons(
+                                                                                                                                                                                                          "U64::xor",
+                                                                                                                                                                                                          Cons(
+                                                                                                                                                                                                            "U64::shl",
+                                                                                                                                                                                                            Cons(
+                                                                                                                                                                                                              "U64::shr",
+                                                                                                                                                                                                              Cons(
+                                                                                                                                                                                                                "U64::rotl",
+                                                                                                                                                                                                                Cons(
+                                                                                                                                                                                                                  "U64::rotr",
+                                                                                                                                                                                                                  Cons(
+                                                                                                                                                                                                                    "U64::wrapping_add",
+                                                                                                                                                                                                                    Cons(
+                                                                                                                                                                                                                      "U64::wrapping_sub",
+                                                                                                                                                                                                                      Cons(
+                                                                                                                                                                                                                        "U64::wrapping_mul",
+                                                                                                                                                                                                                        Cons(
+                                                                                                                                                                                                                          "Os::tcp_ready",
+                                                                                                                                                                                                                          Cons(
+                                                                                                                                                                                                                            "Os::tcp_send",
+                                                                                                                                                                                                                            Cons(
+                                                                                                                                                                                                                              "Os::tls_ready",
+                                                                                                                                                                                                                              Cons(
+                                                                                                                                                                                                                                "Os::tls_send",
+                                                                                                                                                                                                                                Nil
+                                                                                                                                                                                                                              )
+                                                                                                                                                                                                                            )
+                                                                                                                                                                                                                          )
+                                                                                                                                                                                                                        )
+                                                                                                                                                                                                                      )
+                                                                                                                                                                                                                    )
+                                                                                                                                                                                                                  )
+                                                                                                                                                                                                                )
+                                                                                                                                                                                                              )
+                                                                                                                                                                                                            )
+                                                                                                                                                                                                          )
+                                                                                                                                                                                                        )
+                                                                                                                                                                                                      )
+                                                                                                                                                                                                    )
+                                                                                                                                                                                                  )
+                                                                                                                                                                                                )
+                                                                                                                                                                                              )
+                                                                                                                                                                                            )
+                                                                                                                                                                                          )
                                                                                                                                                                                         )
                                                                                                                                                                                       )
                                                                                                                                                                                     )
@@ -542,7 +643,7 @@ pub fn cy_flatten_names(): List(Text) {
         )
       )
     )
-  )))))))
+  )
 }
 
 // The `extern` the host answers an operation on a `Ref` with.
@@ -593,7 +694,13 @@ pub fn cy_extern_model(name: Text): Option(CyExtern) {
     Cons("Ref::new", Cons("Mutex::new", Cons("Vec::new", Cons("Slots::new", Nil))))
   ) {
     Some(ExAlloc)
-  } else if cy_extern_in(name, Cons("Ref::set", Cons("Mutex::put", Cons("Vec::push", Cons("Slots::put", Cons("Slots::resize", Nil)))))) {
+  } else if cy_extern_in(
+    name,
+    Cons(
+      "Ref::set",
+      Cons("Mutex::put", Cons("Vec::push", Cons("Slots::put", Cons("Slots::resize", Nil))))
+    )
+  ) {
     Some(ExStore)
   } else if name == "replace" {
     Some(ExReplace)
@@ -625,17 +732,17 @@ pub fn cy_extern_model(name: Text): Option(CyExtern) {
           "Vec::pop",
           Cons(
             "Vec::get",
-            Cons("Vec::as_slice", Cons("Slice::get", Cons("Slots::get", Cons("Slots::take", Nil))))
+            Cons(
+              "Vec::as_slice",
+              Cons("Slice::get", Cons("Slots::get", Cons("Slots::part", Cons("Slots::take", Nil))))
+            )
           )
         )
       )
     )
   ) {
     Some(ExLoad)
-  } else if cy_extern_in(
-    name,
-    Cons("Vec::into_list", Cons("Vec::into_array", Nil))
-  ) {
+  } else if cy_extern_in(name, Cons("Vec::into_list", Cons("Vec::into_array", Nil))) {
     Some(ExConvert)
   } else if cy_extern_in(name, Cons("Slots::state", Cons("Slots::mark", Cons("Slots::cap", Nil)))) {
     Some(ExFlatten)
@@ -669,13 +776,13 @@ pub fn cy_is_some_extern(name: Text): Bool {
 pub fn cy_is_operator(name: Text): Bool {
   match Text::byte(name, 0) {
     None => false
-    Some(b) => not(
-      b == 95
-    ) && ((32 < b && b < 48) || (57 < b && b < 65) || (90 < b && b < 97) || (122 < b && b < 127))
+    Some(b) => not(b == 95) && (
+      (32 < b && b < 48) || (57 < b && b < 65) || (90 < b && b < 97) || (122 < b && b < 127)
+    )
   }
 }
 
-pub fn cy_has_ctor(c: Cy, name: Text): Bool {
+pub fn cy_has_ctor(c: &Cy, name: Text): Bool {
   match datas_ctor(c.types.datas, name) {
     Some(^x) => true
     None => ⊢ Bool from match datas_ctor_candidates(c.types.datas, name) {
@@ -705,36 +812,50 @@ pub fn cy_ascribed_body(function: SurfaceTerm, arguments: List(SurfaceTerm)): Op
 }
 
 // `#()`, the reader's `Star` of `Unit`, holds nothing.
-pub fn cy_quiet_name(c: Cy, name: Text): Bool {
+pub fn cy_quiet_name(c: &Cy, name: Text): Bool {
   name == "std::prelude::Star" || cy_has_ctor(
-    c,
+    &c,
     name
-  ) || cy_is_some_extern(
-    name
-  ) || Ordmap::contains(c.host_fns, name, Ordmap::compare_text) || cy_is_operator(name) || cy_is_expanded_method(c, name)
+  ) || cy_is_some_extern(name) || Ordmap::contains(
+    c.host_fns,
+    name,
+    Ordmap::compare_text
+  ) || cy_is_operator(name) || cy_is_expanded_method(&c, name)
 }
 
-pub fn cy_atom_rank(a: CyAtom): Nat × Nat {
-  ⊢ (Nat × Nat) from match a {
-    AtCell(s) => #(0, s)
-    AtPlace(s) => #(1, s)
-    AtLam(l) => #(2, l)
-    AtUnknown(u) => #(3, u)
-    AtWeak(s) => #(4, s)
+pub fn cy_atom_tag(a: CyAtom): Nat {
+  ⊢ Nat from match a {
+    AtCell(^s) => 0
+    AtPlace(^s) => 1
+    AtLam(^l) => 2
+    AtUnknown(^u) => 3
+    AtWeak(^s) => 4
+    AtRec(^r) => 5
+    AtPart(^s) => 6
+  }
+}
+
+pub fn cy_atom_id(a: CyAtom): Nat {
+  ⊢ Nat from match a {
+    AtCell(s) => s
+    AtPlace(s) => s
+    AtLam(l) => l
+    AtUnknown(u) => u
+    AtWeak(s) => s
+    AtRec(r) => r
+    AtPart(s) => s
   }
 }
 
 pub fn cy_atom_compare(a: CyAtom, b: CyAtom): Ordering {
-  let x := cy_atom_rank(a)
-  let y := cy_atom_rank(b)
-  ⊢ Ordering from match Ordmap::compare_nat(x.fst, y.fst) {
-    Equal => Ordmap::compare_nat(x.snd, y.snd)
+  ⊢ Ordering from match Ordmap::compare_nat(cy_atom_tag(a), cy_atom_tag(b)) {
+    Equal => Ordmap::compare_nat(cy_atom_id(a), cy_atom_id(b))
     Less => Less
     Greater => Greater
   }
 }
 
-pub fn cy_atoms(c: Cy, n: Nat): Ordmap(CyAtom, Bool) {
+pub fn cy_atoms(c: &Cy, n: Nat): Ordmap(CyAtom, Bool) {
   match Ordmap::get(c.pts, n, Ordmap::compare_nat) {
     Some(s) => s
     None => Ordmap::empty()
@@ -750,11 +871,11 @@ pub fn cy_keys<K>(es: List(K × Bool)): List(K) {
   }
 }
 
-pub fn cy_atom_list(c: Cy, n: Nat): List(CyAtom) {
-  cy_keys(Ordmap::entries(cy_atoms(c, n)))
+pub fn cy_atom_list(c: &Cy, n: Nat): List(CyAtom) {
+  cy_keys(Ordmap::entries(cy_atoms(&c, n)))
 }
 
-pub fn cy_succs(c: Cy, n: Nat): Ordmap(Nat, Bool) {
+pub fn cy_succs(c: &Cy, n: Nat): Ordmap(Nat, Bool) {
   match Ordmap::get(c.edges, n, Ordmap::compare_nat) {
     Some(s) => s
     None => Ordmap::empty()
@@ -767,30 +888,70 @@ pub fn cy_node(c: &mut Cy): Nat {
   n
 }
 
+// `atoms` are new in `n`: the next round reads them.
+pub fn cy_mark(c: &mut Cy, n: Nat, atoms: List(CyAtom)): Unit {
+  let before := ⊢ List(CyAtom) from match Ordmap::get(c.fresh_next, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+  set_to(
+    &mut c.fresh_next,
+    Ordmap::insert(c.fresh_next, n, List::append(atoms, before), Ordmap::compare_nat)
+  )
+}
+
+// What `n` got since the round before.
+pub fn cy_fresh(c: &Cy, n: Nat): List(CyAtom) {
+  match Ordmap::get(c.fresh_now, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
 pub fn cy_insert(c: &mut Cy, n: Nat, a: CyAtom): Unit {
-  let s := cy_atoms(c, n)
+  let s := cy_atoms(&c, n)
   if not(Ordmap::contains(s, a, cy_atom_compare)) {
     set_to(
       &mut c.pts,
       Ordmap::insert(c.pts, n, Ordmap::insert(s, a, true, cy_atom_compare), Ordmap::compare_nat)
     )
+    cy_mark(&mut c, n, Cons(a, Nil))
     set_to(&mut c.changed, true)
   }
 }
 
-pub fn cy_insert_all(atoms: List(CyAtom), c: &mut Cy, n: Nat): Unit {
+// `atoms` added to `s`, with those that were not in it already.
+pub fn cy_add_atoms(
+  atoms: List(CyAtom),
+  s: Ordmap(CyAtom, Bool),
+  added: List(CyAtom)
+): Ordmap(CyAtom, Bool) × List(CyAtom) {
   match atoms {
+    Nil => #(s, added)
+    Cons(a, rest) => if Ordmap::contains(s, a, cy_atom_compare) {
+      cy_add_atoms(rest, s, added)
+    } else {
+      cy_add_atoms(rest, Ordmap::insert(s, a, true, cy_atom_compare), Cons(a, added))
+    }
+  }
+}
+
+// Reads the atoms of `n` and writes them back once, however many are added.
+pub fn cy_insert_all(atoms: List(CyAtom), c: &mut Cy, n: Nat): Unit {
+  let added := cy_add_atoms(atoms, cy_atoms(&c, n), Nil)
+  match added.snd {
     Nil => #()
-    Cons(a, rest) => {
-      cy_insert(&mut c, n, a)
-      cy_insert_all(rest, &mut c, n)
+    _ => {
+      set_to(&mut c.pts, Ordmap::insert(c.pts, n, added.fst, Ordmap::compare_nat))
+      cy_mark(&mut c, n, added.snd)
+      set_to(&mut c.changed, true)
     }
   }
 }
 
 pub fn cy_flow(c: &mut Cy, r#from: Nat, to: Nat): Unit {
   if not(r#from == 0) && not(to == 0) && not(r#from == to) {
-    let s := cy_succs(c, r#from)
+    let s := cy_succs(&c, r#from)
     if not(Ordmap::contains(s, to, Ordmap::compare_nat)) {
       set_to(
         &mut c.edges,
@@ -802,6 +963,8 @@ pub fn cy_flow(c: &mut Cy, r#from: Nat, to: Nat): Unit {
         )
       )
       set_to(&mut c.changed, true)
+      // What `from` holds already goes along; what it gets later, the solver passes on.
+      cy_insert_all(cy_atom_list(&c, r#from), &mut c, to)
     }
   }
 }
@@ -837,10 +1000,7 @@ pub fn cy_atom(c: &mut Cy, a: CyAtom): Nat {
 
 pub fn cy_unknown(c: &mut Cy, why: Text, start: Nat): Nat {
   let id := c.unknown_count
-  set_to(
-    &mut c.unknowns,
-    Ordmap::insert(c.unknowns, id, #(why, start), Ordmap::compare_nat)
-  )
+  set_to(&mut c.unknowns, Ordmap::insert(c.unknowns, id, #(why, start), Ordmap::compare_nat))
   set_to(&mut c.unknown_count, id + 1)
   cy_atom(&mut c, AtUnknown(id))
 }
@@ -849,15 +1009,15 @@ pub fn cy_cell_dummy(): CyCell {
   CyCell { contents: 0, start: 0, end: 0, what: "" }
 }
 
-pub fn cy_cell_at(c: Cy, s: Nat): CyCell {
+pub fn cy_cell_at(c: &Cy, s: Nat): CyCell {
   match Ordmap::get(c.cells, s, Ordmap::compare_nat) {
     Some(x) => x
     None => cy_cell_dummy()
   }
 }
 
-pub fn cy_contents(c: Cy, s: Nat): Nat {
-  cy_cell_at(c, s).contents
+pub fn cy_contents(c: &Cy, s: Nat): Nat {
+  cy_cell_at(&c, s).contents
 }
 
 // A new site: its number and the node of its content.
@@ -893,7 +1053,7 @@ pub fn cy_lam_dummy(): CyLam {
   CyLam { params: Nil, ret: 0, env: 0, frame: 0 }
 }
 
-pub fn cy_lam(c: Cy, l: Nat): CyLam {
+pub fn cy_lam(c: &Cy, l: Nat): CyLam {
   match Ordmap::get(c.lams, l, Ordmap::compare_nat) {
     Some(x) => x
     None => cy_lam_dummy()
@@ -950,11 +1110,11 @@ pub fn cy_join(c: &mut Cy, parts: List(Nat)): Nat {
   }
 }
 
-pub fn cy_term_type(c: Cy, t: SurfaceTerm): Option(Ty) {
+pub fn cy_term_type(c: &Cy, t: SurfaceTerm): Option(Ty) {
   Ordmap::get(c.types.terms, term_at_of(t), term_at_compare)
 }
 
-pub fn cy_local_type(c: Cy, name: Text, at: SurfaceTerm): Option(Ty) {
+pub fn cy_local_type(c: &Cy, name: Text, at: SurfaceTerm): Option(Ty) {
   Ordmap::get(c.types.locals, LocalKey { name: name, site: at.start }, local_key_compare)
 }
 
@@ -979,13 +1139,7 @@ pub fn cy_data_is_handle(cs: List(DataCtor)): Bool {
 // through nested data types grows exponentially with their depth. `inside`
 // says the walk is in the fields of a data type.
 mutual {
-  pub fn cy_holds_ty(
-    k: Nat,
-    d: Datas,
-    t: Ty,
-    inside: Bool,
-    seen: List(Text)
-  ): Bool × List(Text) {
+  pub fn cy_holds_ty(k: Nat, d: Datas, t: Ty, inside: Bool, seen: List(Text)): Bool × List(Text) {
     ⊢ (Bool × List(Text)) from match k {
       Zero => #(true, seen)
       Succ(j) => ⊢ (Bool × List(Text)) from match t {
@@ -1080,12 +1234,7 @@ mutual {
     }
   }
 
-  pub fn cy_holds_ctors(
-    k: Nat,
-    d: Datas,
-    cs: List(DataCtor),
-    seen: List(Text)
-  ): Bool × List(Text) {
+  pub fn cy_holds_ctors(k: Nat, d: Datas, cs: List(DataCtor), seen: List(Text)): Bool × List(Text) {
     ⊢ (Bool × List(Text)) from match k {
       Zero => #(true, seen)
       Succ(j) => ⊢ (Bool × List(Text)) from match cs {
@@ -1118,10 +1267,10 @@ mutual {
 }
 
 // `None` is not known, which holds.
-pub fn cy_holds(c: Cy, ty: Option(Ty)): Bool {
+pub fn cy_holds(c: &Cy, ty: Option(Ty)): Bool {
   match ty {
     None => true
-    Some(t) => cy_holds_ty(c.steps, c.types.datas, t, false, Nil).fst
+    Some(t) => cy_holds_ty(c.steps, c.types.datas, cy_instantiate(&c, t), false, Nil).fst
   }
 }
 
@@ -1194,13 +1343,9 @@ mutual {
       Zero => None
       Succ(j) => ⊢ Option(List(Text) × List(Text)) from match ts {
         Nil => Some(acc)
-        Cons(t, rest) => ⊢ Option(List(Text) × List(Text)) from match cy_kinds_ty(
-          j,
-          d,
-          t,
-          inside,
-          acc
-        ) {
+        Cons(t, rest) => ⊢ Option(
+          List(Text) × List(Text)
+        ) from match cy_kinds_ty(j, d, t, inside, acc) {
           None => None
           Some(r) => cy_kinds_all(j, d, rest, inside, r)
         }
@@ -1254,12 +1399,9 @@ mutual {
       Zero => None
       Succ(j) => ⊢ Option(List(Text) × List(Text)) from match cs {
         Nil => Some(acc)
-        Cons(x, rest) => ⊢ Option(List(Text) × List(Text)) from match cy_kinds_fields(
-          j,
-          d,
-          x.fields,
-          acc
-        ) {
+        Cons(x, rest) => ⊢ Option(
+          List(Text) × List(Text)
+        ) from match cy_kinds_fields(j, d, x.fields, acc) {
           None => None
           Some(r) => cy_kinds_ctors(j, d, rest, r)
         }
@@ -1277,13 +1419,9 @@ mutual {
       Zero => None
       Succ(j) => ⊢ Option(List(Text) × List(Text)) from match fs {
         Nil => Some(acc)
-        Cons(f, rest) => ⊢ Option(List(Text) × List(Text)) from match cy_kinds_ty(
-          j,
-          d,
-          f.ty,
-          true,
-          acc
-        ) {
+        Cons(f, rest) => ⊢ Option(
+          List(Text) × List(Text)
+        ) from match cy_kinds_ty(j, d, f.ty, true, acc) {
           None => None
           Some(r) => cy_kinds_fields(j, d, rest, r)
         }
@@ -1295,13 +1433,90 @@ mutual {
 // `n` without the storages a value of type `ty` cannot be: the flattening
 // merges values of different types, and a value of type `Vec(A)` is
 // never a `Ref`, whatever it was merged with.
+// `t` with the type parameters of the call the copy is made for replaced by the types the
+// call gives them.
+pub fn cy_instantiate(c: &Cy, t: Ty): Ty {
+  ty_substitute(t, c.subst)
+}
+
+// What the use of `name` at `function` gave each generic, read through the types the
+// enclosing copy gave its own; the first use that names a generic gives it.
+pub fn cy_use_subst(
+  c: &Cy,
+  uses: List(TyUse),
+  name: Text,
+  function: SurfaceTerm,
+  acc: Ordmap(Text, Ty)
+): Ordmap(Text, Ty) {
+  match uses {
+    Nil => acc
+    Cons(u, rest) => if u.name == name && u.start == function.start && u.end == function.end {
+      cy_use_subst(&c, rest, name, function, cy_use_generics(&c, u.generics, acc))
+    } else {
+      cy_use_subst(&c, rest, name, function, acc)
+    }
+  }
+}
+
+pub fn cy_find_copy(
+  c: &Cy,
+  copies: List(Text × (Nat × Ordmap(Text, Ty))),
+  name: Text,
+  subst: Ordmap(Text, Ty)
+): Option(Nat) {
+  match copies {
+    Nil => None
+    Cons(e, rest) => if e.fst == name && cy_same_subst(
+      Ordmap::entries(e.snd.snd),
+      Ordmap::entries(subst)
+    ) {
+      Some(e.snd.fst)
+    } else {
+      cy_find_copy(&c, rest, name, subst)
+    }
+  }
+}
+
+pub fn cy_same_subst(a: List(Text × Ty), b: List(Text × Ty)): Bool {
+  match a {
+    Nil => ⊢ Bool from match b {
+      Nil => true
+      Cons(^x, ^y) => false
+    }
+    Cons(x, ra) => ⊢ Bool from match b {
+      Nil => false
+      Cons(y, rb) => x.fst == y.fst && ty_eq(x.snd, y.snd) && cy_same_subst(ra, rb)
+    }
+  }
+}
+
+pub fn cy_use_generics(c: &Cy, gs: List(Text × Ty), acc: Ordmap(Text, Ty)): Ordmap(Text, Ty) {
+  match gs {
+    Nil => acc
+    Cons(g, rest) => cy_use_generics(
+      &c,
+      rest,
+      match Ordmap::get(acc, g.fst, Ordmap::compare_text) {
+        Some(^x) => acc
+        None => Ordmap::insert(acc, g.fst, cy_instantiate(&c, g.snd), Ordmap::compare_text)
+      }
+    )
+  }
+}
+
 pub fn cy_typed(c: &mut Cy, n: Nat, ty: Option(Ty)): Nat {
   match ty {
     None => n
     Some(t) => if n == 0 {
       0
     } else {
-      ⊢ Nat from match cy_kinds_ty(c.steps, c.types.datas, t, false, #(Nil, Nil)) {
+      ⊢ Nat from match cy_kinds_ty(
+        c.steps,
+        c.types.datas,
+        cy_instantiate(&c, t),
+        false,
+        #(Nil, Nil)
+      ) {
         None => n
         Some(r) => {
           let d := cy_node(&mut c)
@@ -1317,12 +1532,8 @@ pub fn cy_read_through_typed(c: &mut Cy, n: Nat, t: Option(SurfaceTerm)): Nat {
   let v := cy_read_through(&mut c, n)
   ⊢ Nat from match t {
     None => v
-    Some(term) => cy_typed(&mut c, v, cy_term_type(c, term))
+    Some(term) => cy_typed(&mut c, v, cy_term_type(&c, term))
   }
-}
-
-pub fn cy_max_clones(): Nat {
-  4096
 }
 
 pub fn cy_find_in(bs: List(CyBinding), name: Text): Option(CyBinding) {
@@ -1332,7 +1543,7 @@ pub fn cy_find_in(bs: List(CyBinding), name: Text): Option(CyBinding) {
   }
 }
 
-pub fn cy_find(c: Cy, name: Text): Option(CyBinding) {
+pub fn cy_find(c: &Cy, name: Text): Option(CyBinding) {
   cy_find_in(c.bindings, name)
 }
 
@@ -1341,7 +1552,10 @@ pub fn cy_find(c: Cy, name: Text): Option(CyBinding) {
 pub fn cy_row_settled(names: List(Text), kept: RowSet): Bool {
   match names {
     Nil => true
-    Cons(n, rest) => if rowset_has(kept, n) || Text::starts_with(n, "|") || Text::starts_with(n, "?") {
+    Cons(n, rest) => if rowset_has(
+      kept,
+      n
+    ) || Text::starts_with(n, "|") || Text::starts_with(n, "?") {
       false
     } else {
       cy_row_settled(rest, kept)
@@ -1349,7 +1563,7 @@ pub fn cy_row_settled(names: List(Text), kept: RowSet): Bool {
   }
 }
 
-pub fn cy_settled(c: Cy, t: SurfaceTerm): Bool {
+pub fn cy_settled(c: &Cy, t: SurfaceTerm): Bool {
   match c.settling {
     None => false
     Some(s) => ⊢ Bool from match Ordmap::get(s.snd, RowSpan::Mk(t.start, t.end), rows_compare_span) {
@@ -1398,12 +1612,17 @@ pub fn cy_settling(
   program: List(SurfaceStmt)
 ): Option(RowSet × Ordmap(RowSpan, RowSet)) {
   match rows.errors {
-    Nil => Some(#(cy_kept_effects(subterms_stmts(prelude, subterms_stmts(program, Nil)), rowset_empty()), rows.calls))
+    Nil => Some(
+      #(
+        cy_kept_effects(subterms_stmts(prelude, subterms_stmts(program, Nil)), rowset_empty()),
+        rows.calls
+      )
+    )
     Cons(^e, ^rest) => None
   }
 }
 
-pub fn cy_scope(c: Cy): Nat {
+pub fn cy_scope(c: &Cy): Nat {
   match c.scopes {
     Cons(f, ^rest) => f
     Nil => 0
@@ -1411,7 +1630,7 @@ pub fn cy_scope(c: Cy): Nat {
 }
 
 pub fn cy_hold(c: &mut Cy, n: Nat): Unit {
-  cy_flow(&mut c, n, cy_scope(c))
+  cy_flow(&mut c, n, cy_scope(&c))
 }
 
 pub fn cy_bound_node(c: &mut Cy, bound: CyBound): Nat {
@@ -1434,7 +1653,7 @@ pub fn cy_push_frame(c: &mut Cy, lam: Option(Nat), ret: Nat, raw: Bool): Unit {
   set_to(&mut c.depth, at)
 }
 
-pub fn cy_top_frame(c: Cy): CyFrame {
+pub fn cy_top_frame(c: &Cy): CyFrame {
   match c.frames {
     Nil => CyFrame { at: 0, lam: None, ret: 0, raw: false }
     Cons(f, ^rest) => f
@@ -1449,7 +1668,7 @@ pub fn cy_capture_in(fs: List(CyFrame), c: &mut Cy, b: CyBinding): Unit {
         ⊢ Unit from match f.lam {
           None => #()
           Some(l) => {
-            let env := cy_lam(c, l).env
+            let env := cy_lam(&c, l).env
             ⊢ Unit from match b.bound {
               BdVal(n) => cy_flow(&mut c, n, env)
               BdPlace(n) => cy_flow(&mut c, n, env)
@@ -1476,6 +1695,145 @@ pub fn cy_read_through(c: &mut Cy, n: Nat): Nat {
     let d := cy_node(&mut c)
     set_to(&mut c.reads, Cons(#(d, n), c.reads))
     d
+  }
+}
+
+pub fn cy_dyn_same(a: CyDyn, b: CyDyn): Bool {
+  match a {
+    DyFlatten(x) => ⊢ Bool from match b {
+      DyFlatten(y) => x == y
+      _ => false
+    }
+    DyProject(x, f) => ⊢ Bool from match b {
+      DyProject(y, g) => x == y && f == g
+      _ => false
+    }
+    DyRead(x) => ⊢ Bool from match b {
+      DyRead(y) => x == y
+      _ => false
+    }
+    DyPart(x) => ⊢ Bool from match b {
+      DyPart(y) => x == y
+      _ => false
+    }
+    DyFieldPart(x) => ⊢ Bool from match b {
+      DyFieldPart(y) => x == y
+      _ => false
+    }
+  }
+}
+
+pub fn cy_dyn_has(ds: List(CyDyn), d: CyDyn): Bool {
+  match ds {
+    Nil => false
+    Cons(e, rest) => cy_dyn_same(e, d) || cy_dyn_has(rest, d)
+  }
+}
+
+pub fn cy_dyns_at(c: &Cy, n: Nat): List(CyDyn) {
+  match Ordmap::get(c.dyns, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
+// Constraint `d` on the atoms of `src`, once: the atoms `src` has already are read
+// again in the next round, so that `d` sees them too.
+pub fn cy_add_dyn(c: &mut Cy, src: Nat, d: CyDyn): Unit {
+  if not(src == 0) {
+    let ds := cy_dyns_at(&c, src)
+    if not(cy_dyn_has(ds, d)) {
+      set_to(&mut c.dyns, Ordmap::insert(c.dyns, src, Cons(d, ds), Ordmap::compare_nat))
+      let atoms := cy_atom_list(&c, src)
+      ⊢ Unit from match atoms {
+        Nil => #()
+        _ => {
+          cy_mark(&mut c, src, atoms)
+          set_to(&mut c.changed, true)
+        }
+      }
+    }
+  }
+}
+
+// `src` with its records taken apart: what a value holds once its structure is not
+// followed.
+pub fn cy_flatten(c: &mut Cy, src: Nat): Nat {
+  if src == 0 {
+    0
+  } else {
+    let d := cy_node(&mut c)
+    cy_add_dyn(&mut c, src, DyFlatten(d))
+    d
+  }
+}
+
+// Field `field` of the value `src`.
+pub fn cy_project(c: &mut Cy, src: Nat, field: Text): Nat {
+  if src == 0 {
+    0
+  } else {
+    let d := cy_node(&mut c)
+    cy_add_dyn(&mut c, src, DyProject(d, field))
+    d
+  }
+}
+
+// A record that keeps its fields apart.
+pub fn cy_rec(c: &mut Cy, fields: List(Text × Nat)): Nat {
+  let r := c.rec_count
+  set_to(&mut c.recs, Ordmap::insert(c.recs, r, fields, Ordmap::compare_nat))
+  set_to(&mut c.rec_count, r + 1)
+  cy_atom(&mut c, AtRec(r))
+}
+
+pub fn cy_rec_fields(c: &Cy, r: Nat): List(Text × Nat) {
+  match Ordmap::get(c.recs, r, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
+// Every node a record holds.
+pub fn cy_field_nodes(fs: List(Text × Nat)): List(Nat) {
+  match fs {
+    Nil => Nil
+    Cons(f, rest) => Cons(f.snd, cy_field_nodes(rest))
+  }
+}
+
+pub fn cy_rec_field(fs: List(Text × Nat), field: Text): Option(Nat) {
+  match fs {
+    Nil => None
+    Cons(f, rest) => if f.fst == field { Some(f.snd) } else { cy_rec_field(rest, field) }
+  }
+}
+
+// A read of a part of storage `s`: what its content holds once taken apart, with the
+// borrows in it (a `&rc` field) read through, as reading a field of a record value
+// reads them. Left unread, a borrow of a `var` in the content would stand for that
+// `var`'s storage, and a load from it would give the storage the `var` holds instead
+// of its elements.
+pub fn cy_part_read(c: &mut Cy, s: Nat): Nat {
+  match Ordmap::get(c.part_reads, s, Ordmap::compare_nat) {
+    Some(r) => r
+    None => {
+      let f := cy_flatten(&mut c, cy_contents(&c, s))
+      let r := cy_node(&mut c)
+      cy_add_dyn(&mut c, f, DyRead(r))
+      set_to(&mut c.part_reads, Ordmap::insert(c.part_reads, s, r, Ordmap::compare_nat))
+      r
+    }
+  }
+}
+
+pub fn cy_flatten_each(ns: List(Nat), c: &mut Cy): List(Nat) {
+  match ns {
+    Nil => Nil
+    Cons(n, rest) => {
+      let d := cy_flatten(&mut c, n)
+      Cons(d, cy_flatten_each(rest, &mut c))
+    }
   }
 }
 
@@ -1509,21 +1867,21 @@ pub fn cy_new_nodes(n: Nat, c: &mut Cy): List(Nat) {
   }
 }
 
-pub fn cy_lam_atoms(c: Cy, ls: List(Nat)): List(CyAtom) {
+pub fn cy_lam_atoms(c: &Cy, ls: List(Nat)): List(CyAtom) {
   match ls {
     Nil => Nil
-    Cons(l, rest) => Cons(AtLam(l), cy_lam_atoms(c, rest))
+    Cons(l, rest) => Cons(AtLam(l), cy_lam_atoms(&c, rest))
   }
 }
 
-pub fn cy_methods(c: Cy, name: Text): Option(List(Nat)) {
+pub fn cy_methods(c: &Cy, name: Text): Option(List(Nat)) {
   Ordmap::get(c.methods, name, Ordmap::compare_text)
 }
 
 // A class method of a program whose classes are expanded: the instances are
 // the functions named `Class::method@Type`, which a call of the method does
 // not reach.
-pub fn cy_is_expanded_method(c: Cy, name: Text): Bool {
+pub fn cy_is_expanded_method(c: &Cy, name: Text): Bool {
   match cy_expanded_methods(Ordmap::entries(c.globals), cat3(name, "@", "")) {
     Nil => false
     Cons(^l, ^more) => true
@@ -1630,25 +1988,25 @@ pub fn cy_none_borrows(ps: List(Text)): List(Option(Bool)) {
 }
 
 pub fn cy_var(c: &mut Cy, name: Text, t: SurfaceTerm, raw: Bool): Nat {
-  match cy_find(c, name) {
+  match cy_find(&c, name) {
     Some(b) => {
       cy_capture(&mut c, b)
       ⊢ Nat from match b.bound {
         BdVal(n) => if raw { n } else { cy_read_through(&mut c, n) }
         BdPlace(n) => if raw { n } else { cy_read_through(&mut c, n) }
         // The content of the `var`: a read, which is a copy.
-        BdVar(s) => cy_contents(c, s)
+        BdVar(s) => cy_contents(&c, s)
       }
     }
     None => ⊢ Nat from match Ordmap::get(c.globals, name, Ordmap::compare_text) {
       Some(l) => cy_atom(&mut c, AtLam(l))
-      None => ⊢ Nat from match cy_methods(c, name) {
+      None => ⊢ Nat from match cy_methods(&c, name) {
         Some(ls) => {
           let n := cy_node(&mut c)
-          cy_insert_all(cy_lam_atoms(c, ls), &mut c, n)
+          cy_insert_all(cy_lam_atoms(&c, ls), &mut c, n)
           n
         }
-        None => if cy_quiet_name(c, name) {
+        None => if cy_quiet_name(&c, name) {
           0
         } else {
           cy_unknown(&mut c, cat3("the name ", name, " is not known to the cycle check"), t.start)
@@ -1662,7 +2020,7 @@ pub fn cy_call_methods(ls: List(Nat), c: &mut Cy, args: List(Nat), res: Nat): Un
   match ls {
     Nil => #()
     Cons(l, rest) => {
-      let lam := cy_lam(c, l)
+      let lam := cy_lam(&c, l)
       cy_flow_zip(args, &mut c, lam.params)
       cy_flow(&mut c, lam.ret, res)
       cy_hold(&mut c, lam.frame)
@@ -1671,11 +2029,56 @@ pub fn cy_call_methods(ls: List(Nat), c: &mut Cy, args: List(Nat), res: Nat): Un
   }
 }
 
+// `#(a, b)`: `Pair::Mk(a, b)`.
+pub fn cy_pair_value(
+  function: SurfaceTerm,
+  arguments: List(SurfaceTerm)
+): Option(SurfaceTerm × SurfaceTerm) {
+  match function.kind {
+    SkVar(name) => if lin_is_pair_mk(surface_name_text(name)) {
+      ⊢ Option(SurfaceTerm × SurfaceTerm) from match arguments {
+        Cons(a, rest) => ⊢ Option(SurfaceTerm × SurfaceTerm) from match rest {
+          Cons(b, more) => ⊢ Option(SurfaceTerm × SurfaceTerm) from match more {
+            Nil => Some(#(a, b))
+            _ => None
+          }
+          Nil => None
+        }
+        Nil => None
+      }
+    } else {
+      None
+    }
+    _ => None
+  }
+}
+
+// The fields of a place `x.f.g`, the innermost first.
+pub fn cy_place_fields(t: SurfaceTerm): List(Text) {
+  match lin_place(t) {
+    Some(p) => ⊢ List(Text) from match p.snd {
+      Cons(^root, fields) => fields
+      Nil => Nil
+    }
+    None => Nil
+  }
+}
+
+pub fn cy_project_path(fields: List(Text), c: &mut Cy, n: Nat): Nat {
+  match fields {
+    Nil => n
+    Cons(f, rest) => {
+      let d := cy_project(&mut c, n, f)
+      cy_project_path(rest, &mut c, d)
+    }
+  }
+}
+
 pub fn cy_bind_names(names: List(Text), c: &mut Cy, r#from: Nat, at: SurfaceTerm): Unit {
   match names {
     Nil => #()
     Cons(n, rest) => {
-      let v := cy_kept(cy_holds(c, cy_local_type(c, n, at)), r#from)
+      let v := cy_kept(cy_holds(&c, cy_local_type(&c, n, at)), r#from)
       cy_bind(&mut c, n, BdVal(v))
       cy_bind_names(rest, &mut c, r#from, at)
     }
@@ -1683,7 +2086,84 @@ pub fn cy_bind_names(names: List(Text), c: &mut Cy, r#from: Nat, at: SurfaceTerm
 }
 
 pub fn cy_bind_pattern(c: &mut Cy, p: SurfacePattern, r#from: Nat, at: SurfaceTerm): Unit {
-  cy_bind_names(pattern_names_ordered(p), &mut c, r#from, at)
+  cy_bind_pattern_in(1024, &mut c, p, r#from, at)
+}
+
+// The parts of a pair or of a struct taken apart by its fields.
+pub fn cy_pattern_parts(p: SurfacePattern): Option(List(Text × SurfacePattern)) {
+  match p {
+    PtRecord(^name, fields) => Some(cy_pattern_field_parts(fields))
+    PtCtor(name, args) => if lin_is_pair_mk(surface_name_text(name)) {
+      ⊢ Option(List(Text × SurfacePattern)) from match args {
+        Cons(a, rest) => ⊢ Option(List(Text × SurfacePattern)) from match rest {
+          Cons(b, more) => ⊢ Option(List(Text × SurfacePattern)) from match more {
+            Nil => Some(Cons(#("fst", a), Cons(#("snd", b), Nil)))
+            _ => None
+          }
+          Nil => None
+        }
+        Nil => None
+      }
+    } else {
+      None
+    }
+    _ => None
+  }
+}
+
+pub fn cy_pattern_field_parts(fs: List(SurfacePatternField)): List(Text × SurfacePattern) {
+  match fs {
+    Nil => Nil
+    Cons(f, rest) => Cons(#(f.name, f.pattern), cy_pattern_field_parts(rest))
+  }
+}
+
+mutual {
+  // A pair or a struct taken apart by its fields: each part reads only its own field of a
+  // record, and what any other value holds, whole. Any other pattern that takes the value
+  // apart binds parts of it, which are not the records it is made of.
+  pub fn cy_bind_pattern_in(
+    k: Nat,
+    c: &mut Cy,
+    p: SurfacePattern,
+    r#from: Nat,
+    at: SurfaceTerm
+  ): Unit {
+    match k {
+      Zero => cy_bind_names(pattern_names_ordered(p), &mut c, cy_flatten(&mut c, r#from), at)
+      Succ(j) => ⊢ Unit from match cy_pattern_parts(p) {
+        Some(parts) => cy_bind_parts(j, parts, &mut c, r#from, at)
+        None => ⊢ Unit from match p {
+          PtBind(^name, ^unused) => cy_bind_names(pattern_names_ordered(p), &mut c, r#from, at)
+          PtWild => #()
+          _ => {
+            let flat := cy_flatten(&mut c, r#from)
+            cy_bind_names(pattern_names_ordered(p), &mut c, flat, at)
+          }
+        }
+      }
+    }
+  }
+
+  pub fn cy_bind_parts(
+    k: Nat,
+    parts: List(Text × SurfacePattern),
+    c: &mut Cy,
+    r#from: Nat,
+    at: SurfaceTerm
+  ): Unit {
+    match k {
+      Zero => #()
+      Succ(j) => ⊢ Unit from match parts {
+        Nil => #()
+        Cons(part, rest) => {
+          let d := cy_project(&mut c, r#from, part.fst)
+          cy_bind_pattern_in(j, &mut c, part.snd, d, at)
+          cy_bind_parts(j, rest, &mut c, r#from, at)
+        }
+      }
+    }
+  }
 }
 
 pub fn cy_bind_patterns(
@@ -1712,10 +2192,10 @@ mutual {
       Zero => 0
       Succ(j) => {
         let n := cy_eval_kind(j, &mut c, t, raw)
-        if not(n == 0) && not(cy_holds(c, cy_term_type(c, t))) {
+        if not(n == 0) && not(cy_holds(&c, cy_term_type(&c, t))) {
           0
         } else {
-          let m := cy_typed(&mut c, n, cy_term_type(c, t))
+          let m := cy_typed(&mut c, n, cy_term_type(&c, t))
           cy_hold(&mut c, m)
           m
         }
@@ -1749,6 +2229,19 @@ mutual {
     }
   }
 
+  pub fn cy_eval_rec_fields(k: Nat, c: &mut Cy, fs: List(SurfaceField)): List(Text × Nat) {
+    match k {
+      Zero => Nil
+      Succ(j) => ⊢ List(Text × Nat) from match fs {
+        Nil => Nil
+        Cons(f, rest) => {
+          let n := cy_eval(j, &mut c, f.value, false)
+          Cons(#(f.name, n), cy_eval_rec_fields(j, &mut c, rest))
+        }
+      }
+    }
+  }
+
   pub fn cy_eval_kind(k: Nat, c: &mut Cy, t: SurfaceTerm, raw: Bool): Nat {
     match k {
       Zero => 0
@@ -1763,10 +2256,14 @@ mutual {
         SkUnion(^ps) => 0
         SkFnKind(^kind, ^ty) => 0
         SkTagged(^tag, term) => cy_eval(j, &mut c, term, raw)
-        SkField(base, ^name) => cy_eval(j, &mut c, base, false)
+        SkField(base, name) => {
+          let b := cy_eval(j, &mut c, base, false)
+          cy_project(&mut c, b, name)
+        }
+        // A record literal keeps its fields apart.
         SkRecord(^name, fields) => {
-          let parts := cy_eval_fields(j, &mut c, fields)
-          cy_join(&mut c, parts)
+          let parts := cy_eval_rec_fields(j, &mut c, fields)
+          cy_rec(&mut c, parts)
         }
         SkIf(cond, th, el) => {
           cy_ignore(cy_eval(j, &mut c, cond, false))
@@ -1778,7 +2275,14 @@ mutual {
           cy_join(&mut c, Cons(a, Cons(b, Nil)))
         }
         SkBlock(stmts) => cy_block(j, &mut c, stmts, raw)
-        SkLam(params, body, _, _) => cy_closure(j, &mut c, params, cy_none_borrows(params), body, false)
+        SkLam(params, body, _, _) => cy_closure(
+          j,
+          &mut c,
+          params,
+          cy_none_borrows(params),
+          body,
+          false
+        )
         SkBorrowLam(r#borrows, lam) => ⊢ Nat from match lam.kind {
           SkLam(params, body, _, _) => cy_closure(j, &mut c, params, r#borrows, body, false)
           _ => cy_unknown(&mut c, "a borrowing closure of an unexpected shape", t.start)
@@ -1787,7 +2291,16 @@ mutual {
         // `(e: T)`: `e`, the type only checked.
         SkApp(function, arguments) => ⊢ Nat from match cy_ascribed_body(function, arguments) {
           Some(body) => cy_eval(j, &mut c, body, raw)
-          None => cy_app(j, &mut c, t, function, arguments)
+          // A pair as a value keeps its two members apart, as a record literal does,
+          // so that taking `#(v, x)` apart does not give `v` what `x` holds.
+          None => ⊢ Nat from match cy_pair_value(function, arguments) {
+            Some(members) => {
+              let fst := cy_eval(j, &mut c, members.fst, false)
+              let snd := cy_eval(j, &mut c, members.snd, false)
+              cy_rec(&mut c, Cons(#("fst", fst), Cons(#("snd", snd), Nil)))
+            }
+            None => cy_app(j, &mut c, t, function, arguments)
+          }
         }
         // A storage operation is read as the `extern` the host answers it with.
         SkPerform(eff, args) => ⊢ Nat from match cy_storage_operation(eff) {
@@ -1840,14 +2353,35 @@ mutual {
       Zero => 0
       Succ(j) => ⊢ Nat from match cy_place_root(term) {
         None => cy_eval(j, &mut c, term, false)
-        Some(root) => ⊢ Nat from match cy_find(c, root) {
+        Some(root) => ⊢ Nat from match cy_find(&c, root) {
           None => cy_eval(j, &mut c, term, false)
           Some(b) => {
             cy_capture(&mut c, b)
-            ⊢ Nat from match b.bound {
-              BdVar(s) => cy_atom(&mut c, AtPlace(s))
-              BdPlace(n) => n
-              BdVal(n) => n
+            ⊢ Nat from match term.kind {
+              // A place inside: a field of an immutable value is that field's value, and
+              // one inside a storage is a part of it.
+              SkField(^base, ^name) => ⊢ Nat from match b.bound {
+                // A name a borrowed `match` binds may hold a place (the `&mut` of an
+                // element): a field of it is a part of that storage, not what the
+                // storage holds.
+                BdVal(n) => {
+                  let v := cy_project_path(cy_place_fields(term), &mut c, n)
+                  let d := cy_node(&mut c)
+                  cy_add_dyn(&mut c, v, DyFieldPart(d))
+                  d
+                }
+                BdVar(s) => cy_atom(&mut c, AtPart(s))
+                BdPlace(n) => {
+                  let d := cy_node(&mut c)
+                  cy_add_dyn(&mut c, n, DyPart(d))
+                  d
+                }
+              }
+              _ => ⊢ Nat from match b.bound {
+                BdVar(s) => cy_atom(&mut c, AtPlace(s))
+                BdPlace(n) => n
+                BdVal(n) => n
+              }
             }
           }
         }
@@ -1890,7 +2424,7 @@ mutual {
         StLet(name, ^ty, value, r#borrow, mutable, ^unused, ^st_stack) => {
           let place := r#borrow || mutable
           let v0 := cy_eval(j, &mut c, value, place)
-          let v := cy_kept(cy_holds(c, cy_local_type(c, name, value)), v0)
+          let v := cy_kept(cy_holds(&c, cy_local_type(&c, name, value)), v0)
           cy_bind(&mut c, name, cy_bound(place, v))
           0
         }
@@ -1908,12 +2442,12 @@ mutual {
         }
         StAssign(name, ^name_place, value) => {
           let v := cy_eval(j, &mut c, value, false)
-          ⊢ Unit from match cy_find(c, name) {
+          ⊢ Unit from match cy_find(&c, name) {
             None => #()
             Some(b) => {
               cy_capture(&mut c, b)
               ⊢ Unit from match b.bound {
-                BdVar(site) => cy_flow(&mut c, v, cy_contents(c, site))
+                BdVar(site) => cy_flow(&mut c, v, cy_contents(&c, site))
                 BdPlace(p) => cy_store_each(Cons(v, Nil), &mut c, p)
                 // A name a borrowed `match` binds to a `&mut`.
                 BdVal(n) => cy_store_each(Cons(v, Nil), &mut c, n)
@@ -1937,7 +2471,7 @@ mutual {
           ⊢ Unit from match e {
             None => #()
             Some(v) => {
-              let top := cy_top_frame(c)
+              let top := cy_top_frame(&c)
               let n := cy_eval(j, &mut c, v, top.raw)
               cy_flow(&mut c, n, top.ret)
             }
@@ -1996,7 +2530,7 @@ mutual {
     match k {
       Zero => #()
       Succ(j) => {
-        let lam := cy_lam(c, l)
+        let lam := cy_lam(&c, l)
         let saved_frames := c.frames
         let saved_depth := c.depth
         let saved := c.bindings
@@ -2025,7 +2559,7 @@ mutual {
       Zero => 0
       Succ(j) => {
         let named := ⊢ Option(Text) from match function.kind {
-          SkVar(n) => ⊢ Option(Text) from match cy_find(c, surface_name_text(n)) {
+          SkVar(n) => ⊢ Option(Text) from match cy_find(&c, surface_name_text(n)) {
             None => Some(surface_name_text(n))
             Some(^b) => None
           }
@@ -2033,14 +2567,14 @@ mutual {
         }
         let r#copy := ⊢ Option(Nat) from match named {
           None => None
-          Some(name) => cy_clone_of(j, &mut c, name)
+          Some(name) => cy_clone_of(j, &mut c, name, function)
         }
         ⊢ Nat from match r#copy {
           Some(l) => {
             let args := cy_eval_each(j, &mut c, arguments, false)
-            let lam := cy_lam(c, l)
+            let lam := cy_lam(&c, l)
             cy_flow_zip(args, &mut c, lam.params)
-            if cy_settled(c, t) { #() } else { cy_hold(&mut c, lam.frame) }
+            if cy_settled(&c, t) { #() } else { cy_hold(&mut c, lam.frame) }
             lam.ret
           }
           None => cy_app_named(j, &mut c, t, function, arguments, named)
@@ -2049,42 +2583,62 @@ mutual {
     }
   }
 
-  // A copy of the generic function `name` for one call, so that what one
-  // caller passes through it does not come back to another: a generic body
+  // A copy of the generic function `name` for the type arguments of one call, so that what
+  // a caller passes through it does not come back to a caller that gives other types: a generic body
   // cannot look into the values of its type parameters, and one shared copy
   // would merge, say, the contents of every mutex a `Mutex.lock` is ever
   // given. A copy is the same body over fresh nodes, so it makes every value
   // and storage the call may make; a call to a function already being copied
   // (recursion) and every use as a value read the shared copy instead.
-  pub fn cy_clone_of(k: Nat, c: &mut Cy, name: Text): Option(Nat) {
+  pub fn cy_clone_of(k: Nat, c: &mut Cy, name: Text, function: SurfaceTerm): Option(Nat) {
     match k {
       Zero => None
       Succ(j) => ⊢ Option(Nat) from match Ordmap::get(c.generic_fns, name, Ordmap::compare_text) {
         None => None
-        Some(f) => if list_has_text(c.cloning, name) || not(c.clones < cy_max_clones()) {
-          None
-        } else {
-          set_to(&mut c.clones, c.clones + 1)
-          let l := cy_new_lam(&mut c, f.params)
-          // The body sees what a global body sees: no local name.
-          let saved_frames := c.frames
-          let saved_depth := c.depth
-          let saved := c.bindings
-          let saved_scopes := c.scopes
-          let saved_cloning := c.cloning
-          set_to(&mut c.frames, Nil)
-          set_to(&mut c.depth, 0)
-          set_to(&mut c.bindings, Nil)
-          set_to(&mut c.scopes, Nil)
-          cy_push_frame(&mut c, None, 0, false)
-          set_to(&mut c.cloning, Cons(name, c.cloning))
-          cy_closure_body(j, &mut c, l, f.params, f.r#borrows, f.body, cy_is_borrow_term(f.result))
-          set_to(&mut c.cloning, saved_cloning)
-          set_to(&mut c.frames, saved_frames)
-          set_to(&mut c.depth, saved_depth)
-          set_to(&mut c.bindings, saved)
-          set_to(&mut c.scopes, saved_scopes)
-          Some(l)
+        Some(f) => ⊢ Option(Nat) from match cy_find_copy(
+          &c,
+          c.copies,
+          name,
+          cy_use_subst(&c, c.types.uses, name, function, Ordmap::empty())
+        ) {
+          Some(l) => Some(l)
+          None => if list_has_text(c.cloning, name) {
+            None
+          } else {
+            let l := cy_new_lam(&mut c, f.params)
+            // The body sees what a global body sees: no local name.
+            let saved_frames := c.frames
+            let saved_depth := c.depth
+            let saved := c.bindings
+            let saved_scopes := c.scopes
+            let saved_cloning := c.cloning
+            let saved_subst := c.subst
+            let inner := cy_use_subst(&c, c.types.uses, name, function, Ordmap::empty())
+            set_to(&mut c.frames, Nil)
+            set_to(&mut c.depth, 0)
+            set_to(&mut c.bindings, Nil)
+            set_to(&mut c.scopes, Nil)
+            cy_push_frame(&mut c, None, 0, false)
+            set_to(&mut c.cloning, Cons(name, c.cloning))
+            set_to(&mut c.copies, Cons(#(name, #(l, inner)), c.copies))
+            set_to(&mut c.subst, inner)
+            cy_closure_body(
+              j,
+              &mut c,
+              l,
+              f.params,
+              f.r#borrows,
+              f.body,
+              cy_is_borrow_term(f.result)
+            )
+            set_to(&mut c.cloning, saved_cloning)
+            set_to(&mut c.subst, saved_subst)
+            set_to(&mut c.frames, saved_frames)
+            set_to(&mut c.depth, saved_depth)
+            set_to(&mut c.bindings, saved)
+            set_to(&mut c.scopes, saved_scopes)
+            Some(l)
+          }
         }
       }
     }
@@ -2105,9 +2659,9 @@ mutual {
         Some(name) => ⊢ Nat from match Ordmap::get(c.globals, name, Ordmap::compare_text) {
           Some(l) => {
             let args := cy_eval_each(j, &mut c, arguments, false)
-            let lam := cy_lam(c, l)
+            let lam := cy_lam(&c, l)
             cy_flow_zip(args, &mut c, lam.params)
-            if cy_settled(c, t) { #() } else { cy_hold(&mut c, lam.frame) }
+            if cy_settled(&c, t) { #() } else { cy_hold(&mut c, lam.frame) }
             lam.ret
           }
           None => ⊢ Nat from match cy_extern_model(name) {
@@ -2115,14 +2669,20 @@ mutual {
             None => if Ordmap::contains(c.host_fns, name, Ordmap::compare_text) {
               cy_extern_call(j, &mut c, ExHost, name, t, arguments)
             } else {
-              ⊢ Nat from match cy_methods(c, name) {
+              ⊢ Nat from match cy_methods(&c, name) {
                 Some(ls) => {
                   let args := cy_eval_each(j, &mut c, arguments, false)
                   let res := cy_node(&mut c)
                   cy_call_methods(ls, &mut c, args, res)
                   res
                 }
-                None => if cy_has_ctor(c, name) || cy_is_operator(name) || name == "std::prelude::Pair::Mk" || cy_is_expanded_method(c, name) {
+                None => if cy_has_ctor(
+                  &c,
+                  name
+                ) || cy_is_operator(name) || name == "std::prelude::Pair::Mk" || cy_is_expanded_method(
+                  &c,
+                  name
+                ) {
                   let parts := cy_eval_each(j, &mut c, arguments, false)
                   cy_join(&mut c, parts)
                 } else {
@@ -2157,7 +2717,7 @@ mutual {
         let callee := cy_eval(j, &mut c, function, false)
         let args := cy_eval_each(j, &mut c, arguments, false)
         let res := cy_node(&mut c)
-        let frame: Nat := if cy_settled(c, t) { cy_node(&mut c) } else { cy_scope(c) }
+        let frame: Nat := if cy_settled(&c, t) { cy_node(&mut c) } else { cy_scope(&c) }
         set_to(
           &mut c.calls,
           Cons(CyCall { callee: callee, args: args, res: res, frame: frame }, c.calls)
@@ -2211,12 +2771,13 @@ mutual {
         ⊢ Nat from match model {
           ExFlatten => {
             let parts := cy_read_through_each(args, &mut c)
-            cy_join(&mut c, parts)
+            let joined := cy_join(&mut c, parts)
+            cy_flatten(&mut c, joined)
           }
           ExHost => {
             let h := cy_host_cell(&mut c, name, t.start, t.end)
-            let contents := cy_contents(c, h)
-            let vs := cy_read_through_each(args, &mut c)
+            let contents := cy_contents(&c, h)
+            let vs := cy_flatten_each(cy_read_through_each(args, &mut c), &mut c)
             cy_flow_each(vs, &mut c, contents)
             let holder := cy_atom(&mut c, AtCell(h))
             let d := cy_node(&mut c)
@@ -2334,7 +2895,10 @@ mutual {
             }
             // The host's arms for the storage operations: each `perform` of
             // one is read as what they answer it with.
-            HdOperation(eff, ^hfa, ^hty, patterns, cont, _, guard, arm) => if cy_host_storage_arm(eff, arm) { false } else {
+            HdOperation(eff, ^hfa, ^hty, patterns, cont, _, guard, arm) => if cy_host_storage_arm(
+              eff,
+              arm
+            ) { false } else {
               let slots := cy_effect_slots(&mut c, eff, List::length(patterns))
               cy_bind_patterns(patterns, &mut c, slots, arm)
               ⊢ Unit from match cont {
@@ -2343,7 +2907,7 @@ mutual {
                   // The continuation holds the stack of the body and the
                   // handler.
                   let l := cy_new_lam(&mut c, Cons("", Nil))
-                  let lam := cy_lam(c, l)
+                  let lam := cy_lam(&c, l)
                   let back := cy_effect_resume(&mut c, eff)
                   cy_flow_each(lam.params, &mut c, back)
                   cy_flow(&mut c, res, lam.ret)
@@ -2469,7 +3033,7 @@ mutual {
         Nil => acc
         Cons(m, rest) => {
           let l := cy_new_lam(&mut c, m.params)
-          let have := ⊢ List(Nat) from match cy_methods(c, m.name) {
+          let have := ⊢ List(Nat) from match cy_methods(&c, m.name) {
             Some(ls) => ls
             None => Nil
           }
@@ -2521,26 +3085,12 @@ pub fn cy_not_fns(ss: List(SurfaceStmt)): List(SurfaceStmt) {
   }
 }
 
-pub fn cy_union(c: &mut Cy, dst: Nat, src: Nat): Unit {
-  cy_insert_all(cy_atom_list(c, src), &mut c, dst)
-}
-
-pub fn cy_union_each(dsts: List(Nat), c: &mut Cy, src: Nat): Unit {
+pub fn cy_union_atoms(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
   match dsts {
     Nil => #()
     Cons(d, rest) => {
-      cy_union(&mut c, d, src)
-      cy_union_each(rest, &mut c, src)
-    }
-  }
-}
-
-pub fn cy_solve_copies(es: List(Nat × Ordmap(Nat, Bool)), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_union_each(cy_keys(Ordmap::entries(e.snd)), &mut c, e.fst)
-      cy_solve_copies(rest, &mut c)
+      cy_insert_all(atoms, &mut c, d)
+      cy_union_atoms(rest, &mut c, atoms)
     }
   }
 }
@@ -2550,8 +3100,11 @@ pub fn cy_load_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
     Nil => #()
     Cons(a, rest) => {
       ⊢ Unit from match a {
-        AtCell(s) => cy_union(&mut c, dst, cy_contents(c, s))
-        AtPlace(s) => cy_union(&mut c, dst, cy_contents(c, s))
+        // What the storage holds flows on to `dst` from now on: an edge, so that the solver
+        // follows it when the contents grow and does not read this constraint again for that.
+        AtCell(s) => cy_flow(&mut c, cy_contents(&c, s), dst)
+        AtPlace(s) => cy_flow(&mut c, cy_contents(&c, s), dst)
+        AtPart(s) => cy_add_dyn(&mut c, cy_contents(&c, s), DyFlatten(dst))
         _ => #()
       }
       cy_load_atoms(rest, &mut c, dst)
@@ -2559,77 +3112,131 @@ pub fn cy_load_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
   }
 }
 
+// What `dst` reads of the atoms: a place gives what it holds from now on (an edge), the rest
+// is taken as it is.
 pub fn cy_read_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
+  cy_read_in(atoms, &mut c, dst, Nil)
+}
+
+pub fn cy_read_in(atoms: List(CyAtom), c: &mut Cy, dst: Nat, plain: List(CyAtom)): Unit {
+  match atoms {
+    Nil => cy_insert_all(plain, &mut c, dst)
+    Cons(a, rest) => ⊢ Unit from match a {
+      AtPlace(s) => {
+        cy_flow(&mut c, cy_contents(&c, s), dst)
+        cy_read_in(rest, &mut c, dst, plain)
+      }
+      AtPart(s) => {
+        let r := cy_part_read(&mut c, s)
+        cy_flow(&mut c, r, dst)
+        cy_read_in(rest, &mut c, dst, plain)
+      }
+      _ => cy_read_in(rest, &mut c, dst, Cons(a, plain))
+    }
+  }
+}
+
+pub fn cy_flatten_into(ns: List(Nat), c: &mut Cy, dst: Nat): Unit {
+  match ns {
+    Nil => #()
+    Cons(n, rest) => {
+      cy_add_dyn(&mut c, n, DyFlatten(dst))
+      cy_flatten_into(rest, &mut c, dst)
+    }
+  }
+}
+
+pub fn cy_dyn_atom(c: &mut Cy, d: CyDyn, a: CyAtom): Unit {
+  match d {
+    DyFlatten(dst) => ⊢ Unit from match a {
+      AtRec(r) => cy_flatten_into(cy_field_nodes(cy_rec_fields(&c, r)), &mut c, dst)
+      _ => cy_insert(&mut c, dst, a)
+    }
+    DyProject(dst, field) => ⊢ Unit from match a {
+      AtRec(r) => ⊢ Unit from match cy_rec_field(cy_rec_fields(&c, r), field) {
+        Some(n) => cy_flow(&mut c, n, dst)
+        // A field the literal does not name: the whole record, taken apart.
+        None => cy_flatten_into(cy_field_nodes(cy_rec_fields(&c, r)), &mut c, dst)
+      }
+      _ => cy_insert(&mut c, dst, a)
+    }
+    DyRead(dst) => cy_read_atoms(Cons(a, Nil), &mut c, dst)
+    DyPart(dst) => ⊢ Unit from match a {
+      AtCell(s) => cy_insert(&mut c, dst, AtPart(s))
+      AtPlace(s) => cy_insert(&mut c, dst, AtPart(s))
+      AtPart(^s) => cy_insert(&mut c, dst, a)
+      AtRec(r) => cy_flatten_into(cy_field_nodes(cy_rec_fields(&c, r)), &mut c, dst)
+      _ => cy_insert(&mut c, dst, a)
+    }
+    DyFieldPart(dst) => ⊢ Unit from match a {
+      AtPlace(s) => cy_insert(&mut c, dst, AtPart(s))
+      _ => cy_insert(&mut c, dst, a)
+    }
+  }
+}
+
+pub fn cy_dyn_atoms(atoms: List(CyAtom), c: &mut Cy, d: CyDyn): Unit {
   match atoms {
     Nil => #()
     Cons(a, rest) => {
-      ⊢ Unit from match a {
-        AtPlace(s) => cy_union(&mut c, dst, cy_contents(c, s))
-        _ => cy_insert(&mut c, dst, a)
-      }
-      cy_read_atoms(rest, &mut c, dst)
+      cy_dyn_atom(&mut c, d, a)
+      cy_dyn_atoms(rest, &mut c, d)
+    }
+  }
+}
+
+pub fn cy_dyn_each(ds: List(CyDyn), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match ds {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_dyn_atoms(atoms, &mut c, d)
+      cy_dyn_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_places_of(atoms: List(CyAtom), acc: List(CyAtom)): List(CyAtom) {
+  match atoms {
+    Nil => acc
+    Cons(a, rest) => ⊢ List(CyAtom) from match a {
+      AtCell(s) => cy_places_of(rest, Cons(AtPlace(s), acc))
+      AtPlace(s) => cy_places_of(rest, Cons(AtPlace(s), acc))
+      AtPart(s) => cy_places_of(rest, Cons(AtPart(s), acc))
+      _ => cy_places_of(rest, acc)
     }
   }
 }
 
 pub fn cy_place_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
+  cy_insert_all(cy_places_of(atoms, Nil), &mut c, dst)
+}
+
+pub fn cy_weaks_of(atoms: List(CyAtom), acc: List(CyAtom)): List(CyAtom) {
   match atoms {
-    Nil => #()
-    Cons(a, rest) => {
-      ⊢ Unit from match a {
-        AtCell(s) => cy_insert(&mut c, dst, AtPlace(s))
-        AtPlace(s) => cy_insert(&mut c, dst, AtPlace(s))
-        _ => #()
-      }
-      cy_place_atoms(rest, &mut c, dst)
+    Nil => acc
+    Cons(a, rest) => ⊢ List(CyAtom) from match a {
+      AtCell(s) => cy_weaks_of(rest, Cons(AtWeak(s), acc))
+      _ => cy_weaks_of(rest, acc)
     }
   }
 }
 
 pub fn cy_weaken_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
+  cy_insert_all(cy_weaks_of(atoms, Nil), &mut c, dst)
+}
+
+pub fn cy_upgraded_of(atoms: List(CyAtom), acc: List(CyAtom)): List(CyAtom) {
   match atoms {
-    Nil => #()
-    Cons(a, rest) => {
-      ⊢ Unit from match a {
-        AtCell(s) => cy_insert(&mut c, dst, AtWeak(s))
-        _ => #()
-      }
-      cy_weaken_atoms(rest, &mut c, dst)
+    Nil => acc
+    Cons(a, rest) => ⊢ List(CyAtom) from match a {
+      AtWeak(s) => cy_upgraded_of(rest, Cons(AtCell(s), acc))
+      _ => cy_upgraded_of(rest, acc)
     }
   }
 }
 
 pub fn cy_upgrade_atoms(atoms: List(CyAtom), c: &mut Cy, dst: Nat): Unit {
-  match atoms {
-    Nil => #()
-    Cons(a, rest) => {
-      ⊢ Unit from match a {
-        AtWeak(s) => cy_insert(&mut c, dst, AtCell(s))
-        _ => #()
-      }
-      cy_upgrade_atoms(rest, &mut c, dst)
-    }
-  }
-}
-
-pub fn cy_solve_weakens(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_weaken_atoms(cy_atom_list(c, e.snd), &mut c, e.fst)
-      cy_solve_weakens(rest, &mut c)
-    }
-  }
-}
-
-pub fn cy_solve_upgrades(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_upgrade_atoms(cy_atom_list(c, e.snd), &mut c, e.fst)
-      cy_solve_upgrades(rest, &mut c)
-    }
-  }
+  cy_insert_all(cy_upgraded_of(atoms, Nil), &mut c, dst)
 }
 
 pub fn cy_store_atoms(atoms: List(CyAtom), c: &mut Cy, src: Nat): Unit {
@@ -2637,8 +3244,10 @@ pub fn cy_store_atoms(atoms: List(CyAtom), c: &mut Cy, src: Nat): Unit {
     Nil => #()
     Cons(a, rest) => {
       ⊢ Unit from match a {
-        AtCell(s) => cy_flow(&mut c, src, cy_contents(c, s))
-        AtPlace(s) => cy_flow(&mut c, src, cy_contents(c, s))
+        AtCell(s) => cy_flow(&mut c, src, cy_contents(&c, s))
+        AtPlace(s) => cy_flow(&mut c, src, cy_contents(&c, s))
+        // Written somewhere inside the content: its records are not the content's.
+        AtPart(s) => cy_add_dyn(&mut c, src, DyFlatten(cy_contents(&c, s)))
         _ => #()
       }
       cy_store_atoms(rest, &mut c, src)
@@ -2652,7 +3261,7 @@ pub fn cy_call_atoms(atoms: List(CyAtom), c: &mut Cy, call: CyCall): Unit {
     Cons(a, rest) => {
       ⊢ Unit from match a {
         AtLam(l) => {
-          let lam := cy_lam(c, l)
+          let lam := cy_lam(&c, l)
           cy_flow_zip(call.args, &mut c, lam.params)
           cy_flow(&mut c, lam.ret, call.res)
           cy_flow(&mut c, lam.frame, call.frame)
@@ -2665,147 +3274,333 @@ pub fn cy_call_atoms(atoms: List(CyAtom), c: &mut Cy, call: CyCall): Unit {
   }
 }
 
-pub fn cy_solve_loads(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_load_atoms(cy_atom_list(c, e.snd), &mut c, e.fst)
-      cy_solve_loads(rest, &mut c)
-    }
-  }
-}
-
-pub fn cy_solve_reads(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_read_atoms(cy_atom_list(c, e.snd), &mut c, e.fst)
-      cy_solve_reads(rest, &mut c)
-    }
-  }
-}
-
-pub fn cy_solve_places(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_place_atoms(cy_atom_list(c, e.snd), &mut c, e.fst)
-      cy_solve_places(rest, &mut c)
-    }
-  }
-}
-
-pub fn cy_solve_stores(es: List(Nat × Nat), c: &mut Cy): Unit {
-  match es {
-    Nil => #()
-    Cons(e, rest) => {
-      cy_store_atoms(cy_atom_list(c, e.fst), &mut c, e.snd)
-      cy_solve_stores(rest, &mut c)
-    }
-  }
-}
-
-pub fn cy_filter_atoms(atoms: List(CyAtom), c: &mut Cy, f: CyFilter): Unit {
+pub fn cy_filtered_of(atoms: List(CyAtom), c: &Cy, f: CyFilter, acc: List(CyAtom)): List(CyAtom) {
   match atoms {
-    Nil => #()
+    Nil => acc
     Cons(a, rest) => {
       let kept := ⊢ Bool from match a {
-        AtCell(s) => ⊢ Bool from match cy_storage_kind(cy_cell_at(c, s).what) {
+        AtCell(s) => ⊢ Bool from match cy_storage_kind(cy_cell_at(&c, s).what) {
           None => true
           Some(kind) => list_has_text(f.kinds, kind)
         }
         _ => true
       }
       if kept {
-        cy_insert(&mut c, f.dst, a)
+        cy_filtered_of(rest, &c, f, Cons(a, acc))
+      } else {
+        cy_filtered_of(rest, &c, f, acc)
       }
-      cy_filter_atoms(rest, &mut c, f)
     }
   }
 }
 
-pub fn cy_solve_filters(fs: List(CyFilter), c: &mut Cy): Unit {
+pub fn cy_filter_atoms(atoms: List(CyAtom), c: &mut Cy, f: CyFilter): Unit {
+  cy_insert_all(cy_filtered_of(atoms, &c, f, Nil), &mut c, f.dst)
+}
+
+// The constraints by the node whose atoms they read.
+pub(open) inductive CyIndex: Type {
+  CyIndexMk(
+    loads: Ordmap(Nat, List(Nat)),
+    reads: Ordmap(Nat, List(Nat)),
+    places: Ordmap(Nat, List(Nat)),
+    weakens: Ordmap(Nat, List(Nat)),
+    upgrades: Ordmap(Nat, List(Nat)),
+    stores: Ordmap(Nat, List(Nat)),
+    filters: Ordmap(Nat, List(CyFilter)),
+    calls: Ordmap(Nat, List(CyCall))
+  ): CyIndex
+}
+
+pub fn cy_index_add_nat(m: Ordmap(Nat, List(Nat)), key: Nat, v: Nat): Ordmap(Nat, List(Nat)) {
+  let before := ⊢ List(Nat) from match Ordmap::get(m, key, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+  Ordmap::insert(m, key, Cons(v, before), Ordmap::compare_nat)
+}
+
+pub fn cy_index_add_filter(
+  m: Ordmap(Nat, List(CyFilter)),
+  key: Nat,
+  v: CyFilter
+): Ordmap(Nat, List(CyFilter)) {
+  let before := ⊢ List(CyFilter) from match Ordmap::get(m, key, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+  Ordmap::insert(m, key, Cons(v, before), Ordmap::compare_nat)
+}
+
+pub fn cy_index_add_call(
+  m: Ordmap(Nat, List(CyCall)),
+  key: Nat,
+  v: CyCall
+): Ordmap(Nat, List(CyCall)) {
+  let before := ⊢ List(CyCall) from match Ordmap::get(m, key, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+  Ordmap::insert(m, key, Cons(v, before), Ordmap::compare_nat)
+}
+
+// `(dst, src)` pairs by `src`.
+pub fn cy_index_by_src(es: List(Nat × Nat), m: Ordmap(Nat, List(Nat))): Ordmap(Nat, List(Nat)) {
+  match es {
+    Nil => m
+    Cons(e, rest) => cy_index_by_src(rest, cy_index_add_nat(m, e.snd, e.fst))
+  }
+}
+
+// `(dst, src)` pairs of a store by `dst`, the storage it is made for.
+pub fn cy_index_by_dst(es: List(Nat × Nat), m: Ordmap(Nat, List(Nat))): Ordmap(Nat, List(Nat)) {
+  match es {
+    Nil => m
+    Cons(e, rest) => cy_index_by_dst(rest, cy_index_add_nat(m, e.fst, e.snd))
+  }
+}
+
+pub fn cy_index_filters(
+  fs: List(CyFilter),
+  m: Ordmap(Nat, List(CyFilter))
+): Ordmap(Nat, List(CyFilter)) {
+  match fs {
+    Nil => m
+    Cons(f, rest) => cy_index_filters(rest, cy_index_add_filter(m, f.src, f))
+  }
+}
+
+pub fn cy_index_calls(cs: List(CyCall), m: Ordmap(Nat, List(CyCall))): Ordmap(Nat, List(CyCall)) {
+  match cs {
+    Nil => m
+    Cons(call, rest) => cy_index_calls(rest, cy_index_add_call(m, call.callee, call))
+  }
+}
+
+pub fn cy_index(c: &Cy): CyIndex {
+  CyIndex {
+    loads: cy_index_by_src(c.loads, Ordmap::empty()),
+    reads: cy_index_by_src(c.reads, Ordmap::empty()),
+    places: cy_index_by_src(c.places, Ordmap::empty()),
+    weakens: cy_index_by_src(c.weakens, Ordmap::empty()),
+    upgrades: cy_index_by_src(c.upgrades, Ordmap::empty()),
+    stores: cy_index_by_dst(c.stores, Ordmap::empty()),
+    filters: cy_index_filters(c.filters, Ordmap::empty()),
+    calls: cy_index_calls(c.calls, Ordmap::empty())
+  }
+}
+
+pub fn cy_at_nat(m: Ordmap(Nat, List(Nat)), n: Nat): List(Nat) {
+  ⊢ List(Nat) from match Ordmap::get(m, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
+pub fn cy_at_filter(m: Ordmap(Nat, List(CyFilter)), n: Nat): List(CyFilter) {
+  ⊢ List(CyFilter) from match Ordmap::get(m, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
+pub fn cy_at_call(m: Ordmap(Nat, List(CyCall)), n: Nat): List(CyCall) {
+  ⊢ List(CyCall) from match Ordmap::get(m, n, Ordmap::compare_nat) {
+    Some(l) => l
+    None => Nil
+  }
+}
+
+pub fn cy_load_each(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match dsts {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_load_atoms(atoms, &mut c, d)
+      cy_load_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_read_each(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match dsts {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_read_atoms(atoms, &mut c, d)
+      cy_read_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_place_each(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match dsts {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_place_atoms(atoms, &mut c, d)
+      cy_place_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_weaken_each(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match dsts {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_weaken_atoms(atoms, &mut c, d)
+      cy_weaken_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_upgrade_each(dsts: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match dsts {
+    Nil => #()
+    Cons(d, rest) => {
+      cy_upgrade_atoms(atoms, &mut c, d)
+      cy_upgrade_each(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_stores_at(srcs: List(Nat), c: &mut Cy, atoms: List(CyAtom)): Unit {
+  match srcs {
+    Nil => #()
+    Cons(s, rest) => {
+      cy_store_atoms(atoms, &mut c, s)
+      cy_stores_at(rest, &mut c, atoms)
+    }
+  }
+}
+
+pub fn cy_filter_each(fs: List(CyFilter), c: &mut Cy, atoms: List(CyAtom)): Unit {
   match fs {
     Nil => #()
     Cons(f, rest) => {
-      cy_filter_atoms(cy_atom_list(c, f.src), &mut c, f)
-      cy_solve_filters(rest, &mut c)
+      cy_filter_atoms(atoms, &mut c, f)
+      cy_filter_each(rest, &mut c, atoms)
     }
   }
 }
 
-pub fn cy_solve_calls(cs: List(CyCall), c: &mut Cy): Unit {
+pub fn cy_call_each(cs: List(CyCall), c: &mut Cy, atoms: List(CyAtom)): Unit {
   match cs {
     Nil => #()
     Cons(call, rest) => {
-      cy_call_atoms(cy_atom_list(c, call.callee), &mut c, call)
-      cy_solve_calls(rest, &mut c)
+      cy_call_atoms(atoms, &mut c, call)
+      cy_call_each(rest, &mut c, atoms)
     }
   }
 }
 
-// Every constraint once, until none adds an atom or an edge.
-pub fn cy_solve(k: Nat, c: &mut Cy): Unit {
+// Every constraint that reads node `n` takes the atoms `n` got since the round before.
+pub fn cy_solve_node(c: &mut Cy, idx: &CyIndex, n: Nat, atoms: List(CyAtom)): Unit {
+  cy_union_atoms(cy_keys(Ordmap::entries(cy_succs(&c, n))), &mut c, atoms)
+  cy_load_each(cy_at_nat(idx.loads, n), &mut c, atoms)
+  cy_read_each(cy_at_nat(idx.reads, n), &mut c, atoms)
+  cy_place_each(cy_at_nat(idx.places, n), &mut c, atoms)
+  cy_weaken_each(cy_at_nat(idx.weakens, n), &mut c, atoms)
+  cy_upgrade_each(cy_at_nat(idx.upgrades, n), &mut c, atoms)
+  cy_filter_each(cy_at_filter(idx.filters, n), &mut c, atoms)
+  cy_stores_at(cy_at_nat(idx.stores, n), &mut c, atoms)
+  cy_call_each(cy_at_call(idx.calls, n), &mut c, atoms)
+  cy_dyn_each(cy_dyns_at(&c, n), &mut c, atoms)
+}
+
+pub fn cy_solve_nodes(es: List(Nat × List(CyAtom)), c: &mut Cy, idx: &CyIndex): Unit {
+  match es {
+    Nil => #()
+    Cons(e, rest) => {
+      cy_solve_node(&mut c, &idx, e.fst, e.snd)
+      cy_solve_nodes(rest, &mut c, &idx)
+    }
+  }
+}
+
+// Each round gives every constraint the atoms its node got in the round before, until
+// none adds an atom or an edge.
+pub fn cy_solve(k: Nat, c: &mut Cy, idx: &CyIndex): Unit {
   match k {
     Zero => #()
     Succ(j) => {
       set_to(&mut c.changed, false)
-      cy_solve_copies(Ordmap::entries(c.edges), &mut c)
-      cy_solve_loads(c.loads, &mut c)
-      cy_solve_reads(c.reads, &mut c)
-      cy_solve_places(c.places, &mut c)
-      cy_solve_weakens(c.weakens, &mut c)
-      cy_solve_upgrades(c.upgrades, &mut c)
-      cy_solve_filters(c.filters, &mut c)
-      cy_solve_stores(c.stores, &mut c)
-      cy_solve_calls(c.calls, &mut c)
+      set_to(&mut c.fresh_now, c.fresh_next)
+      set_to(&mut c.fresh_next, Ordmap::empty())
+      cy_solve_nodes(Ordmap::entries(c.fresh_now), &mut c, &idx)
       if c.changed {
-        cy_solve(j, &mut c)
+        cy_solve(j, &mut c, &idx)
       }
     }
   }
 }
 
 pub(open) inductive CyFrontier: Type {
-  CyFrontierMk(cells: Ordmap(Nat, Bool), unknown: List(Nat), lams: Ordmap(Nat, Bool)): CyFrontier
+  CyFrontierMk(
+    cells: Ordmap(Nat, Bool),
+    unknown: List(Nat),
+    lams: Ordmap(Nat, Bool),
+    recs: Ordmap(Nat, Bool)
+  ): CyFrontier
 }
 
 // The sites a content reaches through immutable values and closures.
-pub fn cy_frontier_in(k: Nat, c: Cy, stack: List(CyAtom), f: CyFrontier): CyFrontier {
+pub fn cy_frontier_in(k: Nat, c: &Cy, stack: List(CyAtom), f: CyFrontier): CyFrontier {
   match k {
     Zero => f
     Succ(j) => ⊢ CyFrontier from match stack {
       Nil => f
       Cons(a, rest) => ⊢ CyFrontier from match a {
-        AtCell(s) => cy_frontier_in(j, c, rest, CyFrontier {
+        AtCell(s) => cy_frontier_in(j, &c, rest, CyFrontier {
           cells: Ordmap::insert(f.cells, s, true, Ordmap::compare_nat),
           unknown: f.unknown,
-          lams: f.lams
+          lams: f.lams,
+          recs: f.recs
         })
-        AtPlace(s) => cy_frontier_in(j, c, rest, CyFrontier {
+        AtPart(s) => cy_frontier_in(j, &c, rest, CyFrontier {
           cells: Ordmap::insert(f.cells, s, true, Ordmap::compare_nat),
           unknown: f.unknown,
-          lams: f.lams
+          lams: f.lams,
+          recs: f.recs
         })
-        // A `Weak` keeps nothing alive.
-        AtWeak(^s) => cy_frontier_in(j, c, rest, f)
-        AtUnknown(u) => cy_frontier_in(
-          j,
-          c,
-          rest,
-          CyFrontier { cells: f.cells, unknown: Cons(u, f.unknown), lams: f.lams }
-        )
-        AtLam(l) => if Ordmap::contains(f.lams, l, Ordmap::compare_nat) {
-          cy_frontier_in(j, c, rest, f)
+        AtRec(r) => if Ordmap::contains(f.recs, r, Ordmap::compare_nat) {
+          cy_frontier_in(j, &c, rest, f)
         } else {
           cy_frontier_in(
             j,
-            c,
-            List::append(cy_atom_list(c, cy_lam(c, l).env), rest),
+            &c,
+            List::append(cy_atoms_of_nodes(&c, cy_field_nodes(cy_rec_fields(&c, r))), rest),
             CyFrontier {
               cells: f.cells,
               unknown: f.unknown,
-              lams: Ordmap::insert(f.lams, l, true, Ordmap::compare_nat)
+              lams: f.lams,
+              recs: Ordmap::insert(f.recs, r, true, Ordmap::compare_nat)
+            }
+          )
+        }
+        AtPlace(s) => cy_frontier_in(j, &c, rest, CyFrontier {
+          cells: Ordmap::insert(f.cells, s, true, Ordmap::compare_nat),
+          unknown: f.unknown,
+          lams: f.lams,
+          recs: f.recs
+        })
+        // A `Weak` keeps nothing alive.
+        AtWeak(^s) => cy_frontier_in(j, &c, rest, f)
+        AtUnknown(u) => cy_frontier_in(
+          j,
+          &c,
+          rest,
+          CyFrontier { cells: f.cells, unknown: Cons(u, f.unknown), lams: f.lams, recs: f.recs }
+        )
+        AtLam(l) => if Ordmap::contains(f.lams, l, Ordmap::compare_nat) {
+          cy_frontier_in(j, &c, rest, f)
+        } else {
+          cy_frontier_in(
+            j,
+            &c,
+            List::append(cy_atom_list(&c, cy_lam(&c, l).env), rest),
+            CyFrontier {
+              cells: f.cells,
+              unknown: f.unknown,
+              lams: Ordmap::insert(f.lams, l, true, Ordmap::compare_nat),
+              recs: f.recs
             }
           )
         }
@@ -2814,21 +3609,39 @@ pub fn cy_frontier_in(k: Nat, c: Cy, stack: List(CyAtom), f: CyFrontier): CyFron
   }
 }
 
-pub fn cy_frontier(c: Cy, contents: Nat): CyFrontier {
+pub fn cy_atoms_of_nodes(c: &Cy, ns: List(Nat)): List(CyAtom) {
+  match ns {
+    Nil => Nil
+    Cons(n, rest) => List::append(cy_atom_list(&c, n), cy_atoms_of_nodes(&c, rest))
+  }
+}
+
+pub fn cy_rec_field_total(rs: List(Nat × List(Text × Nat))): Nat {
+  match rs {
+    Nil => 0
+    Cons(r, rest) => List::length(r.snd) + cy_rec_field_total(rest)
+  }
+}
+
+// Each closure or record is opened once, and each of its nodes gives at most every atom.
+pub fn cy_frontier(c: &Cy, contents: Nat): CyFrontier {
+  let atoms := 3 * c.cell_count + c.cell_count + c.lam_count + c.unknown_count + c.rec_count + 1
   cy_frontier_in(
-    (c.lam_count + 1) * (c.cell_count + c.cell_count + c.lam_count + c.unknown_count + 1),
-    c,
-    cy_atom_list(c, contents),
-    CyFrontier { cells: Ordmap::empty(), unknown: Nil, lams: Ordmap::empty() }
+    (c.lam_count + cy_rec_field_total(Ordmap::entries(c.recs)) + 1) * atoms,
+    &c,
+    cy_atom_list(&c, contents),
+    CyFrontier {
+      cells: Ordmap::empty(),
+      unknown: Nil,
+      lams: Ordmap::empty(),
+      recs: Ordmap::empty()
+    }
   )
 }
 
 // `(why, start)` before by where, then why.
 pub fn cy_unknown_before(a: Text × Nat, b: Text × Nat): Bool {
-  let less := ⊢ Bool from match Text::ordering(a.fst, b.fst) {
-    Less => true
-    _ => false
-  }
+  let less := ⊢ Bool from match Text::ordering(a.fst, b.fst) { Less => true, _ => false }
   a.snd < b.snd || (a.snd == b.snd && less)
 }
 
@@ -2836,11 +3649,7 @@ pub fn cy_pick(first: Bool, x: Text × Nat, y: Text × Nat): Option(Text × Nat)
   if first { Some(x) } else { Some(y) }
 }
 
-pub fn cy_min_unknown(
-  us: List(Nat),
-  c: Cy,
-  best: Option(Text × Nat)
-): Option(Text × Nat) {
+pub fn cy_min_unknown(us: List(Nat), c: &Cy, best: Option(Text × Nat)): Option(Text × Nat) {
   match us {
     Nil => best
     Cons(u, rest) => ⊢ Option(Text × Nat) from match Ordmap::get(
@@ -2848,10 +3657,10 @@ pub fn cy_min_unknown(
       u,
       Ordmap::compare_nat
     ) {
-      None => cy_min_unknown(rest, c, best)
+      None => cy_min_unknown(rest, &c, best)
       Some(x) => ⊢ Option(Text × Nat) from match best {
-        None => cy_min_unknown(rest, c, Some(x))
-        Some(b) => cy_min_unknown(rest, c, cy_pick(cy_unknown_before(x, b), x, b))
+        None => cy_min_unknown(rest, &c, Some(x))
+        Some(b) => cy_min_unknown(rest, &c, cy_pick(cy_unknown_before(x, b), x, b))
       }
     }
   }
@@ -2861,7 +3670,7 @@ pub fn cy_min_unknown(
 // that may hold a value the analysis does not know.
 pub fn cy_edges(
   k: Nat,
-  c: Cy,
+  c: &Cy,
   s: Nat,
   edges: Ordmap(Nat, List(Nat)),
   out: List(LinError)
@@ -2869,9 +3678,9 @@ pub fn cy_edges(
   ⊢ (Ordmap(Nat, List(Nat)) × List(LinError)) from match k {
     Zero => #(edges, out)
     Succ(j) => if s < c.cell_count {
-      let cell := cy_cell_at(c, s)
-      let f := cy_frontier(c, cell.contents)
-      let more := ⊢ List(LinError) from match cy_min_unknown(f.unknown, c, None) {
+      let cell := cy_cell_at(&c, s)
+      let f := cy_frontier(&c, cell.contents)
+      let more := ⊢ List(LinError) from match cy_min_unknown(f.unknown, &c, None) {
         None => out
         Some(u) => Cons(
           LinError {
@@ -2884,7 +3693,7 @@ pub fn cy_edges(
       }
       cy_edges(
         j,
-        c,
+        &c,
         s + 1,
         Ordmap::insert(edges, s, cy_keys(Ordmap::entries(f.cells)), Ordmap::compare_nat),
         more
@@ -3030,10 +3839,10 @@ pub fn cy_sort_cells(l: List(CyCell)): List(CyCell) {
   }
 }
 
-pub fn cy_cells_of(c: Cy, ds: List(Nat)): List(CyCell) {
+pub fn cy_cells_of(c: &Cy, ds: List(Nat)): List(CyCell) {
   match ds {
     Nil => Nil
-    Cons(d, rest) => Cons(cy_cell_at(c, d), cy_cells_of(c, rest))
+    Cons(d, rest) => Cons(cy_cell_at(&c, d), cy_cells_of(&c, rest))
   }
 }
 
@@ -3062,9 +3871,51 @@ pub fn cy_cycle_message(names: List(Text)): Text {
   }
 }
 
+// Whether a site's storage is owned by one place while it can be written: a
+// `var`, a `Vec` and `Slots` are affine and read only through a shared borrow
+// once in a `&rc` box, unlike `Ref`, `Mutex` and host state.
+pub fn cy_owned_site(what: Text): Bool {
+  Text::starts_with(what, "var ") || what == "Vec::new" || what == "Slots::new" || what == "Slots::copy"
+}
+
+// Whether a site in `ds` is in `cells`.
+pub fn cy_any_in(ds: List(Nat), cells: Ordmap(Nat, Bool)): Bool {
+  match ds {
+    Nil => false
+    Cons(d, rest) => Ordmap::contains(cells, d, Ordmap::compare_nat) || cy_any_in(rest, cells)
+  }
+}
+
+// Whether one of the closures `ls` holds a site of `component`.
+pub fn cy_lams_hold(c: &Cy, ls: List(Nat), component: List(Nat)): Bool {
+  match ls {
+    Nil => false
+    Cons(l, rest) => {
+      let held := cy_frontier(&c, cy_lam(&c, l).env).cells
+      cy_any_in(component, held) || cy_lams_hold(&c, rest, component)
+    }
+  }
+}
+
+// Owned storage only, linked without closures: no runtime cycle.
+pub fn cy_owned_component(c: &Cy, ds: List(Nat), component: List(Nat)): Bool {
+  match ds {
+    Nil => true
+    Cons(d, rest) => {
+      let cell := cy_cell_at(&c, d)
+      let lams := cy_keys(Ordmap::entries(cy_frontier(&c, cell.contents).lams))
+      cy_owned_site(cell.what) && not(cy_lams_hold(&c, lams, component)) && cy_owned_component(
+        &c,
+        rest,
+        component
+      )
+    }
+  }
+}
+
 pub fn cy_cycles(
   k: Nat,
-  c: Cy,
+  c: &Cy,
   reach: Ordmap(Nat, Ordmap(Nat, Bool)),
   s: Nat,
   done: Ordmap(Nat, Bool),
@@ -3074,24 +3925,28 @@ pub fn cy_cycles(
     Zero => out
     Succ(j) => if s < c.cell_count {
       if Ordmap::contains(done, s, Ordmap::compare_nat) || not(cy_reached(reach, s, s)) {
-        cy_cycles(j, c, reach, s + 1, done, out)
+        cy_cycles(j, &c, reach, s + 1, done, out)
       } else {
         let component := cy_component(c.cell_count + 1, reach, s, 0, c.cell_count)
-        let cells := cy_sort_cells(cy_cells_of(c, component))
-        let names := cy_whats(cells)
-        let message := cy_cycle_message(names)
-        let first := ⊢ CyCell from match cells {
-          Cons(x, ^rest) => x
-          Nil => cy_cell_dummy()
+        if cy_owned_component(&c, component, component) {
+          cy_cycles(j, &c, reach, s + 1, cy_mark_done(component, done), out)
+        } else {
+          let cells := cy_sort_cells(cy_cells_of(&c, component))
+          let names := cy_whats(cells)
+          let message := cy_cycle_message(names)
+          let first := ⊢ CyCell from match cells {
+            Cons(x, ^rest) => x
+            Nil => cy_cell_dummy()
+          }
+          cy_cycles(
+            j,
+            &c,
+            reach,
+            s + 1,
+            cy_mark_done(component, done),
+            Cons(LinError { message: message, start: first.start, end: first.end }, out)
+          )
         }
-        cy_cycles(
-          j,
-          c,
-          reach,
-          s + 1,
-          cy_mark_done(component, done),
-          Cons(LinError { message: message, start: first.start, end: first.end }, out)
-        )
       }
     } else {
       out
@@ -3143,11 +3998,11 @@ pub fn cy_dedup(es: List(LinError)): List(LinError) {
 
 // The errors, each independent of the order the analysis numbered things in,
 // sorted by where they are.
-pub fn cy_diagnostics(c: Cy): List(LinError) {
+pub fn cy_diagnostics(c: &Cy): List(LinError) {
   let n := c.cell_count
-  let found := cy_edges(n + 1, c, 0, Ordmap::empty(), Nil)
+  let found := cy_edges(n + 1, &c, 0, Ordmap::empty(), Nil)
   let reach := cy_reaches(n + 1, found.fst, 0, n, Ordmap::empty())
-  let all := cy_cycles(n + 1, c, reach, 0, Ordmap::empty(), found.snd)
+  let all := cy_cycles(n + 1, &c, reach, 0, Ordmap::empty(), found.snd)
   cy_dedup(cy_sort_errors(all))
 }
 
@@ -3167,6 +4022,6 @@ pub fn cycle_check(
   cy_functions(steps, &mut c, decls)
   cy_ignore(cy_block(steps, &mut c, cy_not_fns(program), false))
   // Each round but the last adds an atom or an edge.
-  cy_solve(steps, &mut c)
-  cy_diagnostics(c)
+  cy_solve(steps, &mut c, &cy_index(&c))
+  cy_diagnostics(&c)
 }

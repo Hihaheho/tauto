@@ -53,6 +53,18 @@ fn inspect(pkg: &mut Package, source: &str) -> (String, Vec<BorrowDiagnostic>) {
     )
 }
 
+/// Whether `rust` has a private borrowed route for the original `score`. A
+/// route for `accepts` is independent: `score` passes it a field of a borrowed
+/// rule.
+fn has_score_route(pkg: &Package, rust: &str) -> bool {
+    let score = pkg
+        .fns
+        .iter()
+        .find(|f| f.source.as_str() == "score" && f.tier == Tier::O)
+        .unwrap();
+    rust.contains(&format!("fn __tauto_budget_borrow_{}_", score.id))
+}
+
 fn compiled(source: &str) -> (Package, String, Vec<BorrowDiagnostic>) {
     let mut pkg = tauto::nir::compile_with(source, true).unwrap();
     let (rust, reports) = inspect(&mut pkg, source);
@@ -80,7 +92,7 @@ fn retained_readonly_tree_has_a_distinct_private_route() {
     let name = &tauto_rustgen::fn_names(&pkg)[original.id];
     assert!(rust.contains(&format!("pub fn {name}")));
     assert!(rust.contains(&format!("fn {name}_budget_sync")));
-    assert!(rust.contains("fn __tauto_budget_borrow_"));
+    assert!(has_score_route(&pkg, &rust));
     assert!(!rust.contains("pub fn __tauto_budget_borrow_"));
     assert!(rust.contains("can_run_nonresuming"));
     assert!(rust.contains("budget::run("));
@@ -121,14 +133,14 @@ fn later_mutation_and_temporary_roots_stay_owned() {
                 body
             )
         );
-        let (_, rust, reports) = compiled(&source);
+        let (pkg, rust, reports) = compiled(&source);
         assert!(
             reports
                 .iter()
                 .any(|r| r.reason.as_ref().is_some_and(|r| r.code == code)),
             "{reports:#?}"
         );
-        assert!(!rust.contains("fn __tauto_budget_borrow_"));
+        assert!(!has_score_route(&pkg, &rust));
     }
 }
 
@@ -183,7 +195,7 @@ fn moving_a_unique_root_is_not_reclassified_as_a_retained_clone() {
             .is_some_and(|r| r.code == "owner-not-retained")),
         "{reports:#?}"
     );
-    assert!(!rust.contains("fn __tauto_budget_borrow_"));
+    assert!(!has_score_route(&pkg, &rust));
 }
 
 #[test]
@@ -367,12 +379,19 @@ fn run_order(steps: u64, rules: List(Rule), input: u64): u64 × u64 ! {{budget}}
     for name in names {
         let start = lib.find(&name).unwrap();
         let body = start + lib[start..].find('{').unwrap() + 1;
+        // A borrowed copy of `score` itself, apart from the copies it calls.
+        let score = lib[..start].trim_end().ends_with("#[doc = \" score\"]");
         lib.insert_str(
             body,
-            " BORROW_ENTRIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); ",
+            if score {
+                " BORROW_ENTRIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); SCORE_BORROW_ENTRIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); "
+            } else {
+                " BORROW_ENTRIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); "
+            },
         );
     }
     lib.push_str("\npub static BORROW_ENTRIES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);\n");
+    lib.push_str("\npub static SCORE_BORROW_ENTRIES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);\n");
     // A recursive field is a `Shared`, whose `unrc` is in `link.rs`.
     let link = file(&mut ws, "tauto-rt/src/link.rs");
     let old = "Rc::try_unwrap(rc).unwrap_or_else(|rc| (*rc).clone())";
@@ -381,7 +400,7 @@ fn run_order(steps: u64, rules: List(Rule), input: u64): u64 × u64 ! {{budget}}
     let rt = file(&mut ws, "tauto-rt/src/lib.rs");
     rt.push_str("\npub static UNRC_UNIQUE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);\n");
     *file(&mut ws, "src/main.rs") = r#"
-use borrowed_budget_native::{api, Condition, Rule, List, BORROW_ENTRIES};
+use borrowed_budget_native::{api, Condition, Rule, List, BORROW_ENTRIES, SCORE_BORROW_ENTRIES};
 use std::sync::atomic::Ordering::Relaxed;
 use tauto_rt::{Rc, budget_contract::TrustedBudgetHost};
 const EXPECT_FAST: bool = true;
@@ -435,9 +454,13 @@ fn main() {
       let b=api::modules_trusted(&token,steps,list([1,2,3]));
       assert_eq!(a,b); assert_eq!(b,if steps>=8 {9}else{999}); borrowed();
       let a=api::run_order(steps,rules(3),0);
+      SCORE_BORROW_ENTRIES.store(0,Relaxed);
       let b=api::order_trusted(&token,steps,rules(3),0);
-      assert_eq!(a,b); assert_eq!(borrowed(),0);
-      if steps==0 {assert_eq!(b,(0,0));}
+      // `local` is replaced while `score` runs, so `score` takes it owned; the
+      // owned copy may still borrow a field of a rule it owns.
+      assert_eq!(a,b); assert_eq!(SCORE_BORROW_ENTRIES.load(Relaxed),0); borrowed();
+      // The argument block runs before the call's step is charged.
+      if steps==0 {assert_eq!(b,(0,1));}
       if steps>=5 {assert_eq!(b,(3,1));}
     }
     // The sum overflows, and `run` handles `overflow`; both routes answer alike.

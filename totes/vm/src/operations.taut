@@ -276,7 +276,8 @@ fn m_op_run(ctors: Array(MCtor), cx: MCx, op: MOp, args: List(MVal)): MOut {
     MoTempRef => match cx_temp(cx, a0) {
       #(r, cx2) => MoutVal(r, cx2)
     }
-    MoDeref => MoutVal(x, cx)
+    // A borrow `Slots::part` made is read as itself: it carries its range.
+    MoDeref => MoutVal(m_bound(ctors, cx, a0), cx)
     MoUnbox => match a0 {
       MvRef(cell, path) => MoutVal(m_at_ref(ctors, cx_cell(cx, cell), path), cx)
       _ => MoutVal(a0, cx)

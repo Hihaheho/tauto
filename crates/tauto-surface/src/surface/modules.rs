@@ -167,11 +167,27 @@ pub fn flatten_files<'a>(
         return Vec::new();
     }
     let base: Vec<String> = known.into_iter().map(str::to_string).collect();
+    // A name the qualifying pass has already given its file's module
+    // (`rects::src::rects::helper`, when another file declares a private
+    // `helper` too) is read as the file wrote it (`helper`): the modules a
+    // file sees are those its files write, and the names of another file
+    // must not make the file's own path a module that takes a local's name.
     let by_file: Vec<Vec<String>> = files
         .iter()
-        .map(|f| {
+        .enumerate()
+        .map(|(i, f)| {
             let mut names = declared(f);
             names.extend(declared_flat(f));
+            if let Some(prefix) = _modules.get(i).filter(|m| !m.is_empty()) {
+                for name in &mut names {
+                    if let Some(rest) = name
+                        .strip_prefix(prefix.as_str())
+                        .and_then(|rest| rest.strip_prefix(SEPARATOR))
+                    {
+                        *name = rest.to_string();
+                    }
+                }
+            }
             names
         })
         .collect();
@@ -1437,6 +1453,7 @@ mod bound_declaration_tests {
             generics: vec![],
             unused_generics: Vec::new(),
             unused_fields: Vec::new(),
+            no_borrow: Vec::new(),
             rows: vec![],
             host: false,
             borrowed: false,

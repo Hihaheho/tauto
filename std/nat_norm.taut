@@ -379,9 +379,7 @@ pub theorem Np::add_sound(
         Np::ins_sound(env, c, m, Np::add(r, q)),
         Eq::trans(
           Eq::congr(⟦Nat::add(Nat::mul(c, Nm::eval(env, m)), □)⟧, Np::add_sound(env, r, q)),
-          Eq::sym(
-            Nat::add_assoc(Nat::mul(c, Nm::eval(env, m)), Np::eval(env, r), Np::eval(env, q))
-          )
+          Eq::sym(Nat::add_assoc(Nat::mul(c, Nm::eval(env, m)), Np::eval(env, r), Np::eval(env, q)))
         )
       )
     }
@@ -396,7 +394,10 @@ pub theorem Nat::mul_mul4(
 ): Nat::mul(Nat::mul(c, d), Nat::mul(x, y)) = Nat::mul(Nat::mul(c, x), Nat::mul(d, y)) {
   Eq::trans(
     Nat::mul_assoc(c, d, Nat::mul(x, y)),
-    Eq::trans(Eq::congr(⟦Nat::mul(c, □)⟧, Nat::mul_swap(d, x, y)), Eq::sym(Nat::mul_assoc(c, x, Nat::mul(d, y))))
+    Eq::trans(
+      Eq::congr(⟦Nat::mul(c, □)⟧, Nat::mul_swap(d, x, y)),
+      Eq::sym(Nat::mul_assoc(c, x, Nat::mul(d, y)))
+    )
   )
 }
 
@@ -405,10 +406,7 @@ pub theorem Np::mul_mono_sound(
   c: Nat,
   m: List(Nat),
   q: List(NmTerm)
-): Np::eval(
-  env,
-  Np::mul_mono(c, m, q)
-) = Nat::mul(Nat::mul(c, Nm::eval(env, m)), Np::eval(env, q)) {
+): Np::eval(env, Np::mul_mono(c, m, q)) = Nat::mul(Nat::mul(c, Nm::eval(env, m)), Np::eval(env, q)) {
   ⊢ Np::eval(
     env,
     Np::mul_mono(c, m, q)
@@ -467,10 +465,7 @@ pub theorem Np::mul_sound(
       Nt(c, m) => Eq::trans(
         Np::add_sound(env, Np::mul_mono(c, m, q), Np::mul(r, q)),
         Eq::trans(
-          Eq::congr(
-            ⟦Nat::add(□, Np::eval(env, Np::mul(r, q)))⟧,
-            Np::mul_mono_sound(env, c, m, q)
-          ),
+          Eq::congr(⟦Nat::add(□, Np::eval(env, Np::mul(r, q)))⟧, Np::mul_mono_sound(env, c, m, q)),
           Eq::trans(
             Eq::congr(
               ⟦Nat::add(Nat::mul(Nat::mul(c, Nm::eval(env, m)), Np::eval(env, q)), □)⟧,
@@ -569,15 +564,16 @@ pub theorem Nat::le_add_mono_left(a: Nat, b: Nat, c: Nat, h: a <= b = true): a +
 }
 
 // `a + c <= a + d`.
-pub theorem Nat::le_add_mono_right(a: Nat, c: Nat, d: Nat, h: c <= d = true): a + c <= a + d = true {
+pub theorem Nat::le_add_mono_right(
+  a: Nat,
+  c: Nat,
+  d: Nat,
+  h: c <= d = true
+): a + c <= a + d = true {
   Eq::subst(
     (z: Nat) => a + c <= z = true,
     Nat::add_comm(d, a),
-    Eq::subst(
-      (z: Nat) => z <= d + a = true,
-      Nat::add_comm(c, a),
-      Nat::le_add_mono_left(c, d, a, h)
-    )
+    Eq::subst((z: Nat) => z <= d + a = true, Nat::add_comm(c, a), Nat::le_add_mono_left(c, d, a, h))
   )
 }
 
@@ -695,10 +691,7 @@ pub theorem Np::le_chk_sound(
     }
     Cons(u, q2) => ⊢ Np::eval(env, p) <= Np::eval(env, Cons(u, q2)) = true from match p {
       Nil => Refl
-      Cons(t, p2) => ⊢ Np::eval(
-        env,
-        Cons(t, p2)
-      ) <= Np::eval(env, Cons(u, q2)) = true from match t {
+      Cons(t, p2) => ⊢ Np::eval(env, Cons(t, p2)) <= Np::eval(env, Cons(u, q2)) = true from match t {
         Nt(c, m) => ⊢ Np::eval(
           env,
           Cons(Nt(c, m), p2)

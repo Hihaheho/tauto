@@ -4,9 +4,12 @@
 // types (`u64` is `U64`, `Bool` is `Bool`), and checks it as an `inductive`.
 
 @ cases.an-inductive-enum-and-struct-are-the-proofs-types
-imports = [path`../../std/base.taut`, path`../../std/text.taut`, path`../../std/uint.taut`, path`../../std/calc.taut`]
 entry = "input/main.taut"
 files."input/main.taut" = ```tauto
+import std::base
+import std::text
+import std::uint
+import std::calc
 inductive enum Route {
   Home
   Post(u64)
@@ -49,6 +52,9 @@ theorem leaf_is_empty(): size(Leaf(<A: Nat>)) = Zero { Refl }
 checks_all = "ok"
 checks."calc_is_white" = "skipped"
 checks."calc_syntax::parse" = "skipped"
+checks."Debug::debug@calc_syntax::Chain" = "skipped"
+checks."Debug::debug@calc_syntax::Step" = "skipped"
+checks."Debug::debug@calc_syntax::Rel" = "skipped"
 checks."calc_is_rel" = "skipped"
 checks."calc_multiline" = "skipped"
 checks."calc_lay" = "skipped"
@@ -59,6 +65,8 @@ checks."calc_last" = "skipped"
 checks."calc_steps" = "skipped"
 checks."calc" = "skipped"
 checks."input/main.taut::Route" = "ok"
+checks."Debug::debug@Route" = "skipped"
+checks."Debug::debug@Pt" = "skipped"
 checks."input/main.taut::Pt" = "ok"
 checks."input/main.taut::Tree" = "ok"
 checks."input/main.taut::segment" = "ok"
@@ -71,8 +79,10 @@ checks."input/main.taut::leaf_is_empty" = "ok"
 
 // The program sees the `shared enum` and `shared struct` it wrote.
 @ cases.an-inductive-enum-and-struct-run-as-written
-imports = [path`../../std/base.taut`, path`../../std/text.taut`, path`../../std/uint.taut`]
 source = ```tauto
+import std::base
+import std::text
+import std::uint
 inductive enum Route {
   Home
   Post(u64)
@@ -105,12 +115,12 @@ Tag("t", true)
 ```
 
 @ cases.what-an-inductive-type-cannot-hold-is-an-error
-imports = [path`../../std/base.taut`]
 entry = "input/main.taut"
 files."input/main.taut" = ```tauto
+import std::base
 enum Plain { P }
 inductive enum Callback { F((x: Nat) -> Nat) }
-// `i16` is `SInt(16)` to the kernel, which this file does not import.
+// `i16` is `SInt(16)` to the kernel, which this file reads without importing it.
 inductive enum Short { G(i16) }
 // `Plain` has no `inductive`, but the kernel can read it, so it is given too.
 inductive enum Wraps { K(Plain) }
@@ -118,16 +128,16 @@ inductive enum Wraps { K(Plain) }
 
 checks_all = "ok"
 checks."input/main.taut::Callback" = "error: "
-checks."input/main.taut::Short" = "error: "
+checks."Debug::debug@Plain" = "skipped"
+checks."Debug::debug@Callback" = "skipped"
+checks."Debug::debug@Short" = "skipped"
+checks."Debug::debug@Wraps" = "skipped"
+checks."input/main.taut::Short" = "ok"
 checks."input/main.taut::Wraps" = "ok"
 @ cases.what-an-inductive-type-cannot-hold-is-an-error.diagnostics[]
 file = "input/main.taut"
 name = "Callback"
 message = "`inductive enum Callback`: the field `0` holds a function; a family holds data, and the kernel would read a function without its effects"
-@ cases.what-an-inductive-type-cannot-hold-is-an-error.diagnostics[]
-file = "input/main.taut"
-name = "Short"
-message = "`SInt` is not defined; it is in the standard library: `import std::sint`"
 
 // A function the kernel checks that builds a value of an `inductive enum` is
 // extracted with the family, so that the constructor it names is defined

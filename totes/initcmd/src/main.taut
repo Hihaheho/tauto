@@ -2,7 +2,7 @@ import "../../text/src/text.taut"
 import std::base
 import std::list
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // `tauto init [PATH]`: makes a local tote, `Tauto.eure` and `src/main.taut`,
 // without overwriting anything and without following a link: each directory

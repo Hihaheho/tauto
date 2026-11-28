@@ -170,7 +170,7 @@ stdout = ```
 ```
 
 @ cases.a-vec-of-affine-values
-llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Vec::into_list` yet"
 source = ```nib
 
 struct(affine) Job { id: i64 }
@@ -289,7 +289,7 @@ stdout = "7\n"
 @ cases.ref-mutex-and-atomic-are-shared-cells
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let r := perform ref_new(1)
 let bump := () => perform ref_set(r, perform ref_get(r) + 1)

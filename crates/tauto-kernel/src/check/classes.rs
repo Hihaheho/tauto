@@ -195,6 +195,16 @@ impl Registry {
                     let direct = resolver.global(&instance_name(&member, &head));
                     self.direct_members
                         .put((member.clone(), head.clone()), direct.clone());
+                    // An instance of a class of more than one parameter is kept
+                    // under a label; its method is also found by the type it is
+                    // for, as extraction looks it up.
+                    if let Some(own) = head_name(&instance.head).map(|h| resolver.global(&h))
+                        && own != head
+                        && self.direct_members.get(&(member.clone(), own.clone())).is_none()
+                    {
+                        self.direct_members
+                            .put((member.clone(), own), direct.clone());
+                    }
                     self.direct_origins.put(direct, (member.clone(), head));
                 }
             }
@@ -330,6 +340,16 @@ impl Registry {
     pub(super) fn arity(&self, class: &Name) -> usize {
         self.classes.get(class).map_or(1, |c| c.parameters.len())
     }
+    /// The `lend@K` method of a lending class: the class's own lend, which a
+    /// record of the class gives for its parameter.
+    pub(super) fn lend_method(&self, class: &Name) -> Option<Name> {
+        self.member_labels
+            .iter()
+            .filter(|(_, label)| label.rsplit("::").next().is_some_and(|l| l.starts_with("lend@")))
+            .map(|(n, _)| n)
+            .find(|n| self.member_owners.get(*n) == Some(class))
+            .cloned()
+    }
     pub(super) fn has_laws(&self, class: &Name) -> bool {
         self.classes.get(class).is_some_and(|c| !c.laws.is_empty())
     }
@@ -370,6 +390,82 @@ fn with_borrow_mark(ty: &T, mark: Option<bool>) -> T {
         ),
         None => without_borrows(ty),
     }
+}
+
+/// Why a class cannot be a class of the proof language, when it cannot: the
+/// kernel reads pure typed signatures over its own types. An `inductive class`
+/// that is incompatible is an error; a plain `class` that is stays a program
+/// class.
+pub fn class_proof_incompatibility(c: &ClassDecl) -> Option<Message> {
+    if !c.over_types() {
+        return Some(msg!("kernel-class-one-param"));
+    }
+    // A marker class has no signature for a proof to use.
+    if !c.inductive && c.methods.is_empty() && c.laws.is_empty() {
+        return Some(msg!("kernel-class-no-members"));
+    }
+    for m in &c.methods {
+        if m.effects.as_ref().is_some_and(|e| !e.is_empty()) {
+            return Some(msg!(
+                "kernel-class-method-effects",
+                name = (&m.name).to_string()
+            ));
+        }
+        // The checked dictionary path supports pure typed telescopes. Row and
+        // ownership generics stay on their native path rather than silently
+        // losing signature information.
+        if !m.generics.is_empty()
+            && (m.rows.iter().any(|row| *row) || method_has_ownership_bounds(m))
+        {
+            return Some(msg!(
+                "kernel-class-method-generics",
+                name = (&m.name).to_string()
+            ));
+        }
+        // A plain `class` reaches the kernel only where its dictionary is
+        // plain: a method with its own constraints, or one that names a type
+        // (an associated type), runs as written.
+        if !c.inductive
+            && (m.borrows.iter().any(|b| *b == Some(true))
+                || m.result.as_ref().is_some_and(|r| {
+                    matches!(&*r.kind, TermKind::Borrow { mutable: true, .. })
+                })
+                || !m.where_.is_empty()
+                || m.result.as_ref().is_some_and(|r| {
+                    matches!(&*r.kind, TermKind::Var(n) if n.as_str() == "Type")
+                }))
+        {
+            return Some(msg!(
+                "kernel-class-method-generics",
+                name = (&m.name).to_string()
+            ));
+        }
+        if m.param_types.iter().any(|t| t.is_none()) {
+            return Some(msg!(
+                "kernel-class-method-untyped",
+                name = (&m.name).to_string()
+            ));
+        }
+        // A built-in type (`i64` and the like), which the kernel declares
+        // under other names, cannot be a field of the dictionary.
+        let builtin = m
+            .param_types
+            .iter()
+            .flatten()
+            .chain(m.result.iter())
+            .flat_map(super::free_vars)
+            .any(|n| {
+                tauto_surface::surface::qualify::BUILTIN_TYPES
+                    .iter()
+                    // `Bool` is the kernel's own inductive (`prelude_nat.taut`).
+                    .filter(|b| **b != "Bool")
+                    .any(|b| tauto_surface::bindings::is_library(&n, b))
+            });
+        if builtin {
+            return Some(msg!("kernel-type-not-kernel"));
+        }
+    }
+    None
 }
 
 fn method_has_ownership_bounds(method: &FnDecl) -> bool {
@@ -462,6 +558,25 @@ fn inference_gate(
             Box::new(inference_gate(right, class, type_heads)?),
         ),
     })
+}
+
+/// The condition an instance writes, without the one the reading of lent
+/// types adds for a class whose parameter is lent (`K ∨ K@lent`,
+/// `tauto::read::lend`): that one fills the lent type from its owner or the
+/// owner from it, which the instance's head decides alone, whoever owns it.
+fn written_inference(condition: &InferCondition) -> Option<&InferCondition> {
+    let lent_pair = |c: &InferCondition| {
+        matches!(c, InferCondition::Or(a, b)
+            if matches!((&**a, &**b), (InferCondition::Parameter(p), InferCondition::Parameter(l))
+                if l.as_str() == format!("{}@lent", p.as_str())))
+    };
+    if lent_pair(condition) {
+        return None;
+    }
+    match condition {
+        InferCondition::Or(written, generated) if lent_pair(generated) => Some(written),
+        _ => Some(condition),
+    }
 }
 
 fn inference_parameter_label(name: &Name) -> &str {
@@ -987,19 +1102,30 @@ impl Kernel {
                 },
                 Stmt::Instance(i) => match self.instance_decl(i, owners) {
                     Ok(made) => out.extend(made),
-                    Err(verdict) => entries.push(Entry {
-                        name: format!(
-                            "{}({})",
-                            i.class,
-                            std::iter::once(&i.head)
-                                .chain(&i.arguments)
-                                .map(crate::check::describe)
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        )
-                        .into(),
-                        verdict,
-                    }),
+                    Err(verdict) => {
+                        // The lent types of `tauto::read::lend` are not written.
+                        let lent: Vec<bool> = self
+                            .classes
+                            .classes
+                            .get(&i.class)
+                            .map(|c| c.parameters.iter().map(|(p, _)| p.ends_with("@lent")).collect())
+                            .unwrap_or_default();
+                        entries.push(Entry {
+                            name: format!(
+                                "{}({})",
+                                i.class,
+                                std::iter::once(&i.head)
+                                    .chain(&i.arguments)
+                                    .enumerate()
+                                    .filter(|(k, _)| !lent.get(*k).copied().unwrap_or(false))
+                                    .map(|(_, a)| crate::check::describe(a))
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            )
+                            .into(),
+                            verdict,
+                        })
+                    }
                 },
                 Stmt::Fn(f) => out.push(Stmt::Fn(self.where_fn(f))),
                 Stmt::Theorem(t) => out.push(Stmt::Theorem(self.where_theorem(t))),
@@ -1109,18 +1235,35 @@ impl Kernel {
 
     fn class_decl(&mut self, c: &ClassDecl) -> Result<Vec<Stmt>, Verdict> {
         let sp = c.span;
-        // Only an `inductive class` is a class of the proof language; what it
-        // cannot be is an error where it is declared, not a class the kernel
-        // leaves to the program.
-        if !c.inductive {
-            return Err(Verdict::Skipped(msg!(
-                "kernel-class-skipped",
-                why = msg!("kernel-class-not-inductive")
-            )));
+        // An `inductive class` asks for the proof language: what it cannot be
+        // is an error where it is declared. A plain `class` goes to the kernel
+        // when it can be, and is left to the program when it cannot.
+        let inductive = c.inductive;
+        let skip = |why: Message| {
+            if inductive {
+                failed(msg!("kernel-class-skipped", why = why), sp)
+            } else {
+                Verdict::Skipped(msg!("kernel-class-skipped", why = why))
+            }
+        };
+        if !c.laws.is_empty()
+            && c.over_types()
+            && let Some(m) = c
+                .methods
+                .iter()
+                .find(|m| m.effects.as_ref().is_some_and(|e| !e.is_empty()))
+        {
+            return Err(failed(
+                msg!(
+                    "kernel-class-effects-laws",
+                    class = (&c.name).to_string(),
+                    method = (&m.name).to_string()
+                ),
+                m.span,
+            ));
         }
-        let skip = |why: Message| failed(msg!("kernel-class-skipped", why = why), sp);
-        if !c.over_types() {
-            return Err(skip(msg!("kernel-class-one-param")));
+        if let Some(why) = class_proof_incompatibility(c) {
+            return Err(skip(why));
         }
         if self.classes.classes.contains_key(&c.name) {
             return Err(failed(
@@ -1129,61 +1272,14 @@ impl Kernel {
             ));
         }
         for m in &c.methods {
-            if m.effects.as_ref().is_some_and(|e| !e.is_empty()) {
-                return Err(if c.laws.is_empty() {
-                    skip(msg!(
-                        "kernel-class-method-effects",
-                        name = (&m.name).to_string()
-                    ))
-                } else {
-                    failed(
-                        msg!(
-                            "kernel-class-effects-laws",
-                            class = (&c.name).to_string(),
-                            method = (&m.name).to_string()
-                        ),
-                        m.span,
-                    )
-                });
-            }
-            // The checked dictionary path supports pure typed telescopes.
-            // Row, ownership and constrained methods stay on their existing
-            // native path rather than silently losing signature information.
             if !m.generics.is_empty()
-                && (m.rows.iter().any(|row| *row)
-                    || method_has_ownership_bounds(m)
-                    || !m.where_.is_empty() && self.constraints(&m.where_).is_none())
+                && !m.where_.is_empty()
+                && self.constraints(&m.where_).is_none()
             {
                 return Err(skip(msg!(
                     "kernel-class-method-generics",
                     name = (&m.name).to_string()
                 )));
-            }
-            if m.param_types.iter().any(|t| t.is_none()) {
-                return Err(skip(msg!(
-                    "kernel-class-method-untyped",
-                    name = (&m.name).to_string()
-                )));
-            }
-            // A built-in type (`i64` and the like), which the kernel declares
-            // under other names, cannot be a field of the dictionary: the
-            // class is left out of the proofs, as a function with such a
-            // type is.
-            let builtin = m
-                .param_types
-                .iter()
-                .flatten()
-                .chain(m.result.iter())
-                .flat_map(super::free_vars)
-                .any(|n| {
-                    tauto_surface::surface::qualify::BUILTIN_TYPES
-                        .iter()
-                        // `Bool` is the kernel's own inductive (`prelude_nat.taut`).
-                        .filter(|b| **b != "Bool")
-                        .any(|b| tauto_surface::bindings::is_library(&n, b))
-                });
-            if builtin {
-                return Err(skip(msg!("kernel-type-not-kernel")));
             }
         }
         // The names `C::m` before the terms are read, so that the laws can
@@ -1473,6 +1569,7 @@ impl Kernel {
                 ));
                 params.extend(rest.iter().cloned());
                 out.push(Stmt::Theorem(TheoremDecl {
+                    copy_generics: Vec::new(),
                     budget: None,
                     vis: Default::default(),
                     decreasing_by: None,
@@ -1552,7 +1649,7 @@ impl Kernel {
             ),
             None => None,
         };
-        if i.infer_from.as_ref().is_some_and(|condition| {
+        if i.infer_from.as_ref().and_then(written_inference).is_some_and(|condition| {
             !inference_owned(condition, &class, &all_args, owners, &i.generics)
         }) {
             return Err(failed(msg!("kernel-instance-infer-owner"), sp));
@@ -1615,7 +1712,14 @@ impl Kernel {
         });
         let head = if let Some(numeral) = numeral_head(&i.head) {
             numeral
-        } else if class.parameters.len() == 1 && type_heads[0] {
+        } else if class
+            .parameters
+            .iter()
+            .filter(|(n, _)| !n.as_str().ends_with("@lent"))
+            .count()
+            == 1
+            && type_heads[0]
+        {
             head
         } else {
             let label = format!("{}@instance{}", head, self.classes.instances.len());
@@ -1635,7 +1739,10 @@ impl Kernel {
             i.class,
             std::iter::once(&i.head)
                 .chain(&i.arguments)
-                .map(crate::check::describe)
+                .zip(&class.parameters)
+                // The lent types of `tauto::read::lend` are not written.
+                .filter(|(_, (p, _))| !p.ends_with("@lent"))
+                .map(|(a, _)| crate::check::describe(a))
                 .collect::<Vec<_>>()
                 .join(", ")
         );
@@ -1717,8 +1824,9 @@ impl Kernel {
                         "kernel-instance-method-params",
                         method = (&m.name).to_string(),
                         instance = &shown,
-                        written = written.generics.len(),
-                        class = m.generics.len()
+                        // The lent types of `tauto::read::lend` are not written.
+                        written = written.generics.iter().filter(|g| !g.ends_with("@lent")).count(),
+                        class = m.generics.iter().filter(|g| !g.0.ends_with("@lent")).count()
                     ),
                     written.span,
                 ));
@@ -1756,8 +1864,9 @@ impl Kernel {
                         "kernel-instance-method-params",
                         method = (&m.name).to_string(),
                         instance = &shown,
-                        written = written_names.len(),
-                        class = m.params.len()
+                        // The records of `Lent` that `tauto::read::lend` adds are not written.
+                        written = written_names.iter().filter(|n| !n.contains("@Lent")).count(),
+                        class = m.params.iter().filter(|n| !n.0.contains("@Lent")).count()
                     ),
                     written.span,
                 ));
@@ -1944,6 +2053,7 @@ impl Kernel {
             let tname = name(&l.name);
             proved.insert(l.name.clone());
             out.push(Stmt::Theorem(TheoremDecl {
+                copy_generics: Vec::new(),
                 budget: None,
                 vis: Default::default(),
                 decreasing_by: None,

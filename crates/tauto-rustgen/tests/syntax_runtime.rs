@@ -170,7 +170,7 @@ show(&ident::parse("日本語=@"))
     let (pkg, expected) = tauto::syntax::with_search_dirs(vec![dir.join("input")], || {
         (
             tauto::nir::compile(&source).unwrap(),
-            tauto::exec::run(&source).unwrap().outputs,
+            tauto::exec::run(&source).unwrap().stdout,
         )
     });
     let literal_source = r#"syntax!(math, ```par
@@ -270,16 +270,10 @@ show(&keyword_text(keywords`[true]`))
 "#;
     assert!(literal_source.starts_with(&source));
     let literal = tauto::syntax::with_search_dirs(vec![dir.join("input")], || {
-        tauto::exec::run(&literal_source).unwrap().outputs
+        tauto::exec::run(&literal_source).unwrap().stdout
     });
-    assert_eq!(
-        literal.last().unwrap().1,
-        expected
-            .iter()
-            .find(|(label, _)| label == "true_field")
-            .unwrap()
-            .1
-    );
+    // The literal's line is `keyword_result("[true]")`'s, the first one shown.
+    assert_eq!(literal.lines().last(), expected.lines().next());
     let ws = workspace(
         "runtime-syntax",
         &pkg,
@@ -313,10 +307,6 @@ show(&keyword_text(keywords`[true]`))
         String::from_utf8_lossy(&out.stderr)
     );
     let actual = String::from_utf8(out.stdout).unwrap();
-    let expected = expected
-        .into_iter()
-        .map(|(label, value)| format!("{label} = {value}\n"))
-        .collect::<String>();
     assert_eq!(actual, expected);
     std::fs::remove_dir_all(dir).unwrap();
 }

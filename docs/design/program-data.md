@@ -11,6 +11,13 @@ functions over them.
   program-only; a proof using it reports why (e.g. `tauto-why-struct`).
 - `inductive` goes with a kind: `inductive struct(affine) Slot { … }` is a
   family to the kernel and affine to the program.
+- A field of an `inductive struct` or `inductive enum` is a parameter of the
+  family's constructor, so a later field's type may name an earlier field
+  (`inductive struct Box { n: Nat, ok: Small(n) }`), by `&orig f` or `&f` too.
+  A field whose type is a proposition (`eq: n < 10 = true`) is a proof: the
+  program's value does not hold it, and two values that differ only in it are
+  equal. Only code the kernel checks gives one (`Box { n: 3, ok: h }`); `b.ok`
+  is a proof of `Small(b.n)`.
 
 ```tauto
 import std::text

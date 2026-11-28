@@ -247,7 +247,7 @@ fn navigate_expected(dir: &std::path::Path, files: &[(String, String)], new_name
         }
         out.push('\n');
     }
-    for at in (0..=text.len()).filter(|at| text.is_char_boundary(*at)) {
+    for at in 0..=text.len() {
         let (line, col) = position_of(text, at);
         out.push_str(&format!(
             "position {at} {line} {col} {}\n",

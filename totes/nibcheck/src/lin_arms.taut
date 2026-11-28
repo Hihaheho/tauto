@@ -218,7 +218,8 @@ pub fn lin_push_arm_name(
       if met && lin_ty_takes_function(c, t) {
         lin_lend_function(&mut c, i, false)
       }
-      if not(class_is_dup(lin_get(c, i).r#class)) {
+      if mode_is_borrow(lin_get(c, i).mode) {
+        lin_mark_nll(&mut c, i, n, site)
         lin_freeze_all(lent, &mut c, i)
       }
     }
@@ -226,7 +227,149 @@ pub fn lin_push_arm_name(
   }
 }
 
-// The names an arm binds; one that is not duplicable freezes what the
+pub fn lin_is_pair_mk(name: Text): Bool {
+  name == "std::prelude::Pair::Mk" || name == "Pair::Mk"
+}
+
+pub fn names_at(names: List(Text), at: List(Text)): List(Text × List(Text)) {
+  match names {
+    Nil => Nil
+    Cons(n, rest) => Cons(#(n, at), names_at(rest, at))
+  }
+}
+
+// The field path of each name in a product pattern, from the product:
+// `#(k, #(a, b))` gives `k` at `fst`, `a` at `snd.fst`, `b` at `snd.snd`
+// (`product_pattern_paths` of `lin.rs`). A name under any other pattern gets
+// the path of that pattern.
+mutual {
+  pub fn pattern_member_paths(p: SurfacePattern, at: List(Text)): List(Text × List(Text)) {
+    match p {
+      PtCtor(name, args) => if lin_is_pair_mk(surface_name_text(name)) {
+        pair_member_paths(args, at)
+      } else {
+        names_at(patterns_names_ordered(args), at)
+      }
+      _ => names_at(pattern_names_ordered(p), at)
+    }
+  }
+
+  pub fn pair_member_paths(args: List(SurfacePattern), at: List(Text)): List(Text × List(Text)) {
+    match args {
+      Nil => Nil
+      Cons(a, rest) => List::append(
+        pattern_member_paths(a, List::append(at, Cons(pair_member_field(rest), Nil))),
+        pair_member_paths(rest, at)
+      )
+    }
+  }
+}
+
+// `Pair::Mk(a, b)`: `a` is the one with a member after it.
+pub fn pair_member_field(rest: List(SurfacePattern)): Text {
+  match rest {
+    Nil => "snd"
+    Cons(^p, ^ps) => "fst"
+  }
+}
+
+pub fn member_path_of(members: List(Text × List(Text)), n: Text): List(Text) {
+  match members {
+    Nil => Nil
+    Cons(m, rest) => if m.fst == n { m.snd } else { member_path_of(rest, n) }
+  }
+}
+
+// A loan of the scrutinee's own place, for a member of a product pattern:
+// the member borrows its own field. A loan of another owner (what a call's
+// result borrows) does not say where in that owner the product is.
+pub fn lin_member_loan(
+  c: Lin,
+  l: Nat × Bool × List(Text),
+  scr: List(Nat × List(Text)),
+  member: List(Text)
+): Nat × Bool × List(Text) {
+  match member {
+    Nil => l
+    Cons(^m, ^ms) => {
+      // An empty path is the whole owner, as its root alone is.
+      let path: List(Text) := ⊢ List(Text) from match l.snd.snd {
+        Nil => Cons(lin_get(c, l.fst).name, Nil)
+        Cons(p, ps) => Cons(p, ps)
+      }
+      if lin_places_have(scr, l.fst, path) {
+        #(l.fst, #(l.snd.fst, List::append(path, member)))
+      } else {
+        #(l.fst, #(l.snd.fst, path))
+      }
+    }
+  }
+}
+
+pub fn lin_member_lent(
+  c: Lin,
+  lent: List(Nat × Bool × List(Text)),
+  scr: List(Nat × List(Text)),
+  member: List(Text)
+): List(Nat × Bool × List(Text)) {
+  match lent {
+    Nil => Nil
+    Cons(l, rest) => Cons(lin_member_loan(c, l, scr, member), lin_member_lent(c, rest, scr, member))
+  }
+}
+
+// The places the scrutinee denotes: its binding and path, and those it is an
+// alias of (`Some(p) => match p { #(k, v) => .. }`: `k` borrows the `fst` of
+// the slot `p` points at, as of `p` itself).
+pub fn lin_scrutinee_places(c: Lin, scrutinee: SurfaceTerm): List(Nat × List(Text)) {
+  match lin_place(scrutinee) {
+    Some(p) => ⊢ List(Nat × List(Text)) from match lin_find(c, p.fst) {
+      Some(i) => lin_access_places(c, i, p.snd)
+      None => Nil
+    }
+    None => Nil
+  }
+}
+
+pub fn lin_places_have(places: List(Nat × List(Text)), root: Nat, path: List(Text)): Bool {
+  match places {
+    Nil => false
+    Cons(p, rest) => (p.fst == root && text_list_eq(p.snd, path)) || lin_places_have(rest, root, path)
+  }
+}
+
+// `Pair::Mk(a, b)` built as a scrutinee: `a` is the one with a member after it.
+pub fn pair_member_field_terms(rest: List(SurfaceTerm)): Text {
+  match rest {
+    Nil => "snd"
+    Cons(^t, ^ts) => "fst"
+  }
+}
+
+// All the loans of a product's members.
+pub fn member_loans_all(
+  members: List(List(Text) × List(Nat × Bool × List(Text)))
+): List(Nat × Bool × List(Text)) {
+  match members {
+    Nil => Nil
+    Cons(m, rest) => List::append(m.snd, member_loans_all(rest))
+  }
+}
+
+// The loans of the member of a product built as the scrutinee that `at` is
+// in; all of them for a name not in one member.
+pub fn member_loans_at(
+  members: List(List(Text) × List(Nat × Bool × List(Text))),
+  at: List(Text),
+  lent: List(Nat × Bool × List(Text))
+): List(Nat × Bool × List(Text)) {
+  match members {
+    Nil => lent
+    Cons(m, rest) => if path_starts_with(at, m.fst) { m.snd } else { member_loans_at(rest, at, lent) }
+  }
+}
+
+// The names an arm binds; a borrowed name freezes what the
 // scrutinee's call lent. When the value matched may hold a lent function
 // (`met`), the names that take one out of it are lent functions.
 pub fn lin_push_arm_names(
@@ -234,13 +377,18 @@ pub fn lin_push_arm_names(
   c: &mut Lin,
   site: Nat,
   lent: List(Nat × Bool × List(Text)),
-  met: Bool
+  met: Bool,
+  scr: List(Nat × List(Text)),
+  members: List(Text × List(Text)),
+  product: List(List(Text) × List(Nat × Bool × List(Text)))
 ): Unit {
   match names {
     Nil => #()
     Cons(n, rest) => {
-      lin_push_arm_name(&mut c, n, site, lent, met)
-      lin_push_arm_names(rest, &mut c, site, lent, met)
+      let at := member_path_of(members, n)
+      let own := lin_member_lent(c, member_loans_at(product, at, lent), scr, at)
+      lin_push_arm_name(&mut c, n, site, own, met)
+      lin_push_arm_names(rest, &mut c, site, lent, met, scr, members, product)
     }
   }
 }

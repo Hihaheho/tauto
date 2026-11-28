@@ -48,3 +48,4 @@ rows-unverified = the rows found for { $name } do not follow the effect-row rule
 rows-unverified-top = the rows found for this top-level value do not follow the effect-row rules
 rows-placement-arm-answers-only = an arm of `{ $op }` only answers where the value goes: write its body as `k(e)`, where `e` performs nothing
 rows-row-hole = the row of `{ $name }` is `!?`: it is not written yet
+rows-negative-recursion = `{ $name }` reaches itself through the parameter of a function type without `div`, so a call through it can run forever without `div` in any row (`struct W {"{"} f: (W) -> i64 {"}"}` with `fn app(w: W): i64 {"{"} (w.f)(w) {"}"}`); write `div` in the row of that function type

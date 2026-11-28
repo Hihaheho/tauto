@@ -67,11 +67,30 @@ impl Eraser<'_> {
         match &*term.kind {
             TermKind::Perform { .. } | TermKind::Handle { .. } => true,
             TermKind::Lam { .. } | TermKind::Pi { .. } => false,
+            // `-3` is a numeral.
+            TermKind::App {
+                function,
+                arguments,
+            } if matches!(&*function.kind, TermKind::Var(op) if tauto_surface::bindings::is_library(op, "-"))
+                && matches!(arguments.as_slice(), [a] if matches!(&*a.kind, TermKind::Nat(_))) =>
+            {
+                false
+            }
             TermKind::App {
                 function,
                 arguments,
             } => {
                 let calls = match &*function.kind {
+                    // An operator read at a fixed width performs what the
+                    // function it was read as performs.
+                    TermKind::Var(name)
+                        if !scope.contains(name)
+                            && let Some(callee) = self.width_reading(term.id(), Some(name)) =>
+                    {
+                        self.functions
+                            .get(&callee)
+                            .is_none_or(|(_, f)| f.effects.as_ref().is_some_and(|r| !r.is_empty()))
+                    }
                     TermKind::Var(name) if !scope.contains(name) => {
                         self.functions.get(name).map_or_else(
                             || {

@@ -1,0 +1,41 @@
+// An effect generic bounded by `NoBorrow` meets a `NoBorrow` parameter of a
+// nominal type, in the operation's arguments and in its result. A generic
+// without that bound does not. A function generic already does.
+
+@ cases.effect-argument-satisfies-no-borrow
+source = ```tauto
+import std::base
+
+struct(shared) Box(T: Shared + NoBorrow) { value: T }
+
+effect take<A: Shared + NoBorrow>(item: Box(A)): Unit
+
+fn pass<A: Shared + NoBorrow>(item: Box(A)): Unit ! {take(A)} {
+  perform take(item)
+}
+```
+lin = "ok"
+
+@ cases.effect-result-satisfies-no-borrow
+source = ```tauto
+import std::base
+
+struct(shared) Box(T: Shared + NoBorrow) { value: T }
+
+effect give<A: Shared + NoBorrow>(): Box(A)
+
+fn give_box<A: Shared + NoBorrow>(item: Box(A)): Box(A) ! {give(A)} {
+  perform give()
+}
+```
+lin = "ok"
+
+@ cases.effect-argument-without-no-borrow
+source = ```tauto
+import std::base
+
+struct(shared) Box(T: Shared + NoBorrow) { value: T }
+
+effect take<A: Shared>(item: Box(A)): Unit
+```
+types = "error: a type that holds a borrow cannot be a type argument here"

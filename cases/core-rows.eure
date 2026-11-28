@@ -374,3 +374,46 @@ fn need(h: H, x: i64): i64 { h.f(x) }
 fn main(): i64 { need(rt, 1) }
 ```
 rows = "error: `rt` is not defined in the program"
+
+@ cases.a-struct-that-takes-itself-through-a-function-without-div-is-an-error
+description = "`app(W { f: app })` calls itself through the field forever, though no function is recursive by name: `W` reaches itself through the parameter of a function type without `div` (`Strat` in `lean/Proto/Nib/Good.lean`)."
+source = ```tauto
+struct W { f: (W) -> i64 }
+fn app(w: W): i64 { (w.f)(w) }
+let r := app(W { f: app })
+```
+rows = "error: `W` reaches itself through the parameter of a function type without `div`"
+
+@ cases.an-enum-that-takes-itself-through-a-function-without-div-is-an-error
+source = ```tauto
+enum V { K((V) -> i64) }
+fn app(w: V): i64 { match w { K(f) => f(w) } }
+```
+rows = "error: `V` reaches itself through the parameter of a function type without `div`"
+
+@ cases.a-type-argument-in-a-parameter-position-counts-the-other-way
+description = "`Bx(A)` takes `A` through a parameter, so `W` holding a `Bx(W)` reaches itself the other way."
+source = ```tauto
+struct Bx(A: Type) { f: (A) -> i64 }
+struct W { b: Bx(W) }
+```
+rows = "error: `W` reaches itself through the parameter of a function type without `div`"
+
+@ cases.an-effect-that-answers-a-function-performing-itself-is-an-error
+description = "The answer of `ask` is a function that performs `ask`: a handler can answer it with a function that asks again, forever."
+source = ```tauto
+effect ask(): (Unit) -> i64 ! {ask}
+```
+rows = "error: `ask` reaches itself through the parameter of a function type without `div`"
+
+@ cases.recursion-through-a-function-with-div-or-only-in-results-is-accepted
+description = "With `div` in the function type, a call through it performs `div`; a type that reaches itself only the same way (in a field, a list, a result) builds finite values."
+source = ```tauto
+struct W { f: (W) -> i64 ! {div} }
+struct Node { v: i64, kids: List(Node) }
+struct Bx(A: Type) { f: () -> A }
+struct U { b: Bx(U) }
+enum E { A(() -> E), B }
+fn app(w: W): i64 ! {div} { (w.f)(w) }
+```
+rows = "ok"

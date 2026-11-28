@@ -490,3 +490,29 @@ fn f(): i64 {
 }
 ```
 differential = "lin"
+
+// lin_matched_holder
+@ cases.lin-matched-holder-keeps-the-freeze
+source = ```tauto
+struct(affine) Job { name: Text }
+fn first(v: Vec(Job)): Text {
+  var w := v
+  let found := Vec::get(&w, 0)
+  match found { Some(j) => { Vec::clear(&mut w); j.name }, None => "" }
+}
+```
+differential = "lin"
+
+// lin_matched_holder
+@ cases.lin-matched-holder-freeze-ends-at-last-use
+source = ```tauto
+struct(affine) Job { name: Text }
+fn first(v: Vec(Job)): Text {
+  var w := v
+  let found := Vec::get(&w, 0)
+  match found { Some(j) => { let n := j.name
+ Vec::clear(&mut w)
+ n }, None => "" }
+}
+```
+differential = "lin"

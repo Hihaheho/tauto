@@ -469,8 +469,11 @@ impl Rewrite<'_> {
                     }
                 }
                 let arguments = self.all_lending(&plain, &lent, binds)?;
+                // The head keeps its occurrence too: the constructor the
+                // kernel selects for it (`Batch` of two enums) is recorded
+                // by that occurrence, and extraction reads it back by it.
                 let call = same(TermKind::App {
-                    function: Box::new(var(g, function.span)),
+                    function: function.clone(),
                     arguments,
                 })?;
                 if places.is_empty() {
@@ -1105,6 +1108,17 @@ pub(super) fn lent_then_written(body: &T, with_mut: bool) -> Option<Diagnostic> 
             return;
         };
         for (i, a) in arguments.iter().enumerate() {
+            // `Lent::lend(&e)`, a borrow as the reading of `&` writes it.
+            let a = match &*a.kind {
+                TermKind::App { function, arguments: inner }
+                    if matches!(&*function.kind, TermKind::Var(f)
+                        if tauto_surface::bindings::is_library(f, "Lent::lend"))
+                        && inner.len() == 1 =>
+                {
+                    &inner[0]
+                }
+                _ => a,
+            };
             let TermKind::Borrow { term, mutable, .. } = &*a.kind else {
                 continue;
             };

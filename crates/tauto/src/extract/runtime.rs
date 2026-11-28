@@ -27,10 +27,19 @@ pub(super) fn prefix(
     bind_helpers(&mut program.stmts, plan.std, plan.checked)?;
     let mapper = Mapper {
         checked: plan.checked,
+        variants: &plan.variants,
         std: plan.std,
         helpers: helper_references(&program.stmts),
         spans: RefCell::new(Default::default()),
         all_mapped: true,
+    };
+    let lowered_mapper = Mapper {
+        checked: plan.checked,
+        variants: &plan.variants,
+        std: plan.std,
+        helpers: mapper.helpers.clone(),
+        spans: RefCell::new(Default::default()),
+        all_mapped: false,
     };
     let eraser = proof::Eraser {
         mapper: &mapper,
@@ -42,9 +51,14 @@ pub(super) fn prefix(
         if eraser.statement(statement, &mut lowered).is_err() {
             continue;
         }
+        // What the eraser lowered has its calls of `std/` written as their
+        // mappings already (`SlotsModel::swap_m` is a `Slots::take` of the
+        // builtin): mapping them again would write the builtin's call out as
+        // the mapping of the `std/` function of its name, as a program's
+        // extraction does not.
         if lowered
             .iter_mut()
-            .try_for_each(|s| mapper.stmt(s, &mut HashSet::new()))
+            .try_for_each(|s| lowered_mapper.stmt(s, &mut HashSet::new()))
             .is_err()
         {
             continue;
@@ -113,6 +127,31 @@ pub(super) fn assemble(
         .map_or(0, |f| f.base + f.text.len() as u32 + 1);
     let has_extracted = !super::helpers_only(text);
     let std = StdNames::new(&input.sources);
+    let mut helper_source = String::from(HELPERS);
+    if input
+        .checked
+        .families
+        .keys()
+        .any(|n| std.of(n) == Some("Text"))
+    {
+        helper_source.push_str(TEXT_HELPERS);
+    }
+    if input
+        .checked
+        .families
+        .keys()
+        .any(|n| std.of(n) == Some("UInt"))
+    {
+        helper_source.push_str(&uint_helpers());
+    }
+    if input
+        .checked
+        .families
+        .keys()
+        .any(|n| std.of(n) == Some("SInt"))
+    {
+        helper_source.push_str(&sint_helpers());
+    }
     let registered = registered_functions(input, roots);
     let needed = super::reachable_once(input, roots, &registered)?;
     let mut unused = unused_imported(input, roots, &registered);
@@ -123,9 +162,12 @@ pub(super) fn assemble(
         lent_locals: std::cell::RefCell::new(HashSet::new()),
         writers: HashSet::new(),
         field_selections: None,
-        dependent: dependent::lower(input, roots, &std)?,
+        // The lowered text is read after the helpers' file, at bytes no file
+        // has: the span map places them where the program asked for them.
+        dependent: dependent::lower(input, roots, &std, base + helper_source.len() as u32 + 1)?,
         checked: &input.checked,
         linear_data: super::linear_data(input.sources.iter().flat_map(|(_, s)| s)),
+        affine_data: super::affine_data(input.sources.iter().flat_map(|(_, s)| s)),
         generated: generated_nib_names(input),
         out: String::new(),
         fresh: 0,
@@ -155,10 +197,11 @@ pub(super) fn assemble(
         written: HashSet::new(),
         pending: Vec::new(),
         unused,
-        aliases: std::rc::Rc::new(type_aliases(
+        aliases: std::sync::Arc::new(type_aliases(
             &input.checked,
             input.sources.iter().flat_map(|(_, s)| s),
         )),
+        variants: std::sync::Arc::new(named_variants(input.sources.iter().flat_map(|(_, s)| s))),
         proof_takers: HashSet::new(),
         refined_takers: HashSet::new(),
         module_segments: module_segments(&input.checked, &file_modules_of(input)),
@@ -180,31 +223,6 @@ pub(super) fn assemble(
         }
         plan.writers = super::text_writers(&all, &std);
     }
-    let mut helper_source = String::from(HELPERS);
-    if input
-        .checked
-        .families
-        .keys()
-        .any(|n| std.of(n) == Some("Text"))
-    {
-        helper_source.push_str(TEXT_HELPERS);
-    }
-    if input
-        .checked
-        .families
-        .keys()
-        .any(|n| std.of(n) == Some("UInt"))
-    {
-        helper_source.push_str(&uint_helpers());
-    }
-    if input
-        .checked
-        .families
-        .keys()
-        .any(|n| std.of(n) == Some("SInt"))
-    {
-        helper_source.push_str(&sint_helpers());
-    }
     let mut extracted = if has_extracted {
         let helpers = tauto_parse::parse_program_unresolved_at(&helper_source, base)?;
         if let Some((error, _)) = helpers.errors.first() {
@@ -215,8 +233,16 @@ pub(super) fn assemble(
         Vec::new()
     };
     bind_helpers(&mut extracted, &std, &input.checked)?;
+    let helper_fns: Vec<Name> = extracted
+        .iter()
+        .filter_map(|s| match s {
+            Stmt::Fn(f) => Some(f.name.clone()),
+            _ => None,
+        })
+        .collect();
     let mapper = Mapper {
         checked: &input.checked,
+        variants: &plan.variants,
         std: &std,
         helpers: helper_references(&extracted),
         spans: RefCell::new(loaded.spans.clone()),
@@ -234,6 +260,9 @@ pub(super) fn assemble(
     let mut dependent_total = HashSet::new();
     let mut protected = HashSet::new();
     if let Some(lowered) = &plan.dependent {
+        if let Some(site) = lowered.site {
+            mapper.spans.borrow_mut().text(lowered.at, lowered.len, site);
+        }
         let mut statements = lowered.statements.clone();
         let mut declarations = crate::bindings::library_bindings();
         for (spelling, reference) in &mapper.helpers {
@@ -307,8 +336,10 @@ pub(super) fn assemble(
         }
     }
     let mut per_file = Vec::new();
+    let mut type_defs = Vec::new();
     for (_, stmts) in &input.sources {
         let mut kept = Vec::new();
+        let mut defs = Vec::new();
         keep(
             stmts,
             &input.checked.runtime,
@@ -317,12 +348,20 @@ pub(super) fn assemble(
             &lowered,
             &|s| crate::extract::lend_of_mapped(s, mapper.std),
             &mut kept,
+            &mut defs,
         );
+        per_file.push(kept);
+        type_defs.push(defs);
+    }
+    keep_named_type_defs(&mut per_file, type_defs);
+    for kept in &mut per_file {
         let mut locals = HashSet::new();
-        for stmt in &mut kept {
+        for stmt in kept.iter_mut() {
+            if let Stmt::Struct(d) = stmt {
+                plan.erase_proof_fields(d);
+            }
             mapper.stmt(stmt, &mut locals)?;
         }
-        per_file.push(kept);
     }
     let mut stmts = extracted.clone();
     // An import brings a file's declarations: the statements a file's top
@@ -341,6 +380,7 @@ pub(super) fn assemble(
         errors: Vec::new(),
     };
     loaded.kernel_files = per_file.clone();
+    loaded.unlent_kernel_files.clear();
     crate::types::expand_type_functions(&mut program, &mut per_file)
         .map_err(|error| format!("native type function: {error}"))?;
     let imported_now = crate::program::imported_top_of(&per_file, entry);
@@ -410,6 +450,34 @@ pub(super) fn assemble(
         .program
         .errors
         .extend(super::dependent_visibility(&loaded, &protected));
+    // The compiler wrote the helpers for the extraction; they are no
+    // library's to export.
+    loaded.expansion_only.extend(helper_names.iter().cloned());
+    loaded.expansion_only.extend(helper_fns);
+    for (file, stmts) in &input.sources {
+        for s in stmts {
+            if let Stmt::Fn(f) = s {
+                loaded
+                    .extracted_from
+                    .insert(f.name.as_str().to_string(), file.path.clone());
+            }
+        }
+    }
+    // Nor are the functions of the standard library's files, which are
+    // extracted into the program as the checked files are.
+    loaded.expansion_only.extend(
+        input
+            .sources
+            .iter()
+            .filter(|(file, _)| {
+                file.path.starts_with(crate::stdlib::ROOT)
+            })
+            .flat_map(|(_, stmts)| stmts)
+            .filter_map(|s| match s {
+                Stmt::Fn(f) => Some(f.name.clone()),
+                _ => None,
+            }),
+    );
     dependent_total.extend(helper_names);
     Ok((loaded, dependent_total))
 }
@@ -499,6 +567,7 @@ fn keep(
     lowered: &HashSet<Name>,
     swapped: &dyn Fn(&Stmt) -> bool,
     out: &mut Vec<Stmt>,
+    type_defs: &mut Vec<Stmt>,
 ) {
     let is_type = |ty: &SurfaceTerm| {
         matches!(&*ty.kind, TermKind::Var(name)
@@ -517,7 +586,7 @@ fn keep(
     for s in stmts {
         match s {
             Stmt::Mutual { items, .. } => {
-                keep(items, runtime, generated, unused, lowered, swapped, out)
+                keep(items, runtime, generated, unused, lowered, swapped, out, type_defs)
             }
             s if swapped(s) => {}
             Stmt::Fn(f)
@@ -539,10 +608,54 @@ fn keep(
                     out.push(Stmt::Fn(f));
                 }
             }
+            // One that names a type the kernel has (`{ x: i64, y: i64 }`) is
+            // still the type function a function that runs as written
+            // (`! {div}`) names in its signature: it is kept where a kept
+            // statement names it ([`keep_named_type_defs`]).
+            Stmt::Def(t) if !lowered.contains(&t.name) => {
+                if let Some(f) = super::def_as_fn(t)
+                    && type_function(&f)
+                {
+                    type_defs.push(Stmt::Fn(f));
+                }
+            }
             Stmt::Struct(d) | Stmt::Enum(d) if generated.contains(&d.name) => {}
             Stmt::Macro { .. } | Stmt::Syntax { .. } => {}
             s if executable(s, runtime) => out.push(s.clone()),
             _ => {}
+        }
+    }
+}
+
+/// Adds to each file's kept statements the type functions of `type_defs`
+/// (the `def`s that name a type the kernel has) that a kept statement names,
+/// directly or through another one added.
+fn keep_named_type_defs(per_file: &mut [Vec<Stmt>], type_defs: Vec<Vec<Stmt>>) {
+    fn names(s: &Stmt, out: &mut HashSet<Name>) {
+        walk::stmt(&mut s.clone(), &mut |t| {
+            if let TermKind::Var(n) = &*t.kind {
+                out.insert(n.clone());
+            }
+        });
+    }
+    let mut named = HashSet::new();
+    per_file.iter().flatten().for_each(|s| names(s, &mut named));
+    let mut pending: Vec<(usize, Stmt)> = type_defs
+        .into_iter()
+        .enumerate()
+        .flat_map(|(i, defs)| defs.into_iter().map(move |d| (i, d)))
+        .collect();
+    loop {
+        let (now, rest): (Vec<_>, Vec<_>) = pending.into_iter().partition(
+            |(_, d)| matches!(d, Stmt::Fn(f) if named.contains(&f.name)),
+        );
+        pending = rest;
+        if now.is_empty() {
+            break;
+        }
+        for (i, d) in now {
+            names(&d, &mut named);
+            per_file[i].push(d);
         }
     }
 }
@@ -556,6 +669,9 @@ fn helper_references(statements: &[Stmt]) -> HashMap<String, Name> {
 
 struct Mapper<'a> {
     checked: &'a Checked,
+    /// The variants of the program's `enum`s ([`Extractor::variants`]): an
+    /// `enum` of one variant is not a struct.
+    variants: &'a HashMap<Name, Vec<Option<String>>>,
     std: &'a StdNames,
     helpers: HashMap<String, Name>,
     spans: RefCell<crate::macros::origin::SpanMap>,
@@ -716,6 +832,9 @@ impl Mapper<'_> {
     }
 
     fn struct_of(&self, ctor: &Name) -> Option<Name> {
+        if self.variants.contains_key(ctor) {
+            return None;
+        }
         let (family, (_, fields)) = self.checked.records.iter().find(|(_, (c, _))| c == ctor)?;
         let fam = self.checked.families.get(family)?;
         if fam.prop || fam.indices > 0 || self.std.of(family).and_then(mapped_type).is_some() {
@@ -796,11 +915,10 @@ impl Mapper<'_> {
         // A mapping that calls the builtin of its own name rewrites the declaration of `std/`,
         // and not the builtin it wrote.
         self.all_mapped
+            && self.std.in_std(n)
             && !builtin_name(name)
             && !nib_prelude_fn(name)
-            && mapped_fn(name).is_some_and(|source| {
-                !self.std.prelude.contains(n) || !source.starts_with(&format!("{name}("))
-            })
+            && mapped_fn(name).is_some()
     }
 
     fn stmt(&self, s: &mut Stmt, locals: &mut Locals) -> Result<(), Message> {

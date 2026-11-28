@@ -48,3 +48,4 @@ rows-unverified = { $name } について求めた行は効果行の規則に従�
 rows-unverified-top = このトップレベルの値について求めた行は効果行の規則に従っていません
 rows-placement-arm-answers-only = `{ $op }` の腕は値の置き場所を答えるだけです。本体を `k(e)` と書き、`e` は何も行わないようにします
 rows-row-hole = `{ $name }` の行が `!?`：まだ書かれていない
+rows-negative-recursion = `{ $name }` は `div` のない関数型の引数を通って自分自身に戻るので、それを通した呼び出しはどの行にも `div` がないまま止まらないことがあります（`struct W {"{"} f: (W) -> i64 {"}"}` と `fn app(w: W): i64 {"{"} (w.f)(w) {"}"}`）。その関数型の行に `div` を書いてください

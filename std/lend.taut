@@ -1,0 +1,14 @@
+// How a type with `struct &T` is lent. `lend` makes the `&T` of the original
+// value. `clone` makes a new owned value from a `&T`, for the types that can
+// be copied, and the law says the new value lends the same `&T`.
+// A file that writes an instance, or calls `Lend::lend` or `Clone::clone` by
+// name, imports these. The lend the compiler inserts, and the instances it
+// makes itself, need no import.
+pub(open) inductive class Lend(T: Linear) {
+  fn lend(owned: &orig T): &T
+}
+
+pub(open) inductive class Clone(T: Linear) {
+  fn clone(lent: &T): T
+  theorem lend_clone(y: &T): Lend::lend(&orig Clone::clone(y)) = y
+}

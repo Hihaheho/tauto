@@ -116,6 +116,10 @@ The values are in [`macro.md`](macro.md).
 | parser stack depth 10⁴ (driver keeps its stack as data) | deep nesting |
 | wall clock, 60 s default (`Interrupted`) | holes in step accounting; an error, never cached |
 
+Typed macros, proof steps and untyped macros spend VM steps from the same
+file budget. A `syn_expand` request charges the interrupted attempt before
+the nested expansion runs. Replaying the caller spends its remaining steps and allocations. Every returned syntax tree is size-checked before lowering.
+
 Failures are diagnostics: checking continues, and the declaration and its
 dependents fail.
 

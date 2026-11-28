@@ -65,6 +65,26 @@ impl Tables {
         })
     }
 
+    fn runtime_nonterminals(&self) -> Vec<bool> {
+        let mut children = vec![Vec::new(); self.non_terminals().len()];
+        for production in self.productions() {
+            for symbol in &production.rhs {
+                if let Sym::Nt(child) = symbol {
+                    children[production.lhs as usize].push(*child);
+                }
+            }
+        }
+        let mut reached = vec![false; children.len()];
+        let mut pending = vec![self.start()];
+        while let Some(nt) = pending.pop() {
+            if !reached[nt as usize] {
+                reached[nt as usize] = true;
+                pending.extend_from_slice(&children[nt as usize]);
+            }
+        }
+        reached
+    }
+
     /// The parser named `name` as `totes/synrun` reads it. `node` numbers the constructor
     /// `ctor` of the schema's type `ty`.
     pub fn runtime_text(
@@ -132,6 +152,7 @@ impl Tables {
         }
         let productions = self.productions();
         let shapes = self.shapes();
+        let reached = self.runtime_nonterminals();
         w.num(productions.len());
         let mut node_of = |w: &mut Out, ty: u32, ctor: u32, keep: &[bool]| -> Result<(), String> {
             let spanned = self.runtime_constructor(ty, ctor)?.2;
@@ -164,6 +185,13 @@ impl Tables {
                     w.num(1);
                     node_of(w, *ty, *ctor, keep)
                 }
+            };
+            // Parse tables refer to production numbers across all starts. Keep
+            // the index even when this parser cannot construct the node.
+            let shape = if reached[prod.lhs as usize] {
+                shape
+            } else {
+                &Shape::Bad("production outside the runtime start")
             };
             match shape {
                 Shape::Node { ty, ctor, keep } => {

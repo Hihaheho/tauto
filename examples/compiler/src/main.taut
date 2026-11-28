@@ -1,5 +1,5 @@
 import "compiler.taut"
-import std::builtin::os
+import std::builtin::host
 
 pub fn show_stack(r: Option(List(nat))): Unit ! {stdout} {
   match r {

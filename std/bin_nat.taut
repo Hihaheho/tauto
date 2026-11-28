@@ -225,7 +225,10 @@ pub theorem Pos::succ_to_nat(p: Pos): Pos::to_nat(Pos::succ(p)) = Succ(Pos::to_n
   }
 }
 
-pub theorem Pos::add_to_nat(p: Pos, q: Pos): Pos::to_nat(Pos::add(p, q)) = Pos::to_nat(p) + Pos::to_nat(q) {
+pub theorem Pos::add_to_nat(
+  p: Pos,
+  q: Pos
+): Pos::to_nat(Pos::add(p, q)) = Pos::to_nat(p) + Pos::to_nat(q) {
   match p {
     One => ⊢ Pos::to_nat(Pos::add(One, q)) = 1 + Pos::to_nat(q) from match q {
       One => Refl
@@ -237,7 +240,9 @@ pub theorem Pos::add_to_nat(p: Pos, q: Pos): Pos::to_nat(Pos::add(p, q)) = Pos::
         = $(1 + to_nat(Bit1(q2))) from $Eq::sym(one_add(to_nat(Bit1(q2))))
         ```)
     }
-    Bit0(p2) => ⊢ Pos::to_nat(Pos::add(Bit0(p2), q)) = Pos::to_nat(Bit0(p2)) + Pos::to_nat(q) from match q {
+    Bit0(p2) => ⊢ Pos::to_nat(
+      Pos::add(Bit0(p2), q)
+    ) = Pos::to_nat(Bit0(p2)) + Pos::to_nat(q) from match q {
       One => Refl
       Bit0(q2) => calc!(```
         $(to_nat(add(p2, q2)) + to_nat(add(p2, q2)))
@@ -250,10 +255,15 @@ pub theorem Pos::add_to_nat(p: Pos, q: Pos): Pos::to_nat(Pos::add(p, q)) = Pos::
         ```)
       Bit1(q2) => Eq::congr(
         Succ,
-        Eq::trans(Pos::double_congr(Pos::add_to_nat(p2, q2)), Pos::double_add(Pos::to_nat(p2), Pos::to_nat(q2)))
+        Eq::trans(
+          Pos::double_congr(Pos::add_to_nat(p2, q2)),
+          Pos::double_add(Pos::to_nat(p2), Pos::to_nat(q2))
+        )
       )
     }
-    Bit1(p2) => ⊢ Pos::to_nat(Pos::add(Bit1(p2), q)) = Pos::to_nat(Bit1(p2)) + Pos::to_nat(q) from match q {
+    Bit1(p2) => ⊢ Pos::to_nat(
+      Pos::add(Bit1(p2), q)
+    ) = Pos::to_nat(Bit1(p2)) + Pos::to_nat(q) from match q {
       One => calc!(```
         $(to_nat(succ(p2)) + to_nat(succ(p2)))
         = $(Succ(to_nat(p2)) + Succ(to_nat(p2))) from $double_congr(succ_to_nat(p2))
@@ -293,7 +303,10 @@ pub theorem Pos::add_to_nat(p: Pos, q: Pos): Pos::to_nat(Pos::add(p, q)) = Pos::
   }
 }
 
-pub theorem Pos::mul_to_nat(p: Pos, q: Pos): Pos::to_nat(Pos::mul(p, q)) = Pos::to_nat(p) * Pos::to_nat(q) {
+pub theorem Pos::mul_to_nat(
+  p: Pos,
+  q: Pos
+): Pos::to_nat(Pos::mul(p, q)) = Pos::to_nat(p) * Pos::to_nat(q) {
   match p {
     One => Eq::sym(Nat::mul_one_left(Pos::to_nat(q)))
     Bit0(p2) => calc!(```
@@ -442,7 +455,9 @@ pub fn BinNat::eq(a: BinNat, b: BinNat): Bool {
 
 // ---- agreement with `Nat` -----------------------------------------------------
 
-pub theorem BinNat::succ_to_nat(n: BinNat): BinNat::to_nat(BinNat::succ(n)) = Succ(BinNat::to_nat(n)) {
+pub theorem BinNat::succ_to_nat(n: BinNat): BinNat::to_nat(
+  BinNat::succ(n)
+) = Succ(BinNat::to_nat(n)) {
   match n {
     BinZero => Refl
     BinPos(p) => Pos::succ_to_nat(p)
@@ -452,24 +467,37 @@ pub theorem BinNat::succ_to_nat(n: BinNat): BinNat::to_nat(BinNat::succ(n)) = Su
 pub theorem BinNat::to_nat_of_nat(n: Nat): BinNat::to_nat(BinNat::of_nat(n)) = n {
   match n {
     Zero => Refl
-    Succ(k) => Eq::trans(BinNat::succ_to_nat(BinNat::of_nat(k)), Eq::congr(Succ, BinNat::to_nat_of_nat(k)))
+    Succ(k) => Eq::trans(
+      BinNat::succ_to_nat(BinNat::of_nat(k)),
+      Eq::congr(Succ, BinNat::to_nat_of_nat(k))
+    )
   }
 }
 
-pub theorem BinNat::add_to_nat(a: BinNat, b: BinNat): BinNat::to_nat(BinNat::add(a, b)) = BinNat::to_nat(a) + BinNat::to_nat(b) {
+pub theorem BinNat::add_to_nat(
+  a: BinNat,
+  b: BinNat
+): BinNat::to_nat(BinNat::add(a, b)) = BinNat::to_nat(a) + BinNat::to_nat(b) {
   match a {
     BinZero => Eq::sym(Nat::add_zero_left(BinNat::to_nat(b)))
-    BinPos(p) => ⊢ BinNat::to_nat(BinNat::add(BinPos(p), b)) = Pos::to_nat(p) + BinNat::to_nat(b) from match b {
+    BinPos(p) => ⊢ BinNat::to_nat(
+      BinNat::add(BinPos(p), b)
+    ) = Pos::to_nat(p) + BinNat::to_nat(b) from match b {
       BinZero => Refl
       BinPos(q) => Pos::add_to_nat(p, q)
     }
   }
 }
 
-pub theorem BinNat::mul_to_nat(a: BinNat, b: BinNat): BinNat::to_nat(BinNat::mul(a, b)) = BinNat::to_nat(a) * BinNat::to_nat(b) {
+pub theorem BinNat::mul_to_nat(
+  a: BinNat,
+  b: BinNat
+): BinNat::to_nat(BinNat::mul(a, b)) = BinNat::to_nat(a) * BinNat::to_nat(b) {
   match a {
     BinZero => Eq::sym(Nat::mul_zero_left(BinNat::to_nat(b)))
-    BinPos(p) => ⊢ BinNat::to_nat(BinNat::mul(BinPos(p), b)) = Pos::to_nat(p) * BinNat::to_nat(b) from match b {
+    BinPos(p) => ⊢ BinNat::to_nat(
+      BinNat::mul(BinPos(p), b)
+    ) = Pos::to_nat(p) * BinNat::to_nat(b) from match b {
       BinZero => Refl
       BinPos(q) => Pos::mul_to_nat(p, q)
     }

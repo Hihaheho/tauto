@@ -121,7 +121,7 @@ fn a_kept_program_still_needs_its_permissions() {
     write(
         &p.0,
         "app/src/main.taut",
-        "import std::builtin::os\n\nperform main(() => {\n  show(&(perform env(\"PATH\")))\n})\n",
+        "import std::builtin::host\n\nperform main(() => {\n  show(&(perform env(\"PATH\")))\n})\n",
     );
     let first = p.command().arg("--yes").output().unwrap();
     assert!(

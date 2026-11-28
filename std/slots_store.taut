@@ -5,7 +5,7 @@
 // are written over those fields, and the kernel reads them as written.
 //
 // What runs is the host's `Slots` of `std/prelude/collections.taut`: the
-// compiler maps `Slots` onto it, `&Slots` onto the host's reference to it, and
+// compiler maps `Slots` onto it, `&Slots` onto a reference to it with a range, and
 // each function named in `tauto::extract::SWAPPED_FNS` onto the builtin of its
 // meaning (`crates/tauto/src/extract.rs`). That the builtin does what the body
 // says is not proved, since the host's memory is outside the kernel; the trust
@@ -22,20 +22,24 @@
 // The functions that read a `Slots` take `&orig Slots`, the shared reference to
 // the value itself: with a `struct &Slots`, `&Slots` is the lent range, which
 // has only the contents (no state, no marks, no capacity), read by `lent_cap`
-// and `lent_get`.
+// and `lent_get`. At run time it is a reference to the owner's slots, the
+// first slot lent and the number lent; it does not copy the owner.
 //
-// `Lend(Slots)`: `lend` lists the contents of the slots, `owned` allocates
-// exactly that many and copies the elements in. The copy has to be given a
-// state and a mark, which the range does not hold; `Fresh` supplies them, and
-// the law `lend(&orig owned(y)) = y` is proved (`lend_owned`) for any state and
-// mark. The instance is for `Copy` elements (a copy of a borrow of another
-// kind cannot be made). `Lend` is a plain `class`, whose instance methods the
-// kernel does not read, so the law is proved of the functions the methods call
-// (`lend_range`, `own_with`).
+// `lend_part` lends the slots from `lo` up to `hi`, and `lent_part` narrows a
+// lent range the same way; both are slices of the list `lend_range` gives
+// (`lend_range_part`). What runs is the host's reference to the owner's slots
+// with the first slot lent and the number lent, as for `lend_range`.
+//
+// `Lend(Slots)`: `lend` lists the contents of the slots. `Clone(Slots)`:
+// `clone` allocates exactly that many and copies the elements in. The copy has
+// to be given a state and a mark, which the range does not hold; `Fresh`
+// supplies them, and the law `lend(&orig clone(y)) = y` holds for any state and
+// mark (`lend_owned`). The instances are for `Copy` elements (a copy of a
+// borrow of another kind cannot be made).
 
 import std::prelude::std { Option, List }
 import std::uhost { UHost }
-import std::prelude::debug { Lend }
+import std::lend { Lend, Clone }
 
 pub inductive struct Slots(S: Type, M: Type, A: Type) {
   state: S,
@@ -604,6 +608,121 @@ pub theorem Slots::lent_filled_of_lend<A: Linear>(
   }
 }
 
+// The slots of `xs` from `lo` up to `hi`, those there are.
+pub ghost fn Slots::lent_slice<A: Linear>(
+  xs: List(Option(&A)),
+  lo: Nat,
+  hi: Nat
+): List(Option(&A)) {
+  match xs {
+    Nil => Nil
+    Cons(c, rest) => match hi {
+      Zero => Nil
+      Succ(h) => match lo {
+        Zero => Cons(c, Slots::lent_slice(rest, Zero, h))
+        Succ(l) => Slots::lent_slice(rest, l, h)
+      }
+    }
+  }
+}
+
+// The slots from `lo` up to `hi` lent: a part of what `lend_range` lends.
+pub fn Slots::lend_part<S: Copy, M: Copy, A: Linear>(
+  r: &orig Slots(S, M, A),
+  lo: UHost,
+  hi: UHost,
+  h: (UHost::val(lo) <= UHost::val(hi) = true) ∧ (
+    UHost::val(hi) <= UHost::val(Slots::cap(r)) = true
+  )
+): &Slots(S, M, A) {
+  match r {
+    Slots { state: s, marks: ms, vacant: v, items: xs } => &Slots {
+      items: Slots::lent_slice(Slots::lend_items(xs), UHost::val(lo), UHost::val(hi))
+    }
+  }
+}
+
+// The slots of a lent range from `lo` up to `hi`: a narrower range of the same slots.
+pub fn Slots::lent_part<S: Copy, M: Copy, A: Linear>(
+  l: &Slots(S, M, A),
+  lo: UHost,
+  hi: UHost,
+  h: (
+    UHost::val(lo) <= UHost::val(hi) = true
+  ) ∧ (UHost::val(hi) <= UHost::val(Slots::lent_cap(l)) = true)
+): &Slots(S, M, A) {
+  match l {
+    &Slots { items: xs } => &Slots {
+      items: Slots::lent_slice(xs, UHost::val(lo), UHost::val(hi))
+    }
+  }
+}
+
+// Whether every slot holds an element.
+pub ghost fn Slots::lent_full_at<A: Linear>(xs: &List(Option(&A))): Bool {
+  match xs {
+    Nil => true
+    Cons(c, rest) => match c {
+      Some(x) => Slots::lent_full_at(rest)
+      None => false
+    }
+  }
+}
+
+// Whether every slot of the lent range holds an element.
+pub ghost fn Slots::lent_full<S: Copy, M: Copy, A: Linear>(l: &Slots(S, M, A)): Bool {
+  Slots::lent_full_at(Slots::lent_items(l))
+}
+
+// The slots from the first up to their number are all of them.
+pub theorem Slots::lent_slice_all<A: Linear>(
+  xs: List(Option(&A))
+): Slots::lent_slice(xs, Zero, Slots::lent_len_of(&xs)) = xs {
+  match xs {
+    Nil => Refl
+    Cons(c, rest) => Eq::congr(⟦Cons(c, □)⟧, Slots::lent_slice_all(rest))
+  }
+}
+
+// A number that fits a `UHost` is not clamped.
+pub theorem Slots::clamp_val(
+  n: Nat,
+  fits: n < 18446744073709551616 = true
+): UHost::val(Slots::clamp(n)) = n {
+  match n < 18446744073709551616 eqn q {
+    true => Refl
+    false => False::elim(true_ne_false(Eq::trans(Eq::sym(fits), q)))
+  }
+}
+
+// `lend_range` lends the part from the first slot up to the capacity, for
+// slots whose number fits a `UHost` (`cap` is clamped to the largest one).
+pub theorem Slots::lend_range_part<S: Copy, M: Copy, A: Linear>(
+  r: &orig Slots(S, M, A),
+  h: (
+    UHost::val(UHost::zero()) <= UHost::val(Slots::cap(r)) = true
+  ) ∧ (UHost::val(Slots::cap(r)) <= UHost::val(Slots::cap(r)) = true),
+  fits: Slots::len_of(Slots::items(r)) < 18446744073709551616 = true
+): Slots::lend_range(r) = Slots::lend_part(r, UHost::zero(), Slots::cap(r), h) {
+  match r {
+    Slots { state: s, marks: ms, vacant: v, items: xs } => Eq::congr(
+      ⟦&Slots { items: □ }⟧,
+      Eq::sym(
+        Eq::trans(
+          Eq::congr(
+            ⟦Slots::lent_slice(<A: A>, Slots::lend_items(xs), Zero, □)⟧,
+            Eq::trans(
+              Slots::clamp_val(Slots::len_of(xs), fits),
+              Eq::sym(Slots::lent_len_of_lend(xs))
+            )
+          ),
+          Slots::lent_slice_all(Slots::lend_items(xs))
+        )
+      )
+    )
+  }
+}
+
 // The state and the mark of a fresh slot, for the copy `owned` makes of a lent
 // range: what `Occupancy::empty` and `Occupancy::vacant` of `std/slots.taut`
 // give a policy, for the types that have one.
@@ -624,11 +743,8 @@ pub fn Slots::own_with<S: Copy, M: Copy, A: Copy>(e: S, v: M, l: &Slots(S, M, A)
   }
 }
 
-instance<S: Copy, M: Copy, A: Copy> Lend(std::slots_store::Slots(S, M, A)) where Fresh(S), Fresh(M) {
+instance<S: Copy, M: Copy, A: Copy> Lend(std::slots_store::Slots(S, M, A)) {
   fn lend(owned: &orig Slots(S, M, A)): &Slots(S, M, A) { Slots::lend_range(owned) }
-  fn owned(lent: &Slots(S, M, A)): Slots(S, M, A) {
-    Slots::own_with(Fresh::fresh(), Fresh::fresh(), lent)
-  }
 }
 
 // The lent range of a copy of a lent range is the range.
@@ -644,8 +760,8 @@ pub theorem Slots::lend_own_items<A: Copy>(
   }
 }
 
-// The law of `Lend`: `lend(&orig owned(y)) = y`, whatever state and mark
-// `owned` gives the copy.
+// The law of `Clone`: `lend(&orig clone(y)) = y`, whatever state and mark
+// the copy is given.
 pub theorem Slots::lend_owned<S: Copy, M: Copy, A: Copy>(
   e: S,
   v: M,
@@ -653,5 +769,16 @@ pub theorem Slots::lend_owned<S: Copy, M: Copy, A: Copy>(
 ): Slots::lend_range(&orig Slots::own_with(e, v, y)) = y {
   match y {
     &Slots { items: xs } => Eq::congr(⟦&Slots { items: □ }⟧, Slots::lend_own_items(xs))
+  }
+}
+
+instance<S: Copy, M: Copy, A: Copy> Clone(
+  std::slots_store::Slots(S, M, A)
+) where Fresh(S), Fresh(M) {
+  fn clone(lent: &Slots(S, M, A)): Slots(S, M, A) {
+    Slots::own_with(Fresh::fresh(), Fresh::fresh(), lent)
+  }
+  theorem lend_clone(y: &Slots(S, M, A)): Lend::lend(&orig Clone::clone(y)) = y {
+    Slots::lend_owned(Fresh::fresh(), Fresh::fresh(), y)
   }
 }

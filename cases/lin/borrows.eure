@@ -674,7 +674,7 @@ lin = "error: q is used after move"
 
 @ cases.a-var-in-a-function-value-of-the-arm-is-not-shared-with-k
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 effect pause(): Unit
 enum(affine) S { Done, More(affine (Unit) -> S ! {}) }

@@ -1,0 +1,50 @@
+description = "`let _ := e` is the `let` pattern `_`: `match e { _ => rest }`. The value is computed and not bound; an owned value is dropped as `match e { _ => … }` drops it."
+
+@ cases.a_wildcard_let_evaluates_its_value_and_binds_nothing
+source = ```tauto
+fn make(): Vec(i64) { Vec::new() }
+fn run(): i64 {
+  let _ := 1
+  let _ := make()
+  7
+}
+show(&run())
+```
+stdout = "7\n"
+
+@ cases.a_wildcard_let_drops_an_owned_variable
+source = ```tauto
+fn run(): i64 {
+  let v: Vec(i64) := Vec::new()
+  let _ := v
+  3
+}
+show(&run())
+```
+stdout = "3\n"
+
+@ cases.a_wildcard_let_with_a_type_gives_the_values_type
+source = ```tauto
+fn first(p: Nat × Nat): Nat {
+  let _: Nat × Nat := p
+  Zero
+}
+```
+checks."first" = "checked"
+
+@ cases.a_wildcard_let_reads_alike_in_rust_and_selfhost
+source = ```tauto
+fn make(): Vec(i64) { Vec::new() }
+fn run(): i64 {
+  let _ := 1
+  let _ := make()
+  let v := make()
+  let _ := v
+  7
+}
+fn typed(p: Nat × Nat): Nat {
+  let _: Nat × Nat := p
+  Zero
+}
+```
+differential = "surface"

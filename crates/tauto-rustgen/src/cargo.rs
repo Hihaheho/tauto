@@ -66,6 +66,34 @@ pub struct Workspace {
     pub files: Vec<(String, String)>,
 }
 
+impl Workspace {
+    /// Fixes in the binary what the program is allowed (`--allow-*` flags).
+    /// With `div` allowed the host's step limit is lifted for good, so the
+    /// runtime is built without it (`no-step-limit` of tauto-rt): a step
+    /// outside any `budget` costs nothing.
+    pub fn bake_permissions(&mut self, flags: &[String]) {
+        for (path, text) in &mut self.files {
+            match path.as_str() {
+                "src/permissions.txt" => *text = flags.join("\n"),
+                "Cargo.toml" if flags.iter().any(|f| f == "--allow-div") => {
+                    const ALONE: &str = "[dependencies]\ntauto-rt = { path = \"tauto-rt\" }";
+                    const WITH: &str = "[dependencies]\ntauto-rt = { path = \"tauto-rt\", features = [";
+                    *text = if text.contains(ALONE) {
+                        text.replacen(
+                            ALONE,
+                            "[dependencies]\ntauto-rt = { path = \"tauto-rt\", features = [\"no-step-limit\"] }",
+                            1,
+                        )
+                    } else {
+                        text.replacen(WITH, &format!("{WITH}\"no-step-limit\", "), 1)
+                    };
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
 /// Generated files reused by content equality or written to the output directory.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WriteStats {
@@ -88,7 +116,7 @@ pub struct Lock {
     /// `Cargo.lock` beside `Tauto.eure`; `Tauto.Cargo.lock` when a `Cargo.toml`
     /// sits there too, for then `Cargo.lock` is that crate's (`Lock::beside`).
     pub file: std::path::PathBuf,
-    /// Resolve again (`cargo update`) and write the result back to `file`.
+    /// Update the resolution from the existing project lock and write it to `file`.
     pub update: bool,
 }
 
@@ -153,12 +181,13 @@ sync = []
 net = [\"dep:reqwest\", \"dep:url\"]
 reactor = [\"sync\", \"dep:tokio\"]
 tls = [\"dep:rustls\", \"dep:rustls-platform-verifier\"]
+no-step-limit = []
 
 [dependencies]
 tauto-identity = { path = \"../tauto-identity\" }
 tauto-rt-signal = { path = \"../tauto-rt-signal\" }
 reqwest = { version = \"=0.13.5\", optional = true, default-features = false, features = [\"blocking\", \"rustls\"] }
-url = { version = \"=2.5.8\", optional = true }
+url = { version = \"=2.5.9\", optional = true }
 rustls = { version = \"=0.23.46\", optional = true, default-features = false, features = [\"aws_lc_rs\", \"std\", \"tls12\"] }
 rustls-platform-verifier = { version = \"=0.7.1\", optional = true }
 
@@ -166,9 +195,10 @@ rustls-platform-verifier = { version = \"=0.7.1\", optional = true }
 getrandom = \"=0.3.4\"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = \"=1.1.2\", default-features = false, features = [\"std\", \"fs\", \"event\", \"net\"] }
+rustix = { version = \"=1.1.6\", default-features = false, features = [\"std\", \"fs\", \"event\", \"net\"] }
 
 [target.'cfg(not(target_family = \"wasm\"))'.dependencies]
+stacker = \"=0.1.25\"
 tokio = { version = \"=1.53.3\", optional = true, default-features = false, features = [\"rt\", \"time\", \"sync\", \"net\"] }
 ";
 
@@ -427,7 +457,6 @@ impl Workspace {
             // the cooldown, so the build below still runs `--locked`.
             None => ensure_lock(&dir.join("Cargo.toml"), target_dir)?,
         }
-        let locked = true;
         let mut cmd = cargo_command();
         cmd.arg("build")
             .arg("--quiet")
@@ -437,9 +466,7 @@ impl Workspace {
             .env("CARGO_BUILD_BUILD_DIR", target_dir)
             .env("CARGO_TERM_COLOR", "never");
         offline_if_requested(&mut cmd);
-        if locked {
-            cmd.arg("--locked");
-        }
+        cmd.arg("--locked");
         if release {
             cmd.arg("--release");
         }
@@ -451,17 +478,6 @@ impl Workspace {
             .map_err(|e| msg!("rustgen-cannot-run-cargo", error = e.to_string()).to_string())?;
         if !out.status.success() {
             let stderr = String::from_utf8_lossy(&out.stderr);
-            if locked && lock_out_of_date(&stderr) {
-                if lock.is_none() {
-                    // The workspace's own lock is stale (its manifest
-                    // changed): resolve it afresh and build once more.
-                    let _ = std::fs::remove_file(dir.join("Cargo.lock"));
-                    return self.build_with_observer(
-                        name, dir, target_dir, release, target, lock, observe,
-                    );
-                }
-                return Err(msg!("rustgen-lock-out-of-date").to_string());
-            }
             return Err(self.rejected(&stderr, dir));
         }
         let profile = if release { "release" } else { "debug" };
@@ -476,9 +492,8 @@ impl Workspace {
 }
 
 impl Workspace {
-    /// Puts the tote's `Cargo.lock` in the workspace, or makes it there
-    /// (`generate-lockfile`, or `update` when asked) and writes it back to the
-    /// tote. True when the tote had no lock and now has one.
+    /// Copies the tote lock into the workspace. Only a new lock uses bundled pins.
+    /// Returns true when the tote had no lock and now has one.
     fn sync_lock(
         &self,
         dir: &std::path::Path,
@@ -503,31 +518,13 @@ impl Workspace {
             if !lock.update {
                 return Ok(false);
             }
-        } else if inner.exists() {
-            // A lock from an earlier build is not the tote's: resolve afresh.
-            std::fs::remove_file(&inner).map_err(|e| io(&inner, e))?;
-        }
-        let mut cmd = cargo_command();
-        cmd.arg(if existed {
-            "update"
+            // Not `cargo update`: that re-resolves every package, so versions
+            // already pinned would go through the publish-age check again and
+            // could move. Resolving without it keeps each pin and adds only
+            // the packages the lock lacks.
+            resolve_lock(&dir.join("Cargo.toml"), target_dir, &["tree", "--depth", "0"])?;
         } else {
-            "generate-lockfile"
-        })
-        .arg("--quiet")
-        .arg("--manifest-path")
-        .arg(dir.join("Cargo.toml"))
-        .env("CARGO_TARGET_DIR", target_dir)
-        .env("CARGO_TERM_COLOR", "never");
-        offline_if_requested(&mut cmd);
-        let out = cmd
-            .output()
-            .map_err(|e| msg!("rustgen-cannot-run-cargo", error = e.to_string()).to_string())?;
-        if !out.status.success() {
-            return Err(msg!(
-                "rustgen-lock-failed",
-                stderr = String::from_utf8_lossy(&out.stderr).trim_end().to_string()
-            )
-            .to_string());
+            create_lock(&dir.join("Cargo.toml"), target_dir)?;
         }
         let text = std::fs::read(&inner).map_err(|e| io(&inner, e))?;
         std::fs::write(&lock.file, text).map_err(|e| io(&lock.file, e))?;
@@ -633,17 +630,49 @@ pub(crate) fn toolchain() -> &'static str {
         .expect("rust-toolchain.toml names a channel")
 }
 
+/// The CLI and its generated runtime use the same reviewed registry versions.
+/// Cargo removes unused packages and resolves additional dependencies under
+/// the workspace cooldown. A tote with its own lock keeps its existing pins.
+fn seed_lock(path: &std::path::Path) -> Result<(), String> {
+    std::fs::write(path, include_bytes!("../runtime.Cargo.lock")).map_err(|e| {
+        msg!(
+            "rustgen-write-failed",
+            dir = path.display().to_string(),
+            error = e.to_string()
+        )
+        .to_string()
+    })
+}
+
 /// Makes `Cargo.lock` beside `manifest` when there is none, resolving with the
 /// publish-age cooldown, so that a build can run with `--locked`.
-pub(crate) fn ensure_lock(
+pub fn ensure_lock(
     manifest: &std::path::Path,
     target_dir: &std::path::Path,
 ) -> Result<(), String> {
     if manifest.with_file_name("Cargo.lock").exists() {
         return Ok(());
     }
+    create_lock(manifest, target_dir)
+}
+
+fn create_lock(manifest: &std::path::Path, target_dir: &std::path::Path) -> Result<(), String> {
+    let path = manifest.with_file_name("Cargo.lock");
+    seed_lock(&path)?;
+    let result = resolve_lock(manifest, target_dir, &["tree", "--depth", "0"]);
+    if result.is_err() {
+        std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    result
+}
+
+fn resolve_lock(
+    manifest: &std::path::Path,
+    target_dir: &std::path::Path,
+    args: &[&str],
+) -> Result<(), String> {
     let mut cmd = cargo_command();
-    cmd.arg("generate-lockfile")
+    cmd.args(args)
         .arg("--quiet")
         .arg("--manifest-path")
         .arg(manifest)
@@ -661,12 +690,6 @@ pub(crate) fn ensure_lock(
         .to_string());
     }
     Ok(())
-}
-
-/// Whether Cargo refused a `--locked` build because the lock no longer
-/// matches the manifest.
-fn lock_out_of_date(stderr: &str) -> bool {
-    stderr.contains("--locked") && stderr.contains("lock file")
 }
 
 /// Makes a Cargo build of a generated crate fail at once, with Cargo's own

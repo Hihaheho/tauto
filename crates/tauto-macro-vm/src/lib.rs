@@ -319,6 +319,7 @@ impl MacroRunner for VmRunner {
             steps: used.steps,
             allocations: u64::try_from(used.cells.max(0)).unwrap_or(u64::MAX),
         };
+        answers.host.attempt = stats;
         match ran {
             Ok(v) => Ok((value_node(&v).map_err(err_text).map_err(CallError::Other)?, stats)),
             Err(end) => {

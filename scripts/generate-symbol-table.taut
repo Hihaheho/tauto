@@ -5,7 +5,7 @@
 // writes nothing and fails if the file is out of date.
 //   tauto gen-symbol-table [--check]
 import "lib/sh.taut" { sh_capture, sh_die, sh_process, sh_root, sh_run, sh_status, sh_text }
-import std::builtin::os { Process, argv, environ, eprint, exit, fs_remove, fs_temp_dir, io_message, print }
+import std::builtin::host { Process, argv, environ, eprint, exit, fs_remove, fs_temp_dir, io_message, print }
 import std::prelude::collections { Bytes }
 import std::text { Text }
 import std::base { List }

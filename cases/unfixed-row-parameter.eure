@@ -55,7 +55,6 @@ rows = "error: unhandled effect log at the top level"
 // another field fixes the row: the record's row is the one `functions`
 // gives, and `Nil` is a `List(Answer(!{ping}))` as it is one of any row.
 @ cases.unfixed-field-beside-a-fixed-one
-llvm.unimplemented = "unsupported: row variable `e` of `run_app` is carried by a record and specialized to a suspending row"
 source = ```tauto
 effect ping(): i64
 struct Answer(!e) { run: (arg: i64) -> i64 ! e }

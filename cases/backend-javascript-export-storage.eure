@@ -11,8 +11,7 @@ package {
 exports = ["f", "g", "h"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par { ref_get, ref_new, ref_set, weak_of, weak_get, mutex_new, mutex_claim, mutex_take_claimed, mutex_put, atomic_new, atomic_load, atomic_store, atomic_fetch_add }
-import std::builtin::os { hash_seed, wall_clock }
+import std::builtin::host { ref_get, ref_new, ref_set, weak_of, weak_get, mutex_new, mutex_claim, mutex_take_claimed, mutex_put, atomic_new, atomic_load, atomic_store, atomic_fetch_add, hash_seed, wall_clock }
 
 fn f(): u64 ! {ref_new, ref_get, ref_set, weak_of, weak_get, mutex_new, mutex_claim, mutex_take_claimed, mutex_put, atomic_new, atomic_load, atomic_store, atomic_fetch_add} {
   let r := perform ref_new(1)

@@ -15,7 +15,7 @@ import "lib/sh.taut" {
   sh_root,
   sh_run
 }
-import std::builtin::os { EnvVars, Process, environ, exit }
+import std::builtin::host { EnvVars, Process, environ, exit }
 import std::text { Text }
 import std::base { List }
 

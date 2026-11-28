@@ -205,10 +205,7 @@ pub theorem List::map_append<A: Type, B: Type>(
   l: List(A),
   m: List(A)
 ): List::map(f, List::append(l, m)) = List::append(List::map(f, l), List::map(f, m)) {
-  ⊢ List::map(
-    f,
-    List::append(l, m)
-  ) = List::append(List::map(f, l), List::map(f, m)) from match l {
+  ⊢ List::map(f, List::append(l, m)) = List::append(List::map(f, l), List::map(f, m)) from match l {
     Nil => Refl
     Cons(h, t) => Eq::congr(⟦Cons(f(h), □)⟧, List::map_append(f, t, m))
   }
@@ -298,12 +295,18 @@ pub theorem List::length_reverse<A: Type>(
     Nil => Refl
     Cons(h, t) => Eq::trans(
       Eq::congr(⟦List::length(□)⟧, List::reverse_cons(h, t)),
-      Eq::trans(List::length_append(List::reverse(t), Cons(h, Nil)), Eq::congr(Succ, List::length_reverse(t)))
+      Eq::trans(
+        List::length_append(List::reverse(t), Cons(h, Nil)),
+        Eq::congr(Succ, List::length_reverse(t))
+      )
     )
   }
 }
 
-pub theorem List::take_drop<A: Type>(n: Nat, l: List(A)): List::append(List::take(n, l), List::drop(n, l)) = l {
+pub theorem List::take_drop<A: Type>(
+  n: Nat,
+  l: List(A)
+): List::append(List::take(n, l), List::drop(n, l)) = l {
   match n {
     Zero => Refl
     Succ(k) => ⊢ List::append(List::take(Succ(k), l), List::drop(Succ(k), l)) = l from match l {
@@ -330,7 +333,10 @@ pub theorem List::length_ref_eq<A: Type>(l: List(A)): List::length_ref(l) = List
 pub theorem List::length_range(n: Nat): List::length(List::range(n)) = n {
   match n {
     Zero => Refl
-    Succ(k) => Eq::congr(Succ, Eq::trans(List::length_map(Succ, List::range(k)), List::length_range(k)))
+    Succ(k) => Eq::congr(
+      Succ,
+      Eq::trans(List::length_map(Succ, List::range(k)), List::length_range(k))
+    )
   }
 }
 

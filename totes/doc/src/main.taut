@@ -8,7 +8,7 @@ import std::base
 import std::text
 import std::sort
 import std::list
-import std::builtin::os
+import std::builtin::host
 
 // `doc OUT ROOT TITLE PATH…`: reads the files `PATH…` under the directory
 // `ROOT`, and the files under it they import, and writes their pages and

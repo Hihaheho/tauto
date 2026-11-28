@@ -48,9 +48,9 @@ entry = "input/main.taut"
 files."input/lib.taut" = path`../fixtures/steps-lib-0ca09a6d.taut`
 files."input/main.taut" = ```tauto
 import "lib.taut"
-fn f(n: i64): i64 {
+fn f(n: Text): Text {
   var m := n
-  by exact!(m): i64 {}
+  by exact!(m): Text {}
 }
 ```
 

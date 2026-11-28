@@ -509,6 +509,7 @@ function route(c,op,quant,vs,k,inside=null,skip=null) {
             // The host answers `overflow` and `divzero` by stopping the program.
             if(op==='overflow'&&vs.length===0)throw new Error('the number is too large');
             if(op==='divzero'&&vs.length===0)throw new Error('division by zero');
+            if(op==='extract_internal_error'&&vs.length===0)throw new Error('internal error: the extracted program reached a match with no arm (a bug in extraction)');
             throw new Error('nothing handles '+op);
         }
         if(frame.callback && quant!=='direct' && frame.id!==skip?.id)return frame.suspend(c,op,quant,vs,k);

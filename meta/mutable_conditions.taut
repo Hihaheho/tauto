@@ -4,15 +4,19 @@ import "mutable_permissions.taut" {
   Body,
   BodySafe,
   Count,
+  Disjoint,
   Fits,
   Kind,
   Loan,
   Permissions,
   Suspension,
   Uses,
+  active_pair,
   actual_calls,
   body_count_sound,
-  mutable
+  mutable,
+  path,
+  root
 }
 import std::prelude::std { List }
 import std::row { Mem }
@@ -150,3 +154,28 @@ pub theorem active_reference_valid<S: Type>(
 
 pub def MayWrite(S: Type, world: World(S), loan: Loan): Prop :=
 MayRead(S, world, loan) ∧ (mutable(loan) = true)
+
+pub theorem overlapping_read_is_writer<S: Type>(
+  valid: (S, Loan) -> Prop,
+  world: World(S),
+  writer: Loan,
+  reader: Loan,
+  checked: WorldValid(S, valid, world),
+  write: MayWrite(S, world, writer),
+  read: MayRead(S, world, reader),
+  same: root(writer) = root(reader),
+  overlap: ¬Disjoint(path(writer), path(reader))
+): writer = reader {
+  match active_pair(active(world), And::left(write), read, And::left(checked)) {
+    OrInl(equal) => equal
+    OrInr(distinct) => match And::right(distinct) {
+      OrInl(separate) => False::elim(separate(same))
+      OrInr(rest) => match rest {
+        OrInl(readonly) => False::elim(
+          true_ne_false(Eq::trans(Eq::sym(And::right(write)), And::left(readonly)))
+        )
+        OrInr(apart) => False::elim(overlap(apart))
+      }
+    }
+  }
+}

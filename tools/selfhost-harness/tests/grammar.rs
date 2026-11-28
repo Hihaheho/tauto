@@ -151,7 +151,7 @@ fn generated_tree_has_typed_fields_and_original_tokens() {
     let source = std::fs::read_to_string(root().join("totes/grammar/src/grammar.taut")).unwrap();
     let source = source
         + r#"
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 fn inspect(source: std::prelude::Text): Unit ! {stdout, stdout_flush} {
   match tauto::parse(source) {
     Ok(tree) => show(&tree.stmts)

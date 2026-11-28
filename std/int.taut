@@ -92,7 +92,9 @@ pub fn Int::fdiv_nz(x: Int, y: Int, h: ¬(y = 0)): Int {
   match x {
     IntOfNat(a) => ⊢ Int from match y {
       IntOfNat(b) => IntOfNat(Nat::div_nz(a, b, Int::of_nat_ne_zero(b, h)))
-      IntNegSucc(b) => Int::neg(IntOfNat(Nat::div_nz(Nat::add(a, b), Succ(b), Nat::succ_ne_zero(b))))
+      IntNegSucc(b) => Int::neg(
+        IntOfNat(Nat::div_nz(Nat::add(a, b), Succ(b), Nat::succ_ne_zero(b)))
+      )
     }
     IntNegSucc(a) => ⊢ Int from match y {
       IntOfNat(b) => Int::neg(IntOfNat(Nat::div_nz(Nat::add(a, b), b, Int::of_nat_ne_zero(b, h))))

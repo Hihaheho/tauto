@@ -29,6 +29,8 @@ fn declares_coerce(stmts: &[Stmt]) -> bool {
 /// written as a field. A program that does not check is left as it is, for
 /// the checker to report on.
 pub fn expand_coercions(program: &mut Program, per_file: &mut [Vec<Stmt>]) {
+    // The expansions after it read the types an effect is given as written out.
+    super::indices::unfold_type_defs(program, per_file, &[]);
     // A struct of the prelude may have one too (`std/builtin/region.taut`).
     if !declares_coerce(&program.stmts) && !declares_coerce(&prelude_source_for(program).stmts) {
         return;

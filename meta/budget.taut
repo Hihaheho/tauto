@@ -1,4 +1,5 @@
-import std::row { append }
+import std::base { List }
+import std::list { List }
 import std::std { plus }
 import std::prelude::std { List }
 
@@ -29,7 +30,7 @@ pub fn step(A: Type, s: Machine(A)): Machine(A) {
     Mk(p, ans) => ⊢ Machine(A) from match p {
       Nil => Machine::Mk(Nil, ans)
       Cons(t, rest) => ⊢ Machine(A) from match t {
-        Pure(v) => Machine::Mk(rest, append(A, ans, Cons(v, Nil)))
+        Pure(v) => Machine::Mk(rest, List::append(ans, Cons(v, Nil)))
         Choose(k) => Machine::Mk(Cons(k(B0), Cons(k(B1), rest)), ans)
       }
     }
@@ -110,3 +111,114 @@ pub theorem two_steps(): answers_of(
   Nat,
   advance(Nat, 2, start(Nat, sample()))
 ) = Cons(1, Nil) { Refl }
+
+pub(open) inductive BudgetOutcome(A: Type): Type {
+  Complete(answers: List(A)): BudgetOutcome(A)
+  Exceeded(saved: Machine(A)): BudgetOutcome(A)
+}
+
+pub fn observe(A: Type, state: Machine(A)): BudgetOutcome(A) {
+  match state {
+    Mk(pending, answers) => ⊢ BudgetOutcome(A) from match pending {
+      Nil => Complete(answers)
+      Cons(tree, rest) => Exceeded(Machine::Mk(Cons(tree, rest), answers))
+    }
+  }
+}
+
+pub fn run_budget(A: Type, fuel: Nat, state: Machine(A)): BudgetOutcome(A) {
+  observe(A, advance(A, fuel, state))
+}
+
+pub fn resume_budget(A: Type, fuel: Nat, outcome: BudgetOutcome(A)): BudgetOutcome(A) {
+  match outcome {
+    Complete(answers) => Complete(answers)
+    Exceeded(saved) => run_budget(A, fuel, saved)
+  }
+}
+
+theorem resume_observe<A: Type>(
+  fuel: Nat,
+  state: Machine(A)
+): resume_budget(A, fuel, observe(A, state)) = run_budget(A, fuel, state) {
+  match state {
+    Mk(pending, answers) => match pending {
+      Nil => Eq::sym(Eq::congr(s => observe(A, s), advance_complete(fuel, answers)))
+      Cons(^tree, ^rest) => Refl
+    }
+  }
+}
+
+pub theorem resume_run_budget<A: Type>(
+  n: Nat,
+  m: Nat,
+  state: Machine(A)
+): resume_budget(A, m, run_budget(A, n, state)) = run_budget(A, plus(n, m), state) {
+  Eq::trans(
+    resume_observe(m, advance(A, n, state)),
+    Eq::sym(Eq::congr(s => observe(A, s), advance_add(n, m, state)))
+  )
+}
+
+// Collect the leaves of the tree before the supplied suffix, in resumption order.
+pub fn tree_answers<A: Type>(tree: ChoiceTree(A), suffix: List(A)): List(A) {
+  match tree {
+    Pure(value) => Cons(value, suffix)
+    Choose(k) => tree_answers(k(B0), tree_answers(k(B1), suffix))
+  }
+}
+
+fn pending_answers<A: Type>(todo: List(ChoiceTree(A))): List(A) {
+  match todo {
+    Nil => Nil
+    Cons(tree, rest) => tree_answers(tree, pending_answers(rest))
+  }
+}
+
+pub fn all_answers<A: Type>(state: Machine(A)): List(A) {
+  match state { Mk(todo, found) => List::append(found, pending_answers(todo)) }
+}
+
+theorem step_answers<A: Type>(state: Machine(A)): all_answers(step(A, state)) = all_answers(state) {
+  match state {
+    Mk(todo, found) => match todo {
+      Nil => Refl
+      Cons(tree, rest) => match tree {
+        Pure(value) => List::append_assoc(found, Cons(value, Nil), pending_answers(rest))
+        Choose(k) => Refl
+      }
+    }
+  }
+}
+
+pub theorem advance_answers<A: Type>(
+  fuel: Nat,
+  state: Machine(A)
+): all_answers(advance(A, fuel, state)) = all_answers(state) {
+  match fuel {
+    Zero => Refl
+    Succ(k) => Eq::trans(advance_answers(k, step(A, state)), step_answers(state))
+  }
+}
+
+theorem observed_answers<A: Type>(
+  state: Machine(A),
+  found: List(A),
+  done: observe(A, state) = Complete(found)
+): found = all_answers(state) {
+  match state {
+    Mk(todo, acc) => match todo {
+      Nil => match done { Refl => Eq::sym(List::append_nil(acc)) }
+      Cons(tree, rest) => match done {}
+    }
+  }
+}
+
+pub theorem completed_answers<A: Type>(
+  fuel: Nat,
+  state: Machine(A),
+  found: List(A),
+  done: run_budget(A, fuel, state) = Complete(found)
+): found = all_answers(state) {
+  Eq::trans(observed_answers(advance(A, fuel, state), found, done), advance_answers(fuel, state))
+}

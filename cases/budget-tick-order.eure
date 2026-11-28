@@ -95,7 +95,7 @@ stdout = ```
 @ cases.budget-tick-after-arguments-multi-shot-body
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 effect choose(): Bool resume ω
 fn id(n: i64): i64 ! {div, overflow} { n }
 

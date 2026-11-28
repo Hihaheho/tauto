@@ -107,7 +107,9 @@ pub fn VecModel::each_mut<A: Linear>(
 // All the elements: the function from a number below the length.
 pub fn VecModel::as_slice<A: Linear>(
   v: &SlotsModel(Prefix, Unit, A, pf_used)
-): ∀ j: UHost. (UHost::le(UHost::zero(), j) = true) -> (UHost::lt(j, VecModel::len(v)) = true) -> A {
+): ∀ j: UHost. (
+  UHost::le(UHost::zero(), j) = true
+) -> (UHost::lt(j, VecModel::len(v)) = true) -> &A {
   SlotsModel::slice(
     v,
     UHost::zero(),
@@ -364,7 +366,7 @@ pub theorem VecModel::put_end_get<A: Linear>(
   x: A,
   q: UHost::lt(VecModel::len(v), VecModel::capacity(v)) = true,
   h: UHost::lt(VecModel::len(v), VecModel::len(VecModel::put_end(v, x, q))) = true
-): VecModel::get(VecModel::put_end(v, x, q), VecModel::len(v), h) = x {
+): VecModel::get(VecModel::put_end(v, x, q), VecModel::len(v), h) = &x {
   SlotsModel::get_put_same(
     v,
     VecModel::len(v),
@@ -383,7 +385,7 @@ pub theorem VecModel::grow_put_get<A: Linear>(
   g: UHost,
   qg: UHost::lt(VecModel::len(v), g) = true,
   h: UHost::lt(VecModel::len(v), VecModel::len(VecModel::grow_put(v, x, g, qg))) = true
-): VecModel::get(VecModel::grow_put(v, x, g, qg), VecModel::len(v), h) = x {
+): VecModel::get(VecModel::grow_put(v, x, g, qg), VecModel::len(v), h) = &x {
   SlotsModel::get_put_same(
     VecModel::regrown(v, g, qg),
     VecModel::len(v),
@@ -537,7 +539,7 @@ pub theorem VecModel::pop_rest_len<A: Linear>(
 pub theorem VecModel::pop_elem_is_get<A: Linear>(
   v: SlotsModel(Prefix, Unit, A, pf_used),
   q0: Nat::eq(UHost::val(VecModel::len(v)), 0) = false
-): VecModel::pop_elem(
+): &VecModel::pop_elem(
   v,
   q0
 ) = VecModel::get(v, VecModel::last_index(v, q0), VecModel::last_lt(v, q0)) {
@@ -550,10 +552,21 @@ pub theorem VecModel::pop_elem_put_end<A: Linear>(
   x: A,
   q: UHost::lt(VecModel::len(v), VecModel::capacity(v)) = true
 ): VecModel::pop_elem(VecModel::put_end(v, x, q), Refl) = x {
-  SlotsModel::get_eq(
+  SlotsModel::take_elem_eq(
     VecModel::put_end(v, x, q),
     VecModel::last_index(VecModel::put_end(v, x, q), Refl),
-    VecModel::last_lt(VecModel::put_end(v, x, q), Refl),
+    Star,
+    Prefix::shrunk(
+      SlotsModel::state(VecModel::put_end(v, x, q)),
+      VecModel::last_index(VecModel::put_end(v, x, q), Refl),
+      VecModel::last_ok(VecModel::put_end(v, x, q), Refl)
+    ),
+    pf_laws(),
+    Prefix::take_shrunk(
+      SlotsModel::state(VecModel::put_end(v, x, q)),
+      VecModel::last_index(VecModel::put_end(v, x, q), Refl),
+      VecModel::last_ok(VecModel::put_end(v, x, q), Refl)
+    ),
     x,
     sel_true(
       UHost::eq(VecModel::len(v), VecModel::last_index(VecModel::put_end(v, x, q), Refl)),
@@ -843,7 +856,7 @@ pub theorem VecModel::push_room_m_get<A: Linear>(
     VecModel::len(v),
     VecModel::len(VecModel::after(VecModel::push_room_m(v, x, q)))
   ) = true
-): VecModel::get_m(VecModel::after(VecModel::push_room_m(v, x, q)), VecModel::len(v), h) = x {
+): VecModel::get_m(VecModel::after(VecModel::push_room_m(v, x, q)), VecModel::len(v), h) = &x {
   VecModel::put_end_get(v, x, q, h)
 }
 

@@ -101,6 +101,7 @@ pub fn check(program: &Program, types: &TypeReport, rows: &RowReport) -> Vec<Lin
         met_lent_function: false,
         met_origins: Vec::new(),
         tail_lent: None,
+        operand_base: 0,
         arm_lends: false,
         confined_budgets: Vec::new(),
         lenders: Vec::new(),
@@ -265,8 +266,10 @@ struct Binding {
     /// `let &x` bindings that freeze it: their index, and whether what
     /// they borrow is lent `&mut`.
     frozen: Vec<Loan>,
-    /// Not a name but a value moved into a call whose later arguments are
-    /// still being evaluated: it lives across them.
+    /// Places a reborrow denotes, including its earlier aliases and field paths.
+    alias_places: Vec<(usize, Vec<String>)>,
+    /// An evaluated call operand, including a mutable borrow, held while
+    /// later arguments run. Name lookup skips this slot.
     held: bool,
     /// A shared view (`Option(&A)`, a `Pair` of one): it is copied.
     shared_view: bool,
@@ -357,6 +360,10 @@ struct Access {
     root: usize,
     path: Vec<String>,
     how: Use,
+    /// A borrow a value already made holds (`Vec::get_mut(&mut v, 0)` as an
+    /// operand), not one a parameter of a call not yet run takes: it is
+    /// live while the later operands run, `&mut` as much as `&`.
+    held: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -413,6 +420,8 @@ struct Checker<'a> {
     /// position (the last expression of a block, an `if` or `match` arm)
     /// borrows is gathered here.
     tail_lent: Option<Vec<Loan>>,
+    /// Bindings that survive evaluation of a computed borrowed operand.
+    operand_base: usize,
     /// The parameters each function with `borrows(…)` lends its result:
     /// one flag per parameter.
     /// `None` for a parameter not named, else the field paths named
@@ -624,6 +633,7 @@ impl<'a> Checker<'a> {
             mode,
             state: State::Owned,
             frozen: Vec::new(),
+            alias_places: Vec::new(),
             held: false,
             shared_view: false,
             once: None,
@@ -1456,10 +1466,19 @@ impl<'a> Checker<'a> {
         match s {
             Stmt::Let {
                 name,
+                ty,
                 value,
                 borrow,
                 ..
             } => {
+                // `let old := x` of a `&mut` name to a duplicable value, with
+                // no type written: the `let` holds a copy, as lowering makes
+                // it, so it borrows nothing.
+                let copied_read = !*borrow
+                    && ty.is_none()
+                    && matches!(&*value.kind, TermKind::Var(_))
+                    && matches!(self.types.local(name, site(value)),
+                        Some(Ty::Borrow(inner, true)) if self.class_of(Some(inner)).0 == Class::Dup);
                 // A value that holds a borrow is received as `let &x` was:
                 // the binding freezes what it borrows. Types that only hold
                 // `&` of duplicables still carry a borrow for escape.
@@ -1482,6 +1501,9 @@ impl<'a> Checker<'a> {
                     };
                     let mut lent = Vec::new();
                     let (met, origins) = self.tail_meeting_origins(value, Pos::Move, &mut lent);
+                    if copied_read {
+                        lent.clear();
+                    }
                     if let Some(j) = moved_holder
                         && self.bindings[j].state == State::Moved
                     {
@@ -1507,7 +1529,7 @@ impl<'a> Checker<'a> {
                         && !matches!(self.bindings[i].mode, Mode::Borrow(_));
                     for (root, m, path) in lent {
                         if !copy || m {
-                            self.bindings[root].frozen.push((i, m, path));
+                            self.bind_loan(i, root, m, path);
                         }
                     }
                 } else {
@@ -1552,7 +1574,11 @@ impl<'a> Checker<'a> {
                     Vec::new()
                 };
                 if let Some(i) = self.find(name) {
-                    self.absorb(i, &lent, value.span);
+                    if !lent.is_empty() {
+                        for dst in self.write_destinations(i) {
+                            self.absorb(dst, &lent, value.span);
+                        }
+                    }
                     if self.captured_by_arm(i, value.span) {
                         return;
                     }
@@ -1760,9 +1786,7 @@ impl<'a> Checker<'a> {
             // `#(o, 1)`: a product borrows what its members do.
             TermKind::App { .. } if let Some(items) = t.product_value_members() => {
                 self.budget_event(t);
-                for item in items {
-                    self.tail(item, Pos::Move, lent);
-                }
+                self.product(items, Some(lent));
             }
             TermKind::App {
                 function,
@@ -1816,6 +1840,23 @@ impl<'a> Checker<'a> {
                 self.budget_event(t);
                 self.handle(body, handlers, pos, Some(lent));
             }
+            TermKind::Field { base, name }
+                if matches!(self.types.term(base), Some(Ty::Borrow(..)))
+                    && matches!(self.types.term(t), Some(Ty::Borrow(..)))
+                    && place(base).is_none() =>
+            {
+                let mut roots = Vec::new();
+                self.tail(base, pos, &mut roots);
+                for (root, mutable, mut path) in roots {
+                    path.push(name.clone());
+                    lent.push((root, mutable, path));
+                }
+            }
+            TermKind::Ascribe { term, .. }
+                if matches!(self.types.term(t), Some(Ty::Borrow(..))) =>
+            {
+                self.tail(term, pos, lent);
+            }
             // `let t := s.f` of a binding `s` that holds a borrow: `t`
             // borrows what `s` does.
             TermKind::Var(_) | TermKind::Field { .. } if self.inherit(t, lent) => {}
@@ -1848,9 +1889,7 @@ impl<'a> Checker<'a> {
         }
         match &*t.kind {
             TermKind::App { .. } if let Some(members) = t.product_value_members() => {
-                for m in members {
-                    self.value(m, Pos::Move);
-                }
+                self.product(members, None);
             }
             TermKind::Var(name) => {
                 if let Some(i) = self.find(name) {
@@ -1913,24 +1952,34 @@ impl<'a> Checker<'a> {
                 self.app(t, function, arguments, None);
             }
             TermKind::Perform { args, .. } => {
-                for a in args {
+                let mark = self.bindings.len();
+                for (index, a) in args.iter().enumerate() {
                     // A value that holds a borrow (`Holder { r: &b }`,
                     // `wrap(&b)`) is no more an argument than the borrow is.
                     if self.is_borrow(a) || self.holds_borrow_term(a) {
                         self.error(msg!("nibcheck-lin-borrow-effect-argument"), a.span);
                     } else {
                         self.value(a, Pos::Move);
+                        if index + 1 < args.len() {
+                            self.hold_operand(a, None);
+                        }
                     }
                 }
+                self.bindings.truncate(mark);
                 self.call_event(t);
             }
             TermKind::Record { fields, .. } if self.is_view_record(t) => {
                 self.view_record(fields, pos, None);
             }
             TermKind::Record { fields, .. } => {
-                for (_, v) in fields {
+                let mark = self.bindings.len();
+                for (index, (_, v)) in fields.iter().enumerate() {
                     self.value(v, Pos::Move);
+                    if index + 1 < fields.len() {
+                        self.hold_operand(v, None);
+                    }
                 }
+                self.bindings.truncate(mark);
             }
             TermKind::If {
                 condition,
@@ -2097,7 +2146,10 @@ impl<'a> Checker<'a> {
                 term: inner,
                 ..
             } = &*base.kind
-                && matches!(self.types.term(inner), Some(Ty::Rc(_))) =>
+                && matches!(
+                    self.types.term(inner).map(|t| t.unborrowed()),
+                    Some(Ty::Rc(_))
+                ) =>
             {
                 self.value(base, Pos::Drop);
                 if class != Class::Dup && !self.dead && pos != Pos::Drop {
@@ -2114,6 +2166,99 @@ impl<'a> Checker<'a> {
                 self.value(base, Pos::Move);
             }
         }
+    }
+
+    fn product(&mut self, members: Vec<&SurfaceTerm>, mut lent: Option<&mut Vec<Loan>>) {
+        let mark = self.bindings.len();
+        // What the members before hold: a later member runs while they
+        // are live (`#(Vec::get(&v, 0), Vec::get_mut(&mut v, 0))`).
+        let mut accesses: Vec<Access> = Vec::new();
+        let outer_accesses = self.outer_accesses.clone();
+        for (index, member) in members.iter().enumerate() {
+            self.outer_accesses = outer_accesses.clone();
+            self.outer_accesses.extend(accesses.iter().cloned());
+            if lent.is_some() || self.holds_borrow_term(member) {
+                let mut loans = Vec::new();
+                self.tail(member, Pos::Move, &mut loans);
+                self.outer_accesses = outer_accesses.clone();
+                self.hold_loans(&mut accesses, &loans, member.span);
+                if let Some(all) = lent.as_deref_mut() {
+                    all.extend(loans);
+                }
+            } else {
+                self.value(member, Pos::Move);
+            }
+            if index + 1 < members.len() {
+                self.hold_operand(member, None);
+            }
+        }
+        self.outer_accesses = outer_accesses;
+        self.bindings.truncate(mark);
+    }
+
+    /// `product` of the two members of a pair with their loans kept apart:
+    /// `member_lent` gets each member's field (`fst`, `snd`) with what it
+    /// borrows, and `lent` all of them.
+    fn product_meeting(
+        &mut self,
+        members: &[&SurfaceTerm],
+        lent: &mut Vec<Loan>,
+        member_lent: &mut Vec<(Vec<String>, Vec<Loan>)>,
+    ) -> bool {
+        let mark = self.bindings.len();
+        let mut met = false;
+        // What the members before hold, as `product` checks it.
+        let mut accesses: Vec<Access> = Vec::new();
+        let outer_accesses = self.outer_accesses.clone();
+        for (index, member) in members.iter().enumerate() {
+            self.outer_accesses = outer_accesses.clone();
+            self.outer_accesses.extend(accesses.iter().cloned());
+            let mut loans = Vec::new();
+            met |= self.tail_meeting(member, Pos::Move, &mut loans);
+            self.outer_accesses = outer_accesses.clone();
+            self.hold_loans(&mut accesses, &loans, member.span);
+            let at = vec![if index == 0 { "fst" } else { "snd" }.to_string()];
+            if index + 1 < members.len() {
+                self.hold_operand(member, None);
+            }
+            for loan in &loans {
+                if !lent.contains(loan) {
+                    lent.push(loan.clone());
+                }
+            }
+            member_lent.push((at, loans));
+        }
+        self.outer_accesses = outer_accesses;
+        self.bindings.truncate(mark);
+        met
+    }
+
+    /// The borrows an operand's value holds, recorded as the accesses of
+    /// the call or tuple it is in: one that overlaps a borrow another
+    /// operand holds or lends is reported as two borrows in one call.
+    fn hold_loans(&mut self, accesses: &mut Vec<Access>, loans: &[Loan], span: Span) {
+        for (owner, mutable, path) in loans {
+            let how = if *mutable { Use::Mut } else { Use::Shared };
+            self.access_as(accesses, *owner, path.clone(), how, true, span);
+        }
+    }
+
+    /// An evaluated operand stays in its frame until the whole expression
+    /// consumes it. A borrowed parameter determines the mode of that operand.
+    fn hold_operand(&mut self, term: &SurfaceTerm, parameter: Option<bool>) {
+        let (class, borrow) = self.class_of(self.types.term(term));
+        let (class, mode) = match parameter.or(borrow) {
+            Some(true) => (Class::Affine, Mode::Borrow(true)),
+            Some(false) => return,
+            None if class == Class::Dup => return,
+            None => (class, Mode::Owned),
+        };
+        let name = match &*term.kind {
+            TermKind::Var(name) if parameter.is_none() => name.clone(),
+            _ => "an argument before it".into(),
+        };
+        let index = self.push_binding(&name, class, mode);
+        self.bindings[index].held = true;
     }
 
     /// A call. When `lent` is given (a `let &x = f(…)`), the roots of what
@@ -2323,6 +2468,25 @@ impl<'a> Checker<'a> {
                         temporary = Some(a.span);
                     }
                 }
+                Some(mutable)
+                    if matches!(self.types.term(a), Some(Ty::Borrow(..)))
+                        && !matches!(&*a.kind, TermKind::Var(_) | TermKind::Borrow { .. })
+                        && !self.is_borrowed_shared_field(a) =>
+                {
+                    let base = std::mem::replace(&mut self.operand_base, self.bindings.len());
+                    self.tail(a, Pos::Move, &mut sources[k]);
+                    self.operand_base = base;
+                    // Alternative roots of one expression are one operand.
+                    // Compare each with earlier operands before adding them all.
+                    let how = if *mutable { Use::Mut } else { Use::Shared };
+                    let held: Vec<_> = sources[k]
+                        .iter()
+                        .flat_map(|(root, _, path)| {
+                            self.checked_accesses(&accesses, *root, path, how, a.span)
+                        })
+                        .collect();
+                    accesses.extend(held);
+                }
                 Some(_) => self.lend(a, &mut accesses, Some(&mut sources[k])),
                 // A borrow written in place for a parameter that takes a
                 // value (`Some(&b)`, including `&` of a duplicable) is lent
@@ -2371,6 +2535,8 @@ impl<'a> Checker<'a> {
                     } else {
                         self.tail(a, Pos::Move, &mut taken);
                     }
+                    self.outer_accesses = outer_accesses.clone();
+                    self.hold_loans(&mut accesses, &taken, a.span);
                     src.extend(taken);
                 }
                 None => {
@@ -2392,19 +2558,12 @@ impl<'a> Checker<'a> {
                         self.access(&mut accesses, i, path, Use::Move, a.span);
                     }
                     self.value(a, Pos::Move);
-                    // The value waits in the call while the later
-                    // arguments run.
-                    if class != Class::Dup {
-                        let name = match &*a.kind {
-                            TermKind::Var(n) => n.clone(),
-                            _ => "an argument before it".into(),
-                        };
-                        let i = self.push_binding(&name, class, Mode::Owned);
-                        self.bindings[i].held = true;
-                    }
                 }
             }
             self.outer_accesses = outer_accesses.clone();
+            if k + 1 < arguments.len() {
+                self.hold_operand(a, *b);
+            }
             met[k] = self.met_lent_function;
             if met[k]
                 && let Some(ps) = &declared
@@ -2431,74 +2590,64 @@ impl<'a> Checker<'a> {
             // `&mut v`, or a name bound to a `&mut` (`Vec::push(r, x)` with
             // `let r := &mut v`): what is put in goes to what it borrows,
             // or to the parameter itself, which is the caller's place.
-            let (term, dsts): (&SurfaceTerm, Vec<usize>) = match &*a.kind {
+            let term = match &*a.kind {
                 TermKind::Borrow {
                     rc: false, term, ..
-                } => match place(term).and_then(|(r, _)| self.find(&r)) {
-                    Some(i) => (&**term, vec![i]),
-                    None => continue,
-                },
-                TermKind::Var(n) => match self.find(n) {
-                    Some(i) if self.bindings[i].mode == Mode::Borrow(true) => {
-                        let owners: Vec<usize> = if self.bindings[i].param {
-                            vec![i]
-                        } else {
-                            self.sources_of(i)
-                                .into_iter()
-                                .filter(|(_, m, _)| *m)
-                                .map(|(o, _, _)| o)
-                                .collect()
-                        };
-                        (a, owners)
-                    }
-                    _ => continue,
-                },
-                _ => continue,
+                } => &**term,
+                _ => a,
             };
-            for dst in dsts {
-                // A type whose declaration holds a borrow (`Vec(Holder)` with
-                // `struct Holder { r: &F }`) holds one as a type variable does.
-                if !self.types.term(term).is_some_and(|t| {
-                    let t = t.unborrowed();
-                    may_hold_borrow(t) || self.types.datas.view_borrow(t).is_some()
-                }) {
-                    continue;
-                }
-                // Which other arguments may put a value in the place, and
-                // whether only what they hold (`docs/design/ownership.md`,
-                // "Parametric `&mut` arguments").
-                let flows: Vec<Flow> = (0..arguments.len())
-                    .map(|j| match &parametric {
-                        _ if j == k => Flow::None,
-                        Some(ps) => parametric_flow(&self.types.datas, ps, k, j),
-                        None => Flow::Lent,
-                    })
-                    .collect();
-                let mut others: Vec<Loan> = Vec::new();
-                for (j, s) in sources.iter().enumerate() {
-                    match flows[j] {
-                        Flow::None => {}
-                        // A borrowed argument may also give what it holds.
-                        Flow::Lent if borrows[j].is_none() => others.extend(s.iter().cloned()),
-                        Flow::Lent => {
-                            others.extend(s.iter().cloned());
-                            for (owner, _, _) in s {
-                                others.extend(self.sources_of(*owner));
-                            }
+            // A type whose declaration holds a borrow (`Vec(Holder)` with
+            // `struct Holder { r: &F }`) holds one as a type variable does.
+            if !self.types.term(term).is_some_and(|t| {
+                let t = t.unborrowed();
+                self.types.datas.may_hold_borrow(t, &self.types.no_borrow)
+            }) {
+                continue;
+            }
+            // Which other arguments may put a value in the place, and
+            // whether only what they hold (`docs/design/ownership.md`,
+            // "Parametric `&mut` arguments").
+            let flows: Vec<Flow> = (0..arguments.len())
+                .map(|j| match &parametric {
+                    _ if j == k => Flow::None,
+                    Some(ps) => parametric_flow(self.types, ps, k, j),
+                    None => Flow::Lent,
+                })
+                .collect();
+            let mut others: Vec<Loan> = Vec::new();
+            for (j, s) in sources.iter().enumerate() {
+                match flows[j] {
+                    Flow::None => {}
+                    // A borrowed argument may also give what it holds.
+                    Flow::Lent if borrows[j].is_none() => others.extend(s.iter().cloned()),
+                    Flow::Lent => {
+                        others.extend(s.iter().cloned());
+                        for (owner, _, _) in s {
+                            others.extend(self.sources_of(*owner));
                         }
-                        Flow::Held => {
-                            for (owner, _, _) in s {
-                                others.extend(self.sources_of(*owner));
-                            }
+                    }
+                    Flow::Held => {
+                        for (owner, _, _) in s {
+                            others.extend(self.sources_of(*owner));
                         }
                     }
                 }
+            }
+            let holds_lent_function = met
+                .iter()
+                .enumerate()
+                .any(|(j, m)| flows[j] != Flow::None && *m);
+            let mut dsts = Vec::new();
+            for (root, _, _) in &sources[k] {
+                for dst in self.write_destinations(*root) {
+                    if !dsts.contains(&dst) {
+                        dsts.push(dst);
+                    }
+                }
+            }
+            for dst in dsts {
                 self.absorb(dst, &others, a.span);
-                if met
-                    .iter()
-                    .enumerate()
-                    .any(|(j, m)| flows[j] != Flow::None && *m)
-                {
+                if holds_lent_function {
                     self.bindings[dst].lent_function = true;
                 }
             }
@@ -2637,6 +2786,47 @@ impl<'a> Checker<'a> {
         out
     }
 
+    /// Record where a new alias points. Later writes may change what its
+    /// referent holds, without changing that referent.
+    fn bind_loan(&mut self, by: usize, owner: usize, mutable: bool, path: Vec<String>) {
+        self.bindings[owner]
+            .frozen
+            .push((by, mutable, path.clone()));
+        let alias = &self.bindings[by];
+        if (mutable && alias.mode == Mode::Borrow(true))
+            || (alias.mode == Mode::Borrow(false) && matches!(alias.ty, Some(Ty::Borrow(..))))
+        {
+            let roots = self.access_places(owner, &path);
+            let owners = &mut self.bindings[by].alias_places;
+            for root in roots {
+                if !owners.contains(&root) {
+                    owners.push(root);
+                }
+            }
+        }
+    }
+
+    fn access_places(&self, i: usize, path: &[String]) -> Vec<(usize, Vec<String>)> {
+        let mut places = vec![(i, path.to_vec())];
+        for (owner, prefix) in &self.bindings[i].alias_places {
+            let mut full = prefix.clone();
+            full.extend(path.iter().skip(1).cloned());
+            places.push((*owner, full));
+        }
+        places
+    }
+
+    fn write_destinations(&self, i: usize) -> Vec<usize> {
+        std::iter::once(i)
+            .chain(
+                self.bindings[i]
+                    .alias_places
+                    .iter()
+                    .map(|(owner, _)| *owner),
+            )
+            .collect()
+    }
+
     /// Binding `dst` takes in a borrow of each owner in `sources`: the owner
     /// is frozen until `dst` is gone, and so must be declared before it.
     ///
@@ -2749,11 +2939,13 @@ impl<'a> Checker<'a> {
             o if path.len() == 1 && !o.is_empty() => o.clone(),
             _ => Vec::new(),
         };
+        let mut held = Vec::new();
         for o in renamed {
-            let path = vec![self.bindings[o].name.to_string()];
-            self.access(accesses, o, path, Use::Mut, a.span);
+            let origin = vec![self.bindings[o].name.to_string()];
+            held.extend(self.checked_accesses(accesses, o, &origin, Use::Mut, a.span));
         }
-        self.access(accesses, i, path.clone(), how, a.span);
+        held.extend(self.checked_accesses(accesses, i, &path, how, a.span));
+        accesses.extend(held);
         if let Some(lent) = lent {
             lent.push((i, mutable, path.clone()));
         }
@@ -2769,9 +2961,56 @@ impl<'a> Checker<'a> {
         how: Use,
         span: Span,
     ) {
-        if self.bindings[root].class == Class::Dup && how == Use::Move {
-            return;
+        self.access_as(accesses, root, path, how, false, span);
+    }
+
+    /// `access`, with whether the borrow is one a value already holds.
+    fn access_as(
+        &mut self,
+        accesses: &mut Vec<Access>,
+        root: usize,
+        path: Vec<String>,
+        how: Use,
+        held_value: bool,
+        span: Span,
+    ) {
+        let mut held = self.checked_accesses(accesses, root, &path, how, span);
+        for a in &mut held {
+            a.held = held_value;
         }
+        accesses.extend(held);
+    }
+
+    fn checked_accesses(
+        &mut self,
+        accesses: &[Access],
+        root: usize,
+        path: &[String],
+        how: Use,
+        span: Span,
+    ) -> Vec<Access> {
+        if self.bindings[root].class == Class::Dup && how == Use::Move {
+            return Vec::new();
+        }
+        let mut held = Vec::new();
+        for (root, path) in self.access_places(root, path) {
+            if let Some(a) = self.checked_access(accesses, root, path, how, span) {
+                held.push(a);
+            } else {
+                return Vec::new();
+            }
+        }
+        held
+    }
+
+    fn checked_access(
+        &mut self,
+        accesses: &[Access],
+        root: usize,
+        path: Vec<String>,
+        how: Use,
+        span: Span,
+    ) -> Option<Access> {
         let name = self.bindings[root].name.clone();
         for prev in accesses.iter().filter(|p| p.root == root) {
             let overlap = prev.path.starts_with(&path) || path.starts_with(&prev.path);
@@ -2788,30 +3027,39 @@ impl<'a> Checker<'a> {
                 _ => msg!("nibcheck-lin-borrowed-twice", name = name.to_string()),
             };
             self.error(message, span);
-            return;
+            return None;
         }
         // A borrow an enclosing call's earlier argument holds: that call
         // has not run yet, so the borrow is live here, and a `&mut` or a
         // move of the place would change what it sees. Reading the place
         // under an enclosing `&mut` (`Vec::push(&mut w, at(&w, 0))`) is
         // left alone: nothing writes through that `&mut` until the call runs.
-        let held = how != Use::Shared
-            && self.outer_accesses.iter().any(|p| {
-                // An argument right of `&mut p` may write `p` (`f(&mut w, g(&mut w))`):
-                // the callee reads the place when it runs, after the arguments.
-                !(p.how == Use::Mut && how == Use::Mut)
-                    && p.root == root
-                    && (p.path.starts_with(&path) || path.starts_with(&p.path))
-            });
+        let held = self.outer_accesses.iter().any(|p| {
+            // An argument right of `&mut p` may write `p` (`f(&mut w, g(&mut w))`):
+            // the callee reads the place when it runs, after the arguments.
+            // A borrow a value already holds is live now: only two
+            // shared borrows go together.
+            let clash = if p.held {
+                !(p.how == Use::Shared && how == Use::Shared)
+            } else {
+                how != Use::Shared && !(p.how == Use::Mut && how == Use::Mut)
+            };
+            clash && p.root == root && (p.path.starts_with(&path) || path.starts_with(&p.path))
+        });
         if held {
             let message = match how {
                 Use::Move => msg!("nibcheck-lin-moved-while-borrowed", name = name.to_string()),
                 _ => msg!("nibcheck-lin-borrowed-in-argument", name = name.to_string()),
             };
             self.error(message, span);
-            return;
+            return None;
         }
-        accesses.push(Access { root, path, how });
+        Some(Access {
+            root,
+            path,
+            how,
+            held: false,
+        })
     }
 
     /// Whether `t` builds a struct with fields that holds a borrow: its fields are lent,
@@ -2830,11 +3078,19 @@ impl<'a> Checker<'a> {
         mut lent: Option<&mut Vec<Loan>>,
     ) {
         let mut accesses = Vec::new();
-        for (_, v) in fields {
-            let borrow = matches!(&*v.kind, TermKind::Borrow { rc: false, .. })
-                || matches!(&*v.kind, TermKind::Var(n)
-                    if self.find(n).is_some_and(|i| matches!(self.bindings[i].mode, Mode::Borrow(_))));
-            if !borrow {
+        let mark = self.bindings.len();
+        for (index, (_, v)) in fields.iter().enumerate() {
+            let borrow = match &*v.kind {
+                TermKind::Borrow {
+                    mutable, rc: false, ..
+                } => Some(*mutable),
+                TermKind::Var(n) => self.find(n).and_then(|i| match self.bindings[i].mode {
+                    Mode::Borrow(m) => Some(m),
+                    _ => None,
+                }),
+                _ => None,
+            };
+            if borrow.is_none() {
                 // A field that holds a borrow itself lends what it holds.
                 if let Some(lent) = lent.as_deref_mut()
                     && self.types.term(v).is_some_and(|ty| self.carries_borrow(ty))
@@ -2842,6 +3098,9 @@ impl<'a> Checker<'a> {
                     self.tail(v, Pos::Move, lent);
                 } else {
                     self.value(v, Pos::Move);
+                }
+                if index + 1 < fields.len() {
+                    self.hold_operand(v, None);
                 }
                 continue;
             }
@@ -2865,19 +3124,42 @@ impl<'a> Checker<'a> {
                 continue;
             }
             self.lend(v, &mut accesses, lent.as_deref_mut());
+            if index + 1 < fields.len() {
+                self.hold_operand(v, borrow);
+            }
         }
+        self.bindings.truncate(mark);
     }
 
     /// For a place in a binding that holds a borrow: adds what the binding
     /// borrows to `lent` and reads it. Whether `t` was such a place.
     fn inherit(&mut self, t: &SurfaceTerm, lent: &mut Vec<Loan>) -> bool {
-        let Some(i) = place(t)
-            .and_then(|(r, _)| self.find(&r))
+        let Some((name, path)) = place(t) else {
+            return false;
+        };
+        let Some(i) = self
+            .find(&name)
             .filter(|i| matches!(self.bindings[*i].mode, Mode::Borrow(_)))
         else {
             return false;
         };
-        lent.extend(self.sources_of(i));
+        let binding = &self.bindings[i];
+        if let Some(Ty::Borrow(_, mutable)) = self.types.term(t)
+            && (binding.param || *mutable && i < self.operand_base)
+        {
+            lent.push((i, *mutable, path));
+        } else if matches!(self.types.term(t), Some(Ty::Borrow(_, true)))
+            && !binding.alias_places.is_empty()
+        {
+            // What a mutable alias points at is fixed when it is bound.
+            // Later stores through it can add other loans to its contents.
+            for (root, mut origin) in binding.alias_places.iter().cloned() {
+                origin.extend(path.iter().skip(1).cloned());
+                lent.push((root, true, origin));
+            }
+        } else {
+            lent.extend(self.sources_of(i));
+        }
         self.meet(i);
         self.read(i, t.span);
         true
@@ -3052,32 +3334,43 @@ impl<'a> Checker<'a> {
         // Whether the value matched may hold a lent function: the names of
         // the arms that take one out of it are lent functions.
         let mut met = false;
+        // For a product built here, the loans of each member, at its path.
+        let mut member_lent: Vec<(Vec<String>, Vec<Loan>)> = Vec::new();
         match (&*scrutinee.kind, borrowed_place) {
             (_, Some(i)) => {
                 met = self.bindings[i].lent_function;
+                // The arms' names keep what the borrowed name borrows
+                // (`let x := Vec::get(&v, 0)`, then `match x`), as
+                // `let y := x` does (`docs/design/ownership.md`「Freezing」).
+                lent.extend(self.sources_of(i));
+                // They also borrow through the name itself: `*xs := tail`
+                // overwrites what `item` points at, so it waits until the
+                // arm's borrowing names are gone, as with `let r := &xs.n`.
+                if let Mode::Borrow(m) = self.bindings[i].mode {
+                    let path = place(scrutinee).map(|(_, p)| p).unwrap_or_default();
+                    let own = (i, m, path);
+                    if !lent.contains(&own) {
+                        lent.push(own);
+                    }
+                }
                 self.read(i, scrutinee.span)
             }
-            (
-                TermKind::Borrow {
-                    rc: false, term, ..
-                },
-                None,
-            ) => match place(term).and_then(|(r, _)| self.find(&r)) {
-                Some(i) => {
-                    met = self.bindings[i].lent_function;
-                    self.read(i, scrutinee.span)
-                }
-                None => {
-                    self.value(term, Pos::Drop);
-                }
-            },
+            (TermKind::Borrow { rc: false, .. }, None) => {
+                met = self.tail_meeting(scrutinee, Pos::Move, &mut lent);
+            }
             (TermKind::App { .. } | TermKind::Record { .. }, None)
                 if self.types.term(scrutinee).is_some_and(|ty| {
                     self.types.datas.view_borrow(ty).is_some()
                         || self.types.datas.lent_function(ty).is_some()
                 }) =>
             {
-                met = self.tail_meeting(scrutinee, Pos::Move, &mut lent);
+                if let Some((fst, snd)) = scrutinee.as_pair_value() {
+                    // `match #(Vec::get(&s.l, 0), Vec::get_mut(&mut s.r, 0))`:
+                    // each member's names borrow what that member does.
+                    met = self.product_meeting(&[fst, snd], &mut lent, &mut member_lent);
+                } else {
+                    met = self.tail_meeting(scrutinee, Pos::Move, &mut lent);
+                }
             }
             _ => {
                 self.value(scrutinee, Pos::Move);
@@ -3094,7 +3387,27 @@ impl<'a> Checker<'a> {
             }
             let mut names = Vec::new();
             pattern_names(&arm.pattern, &mut names);
+            // The members of a product pattern borrow their own fields of
+            // the scrutinee (`#(k, v)` of `p` borrows `p.fst` and `p.snd`).
+            let mut member_paths = Vec::new();
+            // Only where the loan is of the scrutinee's own place: a loan of
+            // another owner (what a call's result borrows) does not say where
+            // in that owner the product is.
+            // A borrowed name stands for the places it is an alias of
+            // (`Some(p) => match p { #(k, v) => .. }`): `k` borrows the
+            // `fst` of the slot `p` points at, as of `p` itself.
+            let scrutinee_places = place(scrutinee)
+                .and_then(|(r, p)| Some(self.access_places(self.find(&r)?, &p)))
+                .unwrap_or_default();
+            if is_product(scrutinee_ty.as_ref()) {
+                product_pattern_paths(&arm.pattern, &mut Vec::new(), &mut member_paths);
+            }
             for n in &names {
+                let member = member_paths
+                    .iter()
+                    .find(|(m, _)| m == n)
+                    .map(|(_, p): &(Name, Vec<String>)| p.clone())
+                    .unwrap_or_default();
                 if self.types.local(n, site(&arm.body)).is_some() {
                     let i = self.push(n, site(&arm.body), false);
                     if met
@@ -3117,9 +3430,25 @@ impl<'a> Checker<'a> {
                         self.bindings[i].nll = true;
                         let copy = self.bindings[i].class == Class::Dup
                             && !matches!(self.bindings[i].mode, Mode::Borrow(_));
-                        for (root, m, path) in &lent {
+                        // A name inside one member of a product built here
+                        // borrows only what that member does.
+                        let own = member_lent
+                            .iter()
+                            .find(|(at, _)| member.starts_with(at))
+                            .map(|(_, loans)| loans);
+                        for (root, m, path) in own.unwrap_or(&lent) {
                             if !copy || *m {
-                                self.bindings[*root].frozen.push((i, *m, path.clone()));
+                                let mut path = path.clone();
+                                if !member.is_empty() {
+                                    // An empty path is the whole owner, as its root alone is.
+                                    if path.is_empty() {
+                                        path.push(self.bindings[*root].name.to_string());
+                                    }
+                                    if scrutinee_places.contains(&(*root, path.clone())) {
+                                        path.extend(member.iter().cloned());
+                                    }
+                                }
+                                self.bind_loan(i, *root, *m, path);
                             }
                         }
                     }
@@ -3915,6 +4244,23 @@ fn place(t: &SurfaceTerm) -> Option<(Name, Vec<String>)> {
     }
 }
 
+/// The field path of each name in a product pattern, from the product:
+/// `#(k, #(a, b))` gives `k` at `fst`, `a` at `snd.fst`, `b` at `snd.snd`.
+/// A name under any other pattern gets the path of that pattern.
+fn product_pattern_paths(p: &Pattern, at: &mut Vec<String>, out: &mut Vec<(Name, Vec<String>)>) {
+    if let Some((fst, snd)) = p.as_pair() {
+        for (name, q) in [("fst", fst), ("snd", snd)] {
+            at.push(name.to_string());
+            product_pattern_paths(q, at, out);
+            at.pop();
+        }
+        return;
+    }
+    let mut names = Vec::new();
+    pattern_names(p, &mut names);
+    out.extend(names.into_iter().map(|n| (n, at.clone())));
+}
+
 /// Whether `t` is a product, also behind a borrow.
 fn is_product(t: Option<&Ty>) -> bool {
     matches!(t.map(|t| t.unborrowed()), Some(t) if crate::types::is_pair_ty(t))
@@ -4204,12 +4550,12 @@ enum Flow {
 /// only through its type parameters; then only a parameter whose type
 /// mentions one of them gives a value that may go there, and a borrowed one
 /// gives the values behind the borrow, never the borrow itself.
-fn parametric_flow(datas: &crate::types::Datas, ps: &[Ty], k: usize, j: usize) -> Flow {
+fn parametric_flow(types: &TypeReport, ps: &[Ty], k: usize, j: usize) -> Flow {
     let (Some(Ty::Borrow(place, true)), Some(other)) = (ps.get(k), ps.get(j)) else {
         return Flow::Lent;
     };
     let erased = erase_params(place);
-    if may_hold_borrow(&erased) || datas.view_borrow(&erased).is_some() {
+    if types.datas.may_hold_borrow(&erased, &types.no_borrow) {
         return Flow::Lent;
     }
     let mut params = Vec::new();
@@ -4254,18 +4600,6 @@ fn params_of(t: &Ty, out: &mut Vec<crate::types::Param>) {
         }
         Ty::Poly(_, t) => params_of(t, out),
         _ => {}
-    }
-}
-
-/// Whether a value of `t` may hold a borrow: a borrow, a type variable, or a
-/// type applied to one.
-fn may_hold_borrow(t: &Ty) -> bool {
-    match t {
-        Ty::Borrow(..) | Ty::Param(..) | Ty::Var(_) => true,
-        Ty::Named(_, args) => args.iter().any(may_hold_borrow),
-        Ty::Union(ts) => ts.iter().any(may_hold_borrow),
-        Ty::Tagged(_, t) => may_hold_borrow(t),
-        _ => false,
     }
 }
 

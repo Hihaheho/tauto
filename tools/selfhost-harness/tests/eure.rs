@@ -34,7 +34,7 @@ fn entry(source: &str) -> String {
 fn main_source() -> &'static str {
     r#"import eure::eure
 import eure::value
-import std::builtin::os
+import std::builtin::host
 import std::text
 
 fn esc(t: Text): Text {

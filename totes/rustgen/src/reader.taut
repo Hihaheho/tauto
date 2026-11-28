@@ -754,7 +754,8 @@ mutual {
           coerce_field: x.coerce_field,
           visibility: x.visibility,
           unused_generics: x.unused_generics,
-          rows: x.rows
+          rows: x.rows,
+          bounds: x.bounds
         }
       }
     }

@@ -3,7 +3,7 @@ import "../../../../totes/nibcheck/src/modules.taut"
 import "../../../../totes/surface/src/surface.taut"
 import std::map
 import std::text
-import std::builtin::os
+import std::builtin::host
 import "../../../../totes/text/src/text.taut"
 import "../../../../totes/nibcheck/src/modules_head.taut"
 

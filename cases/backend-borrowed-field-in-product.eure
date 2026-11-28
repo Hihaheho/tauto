@@ -1,0 +1,45 @@
+// A borrowed field of a duplicable type put into an owned tuple is copied out
+// of the borrow (`&A ≡ A`), so the Rust backend accepts the generated code:
+// inside a list element, as the value a match arm returns, and as the tuple's
+// own value.
+
+@ cases.borrowed-enum-field-in-list-element-tuple
+source = ```tauto
+enum Tree { Leaf, Node(Tree) }
+fn children(xs: &List(Text × Tree)): List(Text × Tree) {
+  match xs {
+    Nil => Nil
+    Cons(p, tail) => match &p.snd {
+      Node(child) => Cons(#(p.fst, child), children(tail))
+      Leaf => children(tail)
+    }
+  }
+}
+fn count(xs: &List(Text × Tree)): Nat {
+  match xs { Nil => 0, Cons(_, tail) => 1 + count(tail) }
+}
+let rows := [#("a", Node(Leaf)), #("b", Leaf), #("c", Node(Node(Leaf)))]
+show(&count(&children(&rows)))
+```
+stdout = "2\n"
+
+@ cases.borrowed-enum-field-in-returned-tuple
+source = ```tauto
+enum Tree { Leaf, Node(Tree) }
+fn unwrap(t: &Tree): Text × Tree {
+  match t { Leaf => #("leaf", Leaf), Node(child) => #("child", child) }
+}
+fn label(p: Text × Tree): Text { p.fst }
+let tree := Node(Leaf)
+show(&label(unwrap(&tree)))
+show(&label(unwrap(&Leaf)))
+```
+stdout = "\"child\"\n\"leaf\"\n"
+
+@ cases.borrowed-text-in-returned-tuple
+source = ```tauto
+fn pair(t: &Text): Text × Text { #("b", t) }
+let p := pair(&"x")
+show(&p.snd)
+```
+stdout = "\"x\"\n"

@@ -263,6 +263,11 @@ function slotsNew(cap,state,mark){
         release(){const items=this.items;this.items=[];this.marks=[];items.forEach(x=>{if(x!==undefined)dropValue(x);});}};
 }
 function slotsMark(a,i){const m=a.marks[Number(i)];return m===undefined?a.vacant:m;}
+// A borrow made by `Slots::part` carries the first slot it lends and their number;
+// another borrow of a `Slots` lends all of them.
+function slotsView(v){for(let x=v;isReference(x);x=x.get())if(x.lentN!==undefined)return x;return null;}
+function slotsLo(v){return slotsView(v)?.lentLo??0n;}
+function slotsCount(v){return slotsView(v)?.lentN??BigInt(unref(v).items.length);}
 function indexRef(v,i){return reference(()=>unref(v).items[Number(i)],x=>{unref(v).items[Number(i)]=x;});}
 function inRange(v,i){return i>=0n&&i<BigInt(unref(v).items.length);}
 // The UTF-8 bytes of the texts read last. Byte access walks a text by index, so
@@ -365,12 +370,13 @@ function builtin(name,args) {
             // so nothing is checked; a slot is occupied when the policy says so, and a taken slot is emptied
             // so that a drop only drops the used ones (`slotsRelease`).
             case 'Slots::new':return done(slotsNew(vs[0],vs[1],vs[2]));
-            case 'Slots::copy':{const r=slotsNew(BigInt(a.items.length),vs[1],vs[2]);for(let i=0;i<a.items.length;i++)if(a.items[i]!==undefined)r.items[i]=copyValue(a.items[i]);return done(r);}
+            case 'Slots::copy':{const lo=Number(slotsLo(vs[0])),c=slotsCount(vs[0]),r=slotsNew(c,vs[1],vs[2]);for(let i=0;i<Number(c);i++)if(a.items[lo+i]!==undefined)r.items[i]=copyValue(a.items[lo+i]);return done(r);}
+            case 'Slots::part':{const lo=unref(vs[1]),c=unref(vs[2]);if(lo<0n||c<0n||lo+c>slotsCount(vs[0]))throw new Error('Slots: a lent range past the slots');const r=reference(()=>unref(vs[0]),()=>{throw new Error('Slots: a lent range is not written');});r.lentLo=slotsLo(vs[0])+lo;r.lentN=c;return done(r);}
             case 'Slots::state':return done(copyValue(a.state));
-            case 'Slots::cap':return done(BigInt(a.items.length));
+            case 'Slots::cap':return done(slotsCount(vs[0]));
             // `mark` is total in the model: past the capacity it is the vacant mark.
             case 'Slots::mark':{const i=unref(vs[1]);if(!inRange(a,i))return done(copyValue(a.vacant));return done(copyValue(slotsMark(a,i)));}
-            case 'Slots::get':case 'Slots::get_mut':{const i=unref(vs[1]);if(!inRange(a,i))throw new Error('Slots: index out of range');const j=Number(i);if(a.items[j]===undefined)throw new Error('Slots: slot '+j+' holds no value');return done(indexRef(vs[0],i));}
+            case 'Slots::get':case 'Slots::get_mut':{const i=unref(vs[1]);if(i<0n||i>=slotsCount(vs[0]))throw new Error('Slots: index out of range');const k=slotsLo(vs[0])+i,j=Number(k);if(a.items[j]===undefined)throw new Error('Slots: slot '+j+' holds no value');return done(indexRef(vs[0],k));}
             case 'Slots::put':{const i=unref(vs[1]);if(!inRange(a,i))throw new Error('Slots: index out of range');const j=Number(i);if(a.items[j]!==undefined)dropValue(a.items[j]);a.items[j]=vs[3];a.marks[j]=vs[2];a.state=vs[4];return done(null);}
             case 'Slots::take':{const i=unref(vs[1]);if(!inRange(a,i))throw new Error('Slots: index out of range');const j=Number(i);if(a.items[j]===undefined)throw new Error('Slots: slot '+j+' holds no value');const x=a.items[j];a.items[j]=undefined;a.marks[j]=vs[2];a.state=vs[3];return done(x);}
             // Growing keeps each old mark as it is: materialise holes under the

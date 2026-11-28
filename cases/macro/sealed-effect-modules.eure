@@ -123,7 +123,10 @@ import "macro.nib"
 make!(0) => module sealed, effect sealed::a_sealed, effect sealed::a, fn sealed::perform_a, effect a, fn perform_a
 fn attempt(): i64 ! {a} { perform a() }
 ```
-check_errors = ["`a` is declared with `pub(handle)` and may only be performed in its declaring scope"]
+check_errors = [
+  "`a` is declared with `pub(handle)` and may only be performed in its declaring scope",
+  "`a` is declared with `pub(handle)` and may only be performed in its declaring scope",
+]
 
 @ cases.reexport-does-not-grant-perform-to-an-importer
 files."macro.nib" = ```nib
@@ -283,7 +286,10 @@ module implementation {
 }
 fn attempt(): i64 ! {implementation::ask} { perform implementation::ask() }
 ```
-check_errors = ["`implementation::ask` is private to its module"]
+check_errors = [
+  "`implementation::ask` is private to its module",
+  "`implementation::ask` is private to its module",
+]
 
 @ cases.a-macro-outside-the-module-cannot-grant-perform
 files."macros.nib" = ```nib

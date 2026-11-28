@@ -12,7 +12,7 @@ tauto-parse = { path = "../../crates/tauto-parse" }
 tauto-nibcheck = { path = "../../crates/tauto-nibcheck" }
 eure-document = { git = "https://github.com/Hihaheho/eure", rev = "5b7afb885604f12e4713265c1b9e19681b2bc00b" }
 eure-reader = { git = "https://github.com/Hihaheho/eure", rev = "5b7afb885604f12e4713265c1b9e19681b2bc00b" }
-tauto = { path = "../../crates/tauto" }
+tauto = { path = "../../crates/tauto", features = ["selfhost"] }
 tauto-kernel = { path = "../../crates/tauto-kernel", features = ["selfhost"] }
 regex-syntax = "=0.8.11"
 icu_normalizer = { version = "=2.3.0", default-features = false, features = ["compiled_data"] }
@@ -32,6 +32,7 @@ tauto-test-suite = { path = "../tauto-test-suite" }
 serde_json = "1"
 
 [dev-dependencies]
+tauto-rt = { path = "../../crates/tauto-rt" }
 tauto-macro = { path = "../../crates/tauto-macro" }
 tauto-macro-vm = { path = "../../crates/tauto-macro-vm" }
 tauto-vm = { path = "../../crates/tauto-vm" }

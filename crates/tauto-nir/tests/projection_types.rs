@@ -33,6 +33,15 @@ fn check(source: &str, types: &[Ty], borrowed: Option<Repr>, pair: bool) {
         }
     }
     let types: Vec<_> = types.iter().map(|ty| bound(ty, &package)).collect();
+    let entry = package
+        .sources
+        .as_ref()
+        .unwrap()
+        .files
+        .iter()
+        .find(|file| file.path == std::path::Path::new(tauto::nir::TEXT_ENTRY))
+        .unwrap();
+    assert_eq!(entry.text, source);
     let mut checked = 0;
     for function in &package.fns {
         if function.source.as_str() != "read" {
@@ -48,6 +57,9 @@ fn check(source: &str, types: &[Ty], borrowed: Option<Repr>, pair: bool) {
             let mut current = expression;
             for (index, ty) in types.iter().enumerate() {
                 assert_eq!(&current.ty, ty, "projection {index}: {current:?}");
+                let start = (current.span.start - entry.base) as usize;
+                let end = (current.span.end - entry.base) as usize;
+                let spelling = &source[start..end];
                 if let ExprKind::Field {
                     base, how, field, ..
                 } = &current.kind
@@ -59,9 +71,7 @@ fn check(source: &str, types: &[Ty], borrowed: Option<Repr>, pair: bool) {
                         assert!(pair);
                         assert_eq!(field.index, Some(0));
                     }
-                    let start = current.span.start as usize;
-                    let end = current.span.end as usize;
-                    assert!(source[start..end].ends_with(&field.name));
+                    assert!(spelling.ends_with(&field.name));
                     current = base;
                 } else {
                     let ExprKind::Read { local, how } = &current.kind else {
@@ -73,10 +83,7 @@ fn check(source: &str, types: &[Ty], borrowed: Option<Repr>, pair: bool) {
                     if let Some(repr) = borrowed {
                         assert_eq!(local.repr, repr);
                     }
-                    assert_eq!(
-                        &source[current.span.start as usize..current.span.end as usize],
-                        "value"
-                    );
+                    assert_eq!(spelling, "value");
                 }
             }
             checked += 1;

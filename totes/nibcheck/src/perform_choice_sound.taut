@@ -1,0 +1,40 @@
+import "indices.taut"
+import "indices_head.taut"
+import "../../surface/src/surface.taut"
+import std::base
+import std::text
+
+// Evidence obtained from typing fixes the arguments for any enclosing row.
+// A row can supply missing evidence only when it contains one candidate.
+pub(open) inductive IxSelection: (IxArgs) -> (List(RowEntry)) -> (List(SurfaceTerm)) -> Prop {
+  IxFromTypes(args: List(SurfaceTerm), candidates: List(RowEntry)): IxSelection(IxArgsOk(args), candidates, args)
+  IxFromRow(why: Text, entry: RowEntry): IxSelection(IxArgsBad(why), [entry], ix_entry_args(entry))
+}
+
+pub theorem ix_fallback_selection(
+  why: Text, op: Text, candidates: List(RowEntry), args: List(SurfaceTerm)
+): (ix_choice_from_row(why, op, candidates) = IxArgsOk(args)) ↔ IxSelection(IxArgsBad(why), candidates, args) {
+  match candidates {
+    Nil => IffIntro(selected => match selected { }, evidence => match evidence { })
+    Cons(first, rest) => match rest {
+      Nil => IffIntro(
+        selected => match selected { Refl => IxFromRow(why, first) },
+        evidence => match evidence { IxFromRow(reason, entry) => Refl }
+      )
+      Cons(second, others) => IffIntro(selected => match selected { }, evidence => match evidence { })
+    }
+  }
+}
+
+pub theorem ix_perform_choice_iff(
+  inferred: IxArgs, row: List(RowEntry), op: Text, given: List(Text × SurfaceTerm),
+  args: List(SurfaceTerm)
+): (ix_perform_choice(inferred, row, op, given) = IxArgsOk(args)) ↔ IxSelection(inferred, ix_perform_candidates(row, op, given, Nil), args) {
+  match inferred {
+    IxArgsOk(typed) => IffIntro(
+      selected => match selected { Refl => IxFromTypes(typed, ix_perform_candidates(row, op, given, Nil)) },
+      evidence => match evidence { IxFromTypes(xs, candidates) => Refl }
+    )
+    IxArgsBad(why) => ix_fallback_selection(why, op, ix_perform_candidates(row, op, given, Nil), args)
+  }
+}

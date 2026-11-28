@@ -229,6 +229,7 @@ kernel-unify-cyclic = the indices determine variables in terms of each other; th
 kernel-class-skipped = not a class of the proof language: { $why }
 kernel-class-not-inductive = it is a `class`, not an `inductive class`
 kernel-class-one-param = it has no parameter
+kernel-class-no-members = it has no method or law
 kernel-class-defined = class `{ $name }` is already defined
 kernel-class-method-effects = `{ $name }` performs effects
 kernel-class-effects-laws = { $class }::{ $method } performs effects, so { $class } cannot have laws

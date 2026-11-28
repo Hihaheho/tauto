@@ -26,8 +26,13 @@ pub fn Float::val(x: Float): Option(Rat) {
 // `±m * 2^(e - 4000)`.
 pub fn Float::val_of(n: Nat): Rat {
   match 4000 <= Float::e_of(n) {
-    true => Rat::of_int(Float::signed(Float::sign_of(n), Float::m_of(n) * Nat::pow2(Float::e_of(n) - 4000)))
-    false => Rat::Mk(Float::signed(Float::sign_of(n), Float::m_of(n)), Nat::pow2(4000 - Float::e_of(n)) - 1)
+    true => Rat::of_int(
+      Float::signed(Float::sign_of(n), Float::m_of(n) * Nat::pow2(Float::e_of(n) - 4000))
+    )
+    false => Rat::Mk(
+      Float::signed(Float::sign_of(n), Float::m_of(n)),
+      Nat::pow2(4000 - Float::e_of(n)) - 1
+    )
   }
 }
 
@@ -59,7 +64,15 @@ pub fn Float::rat_len(n: Nat): Nat {
 pub fn Float::of_frac(s: Nat, p: Nat, q: Nat): Nat {
   match p == 0 {
     true => 0
-    false => Float::of_scaled(Float::pack, Float::inf_raw(s), s, p, q, 56 + Float::rat_len(q), Float::rat_len(p))
+    false => Float::of_scaled(
+      Float::pack,
+      Float::inf_raw(s),
+      s,
+      p,
+      q,
+      56 + Float::rat_len(q),
+      Float::rat_len(p)
+    )
   }
 }
 
@@ -191,7 +204,9 @@ pub theorem Float::of_rat_val_example(): Float::of_rat(
   Refl
 }
 
-pub theorem Float::of_rat_third(): Float::of_rat(Rat::frac(IntOfNat(1), 2)) = Float::div(1.0, 3.0, Refl) {
+pub theorem Float::of_rat_third(): Float::of_rat(
+  Rat::frac(IntOfNat(1), 2)
+) = Float::div(1.0, 3.0, Refl) {
   Refl
 }
 

@@ -34,11 +34,12 @@ use crate::surface::{
 use crate::types::{Quant, TypeReport};
 
 pub mod origins;
+mod positive;
 mod reach;
 mod structural;
 mod values;
 
-pub use reach::{free_names_of, row_error_reached};
+pub use reach::{free_names_of, named_from, row_error_reached};
 
 pub type Row = BTreeSet<Name>;
 
@@ -118,6 +119,19 @@ impl fmt::Display for RowDiagnostic {
     }
 }
 
+impl RowReport {
+    /// The members of `host_effects` that some function of the program
+    /// performs (`host_origins` names where), and so the ones its run
+    /// needs permissions for. A written row such as `{Host}` stands for
+    /// every effect the host answers, whatever the body does; an effect no
+    /// body performs asks for nothing.
+    pub fn used_host_effects(&self) -> impl Iterator<Item = &String> {
+        self.host_effects
+            .iter()
+            .filter(|e| self.host_origins.contains_key(*e))
+    }
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct RowReport {
     /// Every function's inferred row.
@@ -130,7 +144,7 @@ pub struct RowReport {
     /// Each operation's resume quantity.
     pub quants: HashMap<Name, Quant>,
     pub declarations: Vec<DeclarationRows>,
-    /// The standard effects (`std/builtin/os.taut`) that reach the top level
+    /// The standard effects (`std/builtin/host.taut`) that reach the top level
     /// unanswered: what the host answers, and so the permissions a run needs.
     pub host_effects: BTreeSet<String>,
     /// For each of `host_effects`, the functions it comes from
@@ -562,6 +576,14 @@ pub fn check_copied_rows_with_types(
     analysis.run(copy)
 }
 
+/// The rows of a prelude read as the library of the programs it belongs to.
+/// `check_program_rows` would pick the library by what the prelude refers to,
+/// which for the plain prelude is the resolved one, so a program with no
+/// declarations of its own met the prelude's rows in two spellings.
+pub fn check_prelude_rows(prelude: &'static Program) -> RowReport {
+    Analysis::with_lib(prelude, prelude).run(prelude)
+}
+
 pub fn check_program_rows(program: &Program) -> RowReport {
     Analysis::new(program).run(program)
 }
@@ -732,6 +754,8 @@ struct Analysis<'a> {
     /// Whether the body being followed belongs to a `total` declaration,
     /// whose arithmetic the extractor emits only behind its guards.
     in_total: bool,
+    /// The effects the row of the function being followed writes.
+    declared_effects: Vec<Name>,
     quants: HashMap<Name, Quant>,
     calls: HashMap<TermId, Row>,
     /// Errors found while following calls, once each.
@@ -827,8 +851,8 @@ fn label_host_member(label: &Name) -> Option<Name> {
 /// An effect the checker cannot follow, named by what it is: `?call:f`,
 /// `?row-variable:e`, `?expression:` or, for a name the program does not
 /// have, `?kernel:n` / `?undefined:n`.
-/// The stand-in extraction writes for a match with no arms never runs: it is not a reason
-/// for a function that calls it to say `div`.
+/// The stand-in extraction writes for a match with no arms never runs (if it does, it stops
+/// the run with an internal error): it is not a reason for a function that calls it to say `extract_internal_error`.
 fn is_extract_unreachable(name: &Name) -> bool {
     name.to_string().contains("extract_unreachable")
         || format!("{name:?}").contains("extract_unreachable")
@@ -968,30 +992,78 @@ pub fn shown_indices(text: &str) -> String {
             continue;
         }
         out.push('(');
-        let mut depth = 0usize;
-        while let Some(&n) = chars.peek() {
-            match n {
-                '(' => depth += 1,
-                ')' if depth == 0 => break,
-                ')' => depth -= 1,
-                // Arguments are written without a space between them; a
-                // comma and a space end the instance.
-                ',' if chars.clone().nth(1).is_some_and(|c| c == ' ') => break,
-                ',' => {
-                    out.push_str(", ");
+        let mut first = true;
+        loop {
+            // Arguments are written without a space between them; a comma
+            // and a space end the instance.
+            let mut ahead = chars.clone();
+            match (ahead.next(), ahead.next()) {
+                (Some(','), Some(c)) if !first && c != ' ' => {
                     chars.next();
-                    continue;
+                    out.push_str(", ");
                 }
-                n if n.is_alphanumeric() || n == '_' || n == ':' => {}
-                _ => break,
+                _ if !first => break,
+                _ => {}
             }
-            out.push(n);
-            chars.next();
+            first = false;
+            match shown_argument(&mut chars) {
+                Some(arg) => out.push_str(&arg),
+                None => break,
+            }
         }
         out.push(')');
         last = ')';
     }
     out
+}
+
+/// One type argument of an index label as it is written: `Vec(Pos)`, and
+/// a record's struct `@record.x.y(i64,i64)` as `{ x: i64, y: i64 }`.
+fn shown_argument(chars: &mut std::iter::Peekable<std::str::Chars>) -> Option<String> {
+    let mut head = String::new();
+    while let Some(&n) = chars.peek() {
+        let record = head.starts_with(tauto_surface::records::PREFIX.trim_end_matches('.'));
+        if !(n.is_alphanumeric()
+            || n == '_'
+            || n == ':'
+            || (n == '@' && head.is_empty())
+            || (n == '.' && record))
+        {
+            break;
+        }
+        head.push(n);
+        chars.next();
+    }
+    if head.is_empty() {
+        return None;
+    }
+    let mut args = Vec::new();
+    if chars.peek() == Some(&'(') {
+        chars.next();
+        while chars.peek() != Some(&')') {
+            args.push(shown_argument(chars)?);
+            if chars.peek() == Some(&',') {
+                chars.next();
+            }
+        }
+        chars.next();
+    }
+    if let Some(fields) = head.strip_prefix(tauto_surface::records::PREFIX) {
+        let fields: Vec<&str> = fields.split('.').collect();
+        if fields.len() == args.len() {
+            let written: Vec<String> = fields
+                .iter()
+                .zip(&args)
+                .map(|(f, a)| format!("{f}: {a}"))
+                .collect();
+            return Some(format!("{{ {} }}", written.join(", ")));
+        }
+    }
+    Some(if args.is_empty() {
+        head
+    } else {
+        format!("{head}({})", args.join(", "))
+    })
 }
 
 /// The strongly connected component of each node of `graph`, by a number
@@ -1082,6 +1154,12 @@ impl<'a> Analysis<'a> {
     }
 
     fn new(program: &'a Program) -> Self {
+        Self::with_lib(program, crate::types::prelude_for(program))
+    }
+
+    /// The analysis of `program` against the library `lib`, which a program
+    /// of its own would pick by `prelude_for`.
+    fn with_lib(program: &'a Program, lib: &'static Program) -> Self {
         let mut fns = HashMap::new();
         let mut datas = HashMap::new();
         let mut structs = HashSet::new();
@@ -1089,7 +1167,6 @@ impl<'a> Analysis<'a> {
         let mut operations = HashMap::new();
         // The prelude's functions and effects, unless the program declares
         // the name; their rows are written and trusted.
-        let lib: &'static Program = crate::types::prelude_for(program);
         let resolved = tauto_surface::bindings::declared_names(&lib.stmts)
             .iter()
             .any(|n| n.is_resolved());
@@ -1280,6 +1357,36 @@ impl<'a> Analysis<'a> {
                 structural::decreases(&group)
             })
             .collect();
+        {
+            let div = if resolved {
+                tauto_surface::bindings::library_effect_name("div")
+            } else {
+                Name::from("div")
+            };
+            let checked: Vec<&DataDecl> = program
+                .stmts
+                .iter()
+                .filter_map(|s| match s {
+                    Stmt::Struct(d) | Stmt::Enum(d) => Some(d),
+                    _ => None,
+                })
+                .collect();
+            let checked_ops: Vec<&EffectDecl> = program
+                .stmts
+                .iter()
+                .filter_map(|s| match s {
+                    Stmt::Effect(e) => Some(e),
+                    _ => None,
+                })
+                .collect();
+            found.extend(positive::check(
+                &datas,
+                &operations,
+                &div,
+                &checked,
+                &checked_ops,
+            ));
+        }
         Analysis {
             program,
             resolved,
@@ -1305,6 +1412,7 @@ impl<'a> Analysis<'a> {
             structural,
             total: HashSet::new(),
             in_total: false,
+            declared_effects: Vec::new(),
             quants,
             calls: HashMap::new(),
             found,
@@ -1397,11 +1505,6 @@ impl<'a> Analysis<'a> {
         op: &str,
         arguments: &[SurfaceTerm],
     ) -> Option<Name> {
-        // The kernel checked a `total` declaration, and its extraction
-        // writes `-` only after the guard that keeps it in range.
-        if self.in_total {
-            return None;
-        }
         if self.operand_types.is_none() {
             self.operand_types = Some(Cow::Owned(crate::types::check_program(self.program)));
         }
@@ -1426,7 +1529,7 @@ impl<'a> Analysis<'a> {
                 "divzero"
             }
             // The arithmetic of `uhost` is the host's to answer
-            // (`uhost_add` of `std/builtin/os.taut`); a handler may take it.
+            // (`uhost_add` of `std/builtin/host.taut`); a handler may take it.
             ("+", Some(crate::types::Width::Host)) => "uhost_add",
             ("-", Some(crate::types::Width::Host)) => "uhost_sub",
             ("*", Some(crate::types::Width::Host)) => "uhost_mul",
@@ -1441,6 +1544,17 @@ impl<'a> Analysis<'a> {
             }
             _ => return None,
         };
+        // The kernel checked a `total` declaration, and its extraction
+        // writes `-` only after the guard that keeps it in range: the effect
+        // is performed only where the row names it.
+        if self.in_total
+            && !self
+                .declared_effects
+                .iter()
+                .any(|e| e.as_str().rsplit("::").next() == Some(effect))
+        {
+            return None;
+        }
         Some(self.intrinsic(effect))
     }
 
@@ -1464,11 +1578,37 @@ impl<'a> Analysis<'a> {
             row_hole_cycles: self.row_hole_cycles.clone(),
             ..RowReport::default()
         };
+        // The prelude's functions are checked as the program's are, unless
+        // the program declares the name; the ones taken as written without a
+        // check (`Host::` helpers, templates) are left, as in the selfhost.
+        let lib: &'static Program = crate::types::prelude_for(program);
+        let own: HashSet<&Name> = program
+            .stmts
+            .iter()
+            .filter_map(|s| match s {
+                Stmt::Fn(f) => Some(&f.name),
+                _ => None,
+            })
+            .collect();
         let mut names: Vec<&Name> = self
             .fns
             .keys()
             .copied()
             .filter(|n| {
+                if !std::ptr::eq(lib, program)
+                    && !own.contains(*n)
+                    && lib.stmts.iter().any(|s| match s {
+                        Stmt::Fn(f) => {
+                            f.name == **n
+                                && std::ptr::eq(self.fns[*n], f)
+                                && !f.name.to_string().starts_with("Host::")
+                                && !indexed_template(f)
+                        }
+                        _ => false,
+                    })
+                {
+                    return true;
+                }
                 program.stmts.iter().any(|s| match s {
                     Stmt::Fn(f) => f.name == **n,
                     Stmt::Extern {
@@ -2178,6 +2318,12 @@ impl<'a> Analysis<'a> {
             .map(|(g, _)| scope.iter().rev().find(|(n, _)| n == g).unwrap().1.clone())
             .collect();
         let outer_direct = std::mem::replace(&mut self.direct_vars, direct_vars);
+        // A function checked total whose row names `divzero` or `overflow`
+        // performs it where the body divides or adds: the row asks for it.
+        let outer_declared = std::mem::replace(
+            &mut self.declared_effects,
+            f.effects.clone().unwrap_or_default(),
+        );
         let outer_total = std::mem::replace(&mut self.in_total, self.total.contains(name));
         let outer_scope = std::mem::replace(&mut self.scope, scope);
         let outer_owner = self.owner.replace(self.owner_of(f));
@@ -2192,6 +2338,7 @@ impl<'a> Analysis<'a> {
         self.expected_result = outer_result;
         self.direct_vars = outer_direct;
         self.in_total = outer_total;
+        self.declared_effects = outer_declared;
         self.scope = outer_scope;
         self.owner = outer_owner;
         self.in_progress.remove(name);
@@ -3145,8 +3292,9 @@ fn missing_effect(f: &FnDecl, effect: &Name) -> Option<MissingEffect> {
         return None;
     }
     let result = f.result.as_ref()?;
+    // The instance as the row writes it, `res(Pos)`, not its label `res@Pos`.
     Some(MissingEffect {
-        effect: effect.display_in_row(),
+        effect: shown_indices(&effect.display_in_row()),
         after: result.span.end,
     })
 }

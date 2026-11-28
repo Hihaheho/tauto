@@ -1089,13 +1089,16 @@ pub(open) inductive ExternRowOk: (Option(List(Text))) -> Prop {
 }
 
 // What the host answers at the top level: `div`, `budget`, `budget_memory`,
-// `test`, `spawn` and the standard effects of the host.
+// `test`, `spawn`, `overflow` and `divzero` of the operators, and the standard
+// effects of the host.
 pub(open) inductive TopEffect: (Text) -> Prop {
   TopDiv: TopEffect("div")
   TopBudget: TopEffect("budget")
   TopBudgetMemory: TopEffect("budget_memory")
   TopTest: TopEffect("test")
   TopSpawn: TopEffect("spawn")
+  TopOverflow: TopEffect("overflow")
+  TopDivzero: TopEffect("divzero")
   TopHost(e: Text, host: Mem(Text, e, rows_host_effects())): TopEffect(e)
 }
 

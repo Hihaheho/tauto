@@ -5,7 +5,7 @@
 
 @ cases.record-carried-row-performs-an-effect-of-its-caller
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 
@@ -44,7 +44,7 @@ stdout = "logged 9\n"
 @ cases.record-carried-row-takes-rows-of-every-tier
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 effect fail(m: Text): i64 resume 0
@@ -103,7 +103,7 @@ stdout = "31\n"
 // effect of the caller, under its handlers.
 @ cases.record-carried-row-through-a-record-of-records
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect read(key: Text): Text resume 1
 

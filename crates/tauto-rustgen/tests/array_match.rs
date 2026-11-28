@@ -42,7 +42,7 @@ fn child_baseline(values: Array(Packed)): Packed {
 fn nested(values: Array(Entry)): u64 {
   match Array::get(values, 0) {
     Some(Entry { tag, text: _, tree: _ }) => match Array::get(values, 0) {
-      Some(Entry { tag: second, text: _, tree: _ }) => tag + second
+      Some(Entry { tag: second, text: _, tree: _ }) => U64::wrapping_add(tag, second)
       None => 0
     }
     None => 0
@@ -94,24 +94,27 @@ fn capture(values: Array(Entry)): (() -> Text) {
     None => () => "missing"
   }
 }
-var original := entries("old")
-let selected := match Array::get(original, { original := entries("new"); 0 }) {
-  Some(Entry { text, tag: _, tree: _ }) => { original := entries("body"); text }
-  None => "missing"
-}
-show(&selected)
-show(&(whole(original).text))
-show(&projected(entries("temporary"), 0))
-show(&recursive(original))
-show(&projected(original, 1))
-let captured := capture(entries("captured"))
-show(&captured())
+perform main(() => {
+  var original := entries("old")
+  let selected := match Array::get(original, { original := entries("new"); 0 }) {
+    Some(Entry { text, tag: _, tree: _ }) => { original := entries("body"); text }
+    None => "missing"
+  }
+  show(&selected)
+  show(&(whole(original).text))
+  show(&projected(entries("temporary"), 0))
+  show(&recursive(original))
+  show(&projected(original, 1))
+  let captured := capture(entries("captured"))
+  show(&captured())
+})
 "#
 }
 
 /// Builds `name` as an example of the generated package with Cargo, so the
 /// runtime gets the dependencies its generated manifest declares.
 fn build_example(dir: &Path, name: &str, release: bool) -> std::path::PathBuf {
+    tauto_rustgen::ensure_lock(&dir.join("Cargo.toml"), &dir.join("target")).unwrap();
     let mut cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cmd.args(["build", "--quiet", "--example", name, "--manifest-path"])
         .arg(dir.join("Cargo.toml"))
@@ -135,10 +138,7 @@ fn owned_patterns_public_api_and_clone_counts() {
     tauto_messages::install();
     let expected = tauto::exec::run(&imported(source_source()))
         .unwrap()
-        .outputs
-        .into_iter()
-        .map(|(label, value)| format!("{label} = {value}\n"))
-        .collect::<String>();
+        .stdout;
     let package = tauto::nir::compile_with(&imported(source_source()), true).unwrap();
     let ws = workspace(
         "array-match",
@@ -265,7 +265,7 @@ fn main() {
     );
     eprintln!("{}", String::from_utf8_lossy(&output.stderr));
     assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
-    let javascript = tauto_jsgen::generate(&package).unwrap() + "\nawait run();\n";
+    let javascript = tauto_jsgen::generate(&package).unwrap() + "\nawait run(undefined, {}, { os_print: s => process.stdout.write(s), os_flush: () => {} });\n";
     std::fs::write(dir.join("program.mjs"), javascript).unwrap();
     let output = Command::new("node")
         .arg(dir.join("program.mjs"))
@@ -377,7 +377,7 @@ fn closures_are_scanned_and_handlers_are_conservative_boundaries() {
     tauto_messages::install();
     for (source, expected) in [
         (
-            r#"pub fn f(values: Array(u64)): (() -> u64) { match Array::get(values, 0) { Some(first) => () => match Array::get(values, 0) { Some(second) => first + second, None => 0 }, None => () => 0 } }"#,
+            r#"pub fn f(values: Array(u64)): (() -> u64 ! {overflow}) { match Array::get(values, 0) { Some(first) => () => match Array::get(values, 0) { Some(second) => first + second, None => 0 }, None => () => 0 } }"#,
             1,
         ),
         (

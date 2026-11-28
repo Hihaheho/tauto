@@ -29,6 +29,9 @@ pub struct Origin {
     pub name: Option<String>,
     /// Where the declaration is written: the driver reads the module from it.
     pub span: Span,
+    /// Whether it is performed in a task's body (`spawn(() -> A ! e)`),
+    /// which the host answers: a handler around the spawn does not.
+    pub task: bool,
 }
 
 type Origins = BTreeMap<String, BTreeSet<Origin>>;
@@ -52,29 +55,47 @@ fn in_std(span: Span) -> bool {
 struct Walk<'a> {
     report: &'a RowReport,
     fns: HashMap<&'a Name, &'a FnDecl>,
-    done: HashMap<&'a Name, Origins>,
-    open: BTreeSet<&'a Name>,
+    summaries: HashMap<&'a Name, Origins>,
+    callers: HashMap<&'a Name, BTreeSet<&'a Name>>,
+    pending: BTreeSet<&'a Name>,
+    current: Option<&'a Name>,
 }
 
 impl<'a> Walk<'a> {
-    /// The origins of `f`'s body, `f` being the origin of what is performed
-    /// in it.
     fn function(&mut self, f: &'a FnDecl) -> Origins {
-        if let Some(o) = self.done.get(&f.name) {
-            return o.clone();
+        if let Some(caller) = self.current {
+            self.callers.entry(&f.name).or_default().insert(caller);
         }
-        // A recursive call adds nothing the body does not already.
-        if !self.open.insert(&f.name) {
-            return Origins::new();
+        self.summaries
+            .entry(&f.name)
+            .or_insert_with(|| {
+                self.pending.insert(&f.name);
+                Origins::new()
+            })
+            .clone()
+    }
+
+    // Every transfer only unions origins, filters fixed effects, or marks a
+    // task. Summaries grow within the finite set of (effect, origin, task)
+    // triples. Revisit callers until even recursive calls see the full set.
+    fn solve(&mut self) {
+        while let Some(name) = self.pending.pop_first() {
+            let f = self.fns[name];
+            self.current = Some(name);
+            let me = Origin {
+                name: Some(name.to_string()),
+                span: f.span,
+                task: false,
+            };
+            let found = self.term(&f.body, &me);
+            if found != self.summaries[name] {
+                self.summaries.insert(name, found);
+                if let Some(callers) = self.callers.get(name) {
+                    self.pending.extend(callers);
+                }
+            }
         }
-        let me = Origin {
-            name: Some(f.name.to_string()),
-            span: f.span,
-        };
-        let found = self.term(&f.body, &me);
-        self.open.remove(&f.name);
-        self.done.insert(&f.name, found.clone());
-        found
+        self.current = None;
     }
 
     fn callee(&self, t: &SurfaceTerm) -> Option<&'a FnDecl> {
@@ -102,16 +123,29 @@ impl<'a> Walk<'a> {
                     _ => None,
                 })
                 .collect();
-            for (e, o) in self.term(body, me) {
+            let bo = self.term(body, me);
+            for (e, o) in bo {
                 if !handled.contains(&e) {
                     out.entry(e).or_default().extend(o);
+                } else {
+                    // A task's body is answered by the host, not by the
+                    // handler around the spawn.
+                    let tasks: BTreeSet<Origin> = o.into_iter().filter(|o| o.task).collect();
+                    if !tasks.is_empty() {
+                        out.entry(e).or_default().extend(tasks);
+                    }
                 }
             }
             for h in handlers {
-                let arm = match h {
-                    Handler::Operation { body, .. } | Handler::Return { body, .. } => body,
-                };
-                merge(&mut out, self.term(arm, me));
+                match h {
+                    Handler::Operation { body, guard, .. } => {
+                        if let Some(g) = guard {
+                            merge(&mut out, self.term(g, me));
+                        }
+                        merge(&mut out, self.term(body, me));
+                    }
+                    Handler::Return { body, .. } => merge(&mut out, self.term(body, me)),
+                }
             }
             return out;
         }
@@ -128,8 +162,13 @@ impl<'a> Walk<'a> {
         if let Some(row) = self.report.calls.get(&t.id())
             && self.callee(t).is_none_or(|f| in_std(f.span))
         {
-            for e in row.iter().filter_map(host_member) {
-                out.entry(e).or_default().insert(me.clone());
+            for e in row.iter() {
+                if let Some(member) = host_member(e) {
+                    let task = label_host_member(e).is_some();
+                    out.entry(member)
+                        .or_default()
+                        .insert(Origin { task, ..me.clone() });
+                }
             }
         }
         // A function written as an argument runs where the callee calls it:
@@ -142,19 +181,59 @@ impl<'a> Walk<'a> {
             && let Some(row) = self.report.calls.get(&t.id())
         {
             let asked: BTreeSet<String> = row.iter().filter_map(host_member).collect();
+            let tasks = task_members(row);
             merge(&mut out, self.term(function, me));
             for a in arguments {
                 let mut theirs = self.term(a, me);
-                if matches!(&*a.kind, TermKind::Lam { .. } | TermKind::BorrowLam { .. }) {
+                if tasks.is_some()
+                    && matches!(&*a.kind, TermKind::Lam { .. } | TermKind::BorrowLam { .. })
+                {
                     theirs.retain(|e, _| asked.contains(e));
                 }
+                as_tasks(&mut theirs, &tasks);
                 merge(&mut out, theirs);
             }
             return out;
         }
-        walk::visit_children(t, &mut |c| merge(&mut out, self.term(c, me)));
+        let mut inner = Origins::new();
+        walk::visit_children(t, &mut |c| merge(&mut inner, self.term(c, me)));
+        if let Some(row) = self.report.calls.get(&t.id()) {
+            as_tasks(&mut inner, &task_members(row));
+        }
+        merge(&mut out, inner);
         out
     }
+}
+
+/// The origins of `members` in `origins`, as a task's.
+fn as_tasks(origins: &mut Origins, members: &Option<BTreeSet<String>>) {
+    for (e, set) in origins.iter_mut() {
+        if members.as_ref().is_none_or(|m| m.contains(e)) {
+            *set = std::mem::take(set)
+                .into_iter()
+                .map(|o| Origin { task: true, ..o })
+                .collect();
+        }
+    }
+}
+
+/// What `row` carries as a task's body (`spawn(() -> A ! {env})`): the host
+/// answers it where the task runs.
+fn task_members(row: &super::Row) -> Option<BTreeSet<String>> {
+    // A `spawn` hands what its argument performs to the host: all of it.
+    // Otherwise the row names it by label.
+    if row
+        .iter()
+        .any(|e| tauto_surface::bindings::is_library(e, "spawn"))
+    {
+        return None;
+    }
+    Some(
+        row.iter()
+            .filter(|e| label_host_member(e).is_some())
+            .filter_map(host_member)
+            .collect(),
+    )
 }
 
 fn merge(into: &mut Origins, from: Origins) {
@@ -175,25 +254,38 @@ pub fn host_origins(program: &Program, report: &RowReport, top: Span) -> Origins
     let mut w = Walk {
         report,
         fns,
-        done: HashMap::new(),
-        open: BTreeSet::new(),
+        summaries: HashMap::new(),
+        callers: HashMap::new(),
+        pending: BTreeSet::new(),
+        current: None,
     };
     let me = Origin {
         name: None,
         span: top,
+        task: false,
     };
-    let mut out = Origins::new();
+    let mut roots = Vec::new();
     for s in &program.stmts {
         match s {
             Stmt::Let { value, .. } | Stmt::Var { value, .. } | Stmt::Assign { value, .. } => {
-                merge(&mut out, w.term(value, &me));
+                roots.push(value);
             }
-            Stmt::Expr(e) => merge(&mut out, w.term(e, &me)),
+            Stmt::Expr(e) => roots.push(e),
             Stmt::While { condition, body } => {
-                merge(&mut out, w.term(condition, &me));
-                merge(&mut out, w.term(body, &me));
+                roots.push(condition);
+                roots.push(body);
             }
             _ => {}
+        }
+    }
+    let mut out = Origins::new();
+    for root in &roots {
+        merge(&mut out, w.term(root, &me));
+    }
+    if !w.pending.is_empty() {
+        w.solve();
+        for root in roots {
+            merge(&mut out, w.term(root, &me));
         }
     }
     out.retain(|e, _| report.host_effects.contains(e));

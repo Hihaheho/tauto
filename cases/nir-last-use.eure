@@ -45,7 +45,7 @@ fn spin@2(t#4: Text, n#5: u64): u64 A = {
   var i#6 := 0u64;
   var total#7 := 0u64;
   while lt(copy i#6, copy n#5) tick host do {
-    set total#7 := add<u64>(copy total#7, builtin Text::len(builtin concat(clone t#4, "b"): Text): u64);
+    set total#7 := add<u64>(copy total#7, builtin Text::len(tempref(builtin concat(clone t#4, "b"): Text)): u64);
     set i#6 := add<u64>(copy i#6, 1u64);
   };
   copy total#7
@@ -63,4 +63,132 @@ stdout = ```
 ```
 nir.fns.pick = ```nir
 fn pick@2(b#4: Bool, t#5: Text): Text S = if copy b#4 then builtin concat(clone t#5, move t#5): Text else move t#5
+```
+
+// The body of a `handle` whose arms answer directly is followed: a local it
+// binds and gives a new value made from the old one is moved into it, not
+// cloned and dropped (the top level of a program runs in such a `handle`).
+@ cases.a-local-of-a-handle-body-given-a-value-made-from-it-moves
+source = ```tauto
+effect note(): Unit direct
+fn build(n: u64): List(u64) ! {div, overflow} {
+  handle {
+    var xs := Nil
+    var i := 0
+    while i < n {
+      perform note()
+      xs := Cons(i, xs)
+      i := i + 1
+    }
+    xs
+  } with {
+    note(), k => k(#())
+  }
+}
+show(&build(2))
+```
+stdout = "[1, 0]\n"
+nir.fns.build = ```nir
+fn build@2(n#5: u64): List(u64) A = handle 1 A do {
+  var xs#6 := List::Nil: List(u64);
+  var i#7 := 0u64;
+  while lt(copy i#7, copy n#5) tick host do {
+    perform note() direct instance() -> Unit legacy: Unit;
+    set xs#6 := List::Cons(copy i#7, move xs#6): List(u64);
+    set i#7 := add<u64>(copy i#7, 1u64);
+  };
+  move xs#6
+} with {
+  direct note() params() answer Unit instance() -> Unit legacy => (),
+}: List(u64)
+```
+
+// A block that gives a local a new value does not make a read before it a
+// move: the value read is still the local's when the block drops it.
+@ cases.a-read-before-a-block-that-assigns-the-local-stays-a-clone
+source = ```tauto
+fn pair(a: List(u64), b: u64): List(u64) { Cons(b, a) }
+fn keep(xs: List(u64)): List(u64) {
+  var ys := xs
+  let zs := pair(ys, { ys := Cons(0, ys); 1 })
+  Cons(9, zs)
+}
+show(&keep(Nil))
+```
+stdout = "[9, 1]\n"
+nir.fns.keep = ```nir
+fn keep@2(xs#5: List(u64)): List(u64) S = {
+  var ys#6 := move xs#5;
+  let zs#7 := pair@6(clone ys#6, {
+    set ys#6 := List::Cons(0u64, move ys#6): List(u64);
+    1u64
+  }): List(u64);
+  List::Cons(9u64, move zs#7): List(u64)
+}
+```
+
+@ cases.a-name-lent-to-a-live-borrow-is-cloned
+// `r` borrows `name` and is read after `t := name`: the read of `name` is
+// not its last use, so it stays a clone (a lent owner is not moved).
+source = ```tauto
+fn keep(name: Text): Text {
+  let r := &name
+  let t := name
+  concat(t, r)
+}
+show(&keep("a"))
+```
+stdout = ```
+"aa"
+```
+nir.fns.keep = ```nir
+fn keep@2(name#4: Text): Text S = {
+  let ref r#5 := &name#4;
+  let t#6 := clone name#4;
+  builtin concat(move t#6, clone r#5): Text
+}
+```
+
+@ cases.a-name-lent-to-a-returned-borrow-is-cloned
+// `find` names no `borrows(…)`, so its result borrows both `rs` and `name`
+// (`docs/design/ownership.md`「Freezing」). `name` is duplicable, so the
+// program may read it while `r` holds it; the read is a clone while `r` is
+// still used.
+source = ```tauto
+struct Row { name: Text, words: u64 }
+struct Rows { rows: Vec(Row) }
+enum Task { Named(Text) }
+
+fn find(rs: &Rows, name: &Text): Option(&Row) {
+  match Vec::get(&rs.rows, 0) {
+    Some(r) => if r.name == name { Some(r) } else { None }
+    None => None
+  }
+}
+
+fn run(rs: &Rows, name: Text): u64 ! {overflow} {
+  match find(&rs, &name) {
+    None => 0
+    Some(r) => {
+      let task := Named(name)
+      match task { Named(n) => r.words + Text::len(&n) }
+    }
+  }
+}
+
+var rs := Rows { rows: Vec::new() }
+Vec::push(&mut rs.rows, Row { name: "a", words: 3 })
+show(&run(&rs, "a"))
+```
+stdout = "4\n"
+nir.fns.run = ```nir
+fn run@2(ref rs#5: &Rows, name#6: Text): u64 A = match find@5(&rs#5, &name#6): Option(&Row) {
+  Option::None => 0u64,
+  Option::Some(ref r#7: &Row) => {
+    let task#8 := main::Task::Named(clone name#6): main::Task;
+    match move task#8 {
+      main::Task::Named(n#9: Text) => add<u64>(copy r#7.words: u64, builtin Text::len(&n#9): u64),
+    }
+  },
+}
 ```

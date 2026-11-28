@@ -60,6 +60,58 @@ show(&main())
 ```
 stdout = "15\n"
 
+@ cases.rc-borrow-is-read-as-the-box
+description = "A borrow of a `&rc T` (an element of a `Vec(&rc T)` that `Vec::get` gives) is read as the box, as a borrow of any duplicable value is read as the value: it is given where `&T` is wanted, borrowed with `&`, matched and field-read through the borrow of the contents, copied where a `&rc T` is wanted, and its duplicable contents are copied out and used as operands."
+source = ```nib
+struct Pair2 { n: u64, v: Vec(u8) }
+fn keep(b: &rc Vec(u64)): u64 { Vec::len(b) }
+fn lens(t: &Vec(&rc Vec(u64))): u64 ! {overflow} {
+  match Vec::get(&t, 0) {
+    Some(c) => {
+      let x: &rc Vec(u64) := c
+      Vec::len(c) + Vec::len(&c) + Vec::len(x) + keep(c)
+    }
+    None => 0
+  }
+}
+fn parts(t: &Vec(&rc Pair2)): u64 ! {overflow} {
+  match Vec::get(&t, 0) {
+    Some(c) => c.n + Vec::len(&c.v) + match c { Pair2 { n, v } => n + Vec::len(v) },
+    None => 0
+  }
+}
+fn num(t: &Vec(&rc u64)): u64 ! {overflow} {
+  match Vec::get(&t, 0) { Some(c) => { let n: u64 := c; n + c }, None => 0 }
+}
+var v: Vec(u64) := Vec::new()
+Vec::push(&mut v, 7)
+var t: Vec(&rc Vec(u64)) := Vec::new()
+Vec::push(&mut t, &rc v)
+show(&lens(&t))
+var p: Vec(&rc Pair2) := Vec::new()
+Vec::push(&mut p, &rc Pair2 { n: 5, v: Vec::new() })
+show(&parts(&p))
+var u: Vec(&rc u64) := Vec::new()
+Vec::push(&mut u, &rc 20)
+show(&num(&u))
+```
+stdout = "4\n10\n40\n"
+
+@ cases.rc-borrow-stays-a-borrow-where-one-fits
+description = "A borrow of a `&rc T` given where a borrow of the box is wanted (a `&A` whose `A` is the box) is that borrow: the box is not read."
+source = ```nib
+fn same(a: &(&rc Vec(u64)), b: &(&rc Vec(u64))): u64 ! {overflow} { Vec::len(a) + Vec::len(b) }
+fn twice(t: &Vec(&rc Vec(u64))): u64 ! {overflow} {
+  match Vec::get(&t, 0) { Some(c) => same(c, c), None => 0 }
+}
+var v: Vec(u64) := Vec::new()
+Vec::push(&mut v, 7)
+var t: Vec(&rc Vec(u64)) := Vec::new()
+Vec::push(&mut t, &rc v)
+show(&twice(&t))
+```
+stdout = "2\n"
+
 @ cases.rc-generic-contents
 description = "`&rc A` of a generic `A` that holds no borrow is made with `&rc e` and read through `&`."
 source = ```nib
@@ -229,6 +281,16 @@ diagnostics[] {
   message = "the copies of a `&rc` share its contents, which are borrowed with `&` and never taken"
   span = "  take(«b»)"
 }
+
+@ cases.rc-borrow-is-not-given-as-its-affine-contents
+description = "A borrow of a `&rc T` of an affine `T` is not given where a `T` is wanted, as the box is not."
+source = ```nib
+fn take(v: Vec(u64)): u64 { Vec::len(&v) }
+fn first(t: &Vec(&rc Vec(u64))): u64 {
+  match Vec::get(&t, 0) { Some(c) => take(c), None => 0 }
+}
+```
+types = "error: an argument: &&rc Vec(u64) does not fit Vec(u64): the copies of a `&rc` share its contents"
 
 @ cases.rc-is-a-word-only-after-amp
 description = "`rc` is a word only right after `&`: elsewhere it is a name, and `&rcount` borrows `rcount`."

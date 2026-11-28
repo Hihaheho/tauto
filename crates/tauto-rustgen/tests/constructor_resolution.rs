@@ -5,10 +5,7 @@ use tauto_rustgen::{Bindings, Options, Sources, workspace};
 fn compare(source: &str, tag: &str) {
     let expected = tauto::exec::run(source)
         .unwrap()
-        .outputs
-        .into_iter()
-        .map(|(label, value)| format!("{label} = {value}\n"))
-        .collect::<String>();
+        .stdout;
     let pkg = tauto::nir::compile(source).unwrap();
     let dir = std::env::temp_dir().join(format!("tauto-constructors-{tag}-{}", std::process::id()));
     let ws = workspace(
@@ -37,7 +34,7 @@ fn compare(source: &str, tag: &str) {
     );
     assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
     if tag != "syntax" {
-        let js = tauto_jsgen::generate(&pkg).unwrap() + "\nawait run();\n";
+        let js = tauto_jsgen::generate(&pkg).unwrap() + "\nawait run(console.log, {}, { os_print: s => process.stdout.write(s) });\n";
         let path = dir.join("main.mjs");
         std::fs::write(&path, js).unwrap();
         let out = Command::new("node")
@@ -69,13 +66,13 @@ fn generated_syntax_reuses_empty_and_wildcard_safely() {
             tauto::syntax::generated_clause("reused", &tables, false),
             r#"
 enum MetadataCollision { SynSpan(i64), SynToken(Text), SynCtx(i64), SynDiag(Text) }
-fn first(x: reused::First): u64 {
+fn first(x: reused::First): u64 ! {overflow} {
   match x { Wildcard(tok) => tok.span.id, Empty { span } => 10 + span.id }
 }
-fn second(x: reused::Second): u64 {
+fn second(x: reused::Second): u64 ! {overflow} {
   match x { Wildcard(tok) => tok.span.id, Empty { span } => 20 + span.id }
 }
-fn count(text: Text): u64 {
+fn count(text: Text): u64 ! {overflow} {
   match reused::parse(text) {
     Ok(root) => first(root.first) + second(root.second)
     Err(diag) => 100 + diag.at
@@ -119,7 +116,7 @@ show(&(match right() { Same(text) => text }))
 await run(console.log, {{
   echo: value => JSON.parse(JSON.stringify(value)),
   right: () => ({{owner:'Right',tag:'Same',names:[null],fields:['host'],struct:false}})
-}});
+}}, {{ os_print: s => process.stdout.write(s) }});
 "#
         ),
     )
@@ -135,7 +132,7 @@ await run(console.log, {{
         "\"日本語\"\n\"host\"\n"
     );
     std::fs::write(&path, format!(r#"{js}
-await run(console.log, {{echo:v=>v,right:()=>({{tag:'Same',names:[null],fields:['legacy'],struct:false}})}});
+await run(console.log, {{echo:v=>v,right:()=>({{tag:'Same',names:[null],fields:['legacy'],struct:false}})}}, {{ os_print: s => process.stdout.write(s) }});
 "#)).unwrap();
     let out = Command::new("node").arg(&path).output().unwrap();
     assert!(!out.status.success());
@@ -181,6 +178,6 @@ pub macro fn keep(e: SynExpr): SynExpr { e }
     std::fs::write(&entry, r#"show(&(keep!(42)))"#).unwrap();
     let loaded = tauto::program::load_files(&[library, entry]).unwrap();
     let out = tauto::exec::run_loaded_with(&loaded, 1_000_000, Default::default()).unwrap();
-    assert_eq!(out.outputs, vec![("macro".into(), "42".into())]);
+    assert_eq!(out.stdout, "42\n");
     std::fs::remove_dir_all(dir).unwrap();
 }

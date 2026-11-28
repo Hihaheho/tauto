@@ -1571,3 +1571,27 @@ mutual {
 pub fn datas_holds_opaque_view(d: Datas, t: Ty): Bool {
   datas_holds_opaque_in(d.steps, d, t, Nil)
 }
+
+mutual {
+  pub fn type_may_hold_borrow(d: Datas, bounds: List(Text), t: Ty): Bool {
+    match t {
+      TyBorrow(^x, ^m) => true
+      TyParam(n, ^k) => not(list_has_text(bounds, n))
+      TyVar(^v) => true
+      TyApp(^h, ^v) => true
+      TyNamed(n, args) => data_is_view(d, surface_name_text(n)) || types_may_hold_borrow(d, bounds, args)
+      TyUnion(ts) => types_may_hold_borrow(d, bounds, ts)
+      TyProduct(ts) => types_may_hold_borrow(d, bounds, ts)
+      TyTagged(^tags, x) => type_may_hold_borrow(d, bounds, x)
+      TyInfo(x) => type_may_hold_borrow(d, bounds, x)
+      _ => false
+    }
+  }
+
+  pub fn types_may_hold_borrow(d: Datas, bounds: List(Text), ts: List(Ty)): Bool {
+    match ts {
+      Nil => false
+      Cons(t, rest) => type_may_hold_borrow(d, bounds, t) || types_may_hold_borrow(d, bounds, rest)
+    }
+  }
+}

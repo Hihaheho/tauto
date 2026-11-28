@@ -125,7 +125,9 @@ pub theorem HT::rebuild_id<A: Shared>(
       ) from Eq::trans(
         Eq::congr(
           ⟦Cons(#(□, x), HT::rebuild(rest, h))⟧,
-          Eq::sym(Nat::eq_sound(a, h(x), Bool::and_true_left(Nat::eq(a, h(x)), HT::inv(rest, h), hi)))
+          Eq::sym(
+            Nat::eq_sound(a, h(x), Bool::and_true_left(Nat::eq(a, h(x)), HT::inv(rest, h), hi))
+          )
         ),
         Eq::congr(
           ⟦Cons(#(a, x), □)⟧,
@@ -242,11 +244,15 @@ pub theorem Table::any_empty_mono(
     Zero => False::elim(false_ne_true(h))
     Succ(k) => match Table::or_split(Ctl::is_empty(mk2(g, k)), Table::any_empty(mk2, g, k), h) {
       OrInl(e) => match hg(k, e) {
-        OrInl(e2) => OrInl(Bool::or_true_left(Ctl::is_empty(mk(g, k)), Table::any_empty(mk, g, k), e2))
+        OrInl(e2) => OrInl(
+          Bool::or_true_left(Ctl::is_empty(mk(g, k)), Table::any_empty(mk, g, k), e2)
+        )
         OrInr(e3) => OrInr(e3)
       }
       OrInr(e) => match Table::any_empty_mono(mk, mk2, g, hg, k, e) {
-        OrInl(e2) => OrInl(Bool::or_true_right(Ctl::is_empty(mk(g, k)), Table::any_empty(mk, g, k), e2))
+        OrInl(e2) => OrInl(
+          Bool::or_true_right(Ctl::is_empty(mk(g, k)), Table::any_empty(mk, g, k), e2)
+        )
         OrInr(e3) => OrInr(e3)
       }
     }
@@ -324,7 +330,11 @@ pub theorem Table::empty_group(
   x: Ctl::is_empty(sel(c, Empty, Tomb)) = true
 ): Table::has_empty(mk, g) = true {
   match c {
-    true => Eq::subst(⟦Table::has_empty(mk, □) = true⟧, Eq::sym(Nat::eq_sound(g, dg, e)), Eq::sym(hc))
+    true => Eq::subst(
+      ⟦Table::has_empty(mk, □) = true⟧,
+      Eq::sym(Nat::eq_sound(g, dg, e)),
+      Eq::sym(hc)
+    )
     false => False::elim(false_ne_true(x))
   }
 }
@@ -384,7 +394,13 @@ pub theorem Table::probe_ok_delete(
     Table::after_delete(mk, dg, dr),
     kseq(g, r)(i),
     Table::delete_empties(mk, dg, dr, kseq(g, r)(i)),
-    hi(g, r, Table::full_b(mk, dg, g, r, Nat::eq(g, dg) && Nat::eq(r, dr), Table::has_empty(mk, dg), f), i, lt)
+    hi(
+      g,
+      r,
+      Table::full_b(mk, dg, g, r, Nat::eq(g, dg) && Nat::eq(r, dr), Table::has_empty(mk, dg), f),
+      i,
+      lt
+    )
   )
 }
 
@@ -405,7 +421,11 @@ pub fn Table::first_hit(
 }
 
 // One group of the search: a hit answers; a group with an empty slot ends it; otherwise the next group.
-pub fn Table::search_step(o: Option(Nat × Nat), he: Bool, next: Option(Nat × Nat)): Option(Nat × Nat) {
+pub fn Table::search_step(
+  o: Option(Nat × Nat),
+  he: Bool,
+  next: Option(Nat × Nat)
+): Option(Nat × Nat) {
   match o {
     Some(s) => Some(s)
     None => match he { true => None, false => next }
@@ -420,7 +440,11 @@ pub fn Table::search(
   fuel: Nat
 ): Option(Nat × Nat) {
   match fuel {
-    Zero => Table::search_step(Table::first_hit(mk, hit, seq(0), 8), Table::has_empty(mk, seq(0)), None)
+    Zero => Table::search_step(
+      Table::first_hit(mk, hit, seq(0), 8),
+      Table::has_empty(mk, seq(0)),
+      None
+    )
     Succ(f) => Table::search_step(
       Table::first_hit(mk, hit, seq(0), 8),
       Table::has_empty(mk, seq(0)),
@@ -502,7 +526,11 @@ pub theorem Table::search_hit_now(
   match fuel {
     Zero => Eq::congr(⟦Table::search_step(□, Table::has_empty(mk, seq(0)), None)⟧, e)
     Succ(f) => Eq::congr(
-      ⟦Table::search_step(□, Table::has_empty(mk, seq(0)), Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f))⟧,
+      ⟦Table::search_step(
+        □,
+        Table::has_empty(mk, seq(0)),
+        Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f)
+      )⟧,
       e
     )
   }
@@ -519,11 +547,19 @@ pub theorem Table::search_pass(
 ): Table::search(mk, hit, seq, Succ(f)) = Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f) {
   Eq::trans(
     Eq::congr(
-      ⟦Table::search_step(□, Table::has_empty(mk, seq(0)), Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f))⟧,
+      ⟦Table::search_step(
+        □,
+        Table::has_empty(mk, seq(0)),
+        Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f)
+      )⟧,
       e
     ),
     Eq::congr(
-      ⟦Table::search_step(None(<A: Nat × Nat>), □, Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f))⟧,
+      ⟦Table::search_step(
+        None(<A: Nat × Nat>),
+        □,
+        Table::search(mk, hit, (i: Nat) => seq(Succ(i)), f)
+      )⟧,
       e2
     )
   )
@@ -588,7 +624,20 @@ pub theorem Table::search_found(
   hno: ∀ i: Nat. i < n = true -> Table::has_empty(mk, seq(i)) = false,
   hf: n <= fuel = true
 ): ∃ s: Nat × Nat. Table::search(mk, hit, seq, fuel) = Some(s) {
-  Table::search_found_b(mk, hit, seq, n, fuel, r, hr, hh, hno, hf, Table::first_hit(mk, hit, seq(0), 8), Refl)
+  Table::search_found_b(
+    mk,
+    hit,
+    seq,
+    n,
+    fuel,
+    r,
+    hr,
+    hh,
+    hno,
+    hf,
+    Table::first_hit(mk, hit, seq(0), 8),
+    Refl
+  )
 }
 
 pub theorem Table::after_other(
@@ -666,7 +715,13 @@ pub theorem Table::delete_keeps_found(
       dg,
       dr,
       hi
-    )(g, r, Eq::trans(Eq::congr(Ctl::is_full, Table::after_other(mk, dg, dr, g, r, hne)), hfull), i, l),
+    )(
+      g,
+      r,
+      Eq::trans(Eq::congr(Ctl::is_full, Table::after_other(mk, dg, dr, g, r, hne)), hfull),
+      i,
+      l
+    ),
     hf
   )
 }
@@ -676,8 +731,18 @@ pub theorem Table::delete_keeps_found(
 pub fn tb_used(s: Table, i: UHost, m: Byte): Bool { Table::used(s, i, m) }
 pub fn tb_empty(c: UHost): Table { Table::Mk(c) }
 pub fn tb_cap(s: Table): UHost { Table::cap(s) }
-pub fn tb_put(s: Table, i: UHost, old: Byte, new: Byte): Option(Table) { Table::keep(s, Table::put_test(s, i, old, new)) }
-pub fn tb_take(s: Table, i: UHost, old: Byte, new: Byte): Option(Table) { Table::keep(s, Table::take_test(s, i, old, new)) }
+pub fn tb_put(
+  s: Table,
+  i: UHost,
+  old: Byte,
+  new: Byte
+): Option(Table) { Table::keep(s, Table::put_test(s, i, old, new)) }
+pub fn tb_take(
+  s: Table,
+  i: UHost,
+  old: Byte,
+  new: Byte
+): Option(Table) { Table::keep(s, Table::take_test(s, i, old, new)) }
 pub fn tb_recap(s: Table, c: UHost): Option(Table) { Table::recap(s, c) }
 pub fn tb_full(s: Table, lo: UHost, hi: UHost): Bool { false }
 
@@ -731,7 +796,10 @@ pub fn HT::scan<A: Linear>(
     Succ(rest) => match HT::idx(Table::cap(SlotsModel::state(t)), base) {
       None => None
       Some(i) => match tb_used(SlotsModel::state(t), i, SlotsModel::mark_at(t, i)) eqn q {
-        true => match Nat::eq(Byte::val(SlotsModel::mark_at(t, i)), Byte::val(tag)) && is(SlotsModel::get(t, i, q)) {
+        true => match Nat::eq(
+          Byte::val(SlotsModel::mark_at(t, i)),
+          Byte::val(tag)
+        ) && is(SlotsModel::get(t, i, q)) {
           true => Some(SlotsModel::get(t, i, q))
           false => HT::scan(t, tag, is, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
         }
@@ -741,7 +809,13 @@ pub fn HT::scan<A: Linear>(
   }
 }
 
-pub theorem tb_put_ok(s: Table, i: UHost, old: Byte, new: Byte, q: Table::put_test(s, i, old, new) = true): tb_put(s, i, old, new) = Some(s) {
+pub theorem tb_put_ok(
+  s: Table,
+  i: UHost,
+  old: Byte,
+  new: Byte,
+  q: Table::put_test(s, i, old, new) = true
+): tb_put(s, i, old, new) = Some(s) {
   Eq::congr(⟦Table::keep(s, □)⟧, q)
 }
 
@@ -758,14 +832,21 @@ pub fn HT::put_raw<A: Linear>(
     false => Some(x)
     true => match Table::put_test(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m) eqn q {
       true => {
-        SlotsModel::put_m(&mut t, i, m, x, SlotsModel::state(t), tb_laws(), tb_put_ok(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m, q))
+        SlotsModel::put_m(
+          &mut t,
+          i,
+          m,
+          x,
+          SlotsModel::state(t),
+          tb_laws(),
+          tb_put_ok(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m, q)
+        )
         None
       }
       false => Some(x)
     }
   }
 }
-
 
 // Whether one of `left` slots from `base` is an empty one.
 pub fn HT::has_empty<A: Linear>(
@@ -927,8 +1008,13 @@ pub fn HT::insert_in<A: Linear>(
   }
 }
 
-
-pub theorem tb_take_ok(s: Table, i: UHost, old: Byte, new: Byte, q: Table::take_test(s, i, old, new) = true): tb_take(s, i, old, new) = Some(s) {
+pub theorem tb_take_ok(
+  s: Table,
+  i: UHost,
+  old: Byte,
+  new: Byte,
+  q: Table::take_test(s, i, old, new) = true
+): tb_take(s, i, old, new) = Some(s) {
   Eq::congr(⟦Table::keep(s, □)⟧, q)
 }
 
@@ -945,7 +1031,10 @@ pub fn HT::scan_idx<A: Linear>(
     Succ(rest) => match HT::idx(Table::cap(SlotsModel::state(t)), base) {
       None => None
       Some(i) => match tb_used(SlotsModel::state(t), i, SlotsModel::mark_at(t, i)) eqn q {
-        true => match Nat::eq(Byte::val(SlotsModel::mark_at(t, i)), Byte::val(tag)) && is(SlotsModel::get(t, i, q)) {
+        true => match Nat::eq(
+          Byte::val(SlotsModel::mark_at(t, i)),
+          Byte::val(tag)
+        ) && is(SlotsModel::get(t, i, q)) {
           true => Some(i)
           false => HT::scan_idx(t, tag, is, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
         }
@@ -1001,10 +1090,7 @@ pub fn HT::after_take(group_has_empty: Bool): Byte {
 
 // Empties the filled slot `i`: its byte becomes an empty one when the group
 // has an empty slot (a probe through it already ends there), a tombstone otherwise.
-pub fn HT::take_at<A: Linear>(
-  t: &mut SlotsModel(Table, Byte, A, tb_used),
-  i: UHost
-): Option(A) {
+pub fn HT::take_at<A: Linear>(t: &mut SlotsModel(Table, Byte, A, tb_used), i: UHost): Option(A) {
   match UInt::checked_rem64(UHost::to_u64(i), UInt::of_nat_mod64(8)) {
     None => None
     Some(r) => {
@@ -1012,7 +1098,14 @@ pub fn HT::take_at<A: Linear>(
       let m := HT::after_take(HT::has_empty(t, base, 8))
       match Table::take_test(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m) eqn q {
         true => Some(
-          SlotsModel::take_m(&mut t, i, m, SlotsModel::state(t), tb_laws(), tb_take_ok(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m, q))
+          SlotsModel::take_m(
+            &mut t,
+            i,
+            m,
+            SlotsModel::state(t),
+            tb_laws(),
+            tb_take_ok(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), m, q)
+          )
         )
         false => None
       }
@@ -1032,7 +1125,6 @@ pub fn HT::remove_in<A: Linear>(
   }
 }
 
-
 pub theorem Table::recap_of_ok(
   s: Table,
   c: UHost,
@@ -1046,7 +1138,11 @@ pub theorem Table::recap_of_ok(
   }
 }
 
-pub theorem tb_recap_ok(s: Table, c: UHost, q: UHost::le(Table::cap(s), c) = true): tb_recap(s, c) = Some(Table::Mk(c)) {
+pub theorem tb_recap_ok(
+  s: Table,
+  c: UHost,
+  q: UHost::le(Table::cap(s), c) = true
+): tb_recap(s, c) = Some(Table::Mk(c)) {
   Table::recap_of_ok(s, c, UHost::le(Table::cap(s), c), Refl, q)
 }
 
@@ -1082,7 +1178,12 @@ pub fn HT::move_slot<A: Linear>(
   j: UHost,
   m2: Byte
 ): Bool {
-  match Table::take_test(SlotsModel::state(t), i, SlotsModel::mark_at(t, i), Byte { val: 254 }) eqn q1 {
+  match Table::take_test(
+    SlotsModel::state(t),
+    i,
+    SlotsModel::mark_at(t, i),
+    Byte { val: 254 }
+  ) eqn q1 {
     true => match Table::put_test(
       SlotsModel::state(t),
       j,
@@ -1151,7 +1252,12 @@ pub fn HT::rehash_from<A: Linear>(
     Succ(rest) => match HT::idx(Table::cap(SlotsModel::state(t)), base) {
       None => true
       Some(i) => match HT::rehash_slot(&mut t, rehash, i) {
-        true => HT::rehash_from(&mut t, rehash, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
+        true => HT::rehash_from(
+          &mut t,
+          rehash,
+          UInt::wrapping_add64(base, UInt::of_nat_mod64(1)),
+          rest
+        )
         false => false
       }
     }
@@ -1213,7 +1319,6 @@ pub fn HT::insert_grow<A: Linear>(
   }
 }
 
-
 // The element of a used slot, for writing in place.
 pub fn HT::get_mut_at<A: Linear>(
   t: &mut SlotsModel(Table, Byte, A, tb_used),
@@ -1250,7 +1355,13 @@ pub fn HT::fold_from<A: Linear, B: Shared>(
     Succ(rest) => match HT::idx(Table::cap(SlotsModel::state(t)), base) {
       None => init
       Some(i) => match tb_used(SlotsModel::state(t), i, SlotsModel::mark_at(t, i)) eqn q {
-        true => HT::fold_from(t, f(init, SlotsModel::get(t, i, q)), f, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
+        true => HT::fold_from(
+          t,
+          f(init, SlotsModel::get(t, i, q)),
+          f,
+          UInt::wrapping_add64(base, UInt::of_nat_mod64(1)),
+          rest
+        )
         false => HT::fold_from(t, init, f, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
       }
     }
@@ -1263,14 +1374,20 @@ pub fn HT::fold<A: Linear, B: Shared>(
   init: B,
   f: &((acc: B, x: &A) -> B)
 ): B {
-  HT::fold_from(t, init, f, UInt::of_nat_mod64(0), UInt::val64(UHost::to_u64(Table::cap(SlotsModel::state(t)))))
+  HT::fold_from(
+    t,
+    init,
+    f,
+    UInt::of_nat_mod64(0),
+    UInt::val64(UHost::to_u64(Table::cap(SlotsModel::state(t))))
+  )
 }
 
 pub fn HT::count_step<A: Linear>(acc: Nat, x: &A): Nat { Succ(acc) }
 
 // The number of elements.
 pub fn HT::count<A: Linear>(t: &SlotsModel(Table, Byte, A, tb_used)): Nat {
-  HT::fold(t, Zero, HT::count_step)
+  HT::fold(t, Zero, (acc: Nat, x: &A) => HT::count_step(acc, x))
 }
 
 // Calls `f` on each filled slot from `base`, at most `left` of them, for writing in place.
@@ -1300,7 +1417,12 @@ pub fn HT::each_mut<A: Linear>(
   t: &mut SlotsModel(Table, Byte, A, tb_used),
   f: &((x: &mut A) -> Unit)
 ): Unit {
-  HT::each_mut_from(&mut t, f, UInt::of_nat_mod64(0), UInt::val64(UHost::to_u64(Table::cap(SlotsModel::state(t)))))
+  HT::each_mut_from(
+    &mut t,
+    f,
+    UInt::of_nat_mod64(0),
+    UInt::val64(UHost::to_u64(Table::cap(SlotsModel::state(t))))
+  )
 }
 
 // The table's capacity (kept off `Vec`-using drains: those run as written and

@@ -30,6 +30,8 @@ struct Given {
     standard: bool,
     /// The files before it whose declarations its macros are not given (`Limits::unseen_files`).
     unseen: Vec<usize>,
+    /// The files before it that it does not import (`Limits::unimported_files`).
+    unimported: Vec<usize>,
 }
 
 struct Kept {
@@ -70,9 +72,11 @@ pub(super) fn expand(
     bindings: Option<tauto_surface::resolve::Resolver>,
     standard_files: Vec<bool>,
     unseen_files: Vec<Vec<usize>>,
+    unimported_files: Vec<Vec<usize>>,
 ) -> Output {
     let opts = Options {
         unseen_files,
+        unimported_files,
         ..Options::default()
     };
     // A revision of a program (`load_revision`) is given the identities of the one before; the
@@ -115,6 +119,7 @@ pub(super) fn expand(
             limit: limits.get(i).cloned(),
             standard: standard_files.get(i).copied().unwrap_or(false),
             unseen: opts.unseen_files.get(i).cloned().unwrap_or_default(),
+            unimported: opts.unimported_files.get(i).cloned().unwrap_or_default(),
         })
         .collect();
     let last = files.len() - 1;

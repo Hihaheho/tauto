@@ -1,0 +1,45 @@
+// The names a `match` over a borrowed name binds borrow through that name:
+// writing `*xs` while one of them is still used would overwrite what it
+// points at, so it is an error until the name's last use.
+
+@ cases.match-arm-name-freezes-the-matched-mut-parameter
+description = "`item` borrows the head of `*xs`; writing `*xs` before reading `item` is an error."
+source = ```tauto
+struct Item { n: i64 }
+fn take(xs: &mut List(Item)): i64 {
+  match xs {
+    Nil => 0
+    Cons(item, tail) => { *xs := tail; item.n }
+  }
+}
+```
+lin = "error: xs is frozen by item"
+differential = "lin"
+
+@ cases.match-arm-name-freezes-the-matched-mut-option
+description = "The same holds for `Option`: `*xs := None` waits until `item` is gone."
+source = ```tauto
+struct Item { n: i64 }
+fn take(xs: &mut Option(Item)): i64 {
+  match xs {
+    None => 0
+    Some(item) => { *xs := None; item.n }
+  }
+}
+```
+lin = "error: xs is frozen by item"
+differential = "lin"
+
+@ cases.match-arm-name-frees-the-matched-mut-parameter-after-its-last-use
+description = "Once `item` is read, `*xs` may be written."
+source = ```tauto
+struct Item { n: i64 }
+fn take(xs: &mut List(Item)): i64 {
+  match xs {
+    Nil => 0
+    Cons(item, tail) => { let n := item.n; *xs := tail; n }
+  }
+}
+```
+lin = "ok"
+differential = "lin"

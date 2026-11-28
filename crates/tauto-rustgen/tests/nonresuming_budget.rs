@@ -48,7 +48,7 @@ fn visit(n: i64): i64 ! {div, overflow, stop} {
   while i < n { i := i + 1 }
   stop_at(i)
 }
-fn run(steps: u64): Result(i64, Text) ! {budget} {
+fn run(steps: u64): Result(i64, Text) ! {budget, overflow} {
   handle { perform budget(steps, () => { Ok(visit(3)) }) } with {
     stop(value) => Ok(value)
     exceeded(info), k => Err("exhausted")
@@ -64,7 +64,7 @@ while fuel < 10 { show(&run(fuel))
     // attempts 1+2+3+4 and then 4 six times). The other 20 are the top
     // level's: it runs under the program's step limit, and each of its 10
     // iterations ticks once for the loop and once for the call to `run`.
-    let output = run_both_paths_observed(source, Some(54), true, Some(0));
+    let output = run_both_paths_observed(source, Some(34), true, Some(0));
     assert!(
         output.status.success(),
         "{}",
@@ -88,7 +88,7 @@ fn sum(read: &((u64) -> u64), size: u64): u64 ! {div, overflow} {
 fn forward(read: &((u64) -> u64), size: u64): u64 ! {div, overflow} {
   sum((index) => read(index), size)
 }
-fn run(steps: u64): Result(u64, Text) ! {budget} {
+fn run(steps: u64): Result(u64, Text) ! {budget, overflow} {
   handle { perform budget(steps, () => { Ok(forward((index) => value(index), 4)) }) } with {
     exceeded(info), k => Err("exhausted")
   }
@@ -99,7 +99,7 @@ while fuel < 12 { show(&run(fuel))
 "#
     .to_string();
     assert!(emit(source).contains("run_nonresuming"));
-    let output = run_both_paths_observed(source, Some(81), false, Some(30));
+    let output = run_both_paths_observed(source, Some(57), false, Some(30));
     assert!(
         output.status.success(),
         "{}",
@@ -125,7 +125,7 @@ fn scan(read: &((u64) -> u64), size: u64, abort_at: u64): u64 ! {div, overflow, 
 fn forward(read: &((u64) -> u64), size: u64, abort_at: u64): u64 ! {div, overflow, stop} {
   scan((index) => read(index), size, abort_at)
 }
-fn run(steps: u64, abort_at: u64): Result(u64, Text) ! {budget} {
+fn run(steps: u64, abort_at: u64): Result(u64, Text) ! {budget, overflow} {
   handle { perform budget(steps, () => { Ok(forward(&value, 4, abort_at)) }) } with {
     stop(total) => Ok(total)
     exceeded(info), k => Err("exhausted")
@@ -142,7 +142,7 @@ while fuel < 12 {
     let rust = emit(source);
     assert!(rust.contains("run_nonresuming"), "{rust}");
     assert!(rust.contains("budget_sync"));
-    let output = run_both_paths_observed(source, Some(143), true, Some(47));
+    let output = run_both_paths_observed(source, Some(107), true, Some(47));
     assert!(
         output.status.success(),
         "{}",
@@ -251,22 +251,22 @@ fn descend(n: i64): i64 ! {div, overflow} {
   if n > 0 { descend(n - 1) + 1 } else { 0 }
 }
 
-fn run(steps: u64): i64 ! {budget} {
+fn run(steps: u64): i64 ! {budget, overflow} {
   handle { perform budget(steps, () => { descend(count(5)) }) } with {
     exceeded(info), k => -1
     return value => value + 100
   }
 }
-fn inner(steps: u64): i64 ! {budget} {
+fn inner(steps: u64): i64 ! {budget, overflow} {
   handle { perform budget(steps, () => { count(5) }) } with { exceeded(info), k => -9 }
 }
-fn argument_order(steps: u64): i64 ! {budget} {
+fn argument_order(steps: u64): i64 ! {budget, overflow} {
   var visited := 0
   let result := handle { perform budget(steps, () => { descend({ visited := visited + 10
 5 }) }) } with { exceeded(info), k => -10 }
   result * 100 + visited
 }
-fn mutation(steps: u64): i64 ! {budget} {
+fn mutation(steps: u64): i64 ! {budget, overflow} {
   var visited := 0
   let result := handle { perform budget(steps, () => {
     while visited < 5 { visited := visited + 1 }
@@ -355,7 +355,7 @@ fn mutual_recursion_and_function_local_returns_preserve_steps() {
       if n == 0 { return 0 }
       even(n - 1)
     }
-    fn run(steps: u64): i64 ! {budget} {
+    fn run(steps: u64): i64 ! {budget, overflow} {
       handle { perform budget(steps, () => { even(6) }) } with { exceeded(info), k => -1 }
     }
     var fuel := 0
@@ -384,7 +384,7 @@ fn descend(n: i64): i64 ! {div, overflow} {
   if n > 0 { descend(n - 1) + 1 } else { 0 }
 }
 
-fn run(steps: u64): Result(i64, Text) ! {budget} {
+fn run(steps: u64): Result(i64, Text) ! {budget, overflow} {
   handle { perform budget(steps, () => { Ok(descend(count(5))) }) } with { exceeded(info), k => Err("fuel exhausted") }
 }
 show(&run(1000))
@@ -408,7 +408,7 @@ fn scan(values: Array(Entry), n: i64): i64 ! {div, overflow} {
   }
   total
 }
-fn run(steps: u64): i64 ! {budget} {
+fn run(steps: u64): i64 ! {budget, overflow} {
   var entries := Vec::new()
   Vec::push(&mut entries, Entry { tag: 7, payload: "kept" })
   let values := Vec::into_array(entries)
@@ -756,7 +756,7 @@ fn hold(value: Text, n: i64): Text ! {div, overflow} {
   while i < n { i := i + 1 }
   value
 }
-fn observed(steps: u64): Text ! {budget} {
+fn observed(steps: u64): Text ! {budget, overflow} {
   let text := tracked()
   handle { perform budget(steps, () => { hold(text, 5) }) } with {
     exceeded(info), k => Text::of_i64(refs())
@@ -830,7 +830,7 @@ fn nested_synchronous_helper_preserves_original_result_or_diagnostic() {
   while i < n { i := i + 1 }
   i
 }
-fn inner(steps: u64): i64 ! {budget} {
+fn inner(steps: u64): i64 ! {budget, overflow} {
   handle { perform budget(steps, () => { count(5) }) } with { exceeded(info), discarded => -9 }
 }
 let result := handle { perform budget(0, () => { inner(100) }) } with { exceeded(info), resume_outer => info.more(2) }
@@ -883,7 +883,7 @@ fn descend(n: i64): i64 ! {div, overflow} {
   if n > 0 { descend(n - 1) + 1 } else { 0 }
 }
 
-fn run(steps: u64): i64 ! {budget} {
+fn run(steps: u64): i64 ! {budget, overflow} {
   var visits := 0
   let result := handle { perform budget({ visits := visits + 1
     steps }, () => { count(4) }) } with { exceeded(info), k => -1 }
@@ -1066,7 +1066,7 @@ fn hold(value: Held, n: i64): Held ! {div, overflow} {
   while i < n { i := i + 1 }
   value
 }
-fn run(steps: u64): Held ! {budget} {
+fn run(steps: u64): Held ! {budget, overflow} {
   handle { perform budget(steps, () => { hold(Held { text: "body" }, 5) }) } with {
     exceeded(info), k => { let temporary := Held { text: "arm" }
       Held { text: "handler" } }
@@ -1657,7 +1657,7 @@ show(&run(0))"#,
         ),
         (
             r#"fn grow(n: i64): i64 ! {div, overflow} { n * n }
-fn run(n: i64): i64 ! {budget, div} {
+fn run(n: i64): i64 ! {budget, div, overflow} {
   handle { handle { perform budget(10, () => { grow(n) }) } with { exceeded(info), k => -1 } } with { overflow() => -8 }
 }
 show(&run(3))

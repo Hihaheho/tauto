@@ -11,7 +11,13 @@ import "nat.taut" { Nat }
 pub theorem Nat::le_add_right(a: Nat, k: Nat): Nat::le(a, Nat::add(a, k)) = true {
   match k {
     Zero => Nat::le_refl(a)
-    Succ(j) => Nat::le_trans(a, Nat::add(a, j), Succ(Nat::add(a, j)), Nat::le_add_right(a, j), Nat::le_succ(Nat::add(a, j)))
+    Succ(j) => Nat::le_trans(
+      a,
+      Nat::add(a, j),
+      Succ(Nat::add(a, j)),
+      Nat::le_add_right(a, j),
+      Nat::le_succ(Nat::add(a, j))
+    )
   }
 }
 
@@ -31,7 +37,11 @@ pub theorem Nat::le_gap(a: Nat, b: Nat, h: Nat::le(a, b) = true): b = Nat::add(a
   }
 }
 
-pub theorem Nat::le_add_both(u: Nat, v: Nat, w: Nat): Nat::le(Nat::add(u, w), Nat::add(v, w)) = Nat::le(u, v) {
+pub theorem Nat::le_add_both(
+  u: Nat,
+  v: Nat,
+  w: Nat
+): Nat::le(Nat::add(u, w), Nat::add(v, w)) = Nat::le(u, v) {
   match w {
     Zero => Refl
     Succ(j) => Nat::le_add_both(u, v, j)
@@ -81,10 +91,13 @@ pub theorem Nat::lt_or_eq(a: Nat, b: Nat): a < b || a == b = Nat::le(a, b) {
   }
 }
 
-pub theorem Nat::add_swap_right(a: Nat, b: Nat, c: Nat): Nat::add(Nat::add(a, b), c) = Nat::add(Nat::add(a, c), b) {
+pub theorem Nat::add_swap_right(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::add(Nat::add(a, b), c) = Nat::add(Nat::add(a, c), b) {
   by nat_norm!(): Nat::add(Nat::add(a, b), c) = Nat::add(Nat::add(a, c), b) {}
 }
-
 
 pub theorem Int::le_parts(
   x: Int,
@@ -264,7 +277,11 @@ pub theorem Int::le_intro_sub(
   )
 }
 
-pub theorem Int::le_elim(x: Int, y: Int, h: Int::le(x, y) = true): y = Int::add(x, IntOfNat(Int::gap(x, y))) {
+pub theorem Int::le_elim(
+  x: Int,
+  y: Int,
+  h: Int::le(x, y) = true
+): y = Int::add(x, IntOfNat(Int::gap(x, y))) {
   let p: Nat := Int::pos(x)
   let n: Nat := Int::negp(x)
   let p2: Nat := Int::pos(y)
@@ -329,7 +346,11 @@ pub theorem Int::le_rw(
   ey: y = y2,
   h: IntLe(x, y)
 ): IntLe(x2, y2) {
-  Eq::subst((w: Int) => Int::le(x2, w) = true, ey, Eq::subst((w: Int) => Int::le(w, y) = true, ex, h))
+  Eq::subst(
+    (w: Int) => Int::le(x2, w) = true,
+    ey,
+    Eq::subst((w: Int) => Int::le(w, y) = true, ex, h)
+  )
 }
 
 pub theorem Int::le_trans(x: Int, y: Int, z: Int, h1: IntLe(x, y), h2: IntLe(y, z)): IntLe(x, z) {
@@ -359,7 +380,10 @@ pub theorem Int::le_antisymm(x: Int, y: Int, h1: IntLe(x, y), h2: IntLe(y, x)): 
   ) = Int::add(
     x,
     IntOfNat(Nat::add(g2, g1))
-  ) := Eq::trans(Int::add_nats(x, g1, g2), Eq::congr(⟦Int::add(x, IntOfNat(□))⟧, Nat::add_comm(g1, g2)))
+  ) := Eq::trans(
+    Int::add_nats(x, g1, g2),
+    Eq::congr(⟦Int::add(x, IntOfNat(□))⟧, Nat::add_comm(g1, g2))
+  )
   let ex: x = Int::add(
     x,
     IntOfNat(Nat::add(g2, g1))
@@ -369,7 +393,10 @@ pub theorem Int::le_antisymm(x: Int, y: Int, h1: IntLe(x, y), h2: IntLe(y, x)): 
     g2,
     Eq::trans(Nat::add_comm(g1, g2), Int::add_nat_self(x, Nat::add(g2, g1), ex))
   )
-  let x0: Int::add(x, IntOfNat(g1)) = x := Eq::trans(Eq::congr(⟦Int::add(x, IntOfNat(□))⟧, z1), Int::add_zero(x))
+  let x0: Int::add(
+    x,
+    IntOfNat(g1)
+  ) = x := Eq::trans(Eq::congr(⟦Int::add(x, IntOfNat(□))⟧, z1), Int::add_zero(x))
   Eq::sym(Eq::trans(e1, x0))
 }
 
@@ -377,16 +404,30 @@ pub theorem Int::le_total(x: Int, y: Int): IntLe(x, y) ∨ IntLe(y, x) {
   ⊢ IntLe(
     x,
     y
-  ) ∨ IntLe(y, x) from match Nat::le_total(Nat::add(Int::pos(x), Int::negp(y)), Nat::add(Int::pos(y), Int::negp(x))) {
+  ) ∨ IntLe(
+    y,
+    x
+  ) from match Nat::le_total(
+    Nat::add(Int::pos(x), Int::negp(y)),
+    Nat::add(Int::pos(y), Int::negp(x))
+  ) {
     OrInl(h) => OrInl(Eq::trans(Int::le_parts(x, y), h))
     OrInr(h) => OrInr(Eq::trans(Int::le_parts(y, x), h))
   }
 }
 
-pub theorem Int::le_add(x: Int, y: Int, z: Int, h: IntLe(x, y)): IntLe(Int::add(x, z), Int::add(y, z)) {
+pub theorem Int::le_add(
+  x: Int,
+  y: Int,
+  z: Int,
+  h: IntLe(x, y)
+): IntLe(Int::add(x, z), Int::add(y, z)) {
   let g: Nat := Int::gap(x, y)
   let e: y = Int::add(x, IntOfNat(g)) := Int::le_elim(x, y, h)
-  let s: Int::add(Int::add(x, IntOfNat(g)), z) = Int::add(Int::add(x, z), IntOfNat(g)) := Int::add_nat_swap(x, g, z)
+  let s: Int::add(
+    Int::add(x, IntOfNat(g)),
+    z
+  ) = Int::add(Int::add(x, z), IntOfNat(g)) := Int::add_nat_swap(x, g, z)
   Eq::subst(
     (w: Int) => Int::le(Int::add(x, z), w) = true,
     Eq::sym(Eq::trans(Eq::congr(⟦Int::add(□, z)⟧, e), s)),
@@ -405,7 +446,10 @@ pub theorem Int::le_mul_pos(
   let s: Int::mul(
     Int::add(x, IntOfNat(g)),
     IntOfNat(Succ(m))
-  ) = Int::add(Int::mul(x, IntOfNat(Succ(m))), IntOfNat(Nat::mul(g, Succ(m)))) := Int::mul_add_nat(x, g, m)
+  ) = Int::add(
+    Int::mul(x, IntOfNat(Succ(m))),
+    IntOfNat(Nat::mul(g, Succ(m)))
+  ) := Int::mul_add_nat(x, g, m)
   Eq::subst(
     (w: Int) => Int::le(Int::mul(x, IntOfNat(Succ(m))), w) = true,
     Eq::sym(Eq::trans(Eq::congr(⟦Int::mul(□, IntOfNat(Succ(m)))⟧, e), s)),
@@ -413,7 +457,12 @@ pub theorem Int::le_mul_pos(
   )
 }
 
-pub theorem Int::mul_nonneg(x: Int, y: Int, h1: IntLe(0, x), h2: IntLe(0, y)): IntLe(0, Int::mul(x, y)) {
+pub theorem Int::mul_nonneg(
+  x: Int,
+  y: Int,
+  h1: IntLe(0, x),
+  h2: IntLe(0, y)
+): IntLe(0, Int::mul(x, y)) {
   let g1: Nat := Int::gap(0, x)
   let g2: Nat := Int::gap(0, y)
   let e1: x = Int::add(0, IntOfNat(g1)) := Int::le_elim(0, x, h1)
@@ -458,7 +507,10 @@ pub theorem Int::le_mul_cancel_back(
   let g: Nat := Int::gap(y, x)
   let k: Nat := Int::gap(Int::mul(x, K), Int::mul(y, K))
   let ex: x = Int::add(y, IntOfNat(g)) := Int::le_elim(y, x, l)
-  let ey: Int::mul(y, K) = Int::add(Int::mul(x, K), IntOfNat(k)) := Int::le_elim(Int::mul(x, K), Int::mul(y, K), h)
+  let ey: Int::mul(
+    y,
+    K
+  ) = Int::add(Int::mul(x, K), IntOfNat(k)) := Int::le_elim(Int::mul(x, K), Int::mul(y, K), h)
   let s: Int::add(
     Int::mul(Int::add(y, IntOfNat(g)), IntOfNat(Succ(m))),
     IntOfNat(k)
@@ -487,7 +539,10 @@ pub theorem Int::le_mul_cancel_back(
     m,
     Eq::trans(gk, Eq::sym(Nat::mul_zero_left(Succ(m))))
   )
-  let xy: x = y := Eq::trans(ex, Eq::trans(Eq::congr(⟦Int::add(y, IntOfNat(□))⟧, g0), Int::add_zero(y)))
+  let xy: x = y := Eq::trans(
+    ex,
+    Eq::trans(Eq::congr(⟦Int::add(y, IntOfNat(□))⟧, g0), Int::add_zero(y))
+  )
   Eq::subst((w: Int) => Int::le(w, y) = true, Eq::sym(xy), Int::le_refl(y))
 }
 
@@ -496,7 +551,10 @@ pub theorem Int::add_nats(
   a: Nat,
   b: Nat
 ): Int::add(Int::add(x, IntOfNat(a)), IntOfNat(b)) = Int::add(x, IntOfNat(Nat::add(a, b))) {
-  by int_norm!(): Int::add(Int::add(x, IntOfNat(a)), IntOfNat(b)) = Int::add(x, IntOfNat(Nat::add(a, b))) {}
+  by int_norm!(): Int::add(
+    Int::add(x, IntOfNat(a)),
+    IntOfNat(b)
+  ) = Int::add(x, IntOfNat(Nat::add(a, b))) {}
 }
 
 pub theorem Int::add_nat_swap(
@@ -524,7 +582,10 @@ pub theorem Int::mul_add_nat(
 pub theorem Int::mul_nats(
   a: Nat,
   b: Nat
-): Int::mul(Int::add(0, IntOfNat(a)), Int::add(0, IntOfNat(b))) = Int::add(0, IntOfNat(Nat::mul(a, b))) {
+): Int::mul(
+  Int::add(0, IntOfNat(a)),
+  Int::add(0, IntOfNat(b))
+) = Int::add(0, IntOfNat(Nat::mul(a, b))) {
   by int_norm!(): Int::mul(
     Int::add(0, IntOfNat(a)),
     Int::add(0, IntOfNat(b))

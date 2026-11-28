@@ -3,7 +3,7 @@ description = "Mutable element access on `HashMap`, `IndexedMap` and `VecModel`:
 @ cases.uhashmap-get-mut-writes-through
 description = "`HashMap::get_mut` lends a value for writing in place."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 
 fn demo(): Nat ! {hash_seed} {
@@ -25,11 +25,11 @@ stdout = "42\n"
 @ cases.uhashmap-each-mut-bumps-values
 description = "`HashMap::each_mut` writes every value in place."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 
-fn bump(_k: &Nat, v: &mut Nat): Unit {
-  *v := Succ(v)
+fn bump(k: &Nat, v: &mut Nat): Unit {
+  *v := v + k
   #()
 }
 
@@ -44,12 +44,12 @@ fn demo(): Nat ! {hash_seed} {
 }
 show(&handle { demo() } with { hash_seed(), k => k(HashSeed { k0: 1, k1: 2 }) })
 ```
-stdout = "11021\n"
+stdout = "11022\n"
 
 @ cases.uhashmap-insert-with-then-get-mut
 description = "`insert_with` then `get_mut` is the place-passing form of get-or-insert-and-write."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 
 fn seven(): Nat { 7 }
@@ -96,3 +96,145 @@ fn mut_proved(
 ```
 checks.mut_at = "ok"
 checks.mut_proved = "ok"
+
+@ cases.value-only-traversal-updates-a-borrow-holding-value
+source = ```tauto
+import std::hashmap { HashMap, UHashMap }
+import std::indexed_map { IndexedMap }
+import std::hash { SipSeed }
+import std::uint { UInt }
+
+struct(affine) Owner { n: nat }
+struct Held { root: &Owner, count: nat }
+fn bump(v: &mut Held): Unit { v.count := v.count + v.root.n }
+fn read(v: Option(&Held)): nat {
+  match v { None => 0, Some(x) => x.count }
+}
+
+let owner := Owner { n: 4 }
+let seed := SipSeed::of(UInt::of_nat_mod64(2), UInt::of_nat_mod64(3))
+var h: HashMap(nat, Held) := HashMap::with_seed(seed)
+var u: UHashMap(nat, Held) := UHashMap::with_seed(seed)
+var i: IndexedMap(nat, Held) := IndexedMap::new()
+let ^_h := HashMap::insert(&mut h, 1, Held { root: &owner, count: 1 })
+let ^_u := UHashMap::insert(&mut u, 1, Held { root: &owner, count: 2 })
+let ^_i := IndexedMap::insert(&mut i, 1, Held { root: &owner, count: 3 })
+HashMap::each_value_mut(&mut h, bump)
+UHashMap::each_value_mut(&mut u, bump)
+IndexedMap::each_value_mut(&mut i, bump)
+show(&read(HashMap::get(&h, &1)))
+show(&read(UHashMap::get(&u, &1)))
+show(&read(IndexedMap::get(&i, &1)))
+```
+stdout = "5\n6\n7\n"
+
+@ cases.indexed-mutable-traversal-follows-live-insertion-order
+llvm.unimplemented = "generate: the LLVM backend does not write a closure whose body moves what it captured yet"
+source = ```tauto
+import std::indexed_map { IndexedMap }
+
+fn digits(m: &mut IndexedMap(nat, nat)): nat {
+  var seen: nat := 0
+  IndexedMap::each_mut(&mut m, (k: &nat, v: &mut nat) => {
+    seen := seen * 10 + k
+    *v := v + k
+  })
+  IndexedMap::each_value_mut(&mut m, (v: &mut nat) => { seen := seen * 10 + v })
+  seen
+}
+var m: IndexedMap(nat, nat) := IndexedMap::new()
+let ^_a := IndexedMap::insert(&mut m, 3, 1)
+let ^_b := IndexedMap::insert(&mut m, 1, 2)
+let ^_c := IndexedMap::insert(&mut m, 4, 3)
+let ^_d := IndexedMap::remove(&mut m, &1)
+let ^_e := IndexedMap::insert(&mut m, 2, 4)
+show(&digits(&mut m))
+```
+stdout = "342476\n"
+
+@ cases.hashmap-keyed-traversal-rejects-borrow-holding-values
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::hashmap { HashMap }
+struct(affine) Owner { n: nat }
+struct Held { root: &Owner }
+fn visit(m: &mut HashMap(Owner, Held)): Unit {
+  HashMap::each_mut(&mut m, (k: &Owner, v: &mut Held) => { *v := Held { root: &k } })
+}
+```
+check_errors = ["a type that holds a borrow cannot be a type argument here"]
+
+@ cases.uhashmap-keyed-traversal-rejects-borrow-holding-values
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::hashmap { UHashMap }
+struct(affine) Owner { n: nat }
+struct Held { root: &Owner }
+fn visit(m: &mut UHashMap(Owner, Held)): Unit {
+  UHashMap::each_mut(&mut m, (k: &Owner, v: &mut Held) => { *v := Held { root: &k } })
+}
+```
+check_errors = ["a type that holds a borrow cannot be a type argument here"]
+
+@ cases.indexedmap-keyed-traversal-rejects-borrow-holding-values
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::indexed_map { IndexedMap }
+struct(affine) Owner { n: nat }
+struct Held { root: &Owner }
+fn visit(m: &mut IndexedMap(Owner, Held)): Unit {
+  IndexedMap::each_mut(&mut m, (k: &Owner, v: &mut Held) => { *v := Held { root: &k } })
+}
+```
+check_errors = ["a type that holds a borrow cannot be a type argument here"]
+
+@ cases.borrowed-keys-can-be-read-while-owned-values-are-updated
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::hashmap { HashMap, UHashMap }
+import std::indexed_map { IndexedMap }
+struct(affine) Owner { n: nat }
+struct KeyRef { root: &Owner }
+fn write_count(k: &KeyRef, v: &mut nat): Unit { *v := k.root.n }
+fn visit(h: &mut HashMap(KeyRef, nat), u: &mut UHashMap(KeyRef, nat), i: &mut IndexedMap(KeyRef, nat)): Unit {
+  HashMap::each_mut(&mut h, write_count)
+  UHashMap::each_mut(&mut u, write_count)
+  IndexedMap::each_mut(&mut i, write_count)
+}
+```
+check_errors = []
+
+@ cases.value-only-traversal-cannot-store-a-short-lived-capture
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::indexed_map { IndexedMap }
+struct(affine) Owner { n: nat }
+struct Held { root: &Owner }
+fn save(m: &mut IndexedMap(nat, Held)): Unit {
+  let local := Owner { n: 4 }
+  IndexedMap::each_value_mut(&mut m, (slot: &mut Held) => { *slot := Held { root: &local } })
+}
+```
+check_errors = ["local does not live as long as slot"]
+
+@ cases.generic-pair-traversal-cannot-lend-an-unrestricted-value-alongside-its-key
+source = ```nib
+fn visit<K: Linear, V: Linear>(p: &mut (K × V), f: &((k: &K, v: &mut V) -> Unit)): Unit {
+  match p { #(k, v) => f(k, v) }
+}
+```
+lin = "error: k does not live as long as p"
+
+@ cases.nested-bounded-value-can-use-keyed-traversal
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::hashmap { HashMap }
+struct(affine) Key {}
+fn outer<V: Linear>(previous: V): V {
+  fn visit<V: Linear + NoBorrow>(m: &mut HashMap(Key, V), callback: &((&Key, &mut V) -> Unit)): Unit {
+    HashMap::each_mut(&mut m, callback)
+  }
+  previous
+}
+```
+check_errors = []

@@ -1,4 +1,5 @@
 import std::array
+import "../../vm/src/builtins.taut"
 import "../../vm/src/cps.taut"
 import "../../vm/src/operations.taut"
 import "../../vm/src/mval.taut"
@@ -44,7 +45,7 @@ pub fn e_binding(cx: MCx, b: EBinding): MVal {
 pub fn e_deref(ctors: Array(MCtor), cx: MCx, deref: Bool, v: MVal): MVal {
   match deref {
     false => v
-    true => m_get(ctors, cx, v)
+    true => m_bound(ctors, cx, v)
   }
 }
 

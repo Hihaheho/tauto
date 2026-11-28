@@ -4,9 +4,9 @@
 
 @ cases.a-row-names-a-library-effect-by-its-full-name
 files."main.taut" = ```tauto
-import std::builtin::os { print, stdout }
+import std::builtin::host { print, stdout }
 
-fn hello(): Unit ! {std::builtin::os::stdout} {
+fn hello(): Unit ! {std::builtin::host::stdout} {
   print("hello\n")
 }
 ```
@@ -15,9 +15,9 @@ check_errors = []
 
 @ cases.a-row-names-the-host-set-by-its-full-name
 files."main.taut" = ```tauto
-import std::builtin::os { print, Host }
+import std::builtin::host { print, Host }
 
-fn hello(): Unit ! {std::builtin::os::Host} {
+fn hello(): Unit ! {std::builtin::host::Host} {
   print("hello\n")
 }
 ```
@@ -27,7 +27,7 @@ check_errors = []
 @ cases.a-row-that-names-the-host-set-does-not-import-its-members
 description = "Host's members are the prelude's effects, by reference: a file that names the set needs no import of spawn or its other members."
 files."main.taut" = ```tauto
-import std::builtin::os { print }
+import std::builtin::host { print }
 
 fn hello(): Unit ! {Host} {
   print("hello\n")
@@ -39,13 +39,13 @@ check_errors = []
 @ cases.a-row-names-another-file-s-effect-and-set-by-their-full-names
 description = "The row as written (what the unused-effect check reads) means the same declarations as the row."
 files."lib.taut" = ```tauto
-import std::builtin::os { stdout }
+import std::builtin::host { stdout }
 
 pub effect ping(): Unit
 pub effect Out { stdout, ping }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os { print }
+import std::builtin::host { print }
 import "lib.taut"
 
 fn a(): Unit ! {lib::ping} { perform ping() }
@@ -57,7 +57,7 @@ check_errors = []
 @ cases.a-set-named-in-an-instance-row-is-written-out-there
 description = "A set named in the row of an instance's argument (`spawn(() -> T ! {cells})`) means its effects, as it does at the top of a row."
 files."main.taut" = ```tauto
-import std::builtin::par { Task, spawn, wait, ref_new, ref_get, Ref }
+import std::builtin::host { Task, spawn, wait, ref_new, ref_get, Ref }
 
 effect cells { ref_new, ref_get }
 

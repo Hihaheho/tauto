@@ -143,7 +143,8 @@ load_error = "`Option` is declared by `std::prelude::std`, which this file does 
 files_tote = "lib"
 files."lib/Tauto.eure" = 'package { name = "lib" prelude = false }'
 files."lib/src/main.taut" = ```tauto
-import std::prelude::std { Option, main }
+import std::prelude::std { Option }
+import std::prelude::entry { main }
 import std::prelude::debug { show }
 fn first(): Option(Nat) { Some(3) }
 perform main(() => {
@@ -159,7 +160,7 @@ stdout = "3\n"
 files_tote = "lib"
 files."lib/Tauto.eure" = 'package { name = "lib" prelude = false }'
 files."lib/src/main.taut" = ```tauto
-import std::prelude::std { main }
+import std::prelude::entry { main }
 import std::prelude::debug { show }
 theorem two(): 1 + 1 = 2 { Refl }
 perform main(() => {

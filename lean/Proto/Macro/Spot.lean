@@ -27,18 +27,18 @@ mutual
   inductive Spot : ∀ {sg : Sig} {Γ : Ctx} {t : Tm} {A : Ty} {ρ : Row},
       HasType sg Γ t A ρ → Tm → Ctx → Ty → Row → (Tm → Tm) → Prop where
     | here {sg Γ t A ρ} (D : HasType sg Γ t A ρ) : Spot D t Γ A ρ id
-    | lam {sg} {Γ : Ctx} {ps body A ρ e Γ' B σ fill} (h : HasType sg (ps ++ Γ.map (Ty.mask sg)) body A ρ) :
+    | lam {sg} {Γ : Ctx} {κ ps body A ρ e Γ' B σ fill} (h : HasType sg (ps ++ Γ.map (Ty.mask sg)) body A ρ) :
         Spot h e Γ' B σ fill →
-        Spot (HasType.lam h) e Γ' B σ (fun x => .lam ps (fill x))
+        Spot (HasType.lam (κ := κ) h) e Γ' B σ (fun x => .lam κ ps (fill x))
     | llam {sg Γ ps body A ρ e Γ' B σ fill} (h : HasType sg (ps ++ Γ) body A ρ) :
         Spot h e Γ' B σ fill →
         Spot (HasType.llam h) e Γ' B σ (fun x => .llam ps (fill x))
     | appF {sg Γ f args ps A ρf ρa ρ e Γ' B σ fill}
-        (hf : HasType sg Γ f (.fn ps A ρ) ρf) (ha : HasTypes sg Γ args ps ρa) :
+        (hf : HasType sg Γ f (.fn κ ps A ρ) ρf) (ha : HasTypes sg Γ args ps ρa) :
         Spot hf e Γ' B σ fill →
         Spot (HasType.app hf ha) e Γ' B σ (fun x => .app (fill x) args)
     | appA {sg Γ f args ps A ρf ρa ρ e Γ' B σ fill}
-        (hf : HasType sg Γ f (.fn ps A ρ) ρf) (ha : HasTypes sg Γ args ps ρa) :
+        (hf : HasType sg Γ f (.fn κ ps A ρ) ρf) (ha : HasTypes sg Γ args ps ρa) :
         Spots ha e Γ' B σ fill →
         Spot (HasType.app hf ha) e Γ' B σ (fun x => .app f (fill x))
     | lappF {sg Γ f args ps A ρf ρa ρ e Γ' B σ fill}

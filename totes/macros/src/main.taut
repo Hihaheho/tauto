@@ -4,7 +4,7 @@
 // `error` when the file is not a program.
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 import "../../surface/src/surface.taut"
 import "../../surface/src/modules.taut"

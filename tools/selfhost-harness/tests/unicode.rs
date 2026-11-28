@@ -11,7 +11,7 @@ use selfhost_harness::{
 /// Reads code points, one a line, and prints `<code point> <alphanumeric> <whitespace>`.
 fn main_source() -> &'static str {
     r#"
-import std::builtin::os { argv, print, read_file }
+import std::builtin::host { argv, print, read_file }
 import std::text
 import unicode::unicode { UnicodeClasses, unicode_is_alphanumeric, unicode_is_whitespace }
 import unicode::classes { unicode_classes }

@@ -2,7 +2,7 @@ import "core.taut"
 import "pipeline.taut"
 import "lower.taut"
 import "syntax.taut"
-import std::builtin::os
+import std::builtin::host
 import std::builtin::macro { SynArg, SynDiag }
 import std::text
 

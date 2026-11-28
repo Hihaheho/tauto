@@ -169,12 +169,13 @@ import "missing.taut"
 ```
 differential = "elaborator"
 
-// ill_typed_or_unsupported_source_never_emits_a_declaration
-@ cases.ill-typed-or-unsupported-source-never-emits-a-declaration-018
-source = ```tauto
-fn bad(): i64 { 42 }
+@ cases.a-machine-integer-result-is-declared-with-its-literal-body
+entry = "main.taut"
+files."main.taut" = ```tauto
+fn answer(): i64 { 42 }
 ```
-differential = "elaborator"
+checks.answer = "ok"
+differential_program = "elaborator"
 
 // ill_typed_or_unsupported_source_never_emits_a_declaration
 @ cases.ill-typed-or-unsupported-source-never-emits-a-declaration-019
@@ -396,13 +397,14 @@ fn d(n: Nat): Nat { n }
 ```
 differential = "elaborator"
 
-// An effect whose answer runs: it is declared, not read.
-@ cases.an-effect-whose-answer-runs-is-skipped-038
-source = ```tauto
+@ cases.an-effect-with-a-machine-integer-answer-is-declared
+entry = "main.taut"
+files."main.taut" = ```tauto
 effect tick(): i64
 fn a(n: Nat): Nat ! {tick} { n }
 ```
-differential = "elaborator"
+checks.a = "ok"
+differential_program = "elaborator"
 
 // One instance, performed without writing it.
 @ cases.one-instance-of-a-generic-effect-is-performed-without-writing-it-039
@@ -858,6 +860,45 @@ fn both(n: Nat): Nat ! {get(Nat), get(Bool)} {
 }
 ```
 differential = "elaborator"
+
+@ cases.elaborator-perform-index-from-result-in-two-instance-row
+source = ```tauto
+effect get<A>(): A
+fn read(n: Nat): Bool ! {get(Nat), get(Bool)} {
+  let chosen: Bool := perform get()
+  chosen
+}
+```
+differential = "elaborator"
+
+@ cases.elaborator-perform-index-from-later-use-in-two-instance-row
+source = ```tauto
+effect get<A>(): A
+fn read(n: Nat): Nat ! {get(Bool), get(Nat)} {
+  let chosen := perform get()
+  Succ(chosen)
+}
+```
+differential = "elaborator"
+
+@ cases.elaborator-perform-index-from-later-function-parameter
+source = ```tauto
+effect get<A>(): A
+fn use_nat(value: Nat): Nat { value }
+fn read(n: Nat): Nat ! {get(Bool), get(Nat)} {
+  let chosen := perform get()
+  use_nat(chosen)
+}
+```
+differential = "elaborator"
+
+@ cases.elaborator-perform-index-from-argument-in-two-instance-row
+source = ```tauto
+effect put<A>(x: A): Unit
+fn write(n: Nat): Unit ! {put(Bool), put(Nat)} { perform put(n) }
+```
+differential = "elaborator"
+
 // A record's constructor, fields and record patterns.
 @ cases.records-fields-and-record-patterns-read-as-the-host-reads-them-057
 source = ```tauto
@@ -1185,3 +1226,11 @@ fn two(a: T, b: T): Bool {
 }
 ```
 differential = "elaborator"
+
+@ cases.a-machine-integer-result-rejects-a-boolean-body
+entry = "main.taut"
+files."main.taut" = ```tauto
+fn bad(): i64 { true }
+```
+checks.bad = "error: type mismatch"
+differential_program = "elaborator"

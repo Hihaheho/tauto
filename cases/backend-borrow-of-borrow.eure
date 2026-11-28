@@ -1,0 +1,59 @@
+// A borrow that a call gives back, lent again: a borrow of a borrow. Each
+// backend keeps it a borrow of the slot that holds the first borrow, and reads
+// it back as that borrow, not as the value it points at.
+
+@ cases.a-returned-borrow-lent-again-as-an-argument
+// `&get(g, i)` lends the borrow `get` gives back; `get` and `cap` read
+// through it to the row it points at.
+stdout = ```
+6
+3
+```
+source = ```tauto
+struct W(A: Type) { slots: Slots(u64, u64, A) }
+
+fn get<A>(w: &W(A), i: uhost): &A { Slots::get(&w.slots, i) }
+fn cap<A>(w: &W(A)): uhost { Slots::cap(&w.slots) }
+
+fn cell(g: &W(W(u64)), i: uhost, j: uhost): u64 { get(&get(g, i), j) }
+fn width(g: &W(W(u64))): uhost { cap(&get(g, 0)) }
+
+var a: Slots(u64, u64, u64) := Slots::new(3, 0, 0)
+Slots::put(&mut a, 0, 0, 5, 1)
+Slots::put(&mut a, 2, 0, 6, 1)
+var g: Slots(u64, u64, W(u64)) := Slots::new(1, 0, 0)
+Slots::put(&mut g, 0, 0, W { slots: a }, 1)
+let grid := W { slots: g }
+show(&cell(&grid, 0, 2))
+show(&width(&grid))
+```
+
+@ cases.a-returned-mutable-borrow-bound-by-a-match
+// The `&mut` that `get_mut` gives back is bound by the arm and lent to `set`
+// as a `&mut` of it.
+stdout = ```
+9
+```
+source = ```tauto
+struct W(A: Type) { slots: Slots(u64, u64, A) }
+
+fn get<A>(w: &W(A), i: uhost): &A { Slots::get(&w.slots, i) }
+fn get_mut<A>(w: &mut W(A), i: uhost): &mut A { Slots::get_mut(&mut w.slots, i) }
+fn zero(): uhost { 0 }
+fn set(x: &mut u64, y: u64): Unit { *x := y }
+
+fn set_first(w: &mut W(u64), y: u64): Unit {
+  {
+    match get_mut(&mut w, zero()) {
+      x => set(x, y)
+    }
+    #()
+  }
+}
+
+var a: Slots(u64, u64, u64) := Slots::new(2, 0, 0)
+Slots::put(&mut a, 0, 0, 5, 1)
+var w := W { slots: a }
+set_first(&mut w, 9)
+show(get(&w, 0))
+```

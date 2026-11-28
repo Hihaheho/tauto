@@ -70,6 +70,7 @@ pub fn summary_replace(c: Checker, d: Datas): Checker {
     arm_hint: c.arm_hint,
     under_borrow: c.under_borrow,
     type_params: c.type_params,
+    borrow_frames: c.borrow_frames,
     widen_products: c.widen_products,
     steps: c.steps,
     decl_table: c.decl_table

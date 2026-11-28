@@ -79,7 +79,7 @@ mutual
     | .flt f => .flt f
     | .flt32 f => .flt32 f
     | .prim p T ρ => .prim p T ρ
-    | .lam ps b => .lam ps (b.ren (upRN ps.length ξ))
+    | .lam κ ps b => .lam κ ps (b.ren (upRN ps.length ξ))
     | .app f args => .app (f.ren ξ) (args.map (·.ren ξ))
     | .ite c t f => .ite (c.ren ξ) (t.ren ξ) (f.ren ξ)
     | .scope A t b => .scope A (t.ren ξ) (b.ren (upR ξ))
@@ -138,7 +138,7 @@ mutual
     | .flt f => .flt f
     | .flt32 f => .flt32 f
     | .prim p T ρ => .prim p T ρ
-    | .lam ps b => .lam ps (b.subst (upN ps.length σ))
+    | .lam κ ps b => .lam κ ps (b.subst (upN ps.length σ))
     | .app f args => .app (f.subst σ) (args.map (·.subst σ))
     | .ite c t f => .ite (c.subst σ) (t.subst σ) (f.subst σ)
     | .scope A t b => .scope A (t.subst σ) (b.subst (up σ))
@@ -179,7 +179,7 @@ mutual
     | .flt f => .flt f
     | .flt32 f => .flt32 f
     | .prim p T ρ => .prim p (T.inst θ) (Row.inst θ ρ)
-    | .lam ps b => .lam (ps.map (·.inst θ)) (b.inst θ)
+    | .lam κ ps b => .lam κ (ps.map (·.inst θ)) (b.inst θ)
     | .app f args => .app (f.inst θ) (args.map (·.inst θ))
     | .ite c t f => .ite (c.inst θ) (t.inst θ) (f.inst θ)
     | .scope A t b => .scope (A.inst θ) (t.inst θ) (b.inst θ)
@@ -406,9 +406,9 @@ def Tm.setAt : Tm → List Nat → Tm → Option Tm
   | _, _ :: _, _ => none
 
 inductive Step (sg : Sig) : Tm → Tm → Prop where
-  | beta {ps b vs} :
+  | beta {κ ps b vs} :
       (∀ v ∈ vs, Value v) → vs.length = ps.length →
-      Step sg (.app (.lam ps b) vs) (b.subst (consAll vs .var))
+      Step sg (.app (.lam κ ps b) vs) (b.subst (consAll vs .var))
   /-- A call of a local function: the same. -/
   | lbeta {ps b vs} :
       (∀ v ∈ vs, Value v) → vs.length = ps.length →
@@ -455,12 +455,13 @@ inductive Step (sg : Sig) : Tm → Tm → Prop where
   | reborrowMut {T ρ n π} :
       Step sg (.app (.prim .reborrowMut T ρ) [.mbrw n π]) (.mbrw n π)
   /-- A call of a declared view function: the body picks the `i`-th
-  parameter (`ViewRun`), and the call is the `i`-th argument (all arguments
-  are borrows or `bool`s). -/
-  | vcall {d ps T ρ b i vs w} :
-      sg.defs d = some (.fn ps T [], .lam ps b) → ViewRun sg ps T b vs i →
+  parameter (`ViewRun`), and the call is the `i`-th argument, or its field
+  when the parameter is a `struct &T` (all arguments are borrows, `bool`s
+  or `struct`s of borrows). -/
+  | vcall {d ps T ρ b i o vs w} :
+      sg.defs d = some (.fn .shared ps T [], .lam .shared ps b) → ViewRun sg ps T b vs i o →
       (∀ v ∈ vs, ViewVal v) → vs[i]? = some w →
-      Step sg (.app (.prim (.vcall d ps) T ρ) vs) w
+      Step sg (.app (.prim (.vcall d ps) T ρ) vs) (w.pick o)
   /-- `more(info, m)`: the suspended body, `m` more steps. -/
   | more {T ρ T' ρ' b w m} :
       Step sg (.app (.prim .more T ρ) [.info T' ρ' b, .int w m]) (.run false m.toNat T ρ b)
@@ -649,22 +650,22 @@ theorem HasTypes.fitsStars {sg Γ} : ∀ {ts As Bs ρ}, HasTypes sg Γ ts As ρ 
 /-- Between types without their tags: the same type, or functions with
 fitting parts. -/
 def SLe (x y : Ty) : Prop :=
-  x = y ∨ ∃ ps B ρ ps' A ρ', x = .fn ps B ρ ∧ y = .fn ps' A ρ' ∧ FitsStars ps' ps ∧
+  x = y ∨ ∃ κ ps B ρ ps' A ρ', x = .fn κ ps B ρ ∧ y = .fn κ ps' A ρ' ∧ FitsStars ps' ps ∧
     FitsStar B A ∧ Row.Sub ρ ρ'
 
 theorem SLe.trans {x y z : Ty} (h₁ : SLe x y) (h₂ : SLe y z) : SLe x z := by
-  rcases h₁ with rfl | ⟨ps, B, ρ, ps', A, ρ', rfl, rfl, h1, h2, h3⟩
+  rcases h₁ with rfl | ⟨κ, ps, B, ρ, ps', A, ρ', rfl, rfl, h1, h2, h3⟩
   · exact h₂
-  · rcases h₂ with rfl | ⟨qs, C, σ, qs', D, σ', hy, rfl, g1, g2, g3⟩
-    · exact Or.inr ⟨_, _, _, _, _, _, rfl, rfl, h1, h2, h3⟩
+  · rcases h₂ with rfl | ⟨κ2, qs, C, σ, qs', D, σ', hy, rfl, g1, g2, g3⟩
+    · exact Or.inr ⟨_, _, _, _, _, _, _, rfl, rfl, h1, h2, h3⟩
     · simp only [Ty.fn.injEq] at hy
-      obtain ⟨rfl, rfl, rfl⟩ := hy
-      exact Or.inr ⟨_, _, _, _, _, _, rfl, rfl, g1.trans h1, h2.trans g2, h3.trans g3⟩
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := hy
+      exact Or.inr ⟨_, _, _, _, _, _, _, rfl, rfl, g1.trans h1, h2.trans g2, h3.trans g3⟩
 
-theorem SLe.fn_left {ps B ρ y} (h : SLe (.fn ps B ρ) y) : ∃ ps' A ρ', y = .fn ps' A ρ' := by
-  rcases h with rfl | ⟨_, _, _, _, _, _, -, rfl, -⟩
+theorem SLe.fn_left {ps B ρ y} (h : SLe (.fn κ ps B ρ) y) : ∃ ps' A ρ', y = .fn κ ps' A ρ' := by
+  rcases h with rfl | ⟨_, _, _, _, _, _, _, hx, rfl, -⟩
   · exact ⟨_, _, _, rfl⟩
-  · exact ⟨_, _, _, rfl⟩
+  · cases hx; exact ⟨_, _, _, rfl⟩
 
 /-- `P` with the tags `T` is one of the cases of a type: a type that is
 neither a union, a tag nor `Never`, under tags, in unions. -/
@@ -728,17 +729,17 @@ theorem Fits.atom {a b : Ty} (f : Fits a b) :
   | ret f =>
       intro T P h
       obtain ⟨rfl, rfl⟩ := h.plain_inv trivial
-      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, rfl, rfl,
+      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, _, rfl, rfl,
         FitsStars.refl _, .single f, ListSet.Sub.refl _⟩⟩
   | row hr =>
       intro T P h
       obtain ⟨rfl, rfl⟩ := h.plain_inv trivial
-      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, rfl, rfl,
+      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, _, rfl, rfl,
         FitsStars.refl _, .refl, hr⟩⟩
   | param f =>
       intro T P h
       obtain ⟨rfl, rfl⟩ := h.plain_inv trivial
-      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, rfl, rfl,
+      exact ⟨[], _, .plain trivial, fun _ h => h, Or.inr ⟨_, _, _, _, _, _, _, rfl, rfl,
         FitsStars.one _ _ f, .refl, ListSet.Sub.refl _⟩⟩
   | exit _ ih =>
       intro T P h
@@ -773,7 +774,7 @@ theorem Fits.no_widening : ¬ Fits (.int .i32) (.int .i64) := by
   intro h
   obtain ⟨T, P, hP, -, l⟩ := h.atom (.plain trivial)
   obtain ⟨-, rfl⟩ := hP.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, h, -⟩ <;> cases h
+  rcases l with h | ⟨_, _, _, _, _, _, _, h, -⟩ <;> cases h
 
 /-- A tag is not added: an `i64` does not fit where an `@a i64` goes. -/
 theorem Fits.no_tagging (a : Nat) : ¬ Fits (.int .i64) (.tag a (.int .i64)) := by
@@ -786,7 +787,7 @@ theorem Fits.no_tagging (a : Nat) : ¬ Fits (.int .i64) (.tag a (.int .i64)) := 
       simpa using s a List.mem_cons_self
 
 def IsFn : Ty → Prop
-  | .fn _ _ _ => True
+  | .fn _ _ _ _ => True
   | _ => False
 
 /-- Between types that are neither unions, tags, `Never` nor functions, a
@@ -795,38 +796,49 @@ theorem Chain.eq {t a b} (c : Chain t a b) (ha : Plain a) (hb : Plain b) (hf : �
     a = b := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain ha)
   obtain ⟨-, rfl⟩ := h.plain_inv hb
-  rcases l with h | ⟨_, _, _, _, _, _, -, rfl, -⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, -, rfl, -⟩
   · exact h
   · exact absurd trivial hf
 
 /-- A chain to a function type starts at one, or at a union, tag or
 `Never`. -/
-theorem Chain.fn_source {t a ps B ρ} (c : Chain t a (.fn ps B ρ)) (ha : Plain a) : IsFn a := by
+theorem Chain.fn_source {t a ps B ρ} (c : Chain t a (.fn κ ps B ρ)) (ha : Plain a) : IsFn a := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain ha)
   obtain ⟨-, rfl⟩ := h.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, rfl, -⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, rfl, -⟩
   · rw [h]; trivial
   · trivial
 
 /-- Between function types, a chain is function subtyping. -/
-theorem Chain.fn {t ps B ρ ps' A ρ'} (c : Chain t (.fn ps B ρ) (.fn ps' A ρ')) :
+theorem Chain.fn {t κ κ' ps B ρ ps' A ρ'} (c : Chain t (.fn κ ps B ρ) (.fn κ' ps' A ρ')) :
     FitsStars ps' ps ∧ FitsStar B A ∧ Row.Sub ρ ρ' := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain trivial)
   obtain ⟨-, rfl⟩ := h.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, h1, h2, f1, f2, f3⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, h1, h2, f1, f2, f3⟩
   · simp only [Ty.fn.injEq] at h
-    obtain ⟨rfl, rfl, rfl⟩ := h
+    obtain ⟨-, rfl, rfl, rfl⟩ := h
     exact ⟨FitsStars.refl _, .refl, ListSet.Sub.refl _⟩
   · simp only [Ty.fn.injEq] at h1 h2
-    obtain ⟨rfl, rfl, rfl⟩ := h1
-    obtain ⟨rfl, rfl, rfl⟩ := h2
+    obtain ⟨-, rfl, rfl, rfl⟩ := h1
+    obtain ⟨-, rfl, rfl, rfl⟩ := h2
     exact ⟨f1, f2, f3⟩
 
-/-- A first-class function is not a local one. -/
-theorem Chain.fn_lfn {t ps B ρ ps' A ρ'} (c : Chain t (.fn ps B ρ) (.lfn ps' A ρ')) : False := by
+/-- A chain keeps a function type's kind. -/
+theorem Chain.fn_kind {t κ κ' ps B ρ ps' A ρ'} (c : Chain t (.fn κ ps B ρ) (.fn κ' ps' A ρ')) :
+    κ' = κ := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain trivial)
   obtain ⟨-, rfl⟩ := h.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, h1, h2, -⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, h1, h2, -⟩
+  · simp only [Ty.fn.injEq] at h
+    exact h.1.symm
+  · simp only [Ty.fn.injEq] at h1 h2
+    exact h2.1.trans h1.1.symm
+
+/-- A first-class function is not a local one. -/
+theorem Chain.fn_lfn {t ps B ρ ps' A ρ'} (c : Chain t (.fn κ ps B ρ) (.lfn ps' A ρ')) : False := by
+  obtain ⟨T', P', h, -, l⟩ := c.atom (.plain trivial)
+  obtain ⟨-, rfl⟩ := h.plain_inv trivial
+  rcases l with h | ⟨_, _, _, _, _, _, _, h1, h2, -⟩
   · cases h
   · cases h2
 
@@ -852,7 +864,7 @@ theorem Atom.self : ∀ {A : Ty}, ¬ IsUnion A.strip → A.strip ≠ .never → 
   | .decimal, _, _ => .plain trivial
   | .float, _, _ => .plain trivial
   | .float32, _, _ => .plain trivial
-  | .fn _ _ _, _, _ => .plain trivial
+  | .fn _ _ _ _, _, _ => .plain trivial
   | .place _, _, _ => .plain trivial
   | .lfn _ _ _, _, _ => .plain trivial
   | .hidden, _, _ => .plain trivial
@@ -891,11 +903,11 @@ def Head (sg : Sig) (Γ : Ctx) : Tm → Ty → Row → Prop
   | .flt _, A, ρ => A = .float ∧ ρ = []
   | .flt32 _, A, ρ => A = .float32 ∧ ρ = []
   | .prim p T ρ', A, ρ => A = p.ty T ρ' ∧ ρ = [] ∧ Prim.Ok sg p T ρ'
-  | .lam ps b, A, ρ => ρ = [] ∧ ∃ B ρl, A = .fn ps B ρl ∧
+  | .lam κ ps b, A, ρ => ρ = [] ∧ ∃ B ρl, A = .fn κ ps B ρl ∧
       HasType sg (ps ++ Γ.map (Ty.mask sg)) b B ρl
   | .llam ps b, A, ρ => ρ = [] ∧ ∃ B ρl, A = .lfn ps B ρl ∧ HasType sg (ps ++ Γ) b B ρl
   | .app f args, A, ρ =>
-      ∃ ps ρf ρa ρl, (HasType sg Γ f (.fn ps A ρl) ρf ∨ HasType sg Γ f (.lfn ps A ρl) ρf) ∧
+      ∃ κ ps ρf ρa ρl, (HasType sg Γ f (.fn κ ps A ρl) ρf ∨ HasType sg Γ f (.lfn ps A ρl) ρf) ∧
         HasTypes sg Γ args ps ρa ∧ ρ = ρf ++ ρa ++ ρl
   | .ite c t f, A, ρ =>
       ∃ ρc ρt ρf, HasType sg Γ c .bool ρc ∧ HasType sg Γ t A ρt ∧ HasType sg Γ f A ρf ∧
@@ -954,7 +966,7 @@ theorem Head.hasType {sg Γ t A ρ} (h : Head sg Γ t A ρ) : HasType sg Γ t A 
   | lam ps b => obtain ⟨rfl, B, ρl, rfl, hb⟩ := h; exact .lam hb
   | llam ps b => obtain ⟨rfl, B, ρl, rfl, hb⟩ := h; exact .llam hb
   | app f args =>
-      obtain ⟨ps, ρf, ρa, ρl, hf | hf, ha, rfl⟩ := h
+      obtain ⟨κ, ps, ρf, ρa, ρl, hf | hf, ha, rfl⟩ := h
       · exact .app hf ha
       · exact .lapp hf ha
   | ite c t f => obtain ⟨ρc, ρt, ρf, hc, ht, hf, rfl⟩ := h; exact .ite hc ht hf
@@ -997,8 +1009,8 @@ theorem HasType.head {sg Γ t X ρ} (h : HasType sg Γ t X ρ) :
   | .prim hp => exact ⟨_, _, ⟨rfl, rfl, hp⟩, ListSet.Sub.refl _, .refl⟩
   | .lam hb => exact ⟨_, _, ⟨rfl, _, _, rfl, hb⟩, ListSet.Sub.refl _, .refl⟩
   | .llam hb => exact ⟨_, _, ⟨rfl, _, _, rfl, hb⟩, ListSet.Sub.refl _, .refl⟩
-  | .app hf ha => exact ⟨_, _, ⟨_, _, _, _, .inl hf, ha, rfl⟩, ListSet.Sub.refl _, .refl⟩
-  | .lapp hf ha => exact ⟨_, _, ⟨_, _, _, _, .inr hf, ha, rfl⟩, ListSet.Sub.refl _, .refl⟩
+  | .app hf ha => exact ⟨_, _, ⟨_, _, _, _, _, .inl hf, ha, rfl⟩, ListSet.Sub.refl _, .refl⟩
+  | .lapp hf ha => exact ⟨_, _, ⟨.shared, _, _, _, _, .inr hf, ha, rfl⟩, ListSet.Sub.refl _, .refl⟩
   | .ite hc ht hf => exact ⟨_, _, ⟨_, _, _, hc, ht, hf, rfl⟩, ListSet.Sub.refl _, .refl⟩
   | .scope ht hd hp hb hpA =>
       exact ⟨_, _, ⟨_, _, ht, hd, hp, hb, hpA, rfl⟩, ListSet.Sub.refl _, .refl⟩
@@ -1203,7 +1215,7 @@ theorem HasTypes.inhabs {sg Γ vs As ρ} (h : HasTypes sg Γ vs As ρ) (hv : ∀
   h.inhabsWith (fun v hm _ _ h => (hv v hm).inhab h)
 
 theorem SLe.eq_of_not_fn {x y : Ty} (h : SLe x y) (hx : ¬ IsFn x) : y = x := by
-  rcases h with rfl | ⟨_, _, _, _, _, _, rfl, -⟩
+  rcases h with rfl | ⟨_, _, _, _, _, _, _, rfl, -⟩
   · rfl
   · exact absurd trivial hx
 
@@ -1229,31 +1241,31 @@ theorem Holds.value {sg Γ d args A d' args' c fs ρ} (ho : Holds (.data d args)
   simp only [Ty.data.injEq] at this
   exact this.2
 
-theorem FitsStar.ret {ps B A ρ} (h : FitsStar B A) : FitsStar (.fn ps B ρ) (.fn ps A ρ) := by
+theorem FitsStar.ret {ps B A ρ} (h : FitsStar B A) : FitsStar (.fn κ ps B ρ) (.fn κ ps A ρ) := by
   induction h with
   | refl => exact .refl
   | tail _ f ih => exact .tail ih (.ret f)
 
 theorem FitsStar.param {xs p p' ys B ρ} (h : FitsStar p' p) :
-    FitsStar (.fn (xs ++ p :: ys) B ρ) (.fn (xs ++ p' :: ys) B ρ) := by
+    FitsStar (.fn κ (xs ++ p :: ys) B ρ) (.fn κ (xs ++ p' :: ys) B ρ) := by
   induction h with
   | refl => exact .refl
   | tail _ f ih => exact FitsStar.trans (.single (.param f)) ih
 
 theorem FitsStars.fn {B ρ} : ∀ {xs qs' qs : List Ty}, FitsStars qs' qs →
-    FitsStar (.fn (xs ++ qs) B ρ) (.fn (xs ++ qs') B ρ)
+    FitsStar (.fn κ (xs ++ qs) B ρ) (.fn κ (xs ++ qs') B ρ)
   | _, _, _, .nil => .refl
   | xs, _, _, .cons (a := q') (b := q) (as := qs') (bs := qs) h hs => by
-      have h1 : FitsStar (.fn (xs ++ q :: qs) B ρ) (.fn (xs ++ q' :: qs) B ρ) := FitsStar.param h
-      have h2 := FitsStars.fn (B := B) (ρ := ρ) (xs := xs ++ [q']) hs
+      have h1 : FitsStar (.fn κ (xs ++ q :: qs) B ρ) (.fn κ (xs ++ q' :: qs) B ρ) := FitsStar.param h
+      have h2 := FitsStars.fn (κ := κ) (B := B) (ρ := ρ) (xs := xs ++ [q']) hs
       simp only [List.append_assoc, List.cons_append, List.nil_append] at h2
       exact h1.trans h2
 
 /-- Function subtyping is fitting. -/
 theorem SLe.fitsStar {x y : Ty} (h : SLe x y) : FitsStar x y := by
-  rcases h with rfl | ⟨ps, B, ρ, ps', A, ρ', rfl, rfl, h1, h2, h3⟩
+  rcases h with rfl | ⟨κ, ps, B, ρ, ps', A, ρ', rfl, rfl, h1, h2, h3⟩
   · exact .refl
-  · have := FitsStars.fn (B := B) (ρ := ρ) (xs := []) h1
+  · have := FitsStars.fn (κ := κ) (B := B) (ρ := ρ) (xs := []) h1
     simp only [List.nil_append] at this
     exact (this.trans (FitsStar.ret h2)).trans (.single (.row h3))
 
@@ -1289,7 +1301,7 @@ theorem Value.head_former {sg Γ v A ρ} (hv : Value v) (hh : Head sg Γ v A ρ)
 
 /-- Types between which a value may go without its tags have one head. -/
 theorem SLe.former {x y : Ty} (h : SLe x y) : x.former = y.former := by
-  rcases h with rfl | ⟨_, _, _, _, _, _, rfl, rfl, -⟩ <;> rfl
+  rcases h with rfl | ⟨_, _, _, _, _, _, _, rfl, rfl, -⟩ <;> rfl
 
 /-- No case of a type apart from `hs` has a head among them. -/
 theorem Apart.atom {hs A T P} (h : Apart hs A) (ha : Atom A T P) :
@@ -2118,7 +2130,7 @@ theorem Prim.Ok.vcall_mono {sg d ps T ρ} (h : Prim.Ok sg (.vcall d ps) T ρ) (�
   obtain ⟨rfl, hm, -⟩ := h
   have := hm θ
   simp only [Ty.inst, List.flatMap_nil, Ty.fn.injEq] at this
-  exact ⟨rfl, this.2.1⟩
+  exact ⟨rfl, this.2.2.1⟩
 
 theorem Prim.Ok.ty_inst {sg p T ρ} (h : Prim.Ok sg p T ρ) (θ : Inst) :
     (p.ty T ρ).inst θ = p.ty (T.inst θ) (Row.inst θ ρ) := by
@@ -2197,8 +2209,8 @@ theorem Reach.uninst {sg : Sig} {θ : Inst} {X Y : Ty} (h : Reach sg X Y) :
       intro A hA hn
       cases A <;> simp only [Ty.inst, reduceCtorEq] at hA
       case tvar i => exact absurd rfl (hn _ .refl i)
-      case fn ps0 r0 ρ0 =>
-        obtain ⟨rfl, rfl, rfl⟩ := Ty.fn.inj hA
+      case fn κ0 ps0 r0 ρ0 =>
+        obtain ⟨rfl, rfl, rfl, rfl⟩ := Ty.fn.inj hA
         obtain ⟨p0, hp0, rfl⟩ := List.mem_map.mp hp
         obtain ⟨B, hB, rfl⟩ := ih rfl (fun B hB => hn B (.param hp0 hB))
         exact ⟨B, .param hp0 hB, rfl⟩
@@ -2206,8 +2218,8 @@ theorem Reach.uninst {sg : Sig} {θ : Inst} {X Y : Ty} (h : Reach sg X Y) :
       intro A hA hn
       cases A <;> simp only [Ty.inst, reduceCtorEq] at hA
       case tvar i => exact absurd rfl (hn _ .refl i)
-      case fn ps0 r0 ρ0 =>
-        obtain ⟨rfl, rfl, rfl⟩ := Ty.fn.inj hA
+      case fn κ0 ps0 r0 ρ0 =>
+        obtain ⟨rfl, rfl, rfl, rfl⟩ := Ty.fn.inj hA
         obtain ⟨B, hB, rfl⟩ := ih rfl (fun B hB => hn B (.ret hB))
         exact ⟨B, .ret hB, rfl⟩
   | lparam hp _ ih =>
@@ -2285,14 +2297,14 @@ theorem DivClosed.inst {sg A} (θ : Inst) (h : DivClosed sg A) : DivClosed sg (A
   intro B' hr
   obtain ⟨B, hB, rfl⟩ := hr.uninst rfl (fun B hB => (h B hB).1)
   obtain ⟨hn, hf⟩ := h B hB
-  refine ⟨fun i hi => ?_, fun ps r ρ he => ?_⟩
+  refine ⟨fun i hi => ?_, fun κ ps r ρ he => ?_⟩
   · cases B <;> simp only [Ty.inst, reduceCtorEq] at hi
     exact hn _ rfl
   · cases B <;> simp only [Ty.inst, reduceCtorEq] at he
     case tvar i => exact absurd rfl (hn i)
-    case fn ps0 r0 ρ0 =>
-      obtain ⟨-, -, rfl⟩ := Ty.fn.inj he
-      exact List.mem_flatMap.mpr ⟨divEff, hf _ _ _ rfl, by simp [divEff]⟩
+    case fn κ0 ps0 r0 ρ0 =>
+      obtain ⟨-, -, -, rfl⟩ := Ty.fn.inj he
+      exact List.mem_flatMap.mpr ⟨divEff, hf _ _ _ _ rfl, by simp [divEff]⟩
 
 mutual
   theorem PatOk.inst {sg p A Δ} (θ : Inst) (h : PatOk sg p A Δ) :
@@ -2335,7 +2347,7 @@ mutual
     | .dec => cases A <;> simp [Ty.inst] at hA <;> first | exact .dec | exact .tvar
     | .flt => cases A <;> simp [Ty.inst] at hA <;> first | exact .flt | exact .tvar
     | .flt32 => cases A <;> simp [Ty.inst] at hA <;> first | exact .flt32 | exact .tvar
-    | .lam => cases A <;> simp [Ty.inst] at hA <;> first | exact .lam | exact .tvar
+    | .lam => cases A <;> simp [Ty.inst] at hA <;> first | (obtain ⟨rfl, -⟩ := hA; exact .lam) | exact .tvar
     | .prim => cases A <;> simp [Ty.inst] at hA <;> first | exact .prim | exact .tvar
     | .llam => cases A <;> simp [Ty.inst] at hA <;> first | exact .llam | exact .tvar
     | .brw => cases A <;> simp [Ty.inst] at hA <;> first | exact .brw | exact .tvar
@@ -2725,7 +2737,7 @@ mutual
     | .flt _, _, _ => by simp [Tm.ren]
     | .flt32 _, _, _ => by simp [Tm.ren]
     | .prim _ _ _, _, _ => by simp [Tm.ren]
-    | .lam ps b, _, h => by simp only [Tm.ren]; rw [Tm.ren_id b (upRN_id h _)]
+    | .lam κ ps b, _, h => by simp only [Tm.ren]; rw [Tm.ren_id b (upRN_id h _)]
     | .llam ps b, _, h => by simp only [Tm.ren]; rw [Tm.ren_id b (upRN_id h _)]
     | .app f args, _, h => by simp only [Tm.ren]; rw [Tm.ren_id f h, Tms.ren_id args h]
     | .ite c t f, _, h => by simp only [Tm.ren]; rw [Tm.ren_id c h, Tm.ren_id t h, Tm.ren_id f h]
@@ -2808,7 +2820,7 @@ theorem Frame.replace {sg Γ X ρ} (F : Frame) {t} (htv : ¬ Value t)
   have hnv := Frame.plug_not_value F htv
   cases F with
   | appF args =>
-      obtain ⟨ps, ρf, ρa, ρl, hft | hft, ha, rfl⟩ := hh
+      obtain ⟨κ, ps, ρf, ρa, ρl, hft | hft, ha, rfl⟩ := hh
       · refine ⟨_, _, hft, fun t' ρ' ht' hs' => ?_⟩
         refine (HasType.weaken (.app ht' ha) ?_).chainOf hf hnv
         exact ListSet.Sub.trans (Row.Sub.app (Row.Sub.app hs' (ListSet.Sub.refl _)) (ListSet.Sub.refl _)) hs
@@ -2816,7 +2828,7 @@ theorem Frame.replace {sg Γ X ρ} (F : Frame) {t} (htv : ¬ Value t)
         refine (HasType.weaken (.lapp ht' ha) ?_).chainOf hf hnv
         exact ListSet.Sub.trans (Row.Sub.app (Row.Sub.app hs' (ListSet.Sub.refl _)) (ListSet.Sub.refl _)) hs
   | argF f vs rest =>
-      obtain ⟨ps, ρf, ρa, ρl, hft, ha, rfl⟩ := hh
+      obtain ⟨κ, ps, ρf, ρa, ρl, hft, ha, rfl⟩ := hh
       obtain ⟨As₁, H, As₂, ρ₁, ρt, ρ₂, rfl, h₁, ht, h₂, rfl⟩ := HasTypes.split ha
       refine ⟨_, _, ht, fun t' ρ' ht' hs' => ?_⟩
       have hsub : Row.Sub (ρf ++ (ρ₁ ++ (ρ' ++ ρ₂)) ++ ρl) ρ := by
@@ -3033,11 +3045,11 @@ theorem plug_perform_mem {sg e vs} (hb : Builtins sg) (hv : ∀ v ∈ vs, Value 
       apply hs
       cases F with
       | appF args =>
-          obtain ⟨_, _, _, _, hf | hf, _, rfl⟩ := hh
+          obtain ⟨_, _, _, _, _, hf | hf, _, rfl⟩ := hh
           · exact List.mem_append_left _ (List.mem_append_left _ (ih hf))
           · exact List.mem_append_left _ (List.mem_append_left _ (ih hf))
       | argF f us rest =>
-          obtain ⟨_, _, _, _, _, ha, rfl⟩ := hh
+          obtain ⟨_, _, _, _, _, _, ha, rfl⟩ := hh
           obtain ⟨_, _, _, _, _, _, rfl, _, ht, _, rfl⟩ := HasTypes.split ha
           simp [ih ht]
       | iteF a b =>
@@ -3312,10 +3324,10 @@ theorem Value.setAt_ty {sg Γ} : ∀ (π : List Nat) {w A B ρ v ρv}, Value w �
 
 /-- The arguments of a call of a built-in: the parameter types, read off. -/
 theorem prim_call {sg Γ p T ρ args X ρ'} (h : HasType sg Γ (.app (.prim p T ρ) args) X ρ') :
-    ∃ ps A ρl ρa, p.ty T ρ = .fn ps A ρl ∧ HasTypes sg Γ args ps ρa ∧
+    ∃ ps A ρl ρa, p.ty T ρ = .fn .shared ps A ρl ∧ HasTypes sg Γ args ps ρa ∧
       Row.Sub (ρa ++ ρl) ρ' ∧ Chain (.app (.prim p T ρ) args) A X ∧ Prim.Ok sg p T ρ := by
-  obtain ⟨A, ρ0, ⟨ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
-  obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρ = .fn qs R ρr := by
+  obtain ⟨A, ρ0, ⟨κ, ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
+  obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρ = .fn .shared qs R ρr := by
     cases p <;> exact ⟨_, _, _, rfl⟩
   rcases hf with hf | hf
   case inr =>
@@ -3354,10 +3366,10 @@ theorem fault_type {sg Γ e ρ' t A X} (he : sg.op e = some ([], .never)) (hs : 
     .never).chainOf hx hv
 
 /-- A local function is not a first-class one. -/
-theorem Chain.lfn_fn {t ps B ρ ps' A ρ'} (c : Chain t (.lfn ps B ρ) (.fn ps' A ρ')) : False := by
+theorem Chain.lfn_fn {t ps B ρ ps' A ρ'} (c : Chain t (.lfn ps B ρ) (.fn κ ps' A ρ')) : False := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain trivial)
   obtain ⟨-, rfl⟩ := h.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, h1, h2, -⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, h1, h2, -⟩
   · cases h
   · cases h1
 
@@ -3366,7 +3378,7 @@ theorem Chain.lfn {t ps B ρ ps' A ρ'} (c : Chain t (.lfn ps B ρ) (.lfn ps' A 
     ps' = ps ∧ A = B ∧ ρ' = ρ := by
   obtain ⟨T', P', h, -, l⟩ := c.atom (.plain trivial)
   obtain ⟨-, rfl⟩ := h.plain_inv trivial
-  rcases l with h | ⟨_, _, _, _, _, _, h1, h2, -⟩
+  rcases l with h | ⟨_, _, _, _, _, _, _, h1, h2, -⟩
   · cases h; exact ⟨rfl, rfl, rfl⟩
   · cases h1
 
@@ -3456,7 +3468,7 @@ theorem instOf_portable {sg ts rs} (h : ∀ t ∈ ts, Portable sg t) :
   | none => exact fun h => by cases h
   | some t => exact h t (List.mem_of_getElem? hi)
 
-theorem Portable.fn {sg ps B ρ} : Portable sg (.fn ps B ρ) := fun h => by cases h
+theorem Portable.fn {sg ps B ρ} : Portable sg (.fn κ ps B ρ) := fun h => by cases h
 theorem Portable.info {sg T ρ} : Portable sg (.info T ρ) := fun h => by cases h
 
 theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
@@ -3465,7 +3477,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
   induction hs with
   | beta hv hlen =>
       intro Γ X ρ h
-      obtain ⟨A, ρ0, ⟨ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
+      obtain ⟨A, ρ0, ⟨κ, ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
       rcases hf with hf | hf
       case inr =>
         obtain ⟨A', ρ1, ⟨rfl, B, ρl', rfl, -⟩, _, hfs⟩ := hf.head
@@ -3479,7 +3491,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       exact Or.inr (f3 e he)
   | lbeta hv hlen =>
       intro Γ X ρ h
-      obtain ⟨A, ρ0, ⟨ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
+      obtain ⟨A, ρ0, ⟨κ, ps, ρf, ρa, ρl, hf, ha, rfl⟩, hs, hx⟩ := h.head
       rcases hf with hf | hf
       case inl =>
         obtain ⟨A', ρ1, ⟨rfl, B, ρl', rfl, -⟩, _, hfs⟩ := hf.head
@@ -3491,19 +3503,27 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       refine ListSet.Sub.trans (fun e he => ?_) hs
       simp only [List.mem_append]
       exact Or.inr he
-  | @vcall d ps T ρ0 b i vs w hdef hrun hbv hw =>
+  | @vcall d ps T ρ0 b i o vs w hdef hrun hbv hw =>
       intro Γ X ρ h
       obtain ⟨ps', A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
-      obtain ⟨ρw, hwt⟩ := ha.get hw hrun.ty
-      refine ((Value.pure (hbv w (List.mem_of_getElem? hw)).value hwt).weaken ?_).chainOf hx (by intro h; cases h)
-      exact ListSet.Sub.trans (fun e he => by simp at he) hs
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
+      have hsub : ListSet.Sub ([] : List Eff) ρ := ListSet.nil_sub _
+      cases o with
+      | none =>
+          obtain ⟨ρw, hwt⟩ := ha.get hw hrun.ty
+          exact ((Value.pure (hbv w (List.mem_of_getElem? hw)).value hwt).weaken hsub).chainOf hx
+            (by intro h; cases h)
+      | some k =>
+          obtain ⟨e, args, F, B, hj, hd, hk, rfl⟩ := hrun.ty
+          obtain ⟨ρw, hwt⟩ := ha.get hw hj
+          exact ((HasType.proj hd hk (Value.pure (hbv w (List.mem_of_getElem? hw)).value hwt)).weaken
+            hsub).chainOf hx (by intro h; cases h)
   | budget hv =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons _ ha =>
           cases ha with
@@ -3518,7 +3538,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons _ ha =>
           cases ha with
@@ -3533,31 +3553,31 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken (.int (Op.calc_fits hc)) (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | decArith hc =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken .dec (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | floatArith hc =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken .flt (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | float32Arith hc =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken .flt32 (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | arithFault =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact fault_type (hb.fault _ (Op.fault_mem _ _)) (fun e he => hs e (List.mem_append_right _ (by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at he; subst he; exact Op.fault_mem _ _)))
         hx (by intro h; cases h)
@@ -3565,37 +3585,37 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact fault_type hb.divZero (fun e he => hs e (List.mem_append_right _ he)) hx (by intro h; cases h)
   | floatFault =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact fault_type hb.divZero (fun e he => hs e (List.mem_append_right _ he)) hx (by intro h; cases h)
   | float32Fault =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact fault_type hb.divZero (fun e he => hs e (List.mem_append_right _ he)) hx (by intro h; cases h)
   | toDecimal =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken .dec (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | concat =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       exact (HasType.weaken .text (ListSet.nil_sub _)).chainOf hx (by intro h; cases h)
   | reborrow =>
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons hg ha =>
           cases ha
@@ -3604,7 +3624,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons hg ha =>
           cases ha
@@ -3613,7 +3633,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons hi _ =>
           obtain ⟨A', ρ1, ⟨rfl, -, hbody⟩, -, hfs⟩ := hi.head
@@ -3624,7 +3644,7 @@ theorem preservation {sg} (hb : Builtins sg) (hsig : SigOk sg) (hd : DefsOk sg)
       intro Γ X ρ h
       obtain ⟨ps, A, ρl, ρa, hty, ha, hs, hx, hok⟩ := prim_call h
       simp only [Prim.ty, Ty.fn.injEq] at hty
-      obtain ⟨rfl, rfl, rfl⟩ := hty
+      obtain ⟨-, rfl, rfl, rfl⟩ := hty
       cases ha with
       | cons hi _ =>
           obtain ⟨A', ρ1, ⟨rfl, -, hbody⟩, -, hfs⟩ := hi.head
@@ -3925,9 +3945,9 @@ theorem Busy.lift {sg t ρt ρ} (F : Frame) (hF : F.Ok) (hn : F.next = some F)
 
 /-- A function value: a `lam` with as many parameters, or a built-in whose
 parameters the arguments fit. -/
-theorem Value.fn_inv {sg Γ v ps A ρ ρ'} (hv : Value v) (h : HasType sg Γ v (.fn ps A ρ) ρ') :
-    (∃ qs b, v = .lam qs b ∧ qs.length = ps.length) ∨
-      ∃ p T ρp qs R ρr, v = .prim p T ρp ∧ p.ty T ρp = .fn qs R ρr ∧ FitsStars ps qs ∧
+theorem Value.fn_inv {sg Γ v ps A ρ ρ'} (hv : Value v) (h : HasType sg Γ v (.fn κ ps A ρ) ρ') :
+    (∃ qs b, v = .lam κ qs b ∧ qs.length = ps.length) ∨
+      ∃ p T ρp qs R ρr, v = .prim p T ρp ∧ p.ty T ρp = .fn κ qs R ρr ∧ FitsStars ps qs ∧
         Prim.Ok sg p T ρp := by
   obtain ⟨H, ρ0, hh, _, hc⟩ := h.head
   have hp := hv.head_plain hh
@@ -3935,12 +3955,14 @@ theorem Value.fn_inv {sg Γ v ps A ρ ρ'} (hv : Value v) (h : HasType sg Γ v (
   cases hv with
   | lam =>
       obtain ⟨-, B, ρl, rfl, -⟩ := hh
+      obtain rfl := hc.fn_kind
       exact Or.inl ⟨_, _, rfl, hc.fn.1.length.symm⟩
   | @prim p T ρp =>
       obtain ⟨rfl, -, hok⟩ := hh
-      obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρp = .fn qs R ρr := by
+      obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρp = .fn .shared qs R ρr := by
         cases p <;> exact ⟨_, _, _, rfl⟩
       rw [hty] at hc
+      obtain rfl := hc.fn_kind
       exact Or.inr ⟨p, T, ρp, qs, R, ρr, rfl, hty, hc.fn.1, hok⟩
   | int => obtain ⟨rfl, -⟩ := hh; exact absurd hfn (by simp [IsFn])
   | bool => obtain ⟨rfl, -⟩ := hh; exact absurd hfn (by simp [IsFn])
@@ -3968,7 +3990,7 @@ theorem Value.lfn_inv {sg Γ v ps A ρ ρ'} (hv : Value v) (h : HasType sg Γ v 
   | lam => obtain ⟨-, B, ρl, rfl, -⟩ := hh; exact hc.fn_lfn.elim
   | @prim p T ρp =>
       obtain ⟨rfl, -, -⟩ := hh
-      obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρp = .fn qs R ρr := by
+      obtain ⟨qs, R, ρr, hty⟩ : ∃ qs R ρr, p.ty T ρp = .fn .shared qs R ρr := by
         cases p <;> exact ⟨_, _, _, rfl⟩
       rw [hty] at hc; exact hc.fn_lfn.elim
   | _ =>
@@ -3976,15 +3998,26 @@ theorem Value.lfn_inv {sg Γ v ps A ρ ρ'} (hv : Value v) (h : HasType sg Γ v 
       subst he
       simp [Head] at hh
 
-/-- Arguments of borrow types that are values are borrows, and of type `bool`
-are `bool`s. -/
+/-- Values of shared borrow types are borrows of places. -/
+theorem HasTypes.brws {sg Γ} : ∀ {ts As ρ}, HasTypes sg Γ ts As ρ → (∀ B ∈ As, ∃ A, B = .brw A) →
+    (∀ v ∈ ts, Value v) → ∀ f ∈ ts, ∃ n π, f = .brw n π
+  | _, _, _, .nil, _, _, f, hf => by cases hf
+  | _, _, _, .cons (A := B) ht hs, hb, hv, f, hm => by
+      rcases List.mem_cons.mp hm with rfl | hm
+      · obtain ⟨A, rfl⟩ := hb B (by simp)
+        obtain ⟨l, π, -, rfl, -⟩ := (hv _ (by simp)).brw_inv ht
+        exact ⟨l, π, rfl⟩
+      · exact hs.brws (fun B hB => hb B (by simp [hB])) (fun x hx => hv x (by simp [hx])) f hm
+
+/-- Arguments of borrow types that are values are borrows, of type `bool`
+are `bool`s, and of a `struct &T` are `struct`s of borrows. -/
 theorem HasTypes.viewVal {sg Γ} : ∀ {ts As ρ}, HasTypes sg Γ ts As ρ →
-    (∀ p ∈ As, ViewParam p) → (∀ v ∈ ts, Value v) → ∀ v ∈ ts, ViewVal v
+    (∀ p ∈ As, ViewParam sg p) → (∀ v ∈ ts, Value v) → ∀ v ∈ ts, ViewVal v
   | _, _, _, .nil, _, _, v, hv => by cases hv
   | _, _, _, .cons (t := t) (A := A) (ts := ts) ht hs, hb, hv, v, hm => by
       rcases List.mem_cons.mp hm with rfl | hm
       · have hA := hb A (by simp)
-        rcases hA with hA | rfl
+        rcases hA with hA | rfl | ⟨e, args, F, rfl, hd, hF⟩
         · match A, hA with
           | .brw B, _ =>
               obtain ⟨l, π, -, rfl, -⟩ := (hv _ (by simp)).brw_inv ht
@@ -3993,7 +4026,14 @@ theorem HasTypes.viewVal {sg Γ} : ∀ {ts As ρ}, HasTypes sg Γ ts As ρ →
               obtain ⟨l, π, -, rfl, -⟩ := (hv _ (by simp)).mbrw_inv ht
               exact .inl ⟨l, π, Or.inr rfl⟩
         · obtain ⟨b, rfl⟩ := (hv _ (by simp)).bool_inv ht
-          exact .inr ⟨b, rfl⟩
+          exact .inr (.inl ⟨b, rfl⟩)
+        · obtain ⟨c, fs, cs, F', rfl, hfv, hd', hc, hf⟩ := (hv _ (by simp)).data_inv ht
+          rw [hd] at hd'; cases hd'
+          cases c with
+          | zero =>
+              simp at hc; subst hc
+              exact .inr (.inr ⟨e, args, fs, rfl, hf.brws hF hfv⟩)
+          | succ => simp at hc
       · exact hs.viewVal (fun p hp => hb p (by simp [hp])) (fun x hx => hv x (by simp [hx])) v hm
 
 /-- Arguments of type `bool` that are values are `bool`s, at their places. -/
@@ -4012,7 +4052,7 @@ theorem HasTypes.boolAt {sg Γ} : ∀ {ts As ρ}, HasTypes sg Γ ts As ρ → (�
 
 /-- A call whose callee and arguments are values steps: an operator
 without a result steps to performing `overflow` or `divzero`. -/
-theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn ps A ρl) ρf)
+theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn κ ps A ρl) ρf)
     (ha : HasTypes sg Γ args ps ρa) (hvf : Value f) (hva : ∀ v ∈ args, Value v) :
     ∃ t', Step sg (.app f args) t' := by
   rcases hvf.fn_inv hf with ⟨qs, b, rfl, hl⟩ | ⟨p, T, ρ', qs, R, ρr, rfl, hty, hfs, hok⟩
@@ -4021,7 +4061,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
     cases p with
       | budget =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4031,7 +4071,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   exact ⟨_, .budget (hva _ (by simp))⟩
       | budgetDrop =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4041,7 +4081,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   exact ⟨_, .budgetDrop (hva _ (by simp))⟩
       | arith op w =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4054,7 +4094,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   | some c => exact ⟨_, .arith hc⟩
       | decArith op =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4067,7 +4107,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   | some c => exact ⟨_, .decArith hc⟩
       | floatArith op =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4080,7 +4120,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   | some c => exact ⟨_, .floatArith hc⟩
       | float32Arith op =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4093,7 +4133,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   | some c => exact ⟨_, .float32Arith hc⟩
       | decimal w =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha
@@ -4101,7 +4141,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
               exact ⟨_, .toDecimal⟩
       | concat =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4112,7 +4152,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   exact ⟨_, .concat⟩
       | reborrow =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha
@@ -4120,7 +4160,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
               exact ⟨_, .reborrow⟩
       | reborrowMut =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha
@@ -4128,17 +4168,17 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
               exact ⟨_, .reborrowMut⟩
       | vcall d qs0 =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, rfl, rfl⟩ := hty
+          obtain ⟨-, rfl, rfl, rfl⟩ := hty
           obtain ⟨-, -, hps, -, b, _, hdef, hbody⟩ := hok
           have hlen := ha.length
-          obtain ⟨i, hrun⟩ := hbody.run args hlen (fun j => ha.boolAt hva j)
+          obtain ⟨i, o, hrun⟩ := hbody.run args hlen (fun j => ha.boolAt hva j)
           obtain ⟨w, hw⟩ : ∃ w, args[i]? = some w := by
-            have : i < _ := (List.getElem?_eq_some_iff.mp hrun.ty).1
+            have : i < _ := hrun.ty.lt
             exact ⟨args[i]'(by omega), by simp⟩
           exact ⟨_, .vcall hdef hrun (ha.viewVal hps hva) hw⟩
       | more =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha with
@@ -4149,7 +4189,7 @@ theorem progress_call {sg Γ f args ps A ρl ρf ρa} (hf : HasType sg Γ f (.fn
                   exact ⟨_, .more⟩
       | unbounded =>
           simp only [Prim.ty, Ty.fn.injEq] at hty
-          obtain ⟨rfl, -, -⟩ := hty
+          obtain ⟨-, rfl, -, -⟩ := hty
           cases ha with
           | cons h₁ ha =>
               cases ha

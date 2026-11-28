@@ -20,7 +20,7 @@ import "../../nir/src/read.taut"
 import "../../text/src/text.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 pub fn js_main_chunks(cs: List(Text × Text)): List(Text) {
   match cs {

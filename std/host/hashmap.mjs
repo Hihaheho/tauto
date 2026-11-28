@@ -74,6 +74,9 @@ export function each_mut(m, f) {
     for (let i = 0; i < b.length; i++) f(b[i][0], view(b, i));
   return null;
 }
+export function each_value_mut(m, f) {
+  return each_mut(m, (_, value) => f(value));
+}
 export function fold(m, init, f) {
   let acc = init;
   for (const b of map(m).buckets.values()) for (const e of b) acc = f(acc, e[0], e[1]);

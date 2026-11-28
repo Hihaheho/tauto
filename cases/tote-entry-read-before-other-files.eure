@@ -5,7 +5,7 @@ files_tote = "app"
 tote_errors = []
 files."app/Tauto.eure" = 'package { name = "app" }'
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 perform main(() => {
   print("from main\n")
 })
@@ -23,7 +23,7 @@ import "../model/spec.taut"
 pub fn two(): Nat { 2 }
 ```
 files."app/model/spec.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 print("from model\n")
 ```
 
@@ -32,7 +32,7 @@ files_tote = "app"
 tote_errors = []
 files."app/Tauto.eure" = 'package { name = "app" entry = "src/start.taut" }'
 files."app/src/start.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 perform main(() => {
   print("from start\n")
 })
@@ -49,6 +49,6 @@ files."app/src/start.taut" = ```tauto
 pub fn two(): Nat { 2 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 print("from main\n")
 ```

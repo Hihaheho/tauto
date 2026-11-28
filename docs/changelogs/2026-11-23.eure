@@ -452,11 +452,11 @@ migration = ````markdown
 @ changed[]
 area = "classes"
 summary = ````markdown
-`inductive class` is the class of the proof language; a plain `class` is a program class without laws. The structural predicate `Hash` is removed: maps take their keys by the class `Key`.
+`inductive class` is a class of the proof language and fails to check where the kernel cannot read it; a `class` without `inductive` is one too when the kernel can read it, and a program class otherwise. The structural predicate `Hash` is removed: maps take their keys by the class `Key`.
 ````
 breaking = true
 migration = ````markdown
-Write `inductive class` for every class that has `theorem` laws or is used in proofs. Replace `where DecEq(K), Hash(K)` with `where Key(K)` and give key types a `Key` instance.
+Write `inductive class` for every class that has `theorem` laws, and for any class that must stay readable by proofs. Replace `where DecEq(K), Hash(K)` with `where Key(K)` and give key types a `Key` instance.
 ````
 
 @ changed[]

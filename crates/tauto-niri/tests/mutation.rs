@@ -368,7 +368,7 @@ fn llvm_wrong(
     n: usize,
 ) -> Option<bool> {
     use std::process::Command;
-    let ir = tauto_llvm::emit_on(pkg, tauto_llvm::Sys::Asan).ok()?;
+    let ir = tauto_llvm::emit_on(pkg, tauto_llvm::Sys::Asan, None).ok()?;
     let ir = ir.replace(") {\n", ") sanitize_address {\n");
     let ll = dir.join(format!("{n}.ll"));
     let obj = dir.join(format!("{n}.o"));

@@ -1291,10 +1291,10 @@ pub fn an_adopt_all(fuel: Nat, st: &mut AnWalk, owner: Nat, members: List(Nat)):
 }
 
 // The declarations of this file that a scope names.
-pub fn an_own_slots(file: Nat, slots: List(AnSlot)): List(Nat) {
+pub fn an_own_slots(file: Nat, slots: List(Text × AnSlot)): List(Nat) {
   match slots {
     Nil => Nil
-    Cons(s, rest) => match s {
+    Cons(#(^name, slot), rest) => match slot {
       AnShared => an_own_slots(file, rest)
       AnTo(d) => if d.file == file { Cons(d.index, an_own_slots(file, rest)) } else { an_own_slots(file, rest) }
     }
@@ -1360,6 +1360,27 @@ mutual {
                 let sig := an_header(&mut st, n, Nil)
                 let d := an_def_once(&mut st, n, name, "effect", span, sig)
                 an_declare(&mut st, name, d)
+              }
+            }
+          }
+        } else if an_is(n, "ModuleDecl") {
+          ⊢ Unit from match an_name_of(fl, &mut st, n) {
+            None => ()
+            Some(#(name, span)) => {
+              let owner := an_def_once(&mut st, n, name, "module", span, an_cat(["module ", name]))
+              an_declare(&mut st, name, owner)
+              ⊢ Unit from match an_first(n, "Block") {
+                None => ()
+                Some(block) => match an_first(block, "Stmts") {
+                  None => ()
+                  Some(stmts) => {
+                    an_push(&mut st)
+                    an_hoist_all(fl, &mut st, an_stmt_nodes(fl, stmts))
+                    let locals := an_pop(&mut st)
+                    let members := an_sort_nats(an_own_slots(st.file, Ordmap::entries(locals)))
+                    an_adopt_all(fl, &mut st, owner, members)
+                  }
+                }
               }
             }
           }
@@ -1462,31 +1483,25 @@ pub fn an_path_steps(fuel: Nat, st: &mut AnWalk, segments: List(Text × CstSpan)
 }
 
 mutual {
-  pub fn an_path_patterns(fuel: Nat, st: &mut AnWalk, ns: List(CstNode), site: Option(Nat)): Unit {
+  pub fn an_pattern_children(fuel: Nat, st: &mut AnWalk, ns: List(CstNode), site: Option(Nat)): Unit {
     match fuel {
-      Zero => #()
-      Succ(fl) => {
-        match ns {
-          Nil => ()
-          Cons(c, rest) => {
-            if an_is(c, "PathPattern") { an_path_pattern(fl, &mut st, c, site) } else { () }
-            an_path_patterns(fl, &mut st, rest, site)
+      Zero => ()
+      Succ(fl) => match ns {
+        Nil => ()
+        Cons(c, rest) => {
+          if an_is(c, "PathPattern") {
+            an_path_pattern(fl, &mut st, c, site)
+          } else if an_is(c, "ListPatternRest") {
+            ⊢ Unit from match an_name_of(fl, &mut st, c) {
+              None => ()
+              Some(#(name, span)) => an_bind_pattern(&mut st, name, span, site, None)
+            }
+          } else if an_is_any(c, ["Pattern", "PatternAlt", "LetPattern", "ProductPattern", "ListPattern", "ListPatternItems", "LabelPattern"]) {
+            an_pattern(fl, &mut st, c, site)
+          } else {
+            ()
           }
-        }
-      }
-    }
-  }
-
-  pub fn an_pattern_alts(fuel: Nat, st: &mut AnWalk, alts: List(CstNode), site: Option(Nat)): Unit {
-    match fuel {
-      Zero => #()
-      Succ(fl) => {
-        match alts {
-          Nil => ()
-          Cons(alt, rest) => {
-            an_path_patterns(fl, &mut st, alt.flat, site)
-            an_pattern_alts(fl, &mut st, rest, site)
-          }
+          an_pattern_children(fl, &mut st, rest, site)
         }
       }
     }
@@ -1494,10 +1509,8 @@ mutual {
 
   pub fn an_pattern(fuel: Nat, st: &mut AnWalk, p: CstNode, site: Option(Nat)): Unit {
     match fuel {
-      Zero => #()
-      Succ(fl) => {
-        an_pattern_alts(fl, &mut st, an_all(p, "PatternAlt"), site)
-      }
+      Zero => ()
+      Succ(fl) => an_pattern_children(fl, &mut st, p.flat, site)
     }
   }
 
@@ -1906,6 +1919,11 @@ mutual {
           an_data(fl, &mut st, n, false)
         } else if an_is(n, "EffectDecl") {
           an_effect(fl, &mut st, n)
+        } else if an_is(n, "ModuleDecl") {
+          ⊢ Unit from match an_first(n, "Block") {
+            None => ()
+            Some(block) => an_block(fl, &mut st, block)
+          }
         } else if an_is(n, "ExternDecl") {
           an_extern_items(fl, &mut st, an_items(fl, n, "ExternItems", "ExternItem", "ExternTail"))
         } else if an_is(n, "ClassDecl") {
@@ -1930,34 +1948,35 @@ mutual {
     match fuel {
       Zero => #()
       Succ(fl) => {
-        let name: Option(Text × CstSpan) := match an_all(n, "Ident") {
-          Nil => None
-          Cons(i, ^rest) => an_ident(fl, &mut st, i)
-        }
+        let name := an_name_of(fl, &mut st, n)
         let ty := an_ty(n)
         let value := an_first(n, "Expr")
         an_walk_opt(fl, &mut st, ty)
         an_walk_opt(fl, &mut st, value)
-        match name {
-          None => ()
-          Some(found) => match found {
-            #(name, span) => {
-              let declared := an_squeezed_opt(&mut st, ty)
-              let kw: Text := match n.flat {
-                Nil => "let"
-                Cons(k, ^rest) => if an_is(k, "KwVar") { "var" } else { "let" }
+        let site: Option(Nat) := match value { None => None, Some(v) => Some(v.start) }
+        if an_has(n, "LetPattern") {
+          an_pattern_children(fl, &mut st, an_all(n, "LetPattern"), site)
+        } else if an_has(n, "PatternArgs") {
+          an_path_pattern(fl, &mut st, n, site)
+        } else {
+          ⊢ Unit from match name {
+            None => ()
+            Some(found) => match found {
+              #(name, span) => {
+                let declared := an_squeezed_opt(&mut st, ty)
+                let kw: Text := match n.flat {
+                  Nil => "let"
+                  Cons(k, ^rest) => if an_is(k, "KwVar") { "var" } else { "let" }
+                }
+                let sig: Text := match declared {
+                  Some(t) => an_cat([kw, " ", name, ": ", t])
+                  None => an_cat([kw, " ", name])
+                }
+                let d := an_new_def(&mut st, name, "variable", span, sig)
+                an_set_declared(&mut st, d, declared)
+                an_set_site(&mut st, d, site)
+                an_declare(&mut st, name, d)
               }
-              let sig: Text := match declared {
-                Some(t) => an_cat([kw, " ", name, ": ", t])
-                None => an_cat([kw, " ", name])
-              }
-              let d := an_new_def(&mut st, name, "variable", span, sig)
-              an_set_declared(&mut st, d, declared)
-              an_set_site(&mut st, d, match value {
-                None => None
-                Some(v) => Some(v.start)
-              })
-              an_declare(&mut st, name, d)
             }
           }
         }
@@ -2803,7 +2822,7 @@ mutual {
           Cons(c, rest) => {
             if an_is(c, "Pattern") {
               an_pattern(fl, &mut st, c, site)
-            } else if an_is_any(c, ["Cond", "ArmBody"]) {
+            } else if an_is_any(c, ["Cond", "ArmBody", "ArmType"]) {
               an_walk(fl, &mut st, c)
             } else {
               ()

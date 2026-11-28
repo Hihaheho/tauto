@@ -7,6 +7,9 @@ theorem test(): ∀ a:Nat. Eq(Nat,a,a) { by simp_only!(rules(0)): ∀ a:Nat. Eq(
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -35,6 +38,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(257)): a = a {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -63,6 +69,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(99999999999999999999999999999999
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -91,6 +100,9 @@ theorem test(a:Nat):a = a { by simp_only!(other(0)): a = a {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -119,6 +131,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(0,Refl(<A: Nat, a: a>),Refl(<A: 
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -147,6 +162,9 @@ theorem test(P:(Nat)->Prop,a:Nat,b:Nat,ab:a = b,ba:b = a,pa:P(a)):P(a) { by simp
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -175,6 +193,9 @@ theorem test(P:(Nat)->Prop,a:Nat,b:Nat,c:Nat,ab:a = b,bc:b = c,pc:P(c)):P(a) { b
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -228,6 +249,9 @@ theorem test(F:(Nat)->Type,Q:(n:Nat)->(F(n))->Prop,a:Nat,b:Nat,ab:a = b,x:F(a),q
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -358,6 +382,9 @@ theorem test(P:(Nat)->Prop,f:(Nat)->Nat,a:Nat,h:a = f(a),pa:P(a)):P(a) { by simp
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -413,6 +440,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(0,a)): a = a {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -441,6 +471,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(0,missing)): a = a {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -470,6 +503,9 @@ theorem test(a:Nat):a = a { by simp_only!(rules(0)): a = a {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -499,6 +535,9 @@ theorem test(P:(Nat)->Prop,a:Nat,b:Nat,ab:a = b):P(a) { by simp_only!(rules(1,ab
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -527,6 +566,9 @@ theorem test(P:(Nat)->Prop,a:Nat,b:Nat,ab:a = b,pa:P(a)):P(a) { by simp_only!(ru
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"
@@ -557,6 +599,9 @@ theorem test(a:Nat,b:Nat,ab:a = b):a = b { by simp_only!(rules(0)): a = b {} }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@ProofSimpPlan" = "skipped"
+checks."Debug::debug@ProofSimpMove" = "skipped"
+checks."Debug::debug@ProofSimpRule" = "skipped"
 checks."input/simp.taut::proof_simp_supported" = "skipped"
 checks."input/simp.taut::proof_simp_supported_all" = "skipped"
 checks."input/simp.taut::proof_simp_seen" = "skipped"

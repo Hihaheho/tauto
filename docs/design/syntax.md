@@ -180,10 +180,16 @@ by application. `(P) -> False` prints as `¬P`.
   arm, whose body is the rest of the block: `match p { #(a, b) => rest }`. The kernel sees the
   `match` written by hand, so the pattern must be exhaustive for the value's type
   (the error is the `match`'s); a refutable pattern is written as a `match`. The pattern is a
-  product, a list, a label, or a constructor or struct with arguments; a bare name is the
-  plain `let`. `let #(a, b): T := p` gives the value's type as `match p: T` does. `pub`, attributes,
+  product, a list, a label, a constructor or struct with arguments, or `_`; a bare name is the
+  plain `let`. `let _ := e` is `match e { _ => rest }`: `e` is computed and nothing is bound, and
+  an owned value is dropped as the `_` arm of a `match` drops it. A refutable pattern is the
+  `match`'s error; `_` is exhaustive, so `let _ := e` is never one. `let #(a, b): T := p` gives the value's type as `match p: T` does. `pub`, attributes,
   `var` and `let(stack)` do not take a pattern, and a pattern `let` is not a declaration of a
   file's top level. What the pattern binds is visible only in the rest of its block.
+- In kernel-checked terms, a directly applied λ checks its argument before
+  substitution. A written parameter type supplies the expected type for that
+  argument. An unannotated parameter requires an argument whose type can be
+  inferred, so a bare λ argument needs a written function type on the parameter.
 - In kernel-checked bodies, unused `let`s and discarded statement values are
   errors: the kernel erases `let`, so their types would go unchecked. An unused
   assertion `^` does not bypass that check; it only governs unused-name lint.

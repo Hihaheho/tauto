@@ -100,6 +100,7 @@ fn decl_of(name: Name, constructor: Name) -> Option<Stmt> {
         generics: generics.iter().map(|g| Name::Spelled(g.clone())).collect(),
         unused_generics: Vec::new(),
         unused_fields: Vec::new(),
+        no_borrow: Vec::new(),
         rows: vec![false; fields.len()],
         constructors: vec![DataConstructor {
             name: constructor,

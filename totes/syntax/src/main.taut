@@ -6,7 +6,7 @@ import "../../scan/src/scan.taut"
 import "syntax.taut"
 import "../../text/src/text.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // With `--tokens` first: the scanner's tokens only, a line `<kind> <start>
 // <end>` for each (the differential test's way to tell the scanner's faults

@@ -346,3 +346,20 @@ pub theorem ranked_drain_exact<A: Type, Root: (A) -> Prop, Edge: (
 ): after(w) ↔ HeapReach(A, before, Root, Edge, w) {
   drain_exact(ranked_edges_wf(Edge, rank, increasing), d, terminal, w)
 }
+
+// Two terminal collections from the same heap retain the same objects.
+pub theorem terminal_drains_agree<A: Type, Root: (A) -> Prop, Edge: (
+  A,
+  A
+) -> Prop, before: (A) -> Prop, left: (A) -> Prop, right: (A) -> Prop>(
+  wf: WellFounded(A, Edge),
+  dl: HeapDrain(A, Root, Edge, before, left),
+  tl: HeapTerminal(A, left, Root, Edge),
+  dr: HeapDrain(A, Root, Edge, before, right),
+  tr: HeapTerminal(A, right, Root, Edge),
+  w: A
+): left(w) ↔ right(w) {
+  let l: left(w) ↔ HeapReach(A, before, Root, Edge, w) := drain_exact(wf, dl, tl, w)
+  let r: right(w) ↔ HeapReach(A, before, Root, Edge, w) := drain_exact(wf, dr, tr, w)
+  IffIntro(h => Iff::mpr(r, Iff::mp(l, h)), h => Iff::mpr(l, Iff::mp(r, h)))
+}

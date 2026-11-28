@@ -6,7 +6,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -44,7 +44,7 @@ version = "0.1.0" }
 ```
 files."app/src/main.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -79,7 +79,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -98,7 +98,7 @@ pub fn drive(body: () -> Unit ! {rt, div}): Unit ! {wait, div} {
 ```
 files."app/src/main.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 import "runtime.taut"
 
 pub fn fire(): Unit ! {wait, div} {
@@ -118,7 +118,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -162,7 +162,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -202,7 +202,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }
@@ -242,7 +242,7 @@ version = "0.1.0" }
 ```
 files."app/src/runtime.taut" = ```tauto
 import std::base
-import std::builtin::par
+import std::builtin::host
 
 effect access_runtime(): Unit direct
 pub effect rt { access_runtime, wait }

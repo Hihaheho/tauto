@@ -88,7 +88,7 @@ fn no_trust_asks_nothing() {
 fn reads_env(root: &Path) {
     fs::write(
         root.join("app/src/main.taut"),
-        "import std::builtin::os\n\nperform main(() => show(&(perform env(\"HOME\"))))\n",
+        "import std::builtin::host\n\nperform main(() => show(&(perform env(\"HOME\"))))\n",
     )
     .unwrap();
 }
@@ -102,12 +102,30 @@ fn what_the_effects_need_is_asked_at_the_start() {
     assert!(!refused.status.success());
     let e = stderr(&refused);
     assert!(e.contains("needs these permissions to run"), "{e}");
-    assert!(e.contains("+ env: read environment variables"), "{e}");
+    assert!(e.contains("+ env(app::main): read environment variables"), "{e}");
     assert!(e.contains("--yes"), "{e}");
+    // A variable is named in `trust.run`; `--yes` does not allow one.
     let allowed = run(&root, &["--yes"]);
-    assert!(allowed.status.success(), "{}", stderr(&allowed));
-    // `--yes` keeps nothing: the next run asks again.
-    assert!(!run(&root, &[]).status.success());
+    assert!(!allowed.status.success());
+    assert!(stderr(&allowed).contains("trust.run"), "{}", stderr(&allowed));
+    let _ = fs::remove_dir_all(&root);
+}
+
+/// A row written `{Host}` is every effect the host answers, but only what
+/// the body performs is asked for: no `env` in `trust.run` is needed to
+/// print.
+#[test]
+fn a_host_row_asks_only_for_what_the_body_performs() {
+    let root = temp("host-row");
+    manifest(&root, "");
+    fs::write(
+        root.join("app/src/main.taut"),
+        "fn serve(): Unit ! {Host} { show(&1) }\n\nperform main(() => serve())\n",
+    )
+    .unwrap();
+    let o = run(&root, &[]);
+    assert!(o.status.success(), "{}", stderr(&o));
+    assert!(!stderr(&o).contains("needs these permissions"), "{}", stderr(&o));
     let _ = fs::remove_dir_all(&root);
 }
 

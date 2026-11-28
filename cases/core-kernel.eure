@@ -1941,3 +1941,17 @@ fn read_only(): Nat {
 }
 ```
 checks."read_only" = "error: w is borrowed by this call and written by an argument after it; bind that argument with `let` first"
+
+@ cases.nat_ind_type_motive
+source = ```tauto
+fn bad(n: Nat): Nat { Nat::ind(k => Nat, Zero, k => ih => Succ(ih), n) }
+```
+checks."bad" = "error: type mismatch: expected `Prop`, found `Type`"
+
+@ cases.nat_ind_step_requires_successor
+source = ```tauto
+theorem bad(P: Nat -> Prop, base: P(Zero), n: Nat): P(n) {
+  Nat::ind(k => P(k), base, k => ih => ih, n)
+}
+```
+checks."bad" = "error: type mismatch: expected `P(Succ(k))`, found `P(k)`"

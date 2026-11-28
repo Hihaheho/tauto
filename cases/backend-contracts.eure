@@ -301,22 +301,24 @@ compile_errors.rust = "front: a function value may perform div but its type perm
 compile_errors.javascript = "front: a function value may perform div but its type permits {}"
 
 @ cases.checked_extraction-recursive_runtime_callbacks_and_forged_markers_remain_divergent-2
-source = ```tauto
+entry = "main.taut"
+files."main.taut" = ```tauto
 fn spin(): i64 ! {} { let again := spin
  again() }
 ```
-rows = "error: `spin` may perform div but its row is {}"
-compile_errors.rust = "front: `spin` may perform div but its row is {}"
-compile_errors.javascript = "front: `spin` may perform div but its row is {}"
+check_errors = ["`spin` calls itself outside a structural match; there is no other termination check"]
+compile_errors.rust = "front: `spin` calls itself outside a structural match; there is no other termination check"
+compile_errors.javascript = "front: `spin` calls itself outside a structural match; there is no other termination check"
 
 @ cases.checked_extraction-recursive_runtime_callbacks_and_forged_markers_remain_divergent-3
-source = ```tauto
+entry = "main.taut"
+files."main.taut" = ```tauto
 fn make(): (() -> i64 ! {}) ! {} { spin }
 fn spin(): i64 ! {} { make()() }
 ```
-rows = "error: `make` may perform div but its row is {}"
-compile_errors.rust = "front: `make` may perform div but its row is {}"
-compile_errors.javascript = "front: `make` may perform div but its row is {}"
+check_errors = ["`spin` is not defined yet: it is declared further on, and it uses this declaration, directly or through others; declarations that use each other are written together in a `mutual` block", "uses `make`, which did not check"]
+compile_errors.rust = "front: `spin` is not defined yet: it is declared further on, and it uses this declaration, directly or through others; declarations that use each other are written together in a `mutual` block"
+compile_errors.javascript = "front: `spin` is not defined yet: it is declared further on, and it uses this declaration, directly or through others; declarations that use each other are written together in a `mutual` block"
 
 @ cases.test_command-incomplete_and_runtime_failure_are_failures-2
 source = ```tauto
@@ -439,7 +441,7 @@ compile_errors.javascript = "unsupported: multi-shot closure"
 @ cases.budget_closures-unsupported-8
 source = ```tauto
 fn visit(n: i64): Unit ! {div, overflow} { if n > 0 { visit(n - 1) } }
-fn outer(): Bool ! {budget} { let f := (n) => visit(n)
+fn outer(): Bool ! {budget, overflow} { let f := (n) => visit(n)
 fn inner(): Unit ! {div, overflow} { f(3) }
 handle { perform budget(0, () => { inner()
 true }) } with { exceeded(info), k => false } }
@@ -643,7 +645,7 @@ compile_errors.javascript = "front: drops a linear Token"
 
 @ cases.os-print-is-captured
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 print("a")
 print("b")
@@ -655,7 +657,7 @@ exit = 0
 
 @ cases.os-exit-code
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 print("a")
 perform exit(3)
@@ -668,14 +670,14 @@ exit = 3
 @ cases.os-exit-out-of-range
 llvm.unimplemented = 'output: run_error: expected "the number is too large"'
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 perform exit(300)
 ```
 run_error = "the number is too large"
 
 @ cases.os-cli-prints-and-exits
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 print("out")
 eprint("err")
@@ -687,7 +689,7 @@ exit = 3
 
 @ cases.bench-failing-program-exit
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 perform exit(7)
 ```
@@ -697,7 +699,7 @@ exit = 7
 
 @ cases.test-command-program-exit
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 perform exit(7)
 ```
@@ -707,7 +709,7 @@ exit = 7
 
 @ cases.os-arguments
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 show(&(perform argv()))
 ```
@@ -718,7 +720,7 @@ stdout = ```
 
 @ cases.os-empty-arguments
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 show(&(perform argv()))
 ```

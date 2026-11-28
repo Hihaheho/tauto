@@ -2,7 +2,7 @@ import std::base
 import std::text
 import std::list
 import std::data
-import std::builtin::par
+import std::builtin::host
 import query_flow::codec
 import query_flow::flow
 import query_flow::api
@@ -70,10 +70,10 @@ fn build_decl_name(s: SurfaceStmt): Option(Text) {
       SurfaceInductiveMk(n, ps, sort, cs, st, en, vis) => Some(n)
     }
     StStruct(d) => match d {
-      SurfaceDataMk(k, n, gs, cs, st, en, co, cf, vis, slot_unused_generics, slot_rows) => Some(n)
+      SurfaceDataMk(k, n, gs, cs, st, en, co, cf, vis, slot_unused_generics, slot_rows, slot_bounds) => Some(n)
     }
     StEnum(d) => match d {
-      SurfaceDataMk(k, n, gs, cs, st, en, co, cf, vis, slot_unused_generics, slot_rows) => Some(n)
+      SurfaceDataMk(k, n, gs, cs, st, en, co, cf, vis, slot_unused_generics, slot_rows, slot_bounds) => Some(n)
     }
     StEffect(e) => match e {
       SurfaceEffectMk(n, gs, ps, r, res, st, en, set, slot_unused_generics, slot_bounds, e_vis, slot_rows) => Some(n)

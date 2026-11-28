@@ -120,34 +120,34 @@ pub theorem unhandled_ask(
 }
 
 // `perform budget(100, () => { perform ask() })`: no rule of its own. The body may
-// perform `div` besides `ask`; the call performs `Exceeded(I64)` and what the
+// perform `div` besides `ask`; the exceeded effect carries the result type and the body row. The call also performs what the
 // body performs besides `div`.
 pub theorem budget_ask(): HasType(
   askSig,
   Nil(<A: Ty>),
-  Tapp(Tprim(Pbudget, Tint(I64), [ask()]), [TintLit(I64, 100), Tlam(Nil, Tperform(ask(), Nil))]),
+  Tapp(Tprim(Pbudget, Tint(I64), [ask()]), [TintLit(U64, 100), Tlam(Nil, Tperform(ask(), Nil))]),
   Tint(I64),
-  [exceededEff(Tint(I64)), ask()]
+  [exceededEff(Tint(I64), [ask()]), ask()]
 ) {
   HApp(
     Nil,
     Tprim(Pbudget, Tint(I64), [ask()]),
-    [TintLit(I64, 100), Tlam(Nil, Tperform(ask(), Nil))],
-    [Tint(I64), Tfn(Nil, Tint(I64), [divEff(), ask()])],
+    [TintLit(U64, 100), Tlam(Nil, Tperform(ask(), Nil))],
+    [Tint(U64), Tfn(Nil, Tint(I64), [divEff(), ask()])],
     Tint(I64),
     Nil,
     Nil,
-    [exceededEff(Tint(I64)), ask()],
+    [exceededEff(Tint(I64), [ask()]), ask()],
     HPrim(Nil, Pbudget, Tint(I64), [ask()]),
     HtCons(
       Nil,
-      TintLit(I64, 100),
+      TintLit(U64, 100),
       [Tlam(Nil, Tperform(ask(), Nil))],
-      Tint(I64),
+      Tint(U64),
       [Tfn(Nil, Tint(I64), [divEff(), ask()])],
       Nil,
       Nil,
-      HInt(Nil, I64, 100),
+      HInt(Nil, U64, 100),
       HtCons(
         Nil,
         Tlam(Nil, Tperform(ask(), Nil)),

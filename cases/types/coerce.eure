@@ -7,7 +7,7 @@
 @ cases.coerce-reads-fields
 description = "`w.a` reads the field of the coerced-to `P`; `w.W::tag` reads `W`'s own field."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct W { coerce inner: P, tag: i64 }
 let w := W { inner: P { a: 1, b: 2 }, tag: 10 }
@@ -20,7 +20,7 @@ stdout = "13\n"
 @ cases.coerce-passes-as-ref
 description = "`&w` is passed where `&P` is expected."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct W { coerce inner: P, tag: i64 }
 fn total(p: &P): i64 ! {overflow} { p.a + p.b }
@@ -55,7 +55,7 @@ types = "error: `W` coerces to `P` only by `&`; write `coerce(mut)` to assign it
 @ cases.coerce-mut-assigns-field
 description = "`coerce(mut)` lends `&mut M` as `&mut P` and lets `m.a := e` write the field of `P`."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct M { coerce(mut) inner: P, tag: i64 }
 fn bump(p: &mut P) ! {overflow} { p.a := p.a + 1 }
@@ -82,7 +82,7 @@ types = "error: `M` coerces to `P` only by `&` and `&mut`; write `coerce(owned)`
 @ cases.coerce-owned-moves-out
 description = "`coerce(owned)` gives an `O` as a `P`: the value moves out of its field."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct O { coerce(owned) inner: P, tag: i64 }
 fn take(p: P): i64 ! {overflow} { p.a + p.b }
@@ -119,7 +119,7 @@ types = "error: `&WD` cannot be passed as `&D`: `D` is duplicable, so this needs
 @ cases.coerce-not-through-type-variable
 description = "Where a type variable stands, `W` stays `W`: `keep(w)` is a `W`, whose own field `k.W::tag` it has."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct(affine) W { coerce(owned) inner: P, tag: i64 }
 fn keep<A>(x: A): A { x }
@@ -157,7 +157,7 @@ macro_error = "`W::tag` is a field of `W`, which the file `lib` declares without
 @ cases.coerce-chain-reads-innermost
 description = "`Outer` coerces to `Mid`, which coerces to `P`: `o.a` reads `P`'s field."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct Mid { coerce(mut) inner: P, y: i64 }
 struct Outer { coerce(mut) mid: Mid, x: i64 }
@@ -185,7 +185,7 @@ types = "error: `Outer` coerces to `P` only by `&`; write `coerce(mut)` to lend 
 @ cases.coerce-chain-names-middle-type
 description = "A field of a type in the middle of the chain is named with that type: `o.Mid::y`."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 struct(affine) P { a: i64, b: i64 }
 struct Mid { coerce inner: P, y: i64 }
 struct Outer { coerce mid: Mid, x: i64 }
@@ -240,7 +240,7 @@ checks_all = "ok"
 @ cases.coerce-match-reads-the-coerced-type
 description = "`match &w` with patterns of `Slot` reads `w` as the `Slot` it coerces to; the pattern `W { … }` reads `W` itself."
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 enum(affine) Slot { Full(i64), Empty }
 struct W { coerce held: Slot, tag: i64 }
 let w := W { held: Full(4), tag: 1 }
@@ -266,7 +266,7 @@ pub fn boxed(p: P): Box(P) { Box { value: p, tag: 0 } }
 ```
 files."main.nib" = ```nib
 import "lib.taut"
-import std::builtin::os
+import std::builtin::host
 fn total(p: &P): i64 ! {overflow} { p.a + p.b }
 let w := boxed(P { a: 3, b: 4 })
 show(&(w.a + total(&w)))

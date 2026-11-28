@@ -1,0 +1,29 @@
+@ cases.error-codes-are-signed-json-numbers
+imports = [path`../totes/json/src/json.taut`, path`../totes/mcp/src/jsonrpc.taut`]
+source = ```nib
+import std::builtin::host
+fn emit(err: RpcError): Unit ! {stdout} {
+  let response := make_rpc_error_response(RpcIdNull, err, None)
+  let code: Text := match response {
+    JObj([#("jsonrpc", _), #("id", _), #("error", JObj([#("code", JNum(n)), .._]))]) => n
+    _ => "missing numeric code"
+  }
+  perform stdout(code)
+  perform stdout("\n")
+}
+emit(ParseError)
+emit(ServerError(0, "zero"))
+emit(ServerError(9223372036854775807, "max"))
+emit(ServerError(0 - 9223372036854775807 - 1, "min"))
+```
+stdout = ```
+-32700
+0
+9223372036854775807
+-9223372036854775808
+```
+
+@ cases.goals-example-keeps-its-named-hole
+source = path`../examples/mcp-goals.taut`
+checks.test_refl = "ok"
+checks.test_with_hole = "incomplete: ?proof"

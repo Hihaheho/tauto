@@ -1,5 +1,5 @@
 import "regex.taut"
-import std::builtin::os
+import std::builtin::host
 
 pub fn show_match(w: Text, r: Re): Unit ! {stdout} {
   print(w)

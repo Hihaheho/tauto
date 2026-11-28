@@ -1064,6 +1064,24 @@ pub fn dbg_body(d: DbgData, go: DbgGo, fuel: Bool): Text {
   }
 }
 
+// The generics as the instance binds them: one bounded by `NoBorrow` in the
+// type is so in its `Debug`, which applies the type to it.
+pub fn dbg_bounded(gs: List(Text), bounds: List(Option(Text))): List(Text) {
+  match gs {
+    Nil => Nil
+    Cons(g, rest) => ⊢ List(Text) from match bounds {
+      Nil => gs
+      Cons(b, more) => Cons(
+        ⊢ Text from match b {
+          Some(x) => if bound_no_borrow(x) { Text::concat(g, ": NoBorrow") } else { g }
+          None => g
+        },
+        dbg_bounded(rest, more)
+      )
+    }
+  }
+}
+
 pub fn dbg_text(d: DbgData, need: List(Bool), go: DbgGo, fuel: Bool): DbgText {
   let name := d.data.name
   let gs := d.data.generics
@@ -1073,7 +1091,7 @@ pub fn dbg_text(d: DbgData, need: List(Bool), go: DbgGo, fuel: Bool): DbgText {
   }
   let binders := match gs {
     Nil => ""
-    Cons(^g, ^more) => Text::concat_all(["<", Text::join(", ", gs), ">"])
+    Cons(^g, ^more) => Text::concat_all(["<", Text::join(", ", dbg_bounded(gs, d.data.bounds)), ">"])
   }
   let where_ := match dbg_constraints(gs, need) {
     Nil => ""

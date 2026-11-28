@@ -1,4 +1,4 @@
-import std::builtin::os
+import std::builtin::host
 import std::text
 import std::text_ops
 import std::base

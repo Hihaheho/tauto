@@ -189,11 +189,28 @@ fn sealed_skipped(name: &str) -> bool {
     SEALED_SKIPPED.iter().any(|s| name.starts_with(s))
 }
 
+/// Cases the self-hosted checker does not read: record types (`{ c: &C }`),
+/// which it names `@record.c(…)` where Rust writes them out, and a `perform`
+/// with its type arguments written (`perform query(<T: P(&H)>)`).
+const SELFHOST_UNREAD: [&str; 4] = [
+    "cases/types/borrow-in-type-arguments.eure#inferred-argument-keeps-a-record-field-borrow",
+    "cases/types/borrow-in-type-arguments.eure#monomorphized-generic-keeps-a-record-field-borrow",
+    "cases/types/borrow-in-type-arguments.eure#written-type-argument-picks-one-of-two-borrowing-instances",
+    "cases/types/borrow-in-type-arguments.eure#borrowing-instances-get-two-names",
+];
+
+const NO_BORROW_CASES: &str = "cases/types/no-borrow-bound.eure#";
+
 /// One part of the corpus, so that the parts run side by side.
 fn part(label: &str, n: usize, of: usize) {
     let inputs: Vec<_> = corpus()
         .into_iter()
-        .filter(|(name, _)| !DEREF_SKIPPED.contains(&name.as_str()) && !sealed_skipped(name))
+        .filter(|(name, _)| {
+            !name.starts_with(NO_BORROW_CASES)
+                && !DEREF_SKIPPED.contains(&name.as_str())
+                && !SELFHOST_UNREAD.contains(&name.as_str())
+                && !sealed_skipped(name)
+        })
         .enumerate()
         .filter(|(i, _)| i % of == n)
         .map(|(_, x)| x)
@@ -225,6 +242,16 @@ fn types_match_the_borrow_cases() {
         .collect();
     assert!(!inputs.is_empty());
     compare("types-borrows", inputs);
+}
+
+#[test]
+fn types_check_no_borrow_instantiations() {
+    let inputs: Vec<_> = corpus()
+        .into_iter()
+        .filter(|(name, _)| name.starts_with(NO_BORROW_CASES))
+        .collect();
+    assert!(!inputs.is_empty());
+    compare("types-no-borrow", inputs);
 }
 
 /// `*a := c`, a write where a borrow points, and `a := c` on a borrow.

@@ -29,7 +29,7 @@ fn answer(case: &tauto_test_suite::RustCase) -> Option<Answer> {
     // A package `specialize` did not finish is not the backend's to answer.
     tauto_nir::mono::check(&pkg).ok()?;
     let nir = tauto_nir::text::print(&pkg).ok()?;
-    let module = tauto_llvm::emit(&pkg).map_err(|e| e.to_string());
+    let module = tauto_llvm::emit(&pkg, Some(tauto_rt::DEFAULT_STEP_LIMIT)).map_err(|e| e.to_string());
     Some(Answer {
         name: case.name.clone(),
         nir,

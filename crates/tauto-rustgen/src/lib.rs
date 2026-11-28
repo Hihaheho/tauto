@@ -29,7 +29,8 @@ mod ty;
 
 pub use borrowed_budget::{BorrowDiagnostic, BorrowReason, borrowed_budget_diagnostics};
 pub use cargo::{
-    BuildEvent, JEMALLOC_VERSION, Lock, Options, WASM_TARGETS, Workspace, WriteStats, workspace,
+    BuildEvent, JEMALLOC_VERSION, Lock, Options, WASM_TARGETS, Workspace, WriteStats, ensure_lock,
+    workspace,
 };
 pub use item::{
     allow_lints, emit_items, emit_lib, emit_lib_tokens, emit_module, emit_vm_lib_tokens,
@@ -985,6 +986,8 @@ pub(crate) struct Gen<'a> {
     /// The parameters of the M-tier function being written that it takes as
     /// an owned copy of a borrowed duplicable value (`Gen::m_owned_param`).
     pub owned_refs: HashSet<u32>,
+    /// `var`s declared with a shared borrow as their type.
+    pub borrow_vars: HashSet<u32>,
     /// The type of each `var` the M-tier code being written declares: a
     /// `while` that suspends passes the ones its body assigns to each round.
     pub var_tys: HashMap<u32, Ty>,
@@ -1100,6 +1103,7 @@ impl<'a> Gen<'a> {
             fn_locals: HashMap::new(),
             fn_values: HashSet::new(),
             owned_refs: HashSet::new(),
+            borrow_vars: HashSet::new(),
             var_tys: HashMap::new(),
             ret_conts: HashSet::new(),
             arm_returns: Cell::new(false),

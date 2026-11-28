@@ -77,7 +77,7 @@ fn effectful_fields_agree_on_both_backends() {
 #[test]
 fn suspending_function_values_agree_on_both_backends() {
     let source = r#"
-import std::builtin::par
+import std::builtin::host
 
 effect ask(i: i64): i64 resume 1
 
@@ -146,7 +146,7 @@ show(&s)
 #[test]
 fn effectful_function_items_as_callbacks_agree_on_both_backends() {
     let source = r#"
-import std::builtin::os
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 

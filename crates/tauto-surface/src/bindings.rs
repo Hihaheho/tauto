@@ -389,6 +389,14 @@ impl Bindings {
         let owner = self.register(family);
         if self.names.get(owner.display()) == Some(&owner) {
             let leaf = name.rsplit("::").next().unwrap();
+            // The family is shown as it was written, which a type a macro made may spell
+            // short (`heal_sealed::Execution`) while its declaration is named apart from another
+            // of the same name (`dep::src::lib::heal_sealed::Execution`): the constructor is
+            // found by that name too, as the declaration's references spell it.
+            let full = format!("{}::{leaf}", owner.display());
+            if full != format!("{family}::{leaf}") {
+                self.names.insert(full, reference.clone());
+            }
             self.names
                 .insert(format!("{family}::{leaf}"), reference.clone());
             let choices = self.selections.entry(leaf.into()).or_default();

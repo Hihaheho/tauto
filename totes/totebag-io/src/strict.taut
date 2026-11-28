@@ -13,7 +13,7 @@ pub fn tb_max_depth(): u64 {
   64
 }
 
-pub fn tb_depth_ok(n: Node, depth: u64): Result(Unit, Text) {
+pub fn tb_depth_ok(n: Node, depth: u64): Result(Unit, Text) ! {div, overflow} {
   if depth > tb_max_depth() {
     return Err("totebag-too-deep")
   }
@@ -43,7 +43,7 @@ pub fn map_values(es: List(Key × Node)): List(Node) {
   }
 }
 
-pub fn tb_depth_all(xs: List(Node), depth: u64): Result(Unit, Text) {
+pub fn tb_depth_all(xs: List(Node), depth: u64): Result(Unit, Text) ! {div, overflow} {
   var rest := xs
   var going := true
   while going {
@@ -66,7 +66,7 @@ pub fn tb_depth_all(xs: List(Node), depth: u64): Result(Unit, Text) {
 }
 
 // The document in `bytes`, at most `max` bytes of UTF-8.
-pub fn tb_strict_parse(bytes: Bytes, max: u64): Result(Node, Text) {
+pub fn tb_strict_parse(bytes: Bytes, max: u64): Result(Node, Text) ! {div, overflow} {
   if Bytes::len(bytes) > max {
     return Err("totebag-file-too-large")
   }
@@ -90,7 +90,7 @@ pub fn tb_strict_parse(bytes: Bytes, max: u64): Result(Node, Text) {
 }
 
 // The fields of a block, by name, in document order.
-pub fn tb_fields(n: Node): Result(List(Text × Node), Text) {
+pub fn tb_fields(n: Node): Result(List(Text × Node), Text) ! {div} {
   match node_value(n) {
     Vmap(es) => tb_named_fields(es)
     Vhole(_) => Err("totebag-is-a-block")
@@ -104,7 +104,7 @@ pub fn tb_fields(n: Node): Result(List(Text × Node), Text) {
   }
 }
 
-pub fn tb_named_fields(es: List(Key × Node)): Result(List(Text × Node), Text) {
+pub fn tb_named_fields(es: List(Key × Node)): Result(List(Text × Node), Text) ! {div} {
   var out: List(Text × Node) := Nil
   var rest := es
   var going := true
@@ -140,7 +140,7 @@ pub fn tb_rev_fields(l: List(Text × Node), acc: List(Text × Node)): List(Text 
 }
 
 // The field `key` of `fs`, and the fields left once it is taken.
-pub fn tb_take(fs: List(Text × Node), key: Text): Option(Node) × List(Text × Node) {
+pub fn tb_take(fs: List(Text × Node), key: Text): Option(Node) × List(Text × Node) ! {div} {
   var kept: List(Text × Node) := Nil
   var found: Option(Node) := None
   var rest := fs
@@ -163,7 +163,7 @@ pub fn tb_take(fs: List(Text × Node), key: Text): Option(Node) × List(Text × 
   #(found, tb_rev_fields(kept, Nil))
 }
 
-pub fn tb_required(fs: List(Text × Node), key: Text): Result(Node × List(Text × Node), Text) {
+pub fn tb_required(fs: List(Text × Node), key: Text): Result(Node × List(Text × Node), Text) ! {div} {
   let t := tb_take(fs, key)
   match t.fst {
     Some(n) => Ok(#(n, t.snd))
@@ -216,7 +216,7 @@ pub fn tb_strict_integer(n: Node): Result(u64, Text) {
   }
 }
 
-pub fn tb_list_len(l: List(Node)): u64 {
+pub fn tb_list_len(l: List(Node)): u64 ! {div, overflow} {
   var k: u64 := 0
   var rest := l
   var going := true
@@ -234,7 +234,7 @@ pub fn tb_list_len(l: List(Node)): u64 {
   k
 }
 
-pub fn tb_strict_list(n: Node, max: u64): Result(List(Node), Text) {
+pub fn tb_strict_list(n: Node, max: u64): Result(List(Node), Text) ! {div, overflow} {
   match node_value(n) {
     Varr(xs) => if tb_list_len(xs) <= max { Ok(xs) } else { Err("totebag-too-many-items") }
     Vtext(_, _) => Err("totebag-expected-list")
@@ -262,7 +262,7 @@ pub fn tb_is_digit(c: u64): Bool {
 }
 
 // The digits of `b` from `s` to `e`, if all are digits.
-pub fn tb_num(b: Bytes, s: u64, e: u64): Option(u64) {
+pub fn tb_num(b: Bytes, s: u64, e: u64): Option(u64) ! {div, overflow} {
   var n: u64 := 0
   var i := s
   while i < e {
@@ -277,7 +277,7 @@ pub fn tb_num(b: Bytes, s: u64, e: u64): Option(u64) {
 }
 
 // The digits from `s` to `e`, or 100000, out of every range read, when one is not a digit.
-pub fn tb_num_or(b: Bytes, s: u64, e: u64): u64 {
+pub fn tb_num_or(b: Bytes, s: u64, e: u64): u64 ! {div, overflow} {
   match tb_num(b, s, e) {
     Some(n) => n
     None => 100000
@@ -285,7 +285,7 @@ pub fn tb_num_or(b: Bytes, s: u64, e: u64): u64 {
 }
 
 // `sha256:<64 lowercase hex>`.
-pub fn tb_sha256(s: Text): Result(Text, Text) {
+pub fn tb_sha256(s: Text): Result(Text, Text) ! {div, overflow} {
   let b := Bytes::of_text(s)
   if Bytes::len(b) != 71 {
     return Err("totebag-bad-sha256")
@@ -316,7 +316,7 @@ pub fn tb_sha256(s: Text): Result(Text, Text) {
 
 // `a` divided by `b` (not 0): the quotient and the remainder, by long
 // division in powers of ten, u64 having no division of its own.
-pub fn tb_divmod(a: u64, b: u64): u64 × u64 {
+pub fn tb_divmod(a: u64, b: u64): u64 × u64 ! {div, overflow} {
   var m := b
   var p: u64 := 1
   while m <= 1000000000000000000 && m * 10 <= a {
@@ -342,7 +342,7 @@ pub fn tb_divmod(a: u64, b: u64): u64 × u64 {
 }
 
 // `n` (a multiple of 10) divided by 10.
-pub fn tb_divmod_down(n: u64): u64 {
+pub fn tb_divmod_down(n: u64): u64 ! {div, overflow} {
   var lo: u64 := 0
   var step: u64 := 1000000000000000000
   var going := true
@@ -360,7 +360,7 @@ pub fn tb_divmod_down(n: u64): u64 {
 }
 
 // A power of ten above 1, divided by 10.
-pub fn tb_tenth(p: u64): u64 {
+pub fn tb_tenth(p: u64): u64 ! {div, overflow} {
   var x: u64 := 1
   while x * 10 < p {
     x := x * 10
@@ -368,19 +368,19 @@ pub fn tb_tenth(p: u64): u64 {
   x
 }
 
-pub fn tb_rem(a: u64, b: u64): u64 {
+pub fn tb_rem(a: u64, b: u64): u64 ! {div, overflow} {
   tb_divmod(a, b).snd
 }
 
-pub fn tb_div(a: u64, b: u64): u64 {
+pub fn tb_div(a: u64, b: u64): u64 ! {div, overflow} {
   tb_divmod(a, b).fst
 }
 
-pub fn tb_is_leap(y: u64): Bool {
+pub fn tb_is_leap(y: u64): Bool ! {div, overflow} {
   (tb_rem(y, 4) == 0 && tb_rem(y, 100) != 0) || tb_rem(y, 400) == 0
 }
 
-pub fn tb_month_days(y: u64, mo: u64): u64 {
+pub fn tb_month_days(y: u64, mo: u64): u64 ! {div, overflow} {
   if mo == 2 {
     if tb_is_leap(y) { 29 } else { 28 }
   } else {
@@ -389,7 +389,7 @@ pub fn tb_month_days(y: u64, mo: u64): u64 {
 }
 
 // `YYYY-MM-DDTHH:MM:SSZ` in UTC, 1970 to 9999, as seconds since 1970.
-pub fn tb_time(s: Text): Result(u64, Text) {
+pub fn tb_time(s: Text): Result(u64, Text) ! {div, overflow} {
   let b := Bytes::of_text(s)
   if Bytes::len(b) != 20 || tb_byte_at(b, 4) != 45 || tb_byte_at(b, 7) != 45 || tb_byte_at(b, 10) != 84 || tb_byte_at(b, 13) != 58 || tb_byte_at(b, 16) != 58 || tb_byte_at(b, 19) != 90 {
     return Err("totebag-bad-time")
@@ -418,7 +418,7 @@ pub fn tb_time(s: Text): Result(u64, Text) {
   Ok(days * 86400 + h * 3600 + mi * 60 + se)
 }
 
-pub fn tb_pad(n: u64, width: u64): Text {
+pub fn tb_pad(n: u64, width: u64): Text ! {div} {
   var t := Text::of_u64(n)
   while Bytes::len(Bytes::of_text(t)) < width {
     t := Text::concat("0", t)
@@ -427,7 +427,7 @@ pub fn tb_pad(n: u64, width: u64): Text {
 }
 
 // Seconds since 1970 as `YYYY-MM-DDTHH:MM:SSZ`, the form `tb_time` reads.
-pub fn tb_time_text(secs: u64): Text {
+pub fn tb_time_text(secs: u64): Text ! {div, overflow} {
   let dm := tb_divmod(secs, 86400)
   var days := dm.fst
   let rest := dm.snd
@@ -473,7 +473,7 @@ pub fn tb_reason(s: Text): Result(Text, Text) {
   if n >= 1 && n <= 4096 { Ok(s) } else { Err("totebag-reason-length") }
 }
 
-pub fn tb_package_rev(s: Text): Result(Text, Text) {
+pub fn tb_package_rev(s: Text): Result(Text, Text) ! {div, overflow} {
   let b := Bytes::of_text(s)
   let n := Bytes::len(b)
   if n < 1 || n > 256 {
@@ -531,7 +531,7 @@ pub fn tb_at(e: Text): Text {
 }
 
 // The text of the required field `key`, and the fields left.
-pub fn tb_field_text(fs: List(Text × Node), key: Text): Result(Text × List(Text × Node), Text) {
+pub fn tb_field_text(fs: List(Text × Node), key: Text): Result(Text × List(Text × Node), Text) ! {div} {
   match tb_required(fs, key) {
     Ok(p) => match tb_strict_text(p.fst) {
       Ok(t) => Ok(#(t, p.snd))
@@ -541,7 +541,7 @@ pub fn tb_field_text(fs: List(Text × Node), key: Text): Result(Text × List(Tex
   }
 }
 
-pub fn tb_field_integer(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) {
+pub fn tb_field_integer(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) ! {div} {
   match tb_required(fs, key) {
     Ok(p) => match tb_strict_integer(p.fst) {
       Ok(n) => Ok(#(n, p.snd))
@@ -562,7 +562,7 @@ pub fn tb_field_as(fs: List(Text × Node), key: Text, check: (Text) -> Result(Te
   }
 }
 
-pub fn tb_field_time(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) {
+pub fn tb_field_time(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) ! {div, overflow} {
   match tb_field_text(fs, key) {
     Ok(p) => match tb_time(p.fst) {
       Ok(n) => Ok(#(n, p.snd))
@@ -575,7 +575,7 @@ pub fn tb_field_time(fs: List(Text × Node), key: Text): Result(u64 × List(Text
 // `s` as an Eure quoted text, as `crates/totebag/src/index/ledger.rs`
 // writes it: `"`, `\`, a line break and a tab escaped, and any other control
 // character as `\u{…}`.
-pub fn tb_quote(s: Text): Text {
+pub fn tb_quote(s: Text): Text ! {div, overflow} {
   let b := Bytes::of_text(s)
   let n := Bytes::len(b)
   var out := "\""
@@ -606,12 +606,12 @@ pub fn tb_piece(b: Bytes, s: u64, e: u64): Text {
   }
 }
 
-pub fn tb_hex_digit(d: u64): Text {
+pub fn tb_hex_digit(d: u64): Text ! {overflow} {
   tb_piece(Bytes::of_text("0123456789abcdef"), d, d + 1)
 }
 
 // `c` (below 256) in lowercase hex, without leading zeros.
-pub fn tb_hex_digits(c: u64): Text {
+pub fn tb_hex_digits(c: u64): Text ! {div, overflow} {
   let dm := tb_divmod(c, 16)
   if dm.fst == 0 { tb_hex_digit(dm.snd) } else { Text::concat(tb_hex_digit(dm.fst), tb_hex_digit(dm.snd)) }
 }

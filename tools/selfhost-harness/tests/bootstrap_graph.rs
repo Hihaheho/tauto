@@ -1,7 +1,11 @@
 //! Import acceptance is distinct from full compiler self-hosting. The source
 //! bundle contains original files, including proofs and unsupported constructs.
+#[path = "support/source_graph.rs"]
+mod source_graph;
+
 use selfhost_harness::{run_tote_native, source_bundle::source_bundle};
 use std::{
+    fmt::Write,
     fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -75,16 +79,11 @@ fn execute(s: &Scratch, code: &str) -> String {
         "[package]\nname = \"tauto-import-acceptance\"\nversion = \"0.0.0\"\nedition = \"2024\"\n[dependencies]\ntauto-rt = {{ path = {:?} }}\n[workspace]\n", selfhost_harness::root().join("crates/tauto-rt")));
     fs::remove_file(s.0.join("input.bundle")).unwrap();
     let run = std::process::Command::new(env!("CARGO"))
-        // Each generated host uses the same package name but different source,
-        // so final artifacts stay per test. Intermediate output is shared:
-        // Cargo keys each unit by package path, and `tauto-rt` is then built
-        // once instead of once per test.
+        // Both builds use the same package name and version. Keep their
+        // intermediate binaries private as well as their final executables.
         .current_dir(s.0.join("generated"))
         .env("CARGO_TARGET_DIR", s.0.join("target"))
-        .env(
-            "CARGO_BUILD_BUILD_DIR",
-            std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("bootstrap-graph-build"),
-        )
+        .env("CARGO_BUILD_BUILD_DIR", s.0.join("build"))
         .args(["run", "--offline", "--quiet"])
         .output()
         .unwrap();
@@ -128,6 +127,20 @@ fn main(): Text { z() }
             dependency_len + 1 + entry_len
         )
     );
+    let host = tauto::program::load(&a.0.join("sub/a.taut")).unwrap();
+    let mut host_graph = String::new();
+    for file in host.files {
+        let id = file.path.canonicalize().unwrap();
+        writeln!(
+            host_graph,
+            "{}\t{}\t{}",
+            id.strip_prefix(&a.0).unwrap().display(),
+            file.base,
+            file.base as usize + file.text.len()
+        )
+        .unwrap();
+    }
+    assert_eq!(graph, host_graph);
     let code = success(a.run(&packed, "--bundle", "sub/a.taut"));
     assert_eq!(code, success(b.run(&packed, "--bundle", "sub/a.taut")));
     assert_eq!(execute(&a, &code).trim(), "日本語");
@@ -269,41 +282,43 @@ fn compiler_import_graph_matches_host_without_rewriting_sources() {
         let s = Scratch::new();
         let root = selfhost_harness::root().canonicalize().unwrap();
         // Enumerate all source files, not a graph pre-resolved by the host. The
-        // independent host load below is only the comparison oracle.
+        // oracles below are used only to compare the resulting graphs.
         for dir in ["totes", "std"] {
             copy_sources(&root.join(dir), &s.0.join(dir));
         }
         let bundle = source_bundle(&s.0).unwrap();
         let entry = "totes/rustgen/src/main.taut";
-        let host = tauto::program::load(&root.join(entry)).unwrap();
-        let expected: String = host
-            .files
-            .iter()
-            .map(|file| {
-                format!(
-                    "{}\t{}\t{}\n",
-                    match file.path.strip_prefix(tauto::stdlib::ROOT) {
-                        // A standard library file is read from inside tauto; the
-                        // bundle holds the same text under `std/`.
-                        Ok(rel) => Path::new("std").join(rel).to_string_lossy().into_owned(),
-                        Err(_) => file
-                            .path
-                            .canonicalize()
-                            .unwrap()
-                            .strip_prefix(&root)
-                            .unwrap()
-                            .to_string_lossy()
-                            .into_owned(),
-                    },
-                    file.base,
-                    file.base as usize + file.text.len()
-                )
-            })
-            .collect();
+        let mut expected = String::new();
+        let mut base = 0;
+        let mut compiler_sources = Vec::new();
+        for path in source_graph::originals(&s.0, &[s.0.join(entry)]) {
+            let id = path.strip_prefix(&s.0).unwrap();
+            let size = fs::metadata(&path).unwrap().len();
+            if !id.starts_with("std") {
+                compiler_sources.push((id.to_owned(), size));
+            }
+            let end = base + size;
+            writeln!(expected, "{}\t{base}\t{end}", id.display()).unwrap();
+            base = end + 1;
+        }
         let graph = success(s.run(&bundle, "--graph", entry));
         assert_eq!(graph, expected);
         assert!(graph.contains("totes/rustgen/src/loader.taut\t"));
         assert!(graph.contains("totes/surface/src/surface.taut\t"));
+        // Implicit host imports for machine integers and the built-in prelude
+        // give std a different closure and move absolute offsets. Both loaders
+        // must still read every compiler source in the same order and size.
+        let host = tauto::program::load(&root.join(entry)).unwrap();
+        let host_sources: Vec<_> = host.files
+            .iter()
+            .filter(|file| !file.path.starts_with(tauto::stdlib::ROOT))
+            .map(|file| {
+                let path = file.path.canonicalize().unwrap();
+                (path.strip_prefix(&root).unwrap().to_owned(), file.text.len() as u64)
+            })
+            .filter(|(id, _)| !id.starts_with("std"))
+            .collect();
+        assert_eq!(compiler_sources, host_sources);
         // Import closure does not imply a stage1 -> stage2 fixed point. In
         // particular, original proof declarations and generic data remain intact.
         let out = s.run(&bundle, "--bundle", entry);

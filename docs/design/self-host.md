@@ -119,6 +119,11 @@ snapshot, never rereading files.
   tags; impossible branches diverge in an internal function. Each closed
   dependent type is a nominal abstract type at the Nib boundary: values come
   from checked functions and go to functions requiring the same contract.
+- **Numerals and operators** at `Int`, `UInt(w)` and `SInt(w)` are what the
+  kernel read them as where they are written: the constructor of `Int`, the
+  width's word, and the family's function (`a + b` at `SInt(64)` is
+  `SInt::add_or_overflow64(a, b)`), whose `overflow` and `divzero` are
+  requests. The private representation carries no types to read them by.
 - **Effects** become private requests with continuations; handlers forward
   foreign operations and reapply themselves on resumption, with resumption
   limits from the kernel's check.

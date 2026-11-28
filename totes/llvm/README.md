@@ -11,7 +11,8 @@ in `src/ir.taut`. The emitter builds each piece with `ll!`, which reads the
 piece as IR when the tote is checked.
 
 ```
-llvm emit FILE...    each FILE is a package as NIR text
+llvm emit [--steps N | --allow-div] FILE...
+                     each FILE is a package as NIR text
 llvm print FILE...   each FILE is a module as IR text
 ```
 

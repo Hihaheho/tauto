@@ -1052,7 +1052,7 @@ pub fn Syn::abstract_all(
   l: SynExpr,
   r: SynExpr,
   z: SynExpr
-): Option(List(SynExpr)) {
+): Option(List(SynExpr)) ! {div} {
   match xs {
     Nil => match ys {
       Nil => Some(Nil)
@@ -1111,7 +1111,7 @@ pub fn Syn::replace(e: SynExpr, l: SynExpr, r: SynExpr): SynExpr ! {div} {
   }
 }
 
-pub fn Syn::replace_all(xs: List(SynExpr), l: SynExpr, r: SynExpr): List(SynExpr) {
+pub fn Syn::replace_all(xs: List(SynExpr), l: SynExpr, r: SynExpr): List(SynExpr) ! {div} {
   match xs {
     Nil => Nil
     Cons(x, rest) => Cons(Syn::replace(x, l, r), Syn::replace_all(rest, l, r))
@@ -1755,7 +1755,9 @@ pub fn Judgement::open(c: Judgement): CodeView ! {overflow} {
     ExIf(a, b, d, _) => VIf(Judgement::sub(c, a), Judgement::sub(c, b), Judgement::sub_opt(c, d))
     ExField(e, name, _) => VField(Judgement::sub(c, e), name)
     // Only the binder count is added to, so the count fits; the fallback is the term itself.
-    ExLam(bs, body, sp) => handle { Judgement::lam_view(c, bs, body, sp) } with { overflow() => VOther(c) }
+    ExLam(bs, body, sp) => handle { Judgement::lam_view(c, bs, body, sp) } with {
+      overflow() => VOther(c)
+    }
     ExPi(_, _, _, _) => VOther(c)
     ExBlock(_, _) => VOther(c)
     ExPerform(_, _, _) => VOther(c)
@@ -1874,7 +1876,7 @@ extern {
 // parameters of the declaration `f` names: `List::ind(A, m, …)` is written
 // `List::ind(<A: A>, m, …)`, as the source writes it. A call whose head names
 // no declaration, or whose declaration takes nothing implicit, is as it is.
-pub fn Elab::call(f: SynExpr, args: List(SynExpr), sp: SynSpan): SynExpr ! {elab, div} {
+pub fn Elab::call(f: SynExpr, args: List(SynExpr), sp: SynSpan): SynExpr ! {elab} {
   let names := match Syn::ident_of(f) {
     Some(i) => match Elab::implicit_names(i) {
       Some(ns) => ns
@@ -1900,15 +1902,15 @@ pub fn Elab::call(f: SynExpr, args: List(SynExpr), sp: SynSpan): SynExpr ! {elab
 }
 
 // Each name with the argument in its place, and the arguments after them.
-fn Elab::named(
-  names: List(Text),
-  args: List(SynExpr)
-): List(SynExpr × Text) × List(SynExpr) ! {div} {
-  match #(names, args) {
-    #(Cons(n, ns), Cons(a, rest)) => match Elab::named(ns, rest) {
-      #(fields, after) => #(Cons(#(a, n), fields), after)
+fn Elab::named(names: List(Text), args: List(SynExpr)): List(SynExpr × Text) × List(SynExpr) {
+  match names {
+    Nil => #(Nil, args)
+    Cons(n, ns) => match args {
+      Nil => #(Nil, Nil)
+      Cons(a, rest) => match Elab::named(ns, rest) {
+        #(fields, after) => #(Cons(#(a, n), fields), after)
+      }
     }
-    _ => #(Nil, args)
   }
 }
 

@@ -456,6 +456,9 @@ pub struct DataDecl {
     pub unused_fields: Vec<Option<Span>>,
     /// For each generic: whether it is declared a row variable, `!e`.
     pub rows: Vec<bool>,
+    /// For each generic: whether it is bounded by `NoBorrow` (`Shared + NoBorrow`),
+    /// so it takes no type that holds a borrow; empty when none is.
+    pub no_borrow: Vec<bool>,
     pub constructors: Vec<DataConstructor>,
     /// `extern { type Name }`: a type the host provides. Its one constructor
     /// has no fields, and only extern functions make its values.
@@ -719,6 +722,9 @@ pub struct TheoremDecl {
     pub decreasing_by: Option<SurfaceTerm>,
     pub budget: Option<u64>,
     pub span: Span,
+    /// The generics written with a kind that can be copied (`<A: Shared>`,
+    /// `<A: Copy>`); their kind is `Type` in `params`.
+    pub copy_generics: Vec<Name>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

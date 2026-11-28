@@ -416,7 +416,7 @@ fn a_function_run_as_written_calls_the_stack_functions() {
         &file,
         format!(
             r#"import std::prelude::collections
-import std::builtin::os
+import std::builtin::host
 import "{}"
 fn count(): Nat {{
   var s: Stack(Nat) := Stack::new()
@@ -449,7 +449,7 @@ fn run_writes_output_before_the_program_ends() {
     let file = d.join("main.taut");
     fs::write(
         &file,
-        "import std::builtin::os\n\nperform stderr(\"first\\n\")\nperform sleep(5000)\nperform stderr(\"second\\n\")\n",
+        "import std::builtin::host\n\nperform stderr(\"first\\n\")\nperform sleep(5000)\nperform stderr(\"second\\n\")\n",
     )
     .unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_tauto"))

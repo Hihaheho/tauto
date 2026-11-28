@@ -140,11 +140,7 @@ theorem convA_nf (n : Tm) : NormalT n → ∀ t u, SN t → SN u → Reds t n �
 /-- Conversion is complete for strongly normalizing terms. -/
 theorem convA_complete {t u : Tm} (hs : SN t) (hu : SN u) (c : Conv t u) : ConvA t u := by
   obtain ⟨n, r, hn⟩ := exists_nf hs
-  obtain ⟨m, h1, h2⟩ := c
-  obtain ⟨d, k1, k2⟩ := Reds.confluent r h1
-  have e := normal_reds hn k1
-  rw [e] at k2
-  exact convA_nf n hn t u hs hu r (Star.trans h2 k2)
+  exact convA_nf n hn t u hs hu r ((conv_iff_reds_nf r hn).mp c)
 
 /-! ## Weak-head normal forms of things convertible to a sort or a Π -/
 

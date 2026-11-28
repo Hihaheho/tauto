@@ -119,7 +119,11 @@ pub theorem Ordmap::law_greater_trans<K: Type>(
 }
 
 // The entries in a list: the value of the first entry with the key.
-pub fn Ordmap::list_get<K: Shared, V: Shared>(es: List(K × V), k: K, cmp: (K, K) -> Ordering): Option(V) {
+pub fn Ordmap::list_get<K: Shared, V: Shared>(
+  es: List(K × V),
+  k: K,
+  cmp: (K, K) -> Ordering
+): Option(V) {
   match es {
     Nil => None
     Cons(e, rest) => ⊢ Option(V) from match e {
@@ -275,7 +279,12 @@ pub theorem Ordmap::list_insert_greater<K: Type, V: Type>(
   v: V,
   cmp: (K, K) -> Ordering,
   e: cmp(k, ek) = Greater
-): Ordmap::list_insert(Cons(#(ek, ev), rest), k, v, cmp) = Cons(#(ek, ev), Ordmap::list_insert(rest, k, v, cmp)) {
+): Ordmap::list_insert(
+  Cons(#(ek, ev), rest),
+  k,
+  v,
+  cmp
+) = Cons(#(ek, ev), Ordmap::list_insert(rest, k, v, cmp)) {
   Ordering::cases(
     (x: Ordering) => (⊢ List(K × V) from match x {
       Less => Cons(#(k, v), Cons(#(ek, ev), rest))
@@ -298,12 +307,22 @@ pub theorem Ordmap::entries_append<K: Type, V: Type>(
     OrdmapNode(l, k, v, r, h) => Eq::trans(
       Eq::trans(
         Ordmap::entries_append(l, Cons(#(k, v), Ordmap::tree_entries(r, d))),
-        Eq::congr(⟦List::append(Ordmap::tree_entries(l, Nil), Cons(#(k, v), □))⟧, Ordmap::entries_append(r, d))
+        Eq::congr(
+          ⟦List::append(Ordmap::tree_entries(l, Nil), Cons(#(k, v), □))⟧,
+          Ordmap::entries_append(r, d)
+        )
       ),
       Eq::sym(
         Eq::trans(
-          Eq::congr(⟦List::append(□, d)⟧, Ordmap::entries_append(l, Cons(#(k, v), Ordmap::tree_entries(r, Nil)))),
-          List::append_assoc(Ordmap::tree_entries(l, Nil), Cons(#(k, v), Ordmap::tree_entries(r, Nil)), d)
+          Eq::congr(
+            ⟦List::append(□, d)⟧,
+            Ordmap::entries_append(l, Cons(#(k, v), Ordmap::tree_entries(r, Nil)))
+          ),
+          List::append_assoc(
+            Ordmap::tree_entries(l, Nil),
+            Cons(#(k, v), Ordmap::tree_entries(r, Nil)),
+            d
+          )
         )
       )
     )
@@ -321,7 +340,10 @@ pub theorem Ordmap::keys_append_left<K: Type, V: Type>(
   match a {
     Nil => Trivial
     Cons(e, rest) => match e {
-      #(ek, ev) => AndIntro(And::left(h), Ordmap::keys_append_left(rest, b, x, o, cmp, And::right(h)))
+      #(ek, ev) => AndIntro(
+        And::left(h),
+        Ordmap::keys_append_left(rest, b, x, o, cmp, And::right(h))
+      )
     }
   }
 }
@@ -404,13 +426,21 @@ pub theorem Ordmap::sorted_split<K: Type, V: Type>(
   nv: V,
   ys: List(K × V),
   h: Ordmap::sorted(List::append(xs, Cons(#(nk, nv), ys)), cmp)
-): Ordmap::keys(xs, nk, Greater, cmp) ∧ Ordmap::sorted(xs, cmp) ∧ Ordmap::keys(ys, nk, Less, cmp) ∧ Ordmap::sorted(ys, cmp) {
+): Ordmap::keys(
+  xs,
+  nk,
+  Greater,
+  cmp
+) ∧ Ordmap::sorted(xs, cmp) ∧ Ordmap::keys(ys, nk, Less, cmp) ∧ Ordmap::sorted(ys, cmp) {
   ⊢ Ordmap::keys(
     xs,
     nk,
     Greater,
     cmp
-  ) ∧ Ordmap::sorted(xs, cmp) ∧ Ordmap::keys(ys, nk, Less, cmp) ∧ Ordmap::sorted(ys, cmp) from match xs {
+  ) ∧ Ordmap::sorted(
+    xs,
+    cmp
+  ) ∧ Ordmap::keys(ys, nk, Less, cmp) ∧ Ordmap::sorted(ys, cmp) from match xs {
     Nil => AndIntro(Trivial, AndIntro(Trivial, h))
     Cons(x, rest) => match x {
       #(xk, xv) => AndIntro(
@@ -420,7 +450,9 @@ pub theorem Ordmap::sorted_split<K: Type, V: Type>(
             w,
             xk,
             nk,
-            And::left(Ordmap::keys_append_right(rest, Cons(#(nk, nv), ys), xk, Less, cmp, And::left(h)))
+            And::left(
+              Ordmap::keys_append_right(rest, Cons(#(nk, nv), ys), xk, Less, cmp, And::left(h))
+            )
           ),
           And::left(Ordmap::sorted_split(cmp, w, rest, nk, nv, ys, And::right(h)))
         ),
@@ -585,7 +617,12 @@ pub theorem Ordmap::list_insert_append_skip<K: Type, V: Type>(
   v: V,
   cmp: (K, K) -> Ordering,
   h: Ordmap::keys(xs, k, Greater, cmp)
-): Ordmap::list_insert(List::append(xs, ys), k, v, cmp) = List::append(xs, Ordmap::list_insert(ys, k, v, cmp)) {
+): Ordmap::list_insert(
+  List::append(xs, ys),
+  k,
+  v,
+  cmp
+) = List::append(xs, Ordmap::list_insert(ys, k, v, cmp)) {
   ⊢ Ordmap::list_insert(
     List::append(xs, ys),
     k,
@@ -931,7 +968,10 @@ pub theorem Ordmap::tree_insert_entries<K: Type, V: Type>(
   k: K,
   v: V,
   s: Ordmap::sorted(Ordmap::tree_entries(t, Nil), cmp)
-): Ordmap::tree_entries(Ordmap::tree_insert(t, k, v, cmp), Nil) = Ordmap::list_insert(Ordmap::tree_entries(t, Nil), k, v, cmp) {
+): Ordmap::tree_entries(
+  Ordmap::tree_insert(t, k, v, cmp),
+  Nil
+) = Ordmap::list_insert(Ordmap::tree_entries(t, Nil), k, v, cmp) {
   ⊢ Ordmap::tree_entries(
     Ordmap::tree_insert(t, k, v, cmp),
     Nil
@@ -1091,7 +1131,10 @@ pub theorem Ordmap::get_insert_same<K: Type, V: Type>(
       Ordmap::insert_ordered(cmp, w, m, k, v, s)
     ),
     Eq::trans(
-      Eq::congr(⟦Ordmap::list_get(□, k, cmp)⟧, Ordmap::tree_insert_entries(cmp, w, Ordmap::tree(m), k, v, s)),
+      Eq::congr(
+        ⟦Ordmap::list_get(□, k, cmp)⟧,
+        Ordmap::tree_insert_entries(cmp, w, Ordmap::tree(m), k, v, s)
+      ),
       Ordmap::list_get_insert_same(cmp, w, Ordmap::tree_entries(Ordmap::tree(m), Nil), k, v)
     )
   )
@@ -1118,16 +1161,33 @@ pub theorem Ordmap::get_insert_other<K: Type, V: Type>(
       Ordmap::insert_ordered(cmp, w, m, k, v, s)
     ),
     Eq::trans(
-      Eq::congr(⟦Ordmap::list_get(□, j, cmp)⟧, Ordmap::tree_insert_entries(cmp, w, Ordmap::tree(m), k, v, s)),
+      Eq::congr(
+        ⟦Ordmap::list_get(□, j, cmp)⟧,
+        Ordmap::tree_insert_entries(cmp, w, Ordmap::tree(m), k, v, s)
+      ),
       Eq::trans(
-        Ordmap::list_get_insert_other(cmp, w, Ordmap::tree_entries(Ordmap::tree(m), Nil), k, v, j, o, ne, ej),
+        Ordmap::list_get_insert_other(
+          cmp,
+          w,
+          Ordmap::tree_entries(Ordmap::tree(m), Nil),
+          k,
+          v,
+          j,
+          o,
+          ne,
+          ej
+        ),
         Eq::sym(Ordmap::tree_get_entries(cmp, w, Ordmap::tree(m), j, s))
       )
     )
   )
 }
 
-pub theorem Ordmap::select_equal(x: Bool, y: Bool, e: Ordmap::select(x, y) = Equal): x = false ∧ y = false {
+pub theorem Ordmap::select_equal(
+  x: Bool,
+  y: Bool,
+  e: Ordmap::select(x, y) = Equal
+): x = false ∧ y = false {
   match x {
     false => match y {
       false => AndIntro(Refl, Refl)
@@ -1147,7 +1207,11 @@ pub theorem Ordmap::select_less(x: Bool, y: Bool, e: Ordmap::select(x, y) = Less
   }
 }
 
-pub theorem Ordmap::select_greater(x: Bool, y: Bool, e: Ordmap::select(x, y) = Greater): x = false ∧ y = true {
+pub theorem Ordmap::select_greater(
+  x: Bool,
+  y: Bool,
+  e: Ordmap::select(x, y) = Greater
+): x = false ∧ y = true {
   match x {
     false => match y {
       false => False::elim(equal_ne_greater(e))
@@ -1223,7 +1287,13 @@ pub theorem Ordmap::compare_nat_less_trans(
   Ordmap::select_of_true(
     a < c,
     c < a,
-    Nat::lt_trans(a, b, c, Ordmap::select_less(a < b, b < a, e1), Ordmap::select_less(b < c, c < b, e2))
+    Nat::lt_trans(
+      a,
+      b,
+      c,
+      Ordmap::select_less(a < b, b < a, e1),
+      Ordmap::select_less(b < c, c < b, e2)
+    )
   )
 }
 

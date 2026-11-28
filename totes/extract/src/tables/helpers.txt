@@ -10,4 +10,5 @@ fn extract_i64_of_float_checked(x: Float): Option(i64) {
 fn extract_nat_div(a: nat, b: nat): nat { if b == 0 { 0 } else { div(a, b) } }
 fn extract_nat_mod(a: nat, b: nat): nat { if b == 0 { a } else { mod(a, b) } }
 fn extract_nat_divmod(a: nat, b: nat, q: nat, r: nat): nat × nat { if b == 0 || r >= b { #(q, r + a) } else { #(q + div(r + a, b), mod(r + a, b)) } }
-fn extract_unreachable<A: Linear>(): A ! {div} { extract_unreachable() }
+fn extract_unreachable<A: Linear>(): A ! {extract_internal_error} { match perform extract_internal_error() {
+} }

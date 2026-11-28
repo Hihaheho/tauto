@@ -43,7 +43,7 @@ pub fn tb_text(n: Node): Result(Text, Text) {
   }
 }
 
-pub fn tb_locked_of(n: Node): Result(TbLocked, Text) {
+pub fn tb_locked_of(n: Node): Result(TbLocked, Text) ! {div} {
   let es := match tb_entries(n) {
     Ok(es) => es
     Err(e) => {
@@ -193,7 +193,7 @@ pub fn tb_locked_of(n: Node): Result(TbLocked, Text) {
 }
 
 // The entries of a lock's text, in name order.
-pub fn tb_parse_lock(text: Text): Result(List(TbLocked), Text) {
+pub fn tb_parse_lock(text: Text): Result(List(TbLocked), Text) ! {div} {
   if Bytes::len(Bytes::of_text(text)) > tb_lock_max_bytes() {
     return Err("totebag-lock-too-large")
   }

@@ -1000,7 +1000,7 @@ perform main(() => {
 ```
 stdout = "21\n"
 
-@ cases.runtime-integer-explains-unchecked-dependent-call
+@ cases.runtime-type-explains-unchecked-dependent-call
 files_tote = "app"
 files."app/Tauto.eure" = 'package { name = "app"
 version = "0.1.0" }'
@@ -1009,11 +1009,11 @@ files."app/src/main.taut" = ```tauto
 import std::nat
 inductive Box: (Nat) -> Type { Mk(n: Nat): Box(n) }
 fn read(n: Nat, value: Box(n)): Nat { n }
-fn demo(): i64 { read(0, Mk(0)) }
+fn demo(t: Text): Nat { read(0, Mk(0)) }
 ```
-load_error = "`demo` is not checked by the kernel: it uses `i64`, which runs as written: `i64` is a runtime integer type; for checked code, import `std::sint` and use `SInt(64)`, constructed with a proof that the value is in range; it extracts to `i64`"
+load_error = "`demo` is not checked by the kernel: it uses `Text`, which runs as written: it is a built-in of the prelude; it is in the standard library: `import std::text`"
 
-@ cases.transitive-runtime-integer-explains-unchecked-dependent-call
+@ cases.transitive-runtime-type-explains-unchecked-dependent-call
 files_tote = "app"
 files."app/Tauto.eure" = 'package { name = "app"
 version = "0.1.0" }'
@@ -1022,13 +1022,13 @@ files."app/src/main.taut" = ```tauto
 import std::nat
 inductive Box: (Nat) -> Type { Mk(n: Nat): Box(n) }
 fn read(n: Nat, value: Box(n)): Nat { n }
-fn native(): i64 { 10 }
+fn native(): Text { "ten" }
 fn demo(): Nat {
   let number := native()
   read(0, Mk(0))
 }
 ```
-load_error = "`demo` is not checked by the kernel: it uses `native`, which runs as written: it uses `i64`, which runs as written: `i64` is a runtime integer type"
+load_error = "`demo` is not checked by the kernel: it uses `native`, which runs as written: it uses `Text`, which runs as written: it is a built-in of the prelude"
 
 @ cases.operator-globals
 files_tote = "app"

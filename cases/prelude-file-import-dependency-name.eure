@@ -1,7 +1,7 @@
-description = "A file that imports a prelude file (`import std::builtin::par`) means the prelude's declaration of a name it brings: a dependency or a file it does not import directly that declares the same name is not ambiguous with it."
+description = "A file that imports a prelude file (`import std::builtin::host`) means the prelude's declaration of a name it brings: a dependency or a file it does not import directly that declares the same name is not ambiguous with it."
 
 // `lib` declares effects `spawn` and `wait`; `app` depends on it but no file
-// of `app` imports it. `wait` of the row is `std::builtin::par`'s.
+// of `app` imports it. `wait` of the row is `std::builtin::host`'s.
 @ cases.unimported-dependency-is-not-ambiguous
 files_tote = "app"
 tote_errors = []
@@ -19,7 +19,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 pub(open) struct Slot { n: i64 }
 
@@ -34,7 +34,7 @@ pub fn main(): i64 { 0 }
 ```
 
 // Imports are not transitive: `main.taut` imports `jobs.taut`, which imports
-// `lib::sched`, and `main.taut` still sees only `std::builtin::par`'s `wait`.
+// `lib::sched`, and `main.taut` still sees only `std::builtin::host`'s `wait`.
 @ cases.transitively-imported-dependency-is-not-ambiguous
 files_tote = "app"
 tote_errors = []
@@ -57,7 +57,7 @@ import lib::sched { spawn }
 pub fn go(): i64 ! {spawn} { perform spawn() }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 import "jobs.taut"
 
 pub(open) struct Slot { n: i64 }
@@ -90,7 +90,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 import lib::sched
 
 fn hold(): Unit ! {wait} { () }

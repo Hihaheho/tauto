@@ -1,4 +1,4 @@
-import std::builtin::par
+import std::builtin::host
 
 // Tasks on threads share a host counter, an `Atomic` and a `Mutex`. The
 // program starts tasks, so the Rust backend builds it for threads: every

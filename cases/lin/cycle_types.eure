@@ -79,3 +79,43 @@ let same := pass(r)
 perform ref_set(r, pass(Node { t: B0(A1(A2(A3(A4(A5(A6(A7(A8(A9(A10(A11(A12(A13(A14(A15(A16(A17(A18(A19(A20(A21(A22(A23(A24(A25(A26(A27(A28(A29(A30(A31(A32(A33(A34(A35(A36(A37(A38(A39(A40)))))))))))))))))))))))))))))))))))))))) }))
 ```
 lin = "ok"
+
+@ cases.a-closure-in-a-sibling-enum-variant-is-not-in-the-generic-payload
+// `On` holds a closure that reaches `t`; `Static(x)` holds a `P`. Matching `Static`
+// stores only `x`, and `P` is an integer at the one call, so `patches` holds no closure.
+source = ```nib
+enum Prop(P: Type) { Static(P), On(() -> i64) }
+struct Tree(P: Type) { patches: Ref(List(P)) }
+fn apply<P: Shared + NoBorrow>(t: Tree(P), p: Prop(P)): Unit {
+  match p {
+    Static(x) => perform ref_set(t.patches, Cons(x, perform ref_get(t.patches)))
+    On(_) => #()
+  }
+}
+let t: Tree(i64) := Tree { patches: perform ref_new(Nil) }
+apply(t, On(() => {
+  let u := t
+  0
+}))
+```
+lin = "ok"
+
+@ cases.a-generic-payload-given-a-closure-is-still-a-cycle
+// The same `apply`, called with `P` a function type: `Static` stores the closure,
+// which reaches `t`, and `t` holds `patches`.
+source = ```nib
+enum Prop(P: Type) { Static(P), On(() -> i64) }
+struct Tree(P: Type) { patches: Ref(List(P)) }
+fn apply<P: Shared + NoBorrow>(t: Tree(P), p: Prop(P)): Unit {
+  match p {
+    Static(x) => perform ref_set(t.patches, Cons(x, perform ref_get(t.patches)))
+    On(_) => #()
+  }
+}
+let t: Tree(() -> i64) := Tree { patches: perform ref_new(Nil) }
+apply(t, Static(() => {
+  let u := t
+  0
+}))
+```
+lin = "error: strong reference cycle"

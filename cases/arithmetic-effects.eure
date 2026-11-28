@@ -96,3 +96,17 @@ show(&(big * 0 + 3 < big))
 show(&div(big, 7))
 ```
 stdout = "1000000000000000000000000000000000000000000001\ntrue\ntrue\n5\ntrue\n142857142857142857142857142857142857142857142\n"
+
+@ cases.a-source-file-a-nib-file-imports-reads-its-standard-effects-in-proofs
+description = "A source file is read for the proofs as it is without the Nib file that imports it: a function performing `divzero` is a computation tree there too, and the Nib file's own declarations are given to the kernel as written."
+files."half.taut" = ```tauto
+import std::uint
+pub fn half(o: Option(Nat)): Nat ! {divzero} { or_div_zero(o) }
+```
+files."main.nib" = ```tauto
+import "half.taut"
+fn twice(x: i64): i64 { x + x }
+```
+checks.half = "ok"
+checks."UInt::catch_is64" = "ok"
+checks.twice = "skipped"

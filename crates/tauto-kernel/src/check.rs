@@ -36,7 +36,7 @@ pub use core::selfhost;
 use core::{Ask, Failed, Failure, Met, Typed};
 mod deq;
 mod derivation;
-pub use classes::numeral_head;
+pub use classes::{class_proof_incompatibility, numeral_head};
 pub use derivation::{Derivation, InferenceRule, ProofInspector, ProofReduction};
 #[cfg(test)]
 mod differential;
@@ -48,6 +48,7 @@ mod incremental;
 mod inductive;
 mod level;
 mod machine;
+pub use machine::operator as machine_operator;
 mod macro_checker;
 mod matching;
 pub use macro_checker::KernelChecker;
@@ -127,6 +128,19 @@ pub fn checking_order(stmts: &[Stmt]) -> Vec<usize> {
 }
 
 pub fn kernel_prelude() -> Result<Program, String> {
+    let mut program = kernel_prelude_as_written()?;
+    // Read as a program's files are: the `&A` of a type variable is its lent
+    // type (`tauto_surface::lend`), so that a class here is the same class a
+    // program asks of.
+    let mut lending = tauto_surface::lend::Lending::new(std::iter::once(&program.stmts), Default::default());
+    lending.find_plain(std::iter::once(&program.stmts));
+    tauto_surface::lend::read_lent_generics(&mut program.stmts, &lending);
+    Ok(program)
+}
+
+/// [`kernel_prelude`] before the `&A` of its type variables are read as lent
+/// types: what a program's files learn its lending classes from.
+pub fn kernel_prelude_as_written() -> Result<Program, String> {
     let mut program = crate::surface::parse_builtin_at(PRELUDE, 0).map_err(prelude_error(
         0,
         "crates/tauto-kernel/src/prelude.taut",
@@ -997,10 +1011,109 @@ pub fn check_in_with_owners(
     Ok(kernel.declare(&one, false))
 }
 
+/// A kernel after the prelude and the part of `prefix` that has been needed so far
+/// (`order::Needs`): the program before a macro's declaration is most of the program, and what
+/// a macro asks of it names only a little of it. What is asked next declares what it needs
+/// besides, so the kernel answers each question as one after the whole prefix does
+/// (`order::needed`): a declaration of names matters to a later term only where that term names
+/// it, directly or through what it names.
+struct Lazy {
+    prefix: Vec<Stmt>,
+    owners: Vec<HashSet<Name>>,
+    needs: order::Needs,
+    kernel: Kernel,
+}
+
+impl Lazy {
+    /// The kernel after the statements of `prefix` not found by name, and the declarations of
+    /// `names`, leaving out those that use one of `own`.
+    fn new(
+        prefix: &[Stmt],
+        owners: &[HashSet<Name>],
+        extra: &[Stmt],
+        names: impl FnOnce(&order::Needs) -> Vec<Name>,
+        own: &HashSet<Name>,
+    ) -> Result<Self, String> {
+        if !owners.is_empty() && owners.len() != prefix.len() {
+            return Err("macro prefix ownership does not match its declarations".into());
+        }
+        let mut needs = order::Needs::new(prefix, extra);
+        let mut positions = needs.always(prefix, own);
+        let names = names(&needs);
+        positions.extend(needs.take(prefix, names, own));
+        positions.sort_unstable();
+        let needed: Vec<_> = positions.iter().map(|&i| prefix[i].clone()).collect();
+        let needed_owners: Vec<_> = if owners.is_empty() {
+            Vec::new()
+        } else {
+            positions.iter().map(|&i| owners[i].clone()).collect()
+        };
+        let kernel = declare_prefix_among(&needed, &needed_owners, prefix)?;
+        Ok(Lazy {
+            prefix: prefix.to_vec(),
+            owners: owners.to_vec(),
+            needs,
+            kernel,
+        })
+    }
+
+    /// Declares what `names` need that is not declared yet, leaving out what uses one of `own`.
+    fn need(&mut self, names: Vec<Name>, own: &HashSet<Name>) -> Result<(), String> {
+        let mut positions = self.needs.take(&self.prefix, names, own);
+        if positions.is_empty() {
+            return Ok(());
+        }
+        positions.sort_unstable();
+        let stmts: Vec<Stmt> = positions.iter().map(|&i| self.prefix[i].clone()).collect();
+        let order = order::dependency_positions(&stmts);
+        let kernel = &mut self.kernel;
+        let prefix_owners = &self.owners;
+        let inference = kernel.inference_owners.clone();
+        let file_limit = kernel.file_limit.take();
+        let timeout = kernel.timeout;
+        kernel.timeout = PREFIX_LIMITS.with(|l| l.borrow().0);
+        kernel.gave_up = None;
+        kernel.statement_only = true;
+        let out = outside_file_limit(|| {
+            for i in order {
+                kernel.set_inference_owners(prefix_owners.get(positions[i]).cloned());
+                let entries = kernel.declare(
+                    &Program {
+                        stmts: vec![stmts[i].clone()],
+                        errors: Vec::new(),
+                    },
+                    false,
+                );
+                if kernel.gave_up.is_some() {
+                    return Err(entries
+                        .iter()
+                        .find_map(|e| match &e.verdict {
+                            Verdict::Failed(d) => Some(d.message.to_string()),
+                            _ => None,
+                        })
+                        .or_else(|| kernel.gave_up.as_ref().map(|m| m.to_string()))
+                        .unwrap_or_default());
+                }
+            }
+            Ok(())
+        });
+        kernel.statement_only = false;
+        kernel.timeout = timeout;
+        kernel.file_limit = file_limit;
+        kernel.set_inference_owners(inference);
+        out
+    }
+}
+
 /// The kernel after the prelude and `prefix`, kept to check several versions
 /// of one declaration (a step of a proof is checked a few times while it is
-/// expanded); each check starts from the same state.
-pub struct Prefixed(Kernel);
+/// expanded); each check starts from the same state. Only what the versions
+/// need of `prefix` is declared (`Lazy`).
+pub struct Prefixed(
+    std::cell::RefCell<Option<Lazy>>,
+    Vec<Stmt>,
+    Vec<HashSet<Name>>,
+);
 
 impl Prefixed {
     pub fn new(prefix: &[Stmt]) -> Result<Self, String> {
@@ -1008,12 +1121,41 @@ impl Prefixed {
     }
 
     pub fn new_with_owners(prefix: &[Stmt], owners: &[HashSet<Name>]) -> Result<Self, String> {
-        Ok(Prefixed(declare_prefix_with_owners(prefix, owners)?))
+        if !owners.is_empty() && owners.len() != prefix.len() {
+            return Err("macro prefix ownership does not match its declarations".into());
+        }
+        Ok(Prefixed(
+            std::cell::RefCell::new(None),
+            prefix.to_vec(),
+            owners.to_vec(),
+        ))
     }
 
     /// What the kernel says of `decl`, the last entry when it makes several.
+    /// A prefix that cannot be declared is the failure of `decl`.
     pub fn verdict(&self, decl: &Stmt) -> Option<Verdict> {
-        let mut kernel = self.0.clone();
+        let own: HashSet<Name> = order::defines(decl).into_iter().collect();
+        let mut lazy = self.0.borrow_mut();
+        let ready = match lazy.as_mut() {
+            Some(l) => {
+                let names = l.needs.mentions(decl);
+                l.need(names, &own)
+            }
+            None => Lazy::new(
+                &self.1,
+                &self.2,
+                std::slice::from_ref(decl),
+                |n| n.mentions(decl),
+                &own,
+            )
+            .map(|l| {
+                *lazy = Some(l);
+            }),
+        };
+        if let Err(message) = ready {
+            return Some(Verdict::Failed(Diagnostic::new(message, None)));
+        }
+        let mut kernel = lazy.as_ref().expect("made above").kernel.clone();
         kernel
             .declare(
                 &Program {
@@ -1267,7 +1409,7 @@ impl Kernel {
 /// what the `elab_*` operations of a typed macro ask of it. It reads; nothing
 /// it does is kept.
 pub struct Elaborator {
-    kernel: Kernel,
+    lazy: std::cell::RefCell<Lazy>,
     ctx: Ctx,
 }
 
@@ -1281,7 +1423,23 @@ impl Elaborator {
         context: &[(Name, SurfaceTerm)],
         owners: &[HashSet<Name>],
     ) -> Result<Self, String> {
-        let mut kernel = declare_prefix_with_owners(prefix, owners)?;
+        // Only what the context and the terms asked about name is declared (`Lazy`).
+        let mut bound: Vec<Name> = Vec::new();
+        let mut lazy = Lazy::new(
+            prefix,
+            owners,
+            &[],
+            |needs| {
+                let mut names = Vec::new();
+                for (n, d) in context {
+                    names.extend(needs.term_mentions(d, &bound));
+                    bound.push(n.clone());
+                }
+                names
+            },
+            &HashSet::new(),
+        )?;
+        let kernel = &mut lazy.kernel;
         let mut ctx: Ctx = Vec::new();
         for (n, d) in context {
             let mut d = d.clone();
@@ -1295,23 +1453,47 @@ impl Elaborator {
                 .map_err(|e| e.message.to_string())?;
             ctx.push((n.clone(), d));
         }
-        Ok(Elaborator { kernel, ctx })
+        Ok(Elaborator {
+            lazy: std::cell::RefCell::new(lazy),
+            ctx,
+        })
+    }
+
+    /// Declares what `t`, read in the context, names.
+    fn need_term(&mut self, t: &SurfaceTerm) -> Result<(), String> {
+        let bound: Vec<Name> = self.ctx.iter().map(|(n, _)| n.clone()).collect();
+        let lazy = self.lazy.get_mut();
+        let names = lazy.needs.term_mentions(t, &bound);
+        lazy.need(names, &HashSet::new())
+    }
+
+    /// Declares `name` and what it needs, when it is a declaration of the prefix.
+    fn need_name(&self, name: &Name) {
+        if self.ctx.iter().any(|(n, _)| n == name) {
+            return;
+        }
+        // A declaration that cannot be declared is not known.
+        let _ = self
+            .lazy
+            .borrow_mut()
+            .need(vec![name.clone()], &HashSet::new());
     }
 
     /// The term with its implicit arguments written out, and its type.
     pub fn infer(&mut self, t: &SurfaceTerm) -> Result<(SurfaceTerm, SurfaceTerm), String> {
         let (e, ty) = self.infer_kernel(t)?;
         Ok((
-            self.kernel.written_for_macro(&e),
-            self.kernel.written_for_macro(&ty),
+            self.lazy.get_mut().kernel.written_for_macro(&e),
+            self.lazy.get_mut().kernel.written_for_macro(&ty),
         ))
     }
 
     /// `infer` as the kernel holds the term and its type, every argument
     /// written out: what the kernel compares and reduces.
     fn infer_kernel(&mut self, t: &SurfaceTerm) -> Result<(SurfaceTerm, SurfaceTerm), String> {
+        self.need_term(t)?;
         let mut t = t.clone();
-        self.kernel.resolver.term_in_context(
+        self.lazy.get_mut().kernel.resolver.term_in_context(
             &mut t,
             &self
                 .ctx
@@ -1319,12 +1501,21 @@ impl Elaborator {
                 .map(|(name, _)| name.clone())
                 .collect::<Vec<_>>(),
         );
-        let shaped = self.kernel.shape(&t).map_err(|e| e.message.to_string())?;
+        let shaped = self
+            .lazy
+            .get_mut()
+            .kernel
+            .shape(&t)
+            .map_err(|e| e.message.to_string())?;
         let e = self
+            .lazy
+            .get_mut()
             .kernel
             .elab(&self.ctx, &shaped, None)
             .map_err(|e| e.message.to_string())?;
         let ty = self
+            .lazy
+            .get_mut()
             .kernel
             .infer(&self.ctx, &e)
             .map_err(|e| e.message.to_string())?;
@@ -1333,8 +1524,9 @@ impl Elaborator {
 
     pub fn check(&mut self, t: &SurfaceTerm, ty: &SurfaceTerm) -> Result<SurfaceTerm, String> {
         let (ty, _) = self.infer_kernel(ty)?;
+        self.need_term(t)?;
         let mut t = t.clone();
-        self.kernel.resolver.term_in_context(
+        self.lazy.get_mut().kernel.resolver.term_in_context(
             &mut t,
             &self
                 .ctx
@@ -1342,49 +1534,68 @@ impl Elaborator {
                 .map(|(name, _)| name.clone())
                 .collect::<Vec<_>>(),
         );
-        let shaped = self.kernel.shape(&t).map_err(|e| e.message.to_string())?;
+        let shaped = self
+            .lazy
+            .get_mut()
+            .kernel
+            .shape(&t)
+            .map_err(|e| e.message.to_string())?;
         let e = self
+            .lazy
+            .get_mut()
             .kernel
             .elab(&self.ctx, &shaped, Some(&ty))
             .map_err(|e| e.message.to_string())?;
         let found = self
+            .lazy
+            .get_mut()
             .kernel
             .infer(&self.ctx, &e)
             .map_err(|e| e.message.to_string())?;
-        if !self.kernel.conv(&self.ctx, &found, &ty) {
-            return Err(self.kernel.mismatch(&self.ctx, &ty, &found).to_string());
+        if !self.lazy.get_mut().kernel.conv(&self.ctx, &found, &ty) {
+            return Err(self
+                .lazy
+                .get_mut()
+                .kernel
+                .mismatch(&self.ctx, &ty, &found)
+                .to_string());
         }
-        Ok(self.kernel.written_for_macro(&e))
+        Ok(self.lazy.get_mut().kernel.written_for_macro(&e))
     }
 
     pub fn defeq(&mut self, a: &SurfaceTerm, b: &SurfaceTerm) -> Result<bool, String> {
         let (a, _) = self.infer_kernel(a)?;
         let (b, _) = self.infer_kernel(b)?;
-        Ok(self.kernel.conv(&self.ctx, &a, &b))
+        Ok(self.lazy.get_mut().kernel.conv(&self.ctx, &a, &b))
     }
 
     pub fn whnf(&mut self, t: &SurfaceTerm) -> Result<SurfaceTerm, String> {
         let (e, _) = self.infer_kernel(t)?;
-        let e = self.kernel.whnf(&self.ctx, &e);
-        Ok(self.kernel.written_for_macro(&e))
+        let e = self.lazy.get_mut().kernel.whnf(&self.ctx, &e);
+        Ok(self.lazy.get_mut().kernel.written_for_macro(&e))
     }
 
     /// The type of a declaration before the one in hand, or of a variable of
     /// the context.
     pub fn type_of(&self, name: &Name) -> Option<SurfaceTerm> {
         if let Some((_, t)) = self.ctx.iter().rev().find(|(n, _)| n == name) {
-            return Some(self.kernel.written_for_macro(t));
+            return Some(self.lazy.borrow().kernel.written_for_macro(t));
         }
-        self.kernel
+        self.need_name(name);
+        let lazy = self.lazy.borrow();
+        let kernel = &lazy.kernel;
+        kernel
             .globals
             .get(name)
-            .map(|g| self.kernel.written_for_macro(&g.ty))
+            .map(|g| kernel.written_for_macro(&g.ty))
     }
 
     /// The names of the implicit parameters of the global `name`, in order,
     /// as a call gives them by name (`f(<x: v>)`).
     pub fn implicit_names(&self, name: &Name) -> Option<Vec<String>> {
-        let g = self.kernel.globals.get(name)?;
+        self.need_name(name);
+        let lazy = self.lazy.borrow();
+        let g = lazy.kernel.globals.get(name)?;
         let mut names = Vec::new();
         let mut ty = &g.ty;
         while names.len() < g.implicit {
@@ -1946,16 +2157,23 @@ impl Kernel {
             let before = entries.len();
             let started = crate::clock::Instant::now();
             // `budget N` written on the declaration, then one given by `set_budget`.
-            let written = match stmt {
-                Stmt::Theorem(t) | Stmt::Def(t) => t.budget,
-                Stmt::Fn(f) => f.budget,
-                _ => None,
+            let own = |stmt: &Stmt| {
+                let written = match stmt {
+                    Stmt::Theorem(t) | Stmt::Def(t) => t.budget,
+                    Stmt::Fn(f) => f.budget,
+                    _ => None,
+                };
+                written.or_else(|| declared_name(stmt).and_then(|n| self.budgets.get(&n).copied()))
             };
-            let limit = match written
-                .or_else(|| declared_name(stmt).and_then(|n| self.budgets.get(&n).copied()))
-            {
-                Some(steps) => Some(steps),
-                None => self.step_limit,
+            // The members of a `mutual` block are reduced as one unit, so the
+            // steps they may take together are the sum of the limits of the
+            // members: those that give a budget, and the default for the rest.
+            let limit = match stmt {
+                Stmt::Mutual { items, .. } if items.iter().any(|m| own(m).is_some()) => items
+                    .iter()
+                    .map(|m| own(m).or(self.step_limit))
+                    .try_fold(0u64, |sum, m| m.map(|m| sum.saturating_add(m))),
+                _ => own(stmt).or(self.step_limit),
             };
             let declaration_deadline = self.timeout.map(|limit| started + limit);
             // The time of the file is up first when its deadline is the earlier.
@@ -2553,7 +2771,12 @@ impl Kernel {
                     for f in before {
                         self.declare_one(&Stmt::Fn(f), false, &mut entries);
                     }
-                    entries.extend(self.function_group(&matched, span));
+                    // What is left may take its steps first, as it would
+                    // without the plain functions written out.
+                    match self.shared_steps(&matched, span) {
+                        Some(steps) => entries.extend(steps),
+                        None => entries.extend(self.function_group(&matched, span)),
+                    }
                     for f in plain {
                         self.declare_one(&Stmt::Fn(f), false, &mut entries);
                     }
@@ -3268,6 +3491,7 @@ impl Kernel {
             }
         }
         let decl = TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: Default::default(),
             name: f.name.clone(),
@@ -3302,7 +3526,7 @@ impl Kernel {
             .and_then(|t| self.shape(&t))
             .and_then(|t| self.elab(&Vec::new(), &t, None))
             .and_then(|t| self.expect_type(&Vec::new(), &t));
-        if let Err(d) = signature
+        if let Err(d) = &signature
             && says(&d.message, NOT_DEFINED)
         {
             // A name that nothing declares is not one that only executable code
@@ -3311,8 +3535,17 @@ impl Kernel {
                 && let Some(name) = plain_undefined_name(&d.message)
                 && tauto_surface::bindings::library_reference(&name).is_none()
             {
-                return Verdict::Failed(d);
+                return Verdict::Failed(d.clone());
             }
+            return Verdict::Skipped(msg!("kernel-type-not-kernel"));
+        }
+        // A type written with what only executable code has (a union
+        // `(B | A)`) is not one of the kernel's either: the function runs as
+        // written.
+        if refused.is_none()
+            && let Err(d) = &signature
+            && says(&d.message, NOT_KERNEL_TERM)
+        {
             return Verdict::Skipped(msg!("kernel-type-not-kernel"));
         }
         if let Some(d) = refused {
@@ -5807,6 +6040,26 @@ pub fn describe(t: &T) -> String {
     describe_in(t, &mut ShownNames::default(), 0)
 }
 
+/// `t` as a message shows it, where `describe` has nothing to show (`…`): the
+/// kind of term it is (`record`, `perform`, …), so that a message that names
+/// a term names which one.
+pub fn describe_naming_kind(t: &T) -> String {
+    let shown = describe(t);
+    if shown != "…" {
+        return shown;
+    }
+    match kind_name(&t.kind) {
+        "this syntax" => {
+            let debug = format!("{:?}", &*t.kind);
+            let end = debug
+                .find(|c: char| !c.is_alphanumeric() && c != '_')
+                .unwrap_or(debug.len());
+            debug[..end].to_string()
+        }
+        kind => kind.to_string(),
+    }
+}
+
 /// `t` as a message shows it, with each field a program wrote (`written`, by
 /// where it stands) shown as written and not as the match it is elaborated to.
 pub(crate) fn describe_written(t: &T, written: &HashMap<tauto_parol::Span, String>) -> String {
@@ -5894,6 +6147,21 @@ fn describe_in(t: &T, shown: &mut ShownNames, outer: u8) -> String {
                 let a = describe_in(&arguments[0], shown, 1);
                 let b = describe_in(&arguments[1], shown, 1);
                 paren(outer > 0, format!("{a} = {b}"))
+            }
+            // `SInt(64)` and `UInt(64)` are what a program writes `i64` and
+            // `u64` for, so a message names the type that way.
+            TermKind::Var(family)
+                if let ([width], Some(prefix)) = (
+                    arguments.as_slice(),
+                    match family.to_string().as_str() {
+                        "SInt" => Some('i'),
+                        "UInt" => Some('u'),
+                        _ => None,
+                    },
+                ) && let TermKind::Nat(w) = &*width.kind
+                    && matches!(w.as_str(), "8" | "16" | "32" | "64") =>
+            {
+                format!("{prefix}{w}")
             }
             _ => {
                 let f = describe_in(function, shown, u8::MAX);
@@ -6258,6 +6526,7 @@ mod tests {
         )
         .into();
         let declaration = Stmt::Theorem(TheoremDecl {
+            copy_generics: Vec::new(),
             name: tauto_surface::identity::DeclRef::fresh("pending").into(),
             params: vec![(parameter.clone(), T::var(&proposition, span))],
             implicit: 0,

@@ -3,7 +3,7 @@ description = "Unused effects in rows: warn when a named effect or whole set is 
 @ cases.unused-atomic-effect-warns
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { stdout } {
   #()
@@ -14,8 +14,7 @@ check_report = "unused_effect"
 @ cases.host-with-only-stdout-does-not-warn
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn f(): Unit ! { Host } {
   perform stdout("hi")
@@ -26,8 +25,7 @@ check_errors = []
 @ cases.unused-host-set-warns
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn f(): Unit ! { Host } {
   #()
@@ -38,8 +36,7 @@ check_report = "unused_effect"
 @ cases.marked-unused-host-is-ok
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn f(): Unit ! { ^Host } {
   #()
@@ -50,8 +47,7 @@ check_errors = []
 @ cases.marked-host-but-member-used-is-an-error
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn f(): Unit ! { ^Host } {
   perform stdout("x")
@@ -62,7 +58,7 @@ check_report = "unused_marker_used"
 @ cases.unused-atomic-among-others-warns
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { stdout, stderr } {
   perform stdout("a")
@@ -73,7 +69,7 @@ check_report = "unused_effect"
 @ cases.marked-unused-atomic-is-ok
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { stdout, ^stderr } {
   perform stdout("a")
@@ -84,7 +80,7 @@ check_errors = []
 @ cases.marked-atomic-but-used-is-an-error
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { ^stdout } {
   perform stdout("a")
@@ -107,14 +103,14 @@ check_errors = []
 
 @ cases.formatter-keeps-effect-marker
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { ^stdout } {
   #()
 }
 ```
 format = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn f(): Unit ! { ^stdout } {
   #()

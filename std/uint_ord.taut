@@ -1,0 +1,249 @@
+import std::base { Nat }
+import std::builtin::ord {
+  Ord,
+  equal_ne_greater,
+  equal_ne_less,
+  greater_ne_equal,
+  greater_ne_less,
+  less_ne_equal,
+  less_ne_greater
+}
+import std::prelude::std { Ordering }
+import std::uint { UInt }
+
+// The order of the words of `std/uint.taut`: `Ord(UInt(w))` compares their
+// values, so its laws are those of `Nat`'s `<`, and the kernel checks them.
+// Extraction maps `UInt::lt64`, … onto Nib's `<`.
+
+pub fn UInt::order(before: Bool, after: Bool): Ordering {
+  match before {
+    true => Less
+    false => ⊢ Ordering from match after { true => Greater, false => Equal }
+  }
+}
+
+pub fn UInt::compare<w: Nat>(a: UInt(w), b: UInt(w)): Ordering {
+  UInt::order(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a))
+}
+
+pub theorem UInt::val_inj<w: Nat>(a: UInt(w), b: UInt(w), e: UInt::val(a) = UInt::val(b)): a = b {
+  match a {
+    UInt::Mk(x, hx) => match b {
+      UInt::Mk(y, hy) => Eq::subst(
+        <A: Nat, a: x, b: y>,
+        (z: Nat) => ∀ hz: UInt::fits(w, z) = true. UInt::Mk(x, hx) = UInt::Mk(z, hz),
+        e,
+        (hz: UInt::fits(w, x) = true) => Refl
+      )(hy)
+    }
+  }
+}
+
+pub theorem UInt::order_equal(
+  x: Bool,
+  y: Bool,
+  e: UInt::order(x, y) = Equal
+): x = false ∧ y = false {
+  match x {
+    false => match y {
+      false => AndIntro(Refl, Refl)
+      true => False::elim(greater_ne_equal(e))
+    }
+    true => False::elim(less_ne_equal(e))
+  }
+}
+
+pub theorem UInt::order_less(x: Bool, y: Bool, e: UInt::order(x, y) = Less): x = true {
+  match x {
+    false => match y {
+      false => False::elim(equal_ne_less(e))
+      true => False::elim(greater_ne_less(e))
+    }
+    true => Refl
+  }
+}
+
+pub theorem UInt::order_greater(
+  x: Bool,
+  y: Bool,
+  e: UInt::order(x, y) = Greater
+): x = false ∧ y = true {
+  match x {
+    false => match y {
+      false => False::elim(equal_ne_greater(e))
+      true => AndIntro(Refl, Refl)
+    }
+    true => False::elim(less_ne_greater(e))
+  }
+}
+
+pub theorem UInt::order_of_true(x: Bool, y: Bool, h: x = true): UInt::order(x, y) = Less {
+  match x {
+    false => False::elim(false_ne_true(h))
+    true => Refl
+  }
+}
+
+pub theorem UInt::order_of_false_true(
+  x: Bool,
+  y: Bool,
+  hx: x = false,
+  hy: y = true
+): UInt::order(x, y) = Greater {
+  match x {
+    false => match y {
+      false => False::elim(false_ne_true(hy))
+      true => Refl
+    }
+    true => False::elim(true_ne_false(hx))
+  }
+}
+
+pub theorem UInt::compare_equal_iff<w: Nat>(
+  a: UInt(w),
+  b: UInt(w)
+): UInt::compare(a, b) = Equal ↔ a = b {
+  IffIntro(
+    (e: UInt::compare(a, b) = Equal) => UInt::val_inj(
+      a,
+      b,
+      Nat::lt_total(
+        UInt::val(a),
+        UInt::val(b),
+        And::left(UInt::order_equal(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a), e)),
+        And::right(UInt::order_equal(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a), e))
+      )
+    ),
+    (e: a = b) => Eq::subst(
+      <A: UInt(w), a: a, b: b>,
+      (z: UInt(w)) => UInt::compare(a, z) = Equal,
+      e,
+      Eq::subst((z: Bool) => UInt::order(z, z) = Equal, Eq::sym(Nat::lt_irrefl(UInt::val(a))), Refl)
+    )
+  )
+}
+
+pub theorem UInt::compare_swap<w: Nat>(
+  a: UInt(w),
+  b: UInt(w)
+): UInt::compare(a, b) = Less ↔ UInt::compare(b, a) = Greater {
+  IffIntro(
+    (e: UInt::compare(a, b) = Less) => UInt::order_of_false_true(
+      UInt::val(b) < UInt::val(a),
+      UInt::val(a) < UInt::val(b),
+      Nat::lt_asym(
+        UInt::val(a),
+        UInt::val(b),
+        UInt::order_less(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a), e)
+      ),
+      UInt::order_less(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a), e)
+    ),
+    (e: UInt::compare(b, a) = Greater) => UInt::order_of_true(
+      UInt::val(a) < UInt::val(b),
+      UInt::val(b) < UInt::val(a),
+      And::right(UInt::order_greater(UInt::val(b) < UInt::val(a), UInt::val(a) < UInt::val(b), e))
+    )
+  )
+}
+
+pub theorem UInt::compare_trans<w: Nat>(
+  a: UInt(w),
+  b: UInt(w),
+  c: UInt(w),
+  h1: UInt::compare(a, b) = Less,
+  h2: UInt::compare(b, c) = Less
+): UInt::compare(a, c) = Less {
+  UInt::order_of_true(
+    UInt::val(a) < UInt::val(c),
+    UInt::val(c) < UInt::val(a),
+    Nat::lt_trans(
+      UInt::val(a),
+      UInt::val(b),
+      UInt::val(c),
+      UInt::order_less(UInt::val(a) < UInt::val(b), UInt::val(b) < UInt::val(a), h1),
+      UInt::order_less(UInt::val(b) < UInt::val(c), UInt::val(c) < UInt::val(b), h2)
+    )
+  )
+}
+
+instance Ord(UInt(8)) {
+  fn compare(a: &UInt(8), b: &UInt(8)): Ordering { UInt::order(UInt::lt8(a, b), UInt::lt8(b, a)) }
+  theorem equal_iff<a: UInt(8), b: UInt(8)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    UInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: UInt(8), b: UInt(8)>(): Ord::compare(a, b) = Less ↔ Ord::compare(b, a) = Greater {
+    UInt::compare_swap(a, b)
+  }
+  theorem trans<a: UInt(8), b: UInt(8), c: UInt(8)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    UInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(UInt(16)) {
+  fn compare(
+    a: &UInt(16),
+    b: &UInt(16)
+  ): Ordering { UInt::order(UInt::lt16(a, b), UInt::lt16(b, a)) }
+  theorem equal_iff<a: UInt(16), b: UInt(16)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    UInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: UInt(16), b: UInt(16)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    UInt::compare_swap(a, b)
+  }
+  theorem trans<a: UInt(16), b: UInt(16), c: UInt(16)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    UInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(UInt(32)) {
+  fn compare(
+    a: &UInt(32),
+    b: &UInt(32)
+  ): Ordering { UInt::order(UInt::lt32(a, b), UInt::lt32(b, a)) }
+  theorem equal_iff<a: UInt(32), b: UInt(32)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    UInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: UInt(32), b: UInt(32)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    UInt::compare_swap(a, b)
+  }
+  theorem trans<a: UInt(32), b: UInt(32), c: UInt(32)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    UInt::compare_trans(a, b, c, h1, h2)
+  }
+}
+
+instance Ord(UInt(64)) {
+  fn compare(
+    a: &UInt(64),
+    b: &UInt(64)
+  ): Ordering { UInt::order(UInt::lt64(a, b), UInt::lt64(b, a)) }
+  theorem equal_iff<a: UInt(64), b: UInt(64)>(): Ord::compare(a, b) = Equal ↔ a = b {
+    UInt::compare_equal_iff(a, b)
+  }
+  theorem swap<a: UInt(64), b: UInt(64)>(): Ord::compare(
+    a,
+    b
+  ) = Less ↔ Ord::compare(b, a) = Greater {
+    UInt::compare_swap(a, b)
+  }
+  theorem trans<a: UInt(64), b: UInt(64), c: UInt(64)>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less {
+    UInt::compare_trans(a, b, c, h1, h2)
+  }
+}

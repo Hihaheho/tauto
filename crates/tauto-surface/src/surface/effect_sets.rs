@@ -138,7 +138,7 @@ pub fn expand_resolving(
             (name.clone(), effects)
         })
         .collect();
-    // A set of the prelude written by its full name (`std::builtin::os::Host`,
+    // A set of the prelude written by its full name (`std::builtin::host::Host`,
     // `std::prelude::Host`) is that set: the module says which declaration,
     // and only the file of the prelude that declares it gives it that name.
     let mut resolved = resolved;

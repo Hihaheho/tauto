@@ -10,6 +10,8 @@ pub fn m_at_reference(ctors: Array(MCtor), v: MVal, s: MPath): MVal {
       MvInject(^u, ^j, x) => x
       _ => v
     }
+    // A `Slots::part` names the same slots.
+    MpathPart(^lo, ^n) => v
     _ => m_at_step_reference(ctors, v, s)
   }
 }
@@ -43,12 +45,14 @@ pub theorem m_at_correct(
       MpathItem(i) => m_at_correct(ctors, x, MpathItem(i))
       MpathName(n) => m_at_correct(ctors, x, MpathName(n))
       MpathPayload => Refl
+      MpathPart(lo, n) => Refl
     }
     _ => match s {
       MpathIndex(i) => Refl
       MpathItem(i) => Refl
       MpathName(n) => Refl
       MpathPayload => Refl
+      MpathPart(lo, n) => Refl
     }
   }
 }
@@ -138,6 +142,7 @@ pub theorem m_at_reversed_cons(
     MpathItem(i) => Refl
     MpathName(n) => Refl
     MpathPayload => Refl
+    MpathPart(lo, n) => Refl
   }
 }
 

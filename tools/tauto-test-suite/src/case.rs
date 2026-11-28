@@ -64,22 +64,41 @@ record!(Expectations = "case" {
     permissions: Vec<String>, links: BTreeMap<String, String>,
     macro_error: String, load_error: String, expands: String, extracted_nib: BTreeMap<String, String>, extracted_text: Vec<String>, extracted_lacks: Vec<String>, trace: Vec<String>, macro_warnings: Vec<String>, check_report: String,
     build: String, compile_errors: BTreeMap<String, String>, differential: String, differential_program: String, component_rejects: bool,
-    eval: OptOut, rust: OptOut, javascript: OptOut, vm: OptOut, llvm: OptOut, niri: OptOut, nir_wf: OptOut,
+    eval: BackendCase, rust: BackendCase, javascript: BackendCase, vm: BackendCase, llvm: BackendCase, niri: BackendCase, nir_wf: BackendCase,
     selfhost_entry: String, selfhost_stdout: String, selfhost_compile_error: String, selfhost_run_error: String,
-    fixes: FixRun, proofs: Vec<ProofView>, hovers: Vec<HoverView>, import_fixes: Vec<ImportFixView>, row_hole_fixes: Vec<ImportFixView>, nir: NirRun,
+    fixes: FixRun, proof_status: ProofStatusRun, proofs: Vec<ProofView>, hovers: Vec<HoverView>, import_fixes: Vec<ImportFixView>, row_hole_fixes: Vec<ImportFixView>, nir: NirRun,
     scenarios: Vec<String>, checked_before: Vec<Text>,
     cases: BTreeMap<String, Expectations>, fixtures: BTreeMap<String, Fixture>, description: String,
     lang: String,
 });
-// A backend that fails a case today, and how: `unimplemented` when it lacks
-// the feature, `bug` when it has it and gets it wrong.
 // What the case host answers to one of the program's externs.
 record!(HostExtern = "host-extern" {
     owner: String, value: i64, answers: String, error: String, drops_at_call: usize,
 });
-record!(OptOut = "backend-opt-out" {
+// What one backend does with a case. A backend that fails it today says how:
+// `unimplemented` when it lacks the feature, `bug` when it has it and gets it
+// wrong. A run whose output is meant to differ on this backend (what the
+// backend's runtime itself reports, such as the Rust program's stack running
+// out) gives that backend's `stdout`, `stderr` or `exit` instead of the
+// case's.
+record!(BackendCase = "backend" {
     unimplemented: String, bug: String,
+    stdout: String, stderr: String, exit: i32,
 });
+
+impl BackendCase {
+    fn gives_output(&self) -> bool {
+        self.stdout.is_some() || self.stderr.is_some() || self.exit.is_some()
+    }
+}
+
+/// A backend's own `stdout`, `stderr` and `exit`, each in place of the case's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct BackendOutput {
+    pub stdout: Option<String>,
+    pub stderr: Option<String>,
+    pub exit: Option<i32>,
+}
 record!(HoverView = "hover-view" {
     at: String, occurrence: usize, contains: Vec<String>, lacks: Vec<String>, absent: bool,
     span: bool, proof: String, proof_file: String, buffers: BTreeMap<String, Text>,
@@ -104,6 +123,11 @@ record!(Diagnostic = "diagnostic" {
     fix: String,
     fix_span: String,
     fixed_source: String,
+});
+// `tauto proof-status` over `path` (relative to the files root; the root
+// itself by default): its `--json` line and its exit status.
+record!(ProofStatusRun = "proof-status-run" {
+    path: String, strict: bool, json: String, exit: i32,
 });
 record!(FixRun = "fix-run" {
     lint: bool,
@@ -297,6 +321,7 @@ impl Case {
             || self.nir.is_some()
             || self.check_errors.is_some()
             || self.externs.is_some()
+            || self.proof_status.is_some()
             || self.evaluates_program()
         {
             out.insert(Scenario::Eval);
@@ -360,7 +385,7 @@ impl Case {
     /// each `what: why` (not a compile/runtime stage). Stage-shaped niri
     /// marks (`output: …`, `generate: …`, …) live in [`Self::opt_outs`].
     pub fn nir_opt_outs(&self) -> (Option<String>, Option<String>) {
-        let get = |o: &Option<OptOut>| {
+        let get = |o: &Option<BackendCase>| {
             o.as_ref()
                 .and_then(|o| o.unimplemented.clone().or(o.bug.clone()))
                 .filter(|w| !stage_opt_out(w))
@@ -389,6 +414,35 @@ impl Case {
             Some((b.to_string(), w))
         })
         .collect()
+    }
+
+    /// The backends whose run is meant to differ from the case's output,
+    /// each with its own `stdout`, `stderr` and `exit`.
+    pub fn backend_outputs(&self) -> BTreeMap<String, BackendOutput> {
+        self.backend_cases()
+            .filter_map(|(b, o)| {
+                let o = o.as_ref()?;
+                let out = BackendOutput {
+                    stdout: o.stdout.clone(),
+                    stderr: o.stderr.clone(),
+                    exit: o.exit,
+                };
+                (out != BackendOutput::default()).then(|| (b.to_string(), out))
+            })
+            .collect()
+    }
+
+    fn backend_cases(&self) -> impl Iterator<Item = (&'static str, &Option<BackendCase>)> {
+        [
+            ("eval", &self.eval),
+            ("rust", &self.rust),
+            ("javascript", &self.javascript),
+            ("vm", &self.vm),
+            ("llvm", &self.llvm),
+            ("niri", &self.niri),
+            ("nir_wf", &self.nir_wf),
+        ]
+        .into_iter()
     }
 
     /// An explicit route is a requirement, never an automatic unsupported skip.
@@ -445,6 +499,12 @@ impl Case {
                     Scenario::backend(backend).is_some_and(runs),
                 );
             }
+        }
+        for backend in self.backend_outputs().keys() {
+            need(
+                &format!("{backend}.stdout|stderr|exit"),
+                Scenario::backend(backend).is_some_and(runs),
+            );
         }
         // niri's rule opt-outs are not in `opt_outs`; they still need the niri route.
         if self.niri.is_some() {
@@ -662,7 +722,7 @@ impl Case {
     pub fn compilation_source(&self, case_path: &Path) -> Result<String, String> {
         if self.extracts() || self.is_tote() {
             let loaded = self.load_for_compilation(case_path)?;
-            return Ok(tauto::surface::print::print_stmts(
+            return Ok(tauto::extract::print_reparsable(
                 &loaded.loaded.program.stmts,
             ));
         }
@@ -710,7 +770,7 @@ impl Case {
         if let Some((message, _)) = loaded.program.errors.first() {
             return Err(message.to_string());
         }
-        Ok(tauto::surface::print::print_stmts(&loaded.program.stmts))
+        Ok(tauto::extract::print_reparsable(&loaded.program.stmts))
     }
     pub fn from_document(doc: &EureDocument, id: NodeId) -> Result<Self, String> {
         let expectations: Expectations = doc.parse(id).map_err(|e: ParseError| e.to_string())?;
@@ -732,6 +792,13 @@ impl Case {
         Ok(case)
     }
     fn validate(&self) -> Result<(), String> {
+        for (name, o) in [("eval", &self.eval), ("nir_wf", &self.nir_wf)] {
+            if o.as_ref().is_some_and(BackendCase::gives_output) {
+                return Err(format!(
+                    "{name}.stdout, stderr and exit are for a backend; {name} is not one"
+                ));
+            }
+        }
         if self.extract_source == Some(true) && !self.extracts() {
             return Err("extract_source requires extraction".into());
         }
@@ -775,6 +842,10 @@ impl Case {
         // (`output: …`, `generate: …`, …). The NIR check keeps `what: why`.
         for (name, o) in [("niri", &self.niri), ("nir_wf", &self.nir_wf)] {
             let Some(o) = o else { continue };
+            if o.gives_output() && o.unimplemented.is_none() && o.bug.is_none() {
+                // Its own output, checked with the case's below.
+                continue;
+            }
             let want = match (&o.unimplemented, &o.bug) {
                 (Some(w), None) | (None, Some(w)) => w,
                 _ => {
@@ -804,6 +875,10 @@ impl Case {
             ("niri", &self.niri),
         ] {
             let Some(o) = o else { continue };
+            if o.gives_output() && o.unimplemented.is_none() && o.bug.is_none() {
+                // Its own output, checked with the case's below.
+                continue;
+            }
             let want = match (&o.unimplemented, &o.bug) {
                 (Some(w), None) | (None, Some(w)) => w,
                 _ => {
@@ -866,6 +941,7 @@ impl Case {
                 "fmt",
                 "kernel",
                 "elaborator",
+                "elaborator-beta",
                 "elaborator-modules",
                 "rustgen",
                 "macros",
@@ -981,6 +1057,7 @@ impl Case {
                 || self.tote_errors.is_some()
                 || self.check_errors.is_some()
                 || self.externs.is_some()
+                || self.proof_status.is_some()
                 || self.inferred_rows.is_some()
                 || self.compile_errors.is_some()
                 || self.javascript.is_some()
@@ -1221,8 +1298,39 @@ impl Case {
             || self.exit.is_some();
         // A failed run still drops the probes it made, so `probe_drops` may
         // be written next to `run_error`.
-        if runtime && self.run_error.is_some() {
-            return Err("run_error cannot be combined with successful runtime assertions".into());
+        // `stdout` is what the run wrote before it failed.
+        if self.run_error.is_some()
+            && (self.tests.is_some() || self.stderr.is_some() || self.exit.is_some())
+        {
+            return Err(
+                "run_error can be combined with stdout, not with tests, stderr or exit".into(),
+            );
+        }
+        for (backend, out) in self.backend_outputs() {
+            if !runtime || self.tests.is_some() || self.run_error.is_some() {
+                return Err(format!(
+                    "{backend}.stdout, stderr and exit replace the case's stdout, stderr or exit, so the case has one and no tests or run_error"
+                ));
+            }
+            if self.opt_outs().contains_key(&backend) {
+                return Err(format!(
+                    "{backend} either fails the case today or gives its own output, not both"
+                ));
+            }
+            if out
+                .stdout
+                .as_ref()
+                .is_none_or(|s| Some(s) == self.stdout.as_ref())
+                && out
+                    .stderr
+                    .as_ref()
+                    .is_none_or(|s| Some(s) == self.stderr.as_ref())
+                && out.exit.is_none_or(|e| e == self.exit.unwrap_or(0))
+            {
+                return Err(format!(
+                    "{backend}.stdout, stderr and exit say what the case already says; remove them"
+                ));
+            }
         }
         let runtime = runtime || self.probe_drops.is_some();
         if self.budget.is_some() && !runtime && self.run_error.is_none() {
@@ -1302,6 +1410,14 @@ impl Case {
         if !self.asserts_besides_nir() && self.nir.is_none() {
             return Err("a case needs at least one supported assertion".into());
         }
+        if self.proof_status.is_some() {
+            if self.files.is_none() || self.files_tote.is_some() || self.imports.is_some() {
+                return Err("proof_status requires files, without files_tote or imports".into());
+            }
+            if load_assertions || runtime || self.diagnostics.is_some() || self.checks.is_some() || self.fixes.is_some() {
+                return Err("proof_status is not combined with other assertions on the program".into());
+            }
+        }
         if self.fixes.is_some() {
             if self.files.is_none() || self.files_tote.is_some() || self.imports.is_some() {
                 return Err("fixes requires files, without files_tote or imports".into());
@@ -1363,7 +1479,8 @@ impl Case {
             && self.inferred_rows.is_none()
             && self.host_origins.is_none()
             && self.rows_javascript.is_none()
-            && self.fixes.is_none())
+            && self.fixes.is_none()
+            && self.proof_status.is_none())
     }
 
     /// With `lang`, the messages the case reads are in that language.
@@ -1518,6 +1635,22 @@ impl Case {
                 (Some(source.as_str().to_string()), None)
             }
         };
+        if let Some(want) = &self.proof_status {
+            let dir = scratch.as_ref().ok_or("proof_status requires files")?;
+            let path = match &want.path {
+                Some(p) => dir.0.join(super::relative_case_path(p)?),
+                None => dir.0.clone(),
+            };
+            let strict = want.strict == Some(true);
+            let status = tauto::proof_status::status(&path);
+            if let Some(json) = &want.json {
+                compare("proof_status json", &status.json(strict).render(), json)?;
+            }
+            if let Some(exit) = want.exit {
+                compare("proof_status exit", &i32::from(status.exit_code(strict)), &exit)?;
+            }
+            return Ok(Stage::Done);
+        }
         if let Some(want) = &self.fixes {
             let (Some(dir), Some(entry)) = (&scratch, &entry) else {
                 return Err("fixes requires files".into());
@@ -1691,9 +1824,14 @@ impl Case {
             let got: Vec<String> = tauto::report::check_report(path, None)?
                 .entries
                 .iter()
-                .filter_map(|e| match &e.entry.verdict {
-                    Verdict::Failed(d) => Some(d.message.to_string()),
-                    _ => None,
+                .flat_map(|e| match &e.entry.verdict {
+                    // What `tauto check` shows: the declaration's error and the
+                    // others it found in the same declaration.
+                    Verdict::Failed(d) => std::iter::once(d)
+                        .chain(&d.also)
+                        .map(|d| d.message.to_string())
+                        .collect(),
+                    _ => Vec::new(),
                 })
                 .collect();
             compare("check_errors count", &got.len(), &wants.len())?;
@@ -2030,6 +2168,16 @@ impl Case {
                 }
             }
             if let Some(want) = &self.expands {
+                // What the macros wrote is the program as read, before it is
+                // extracted: extraction keeps only what runs.
+                let read;
+                let l = match entry.as_ref() {
+                    Some(entry) => {
+                        read = tauto::program::load(entry)?;
+                        &read
+                    }
+                    None => l,
+                };
                 let printed = tauto::surface::print::print_stmts(
                     l.kernel_files
                         .get(
@@ -2462,17 +2610,21 @@ impl Case {
                         tauto_rt::entry::Select::All,
                     ));
                 }
-                tauto::exec::run_loaded_with(run_loaded, budget, options)
+                tauto::exec::run_loaded_keeping(run_loaded, budget, options)
             };
             let result = run();
             tauto_rt::entry::finish();
             if let Some(want) = &self.run_error {
                 match result {
-                    Err(e) if e.to_string().contains(want) => {}
+                    Err((e, written)) if e.to_string().contains(want) => {
+                        if let Some(out) = &self.stdout {
+                            compare("stdout", &written.stdout, out)?;
+                        }
+                    }
                     other => return Err(format!("run_error: expected {want:?}, got {other:?}")),
                 }
             } else {
-                let got = result.map_err(|e| e.to_string())?;
+                let got = result.map_err(|(e, _)| e.to_string())?;
                 let exit = got.exit.unwrap_or(0);
                 if self.exit.is_none() && exit != 0 {
                     return Err(format!("program exited with {exit}"));
@@ -2724,7 +2876,7 @@ pub(super) fn compilation_with_imports(
     if let Some((error, _)) = loaded.program.errors.first() {
         return Err(error.to_string());
     }
-    Ok(tauto::surface::print::print_stmts(&loaded.program.stmts))
+    Ok(tauto::extract::print_reparsable(&loaded.program.stmts))
 }
 
 struct Scratch(PathBuf);
@@ -2755,6 +2907,20 @@ fn load_case_entry(
         // and the effects stop at a type error. A program that does not extract (it uses an
         // axiom) is read as written, as the check does.
         if for_check && entry.extension().is_some_and(|e| e == "taut" || e == "tauto") {
+            if let Ok(loaded) = tauto::program::load_extracted_for_check(entry) {
+                return Ok(loaded);
+            }
+        }
+        // A program is read as `tauto run` reads it, a Nib file's included: the
+        // source files it reads are what the kernel checked of them (`i64` is
+        // `SInt(64)` of `std::sint` in each), extracted. One that does not
+        // extract is read as written.
+        if !for_check && entry.extension().is_some_and(|e| e == "taut" || e == "tauto" || e == "nib") {
+            if let Ok(loaded) = tauto::program::load_extracted(entry) {
+                return Ok(loaded);
+            }
+            // A program with an error of its own is the one `tauto check`
+            // reports it for: the same program, extracted, not stopped by it.
             if let Ok(loaded) = tauto::program::load_extracted_for_check(entry) {
                 return Ok(loaded);
             }

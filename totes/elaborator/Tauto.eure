@@ -5,6 +5,7 @@ package {
   include-from = ["../../crates/tauto-kernel/src", "../../std/builtin"]
 }
 dependencies {
+  nibcheck { path = "../nibcheck" }
   kernel { path = "../kernel" }
   surface { path = "../surface" }
   parse { path = "../parse" }

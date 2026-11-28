@@ -158,7 +158,7 @@ fix_span = "=> fn Color::beq, theorem Color::deq"
 @ cases.a-generated-equality-runs-without-an-import-0
 entry = "input/main.taut"
 files."input/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 inductive Color: Type => fn Color::beq, theorem Color::beq_refl, theorem Color::beq_sound, theorem Color::deq {
   Red: Color

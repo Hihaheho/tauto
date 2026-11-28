@@ -11,7 +11,7 @@ stdout = "1\n"
 files."binding-defs.taut" = ````taut
 import std::base
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 fn unrelated(): Unit ! {ref_new, ref_set} {
   let cell := perform ref_new(false)
   perform ref_set(cell, true)

@@ -25,6 +25,12 @@ use tauto_test_suite::RustCase;
 /// The seconds a compiled case may run.
 const SECONDS: u32 = 20;
 
+/// The step limit a case's program is built with: its `budget`, else the
+/// host's default.
+fn steps(case: &RustCase) -> Option<u64> {
+    Some(case.budget.unwrap_or(tauto_rt::DEFAULT_STEP_LIMIT))
+}
+
 fn outcome(dir: &Path, index: usize, case: &RustCase) -> String {
     let expected = case
         .stdout
@@ -49,7 +55,7 @@ fn outcome(dir: &Path, index: usize, case: &RustCase) -> String {
     tauto_nir::ownership::insert(&mut pkg);
     let sys = tauto_llvm::Sys::Asan;
     let ir = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        tauto_llvm::emit_on(&pkg, sys)
+        tauto_llvm::emit_on(&pkg, sys, steps(case))
     })) {
         Ok(Ok(ir)) => ir,
         Ok(Err(e)) => return format!("refused: {}", first_line(&e.0)),
@@ -170,7 +176,7 @@ fn on_system(
     if sys == tauto_llvm::Sys::Linux && tauto_llvm::Sys::host() != sys {
         return None;
     }
-    let ir = match tauto_llvm::emit_on(pkg, sys) {
+    let ir = match tauto_llvm::emit_on(pkg, sys, steps(case)) {
         Ok(ir) => ir,
         Err(e) => {
             return Some(format!(

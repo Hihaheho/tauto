@@ -12,6 +12,7 @@ import "freevars.taut"
 import "lin_arms.taut"
 import "lin_flow.taut"
 import "lin_state.taut"
+import "lin_access.taut"
 import "lin_live.taut"
 import "effect_key.taut"
 import "rows.taut"
@@ -279,6 +280,22 @@ pub fn lin_fn_keeps(c: Lin, f: SurfaceFn): Bool {
   })
 }
 
+// Without `borrows(…)`, whether the result of `f` is checked for what it
+// lends: a body that holds a borrow, or a lent function. One that carries only
+// `&` of duplicables (`Option(&i64)`, `&((i64) -> i64)`) is included, unless
+// a written result holds no borrow: then the body is a copy (`&A → A`).
+pub fn lin_body_lends(c: Lin, f: SurfaceFn): Bool {
+  let copied: Bool := ⊢ Bool from match f.result {
+    Some(r) => not(surface_ty_may_lend_in(c.steps, c.types.datas, r))
+    None => false
+  }
+  let carries: Bool := ⊢ Bool from match lin_term_type(c, f.body) {
+    Some(ty) => lin_carries_borrow(c.types.datas, ty)
+    None => false
+  }
+  lin_term_is_view(c, f.body) || lin_holds_lent(c, lin_term_type(c, f.body)) || (carries && not(copied))
+}
+
 // `x.f.g` whose root is bound: a duplicable field is copied; an affine one
 // cannot be taken out of an owned value, and one of a borrow is a borrow.
 pub fn lin_field_place(
@@ -483,15 +500,11 @@ pub fn lin_binding_is_lent_fn(b: Binding): Bool {
   })
 }
 
+// Every borrow lends, of a duplicable value too (`&A` is copied only where an
+// `A` is wanted).
 pub fn lin_borrow_mode(c: Lin, p: Ty, a: SurfaceTerm, b: Option(Bool)): Option(Bool) {
   match p {
-    TyBorrow(inner, m) => if lin_is_lambda(
-      a
-    ) || lin_is_borrow_closure_var(c, a) || lin_is_lent_fn(c, a) || lin_passes_fn_borrow(c, inner, a) || not(class_is_dup(lin_kind(c, inner))) {
-      Some(m)
-    } else {
-      b
-    }
+    TyBorrow(^inner, m) => Some(m)
     _ => b
   }
 }
@@ -592,16 +605,6 @@ pub fn borrow_head(bs: List(Option(Bool))): Option(Bool) {
   }
 }
 
-pub fn use_is_move(u: LinUse): Bool {
-  match u {
-    UseMove => true
-    _ => false
-  }
-}
-
-pub fn lin_use_of(mutable: Bool): LinUse {
-  if mutable { UseMut } else { UseShared }
-}
 
 // Each of the lent functions `origins` is lent here, exclusively.
 pub fn lin_access_origins(c: &mut Lin, accesses: List(Access), origins: List(Nat), span: TySpan): List(Access) {
@@ -632,145 +635,14 @@ pub fn lin_closure_holds(c: &mut Lin, accesses: List(Access), names: List(Text),
   }
 }
 
-pub fn path_has_prefix(prefix: List(Text), path: List(Text)): Bool {
-  match prefix {
-    Nil => true
-    Cons(p, prest) => ⊢ Bool from match path {
-      Nil => false
-      Cons(q, qrest) => if p == q { path_has_prefix(prest, qrest) } else { false }
-    }
-  }
-}
 
-// What a place one call lent or moved before says about using it `how` now:
-// `rest` when the two may go together.
-pub fn access_clash(prev: LinUse, how: LinUse, name: Text, rest: Option(Text)): Option(Text) {
-  match prev {
-    UseMove => ⊢ Option(Text) from match how {
-      UseMove => rest
-      UseShared => Some(lin_borrowed_after_move_message(name))
-      UseMut => Some(lin_borrowed_after_move_message(name))
-    }
-    UseShared => ⊢ Option(Text) from match how {
-      UseMove => Some(lin_moved_while_borrowed_message(name))
-      UseShared => rest
-      UseMut => Some(lin_borrowed_twice_message(name))
-    }
-    UseMut => ⊢ Option(Text) from match how {
-      UseMove => Some(lin_moved_while_borrowed_message(name))
-      UseShared => Some(lin_borrowed_twice_message(name))
-      UseMut => Some(lin_borrowed_twice_message(name))
-    }
-  }
-}
-
-pub fn access_overlap(
-  prevs: List(Access),
-  root: Nat,
-  path: List(Text),
-  how: LinUse,
-  name: Text
-): Option(Text) {
-  match prevs {
-    Nil => None
-    Cons(prev, rest) => if Nat::eq(
-      prev.root,
-      root
-    ) && (path_has_prefix(path, prev.path) || path_has_prefix(prev.path, path)) {
-      access_clash(prev.how, how, name, access_overlap(rest, root, path, how, name))
-    } else {
-      access_overlap(rest, root, path, how, name)
-    }
-  }
-}
-
-pub fn lin_access(
-  c: &mut Lin,
-  accesses: List(Access),
-  root: Nat,
-  path: List(Text),
-  how: LinUse,
-  span: TySpan
-): List(Access) {
-  let b: Binding := lin_get(c, root)
-  if class_is_dup(b.r#class) && use_is_move(how) {
-    accesses
-  } else {
-    ⊢ List(Access) from match access_overlap(accesses, root, path, how, b.name) {
-      Some(message) => {
-        lin_error(&mut c, message, span)
-        accesses
-      }
-      None => ⊢ List(Access) from match access_held(c.outer_accesses, root, path, how, b.name) {
-        Some(message) => {
-          lin_error(&mut c, message, span)
-          accesses
-        }
-        None => List::append(accesses, Cons(AccessMk(root, path, how), Nil))
-      }
-    }
-  }
-}
-
-pub fn use_is_shared(u: LinUse): Bool {
-  match u {
-    UseShared => true
-    _ => false
-  }
-}
-
-// A borrow an enclosing call's earlier argument holds: that call has not run
-// yet, so the borrow is live here, and a `&mut` or a move of the place would
-// change what it sees. Reading the place under an enclosing `&mut` is left
-// alone: nothing writes through that `&mut` until the call runs.
-pub fn access_held(
-  outer: List(Access),
-  root: Nat,
-  path: List(Text),
-  how: LinUse,
-  name: Text
-): Option(Text) {
-  ⊢ Option(Text) from match outer {
-    Nil => None
-    Cons(p, rest) => if use_is_shared(how) {
-      None
-    } else if Nat::eq(
-      p.root,
-      root
-    ) && (path_has_prefix(path, p.path) || path_has_prefix(p.path, path)) {
-      if use_is_move(how) {
-        Some(lin_moved_while_borrowed_message(name))
-      } else {
-        Some(lin_borrowed_in_argument_message(name))
-      }
-    } else {
-      access_held(rest, root, path, how, name)
-    }
-  }
-}
-
-// The accesses that are not moves.
-pub fn accesses_not_moves(accesses: List(Access)): List(Access) {
-  match accesses {
-    Nil => Nil
-    Cons(a, rest) => if use_is_move(a.how) { accesses_not_moves(rest) } else {
-      Cons(a, accesses_not_moves(rest))
-    }
-  }
-}
-
-// The accesses that are not moves, after the first `skip`.
-pub fn accesses_held(accesses: List(Access), skip: Nat): List(Access) {
-  match skip {
-    Succ(j) => ⊢ List(Access) from match accesses {
-      Nil => Nil
-      Cons(^a, rest) => accesses_held(rest, j)
-    }
-    Zero => accesses_not_moves(accesses)
-  }
-}
-
+// A duplicable place passed by value is copied, not moved: a borrow of its
+// owner held by another argument still sees it (`get(m, hash(m.seed))`).
 pub fn lin_move_access(c: &mut Lin, accesses: List(Access), a: SurfaceTerm): List(Access) {
+  if class_is_dup(lin_arg_class(c, a)) { accesses } else { lin_move_place_access(&mut c, accesses, a) }
+}
+
+pub fn lin_move_place_access(c: &mut Lin, accesses: List(Access), a: SurfaceTerm): List(Access) {
   match lin_place(a) {
     Some(p) => ⊢ List(Access) from match lin_find(c, p.fst) {
       Some(i) => lin_access(&mut c, accesses, i, p.snd, UseMove, span_of(a))
@@ -801,12 +673,23 @@ pub fn lin_arg_name(a: SurfaceTerm): Text {
   }
 }
 
-// A value moved into a call waits there while the later arguments run.
-pub fn lin_hold_arg(c: &mut Lin, a: SurfaceTerm): Unit {
-  let r#class: LinClass := lin_arg_class(c, a)
-  if not(class_is_dup(r#class)) {
-    let i: Nat := lin_push_binding(&mut c, lin_arg_name(a), r#class, ModeOwned)
-    lin_put(&mut c, i, binding_with_held(lin_get(c, i), true))
+// An evaluated operand stays in its frame until the whole expression consumes it.
+pub fn lin_hold_operand(c: &mut Lin, a: SurfaceTerm, parameter: Option(Bool)): Unit {
+  let info := lin_class_of(c, lin_term_type(c, a))
+  let r#borrow := match parameter { None => info.snd, Some(m) => Some(m) }
+  ⊢ Unit from match r#borrow {
+    Some(m) => if m {
+      let name := match parameter {
+        None => lin_arg_name(a),
+        Some(^mutability) => "an argument before it"
+      }
+      let i := lin_push_binding(&mut c, name, ClassAffine, ModeBorrow(true))
+      lin_put(&mut c, i, binding_with_held(lin_get(c, i), true))
+    }
+    None => if not(class_is_dup(info.fst)) {
+      let i := lin_push_binding(&mut c, lin_arg_name(a), info.fst, ModeOwned)
+      lin_put(&mut c, i, binding_with_held(lin_get(c, i), true))
+    }
   }
 }
 
@@ -894,17 +777,9 @@ pub fn lin_lend_binding(
         // Under another name it is the same function: lending the name
         // lends the function it renames.
         let renamed: List(Nat) := if lin_no_path(p.snd) { b.origins } else { Nil }
-        let held: List(Access) := lin_access_origins(&mut c, accesses, renamed, span_of(a))
-        let acc: List(
-          Access
-        ) := lin_access(
-          &mut c,
-          held,
-          i,
-          p.snd,
-          lin_use_of(mutable || (lin_no_path(p.snd) && b.fn_borrow)),
-          span_of(a)
-        )
+        let held := lin_access_origins(&mut c, accesses, renamed, span_of(a))
+        let operand := lin_checked_accesses(&mut c, accesses, i, p.snd, lin_use_of(mutable || (lin_no_path(p.snd) && b.fn_borrow)), span_of(a))
+        let acc := List::append(held, operand)
         if collect {
           set_to(&mut c.lent, List::append(c.lent, Cons(#(i, mutable, p.snd), Nil)))
         }
@@ -1156,8 +1031,10 @@ pub fn lin_let_borrows(
     }
   }
   // A copy of what a shared borrow points at is no borrow, but a `&mut`
-  // writes through to its owner whatever it points at.
-  if class_is_dup(lin_get(c, i).r#class) {
+  // writes through to its owner whatever it points at. A holder whose type
+  // carries `&` of duplicables still records the loan so the result cannot
+  // escape with it.
+  if class_is_dup(lin_get(c, i).r#class) && not(mode_is_borrow(lin_get(c, i).mode)) {
     lin_freeze_all(lent_mutable(lent), &mut c, i)
   } else {
     lin_freeze_all(lent, &mut c, i)
@@ -1440,7 +1317,7 @@ pub fn lin_holds_borrow_term(c: Lin, t: SurfaceTerm): Bool {
   match lin_term_type(c, t) {
     Some(ty) => ⊢ Bool from match ty {
       TyBorrow(^x, ^m) => false
-      _ => lin_is_view_call(c, t)
+      _ => lin_carries_borrow(c.types.datas, ty)
     }
     None => false
   }
@@ -1459,6 +1336,20 @@ pub fn lin_is_borrowed_shared_field(c: Lin, t: SurfaceTerm): Bool {
     Some(^i) => true
     None => false
   })
+}
+
+pub fn lin_has_place(t: SurfaceTerm): Bool {
+  match lin_place(t) { Some(^p) => true, None => false }
+}
+
+pub fn lin_has_borrow_type(c: Lin, t: SurfaceTerm): Bool {
+  match lin_term_type(c, t) {
+    Some(ty) => ⊢ Bool from match ty {
+      TyBorrow(^inner, ^m) => true
+      _ => false
+    }
+    None => false
+  }
 }
 
 pub fn lin_is_borrow_term(t: SurfaceTerm): Bool {
@@ -1485,35 +1376,13 @@ pub fn lin_let_holds(c: Lin, name: Text, value: SurfaceTerm): Bool {
   match lin_local_type(c, name, value.start) {
     Some(ty) => ⊢ Bool from match ty {
       TyBorrow(^x, ^m) => true
+      // Types that only hold `&` of duplicables still carry a borrow.
       _ => ⊢ Bool from match datas_view_borrow(c.types.datas, ty) {
         Some(^m) => true
-        None => false
+        None => lin_carries_borrow(c.types.datas, ty)
       }
     }
     None => false
-  }
-}
-
-// Whether a value of `t` may hold a borrow: a borrow, a type variable, a
-// declaration that holds one, or a type applied to one.
-mutual {
-  pub fn lin_may_hold_borrow(d: Datas, t: Ty): Bool {
-    match t {
-      TyBorrow(^x, ^m) => true
-      TyParam(^n, ^k) => true
-      TyVar(^v) => true
-      TyNamed(n, args) => data_is_view(d, surface_name_text(n)) || lin_any_may_hold_borrow(d, args)
-      TyUnion(ts) => lin_any_may_hold_borrow(d, ts)
-      TyTagged(^tags, x) => lin_may_hold_borrow(d, x)
-      _ => false
-    }
-  }
-
-  pub fn lin_any_may_hold_borrow(d: Datas, ts: List(Ty)): Bool {
-    match ts {
-      Nil => false
-      Cons(t, rest) => lin_may_hold_borrow(d, t) || lin_any_may_hold_borrow(d, rest)
-    }
   }
 }
 
@@ -1639,13 +1508,46 @@ pub fn lin_absorb(sources: List(Nat × Bool × List(Text)), c: &mut Lin, dst: Na
   }
 }
 
+pub fn lin_mut_place_loans(places: List(Nat × List(Text))): List(Nat × Bool × List(Text)) {
+  match places {
+    Nil => Nil
+    Cons(p, rest) => Cons(#(p.fst, true, p.snd), lin_mut_place_loans(rest))
+  }
+}
+
+pub fn lin_place_indices(places: List(Nat × List(Text))): List(Nat) {
+  match places {
+    Nil => Nil
+    Cons(p, rest) => Cons(p.fst, lin_place_indices(rest))
+  }
+}
+
+pub fn lin_inherited_loans(c: Lin, i: Nat, b: Binding, t: SurfaceTerm): List(Nat × Bool × List(Text)) {
+  match lin_term_type(c, t) {
+    Some(ty) => ⊢ List(Nat × Bool × List(Text)) from match ty {
+      TyBorrow(^inner, m) => ⊢ List(Nat × Bool × List(Text)) from match lin_place(t) {
+        Some(p) => if b.param || m && i < c.operand_base {
+          Cons(#(i, m, p.snd), Nil)
+        } else if m && not(list_len(b.alias_places) == 0) {
+          lin_mut_place_loans(lin_project_places(b.alias_places, List::tail(p.snd)))
+        } else { lin_sources_of(c, i) }
+        None => lin_sources_of(c, i)
+      }
+      _ => lin_sources_of(c, i)
+    }
+    None => lin_sources_of(c, i)
+  }
+}
+
 // For a place in a binding that holds a borrow: adds what the binding
 // borrows to what is lent and reads it. Whether `t` was such a place.
 pub fn lin_inherit(c: &mut Lin, t: SurfaceTerm): Bool {
   match lin_borrowed_place(c, t) {
     None => false
     Some(i) => {
-      set_to(&mut c.lent, List::append(c.lent, lin_sources_of(c, i)))
+      let b := lin_get(c, i)
+      let inherited := lin_inherited_loans(c, i, b, t)
+      set_to(&mut c.lent, List::append(c.lent, inherited))
       lin_meet(&mut c, i)
       lin_read(&mut c, i, span_of(t))
       true
@@ -1666,13 +1568,24 @@ pub fn lin_is_view_record(c: Lin, t: SurfaceTerm): Bool {
 }
 
 // A field written as a borrow: `&p`, or a name bound to a borrow.
-pub fn lin_field_is_borrow(c: Lin, v: SurfaceTerm): Bool {
+pub fn lin_field_borrow(c: Lin, v: SurfaceTerm): Option(Bool) {
   match v.kind {
-    SkBorrow(^m, ^m_orig, ^x) => true
-    SkVar(n) => ⊢ Bool from match lin_find(c, surface_name_text(n)) {
-      Some(i) => mode_is_borrow(lin_get(c, i).mode)
-      None => false
+    SkBorrow(m, ^original, ^term) => Some(m)
+    SkVar(name) => ⊢ Option(Bool) from match lin_find(c, surface_name_text(name)) {
+      None => None
+      Some(i) => ⊢ Option(Bool) from match lin_get(c, i).mode {
+        ModeBorrow(m) => Some(m)
+        _ => None
+      }
     }
+    _ => None
+  }
+}
+
+pub fn lin_owned_or_var(m: LinMode): Bool {
+  match m {
+    ModeOwned => true
+    ModeVar => true
     _ => false
   }
 }
@@ -1687,8 +1600,10 @@ pub fn lin_local_owner(c: Lin, v: SurfaceTerm): Option(Text) {
     None => None
     Some(p) => ⊢ Option(Text) from match lin_find(c, p.fst) {
       None => None
-      // A captured `var` lives outside the closure.
-      Some(i) => if binding_owns(lin_get(c, i)) && not(mode_is_var_in_closure(lin_get(c, i).mode)) && not(i < lin_frame(c).base) {
+      // A captured `var` lives outside the closure. A duplicable local is
+      // included: a field typed `&Ver` still carries a borrow even when `Ver`
+      // is duplicable (`&A ≡ A` does not let it escape in a result).
+      Some(i) => if lin_owned_or_var(lin_get(c, i).mode) && not(lin_get(c, i).param) && not(i < lin_frame(c).base) {
         Some(p.fst)
       } else {
         None
@@ -1725,16 +1640,26 @@ pub fn lin_absorb_call(
   all: List(List(Nat × Bool × List(Text))),
   mets: List(Bool)
 ): Unit {
-  lin_absorb_args(args, r#borrows, r#borrows, 0, all, mets, lin_parametric_callee(c, function, t), &mut c)
+  lin_absorb_args(args, r#borrows, r#borrows, 0, all, all, mets, lin_parametric_callee(c, function, t), &mut c)
 }
 
-// The `&mut` arguments whose value may hold a borrow take in what the other
-// arguments borrow (`Vec::push(&mut v, &a)`).
-// The owners lent `&mut` among `s`.
-pub fn lin_mut_owners(s: List(Nat × Bool × List(Text))): List(Nat) {
-  match s {
-    Nil => Nil
-    Cons(l, rest) => if l.snd.fst { Cons(l.fst, lin_mut_owners(rest)) } else { lin_mut_owners(rest) }
+// The alias and its owners can each be used to read the stored value.
+pub fn lin_store_loans(
+  dsts: List(Nat),
+  lent: List(Nat × Bool × List(Text)),
+  met: Bool,
+  c: &mut Lin,
+  span: TySpan
+): Unit {
+  match dsts {
+    Nil => #()
+    Cons(dst, rest) => {
+      lin_absorb(lent, &mut c, dst, span)
+      if met {
+        lin_put(&mut c, dst, binding_holding_lent(lin_get(c, dst)))
+      }
+      lin_store_loans(rest, lent, met, &mut c, span)
+    }
   }
 }
 
@@ -1751,21 +1676,19 @@ pub fn lin_absorb_into(
   parametric: Option(LinParametric),
   k: Nat
 ): Unit {
-  match dsts {
-    Nil => #()
-    Cons(dst, rest) => {
-      ⊢ Unit from match lin_term_type(c, term) {
-        Some(ty) => if lin_may_hold_borrow(c.types.datas, ty_unborrowed(ty)) {
-          let flows: List(Nat) := lin_flows(c, parametric, k, 0, List::length(all))
-          lin_absorb(lin_flow_sources(c, all, given, flows), &mut c, dst, span_of(a))
-          if lin_flow_mets(mets, flows) {
-            lin_put(&mut c, dst, binding_holding_lent(lin_get(c, dst)))
-          }
-        }
-        None => #()
-      }
-      lin_absorb_into(&mut c, rest, term, a, all, given, mets, parametric, k)
+  match lin_term_type(c, term) {
+    Some(ty) => if type_may_hold_borrow(c.types.datas, lin_frame(c).borrow_bounds, ty_unborrowed(ty)) {
+      let flows := lin_flows(c, parametric, k, 0, List::length(all))
+      lin_store_loans(dsts, lin_flow_sources(c, all, given, flows), lin_flow_mets(mets, flows), &mut c, span_of(a))
     }
+    None => #()
+  }
+}
+
+pub fn lin_write_destinations(c: Lin, loans: List(Nat × Bool × List(Text))): List(Nat) {
+  match loans {
+    Nil => Nil
+    Cons(l, rest) => origins_join(Cons(l.fst, lin_place_indices(lin_get(c, l.fst).alias_places)), lin_write_destinations(c, rest))
   }
 }
 
@@ -1775,6 +1698,7 @@ pub fn lin_absorb_args(
   given: List(Option(Bool)),
   k: Nat,
   all: List(List(Nat × Bool × List(Text))),
+  remaining: List(List(Nat × Bool × List(Text))),
   mets: List(Bool),
   parametric: Option(LinParametric),
   c: &mut Lin
@@ -1784,29 +1708,18 @@ pub fn lin_absorb_args(
     Cons(a, rest) => {
       ⊢ Unit from match borrow_head(r#borrows) {
         Some(m) => if m {
-          ⊢ Unit from match a.kind {
-            SkBorrow(^mm, ^mm_orig, term) => ⊢ Unit from match lin_place_found(c, term) {
-              Some(dst) => lin_absorb_into(&mut c, Cons(dst, Nil), term, a, all, given, mets, parametric, k)
-              None => #()
-            }
-            // A name bound to a `&mut` passed as is: what is put in goes to
-            // what it borrows, or to the parameter, the caller's place.
-            SkVar(n) => ⊢ Unit from match lin_find(c, surface_name_text(n)) {
-              Some(i) => ⊢ Unit from match lin_get(c, i).mode {
-                ModeBorrow(bm) => if bm {
-                  let dsts: List(Nat) := if lin_get(c, i).param { Cons(i, Nil) } else { lin_mut_owners(lin_sources_of(c, i)) }
-                  lin_absorb_into(&mut c, dsts, a, a, all, given, mets, parametric, k)
-                }
-                _ => #()
-              }
-              None => #()
-            }
-            _ => #()
+          let term: SurfaceTerm := ⊢ SurfaceTerm from match a.kind {
+            SkBorrow(^mm, ^original, inner) => inner
+            _ => a
+          }
+          ⊢ Unit from match remaining {
+            Cons(roots, ^more) => lin_absorb_into(&mut c, lin_write_destinations(c, roots), term, a, all, given, mets, parametric, k)
+            Nil => #()
           }
         }
         None => #()
       }
-      lin_absorb_args(rest, List::tail(r#borrows), given, k + 1, all, mets, parametric, &mut c)
+      lin_absorb_args(rest, List::tail(r#borrows), given, k + 1, all, List::tail(remaining), mets, parametric, &mut c)
     }
   }
 }
@@ -2311,7 +2224,11 @@ mutual {
         SkLam(^ps, ^body, _, _) => lin_value_closure_in(j, &mut c, t, pos)
         SkBorrowLam(^bs, ^lam) => lin_value_closure_in(j, &mut c, t, pos)
         SkApp(function, arguments) => {
-          lin_app_in(j, &mut c, t, function, arguments, false)
+          if rows_is_product(function, arguments) {
+            lin_product_in(j, &mut c, arguments, false, c.outer_accesses, Nil)
+          } else {
+            lin_app_in(j, &mut c, t, function, arguments, false)
+          }
           None
         }
         SkPerform(^eff, args) => {
@@ -2399,12 +2316,15 @@ mutual {
         Cons(a, rest) => {
           // A value that holds a borrow is as much a borrow here as one
           // written with `&`, whatever builds it.
+          let mark := c.count
           if lin_is_borrow(c, a) || lin_holds_borrow_term(c, a) {
             lin_error(&mut c, lin_borrow_effect_argument_message(), span_of(a))
           } else {
             lin_drop_in(j, &mut c, a, PosMove)
+            lin_hold_operand(&mut c, a, None)
           }
           lin_perform_args_in(j, &mut c, rest)
+          lin_truncate(&mut c, mark)
         }
       }
     }
@@ -2416,8 +2336,11 @@ mutual {
       Succ(j) => ⊢ Unit from match fs {
         Nil => #()
         Cons(f, rest) => {
+          let mark := c.count
           lin_drop_in(j, &mut c, f.value, PosMove)
+          lin_hold_operand(&mut c, f.value, None)
           lin_record_fields_in(j, &mut c, rest)
+          lin_truncate(&mut c, mark)
         }
       }
     }
@@ -2585,9 +2508,23 @@ mutual {
           // A call inside this argument runs while the earlier arguments'
           // borrows are held.
           let outer: List(Access) := c.outer_accesses
-          set_to(&mut c.outer_accesses, List::append(outer, accesses_held(accesses, callee_accesses)))
-          let acc: List(Access) := lin_app_arg_in(j, &mut c, a, borrow_head(r#borrows), ty_head(params), accesses)
+          set_to(
+            &mut c.outer_accesses,
+            List::append(outer, accesses_held(accesses, callee_accesses))
+          )
+          let acc: List(Access) := lin_app_arg_in(
+            j,
+            &mut c,
+            a,
+            borrow_head(r#borrows),
+            ty_head(params),
+            accesses
+          )
           set_to(&mut c.outer_accesses, outer)
+          ⊢ Unit from match rest {
+            Nil => #()
+            Cons(^later, ^others) => lin_hold_operand(&mut c, a, borrow_head(r#borrows))
+          }
           let mine: List(Nat × Bool × List(Text)) := c.lent
           let met: Bool := c.met
           // A lent function goes only where the declaration says a function
@@ -2624,10 +2561,13 @@ mutual {
     match k {
       Zero => accesses
       Succ(j) => ⊢ List(Access) from match r#borrow {
-        Some(^m) => if lin_is_lambda(a) {
+        Some(m) => if lin_is_lambda(a) {
           let held: List(Access) := ⊢ List(Access) from match lin_closure_in(j, &mut c, a) {
             Some(nm) => {
-              set_to(&mut c.closure_lent, List::append(c.closure_lent, lin_captured_sources(c, nm.fst)))
+              set_to(
+                &mut c.closure_lent,
+                List::append(c.closure_lent, lin_captured_sources(c, nm.fst))
+              )
               set_to(&mut c.met, true)
               lin_closure_holds(&mut c, accesses, nm.fst, span_of(a))
             }
@@ -2640,6 +2580,13 @@ mutual {
             set_to(&mut c.temporary, Some(span_of(a)))
           }
           held
+        } else if lin_has_borrow_type(c, a) && not(lin_is_var(a)) && not(lin_is_borrow_term(a)) && not(lin_is_borrowed_shared_field(c, a)) {
+          let base := c.operand_base
+          set_to(&mut c.operand_base, c.count)
+          lin_lending_call_in(j, &mut c, a)
+          set_to(&mut c.operand_base, base)
+          let roots := c.lent
+          List::append(accesses, lin_loan_accesses(&mut c, accesses, roots, lin_use_of(m), span_of(a)))
         } else {
           // An affine function that consumes what it captured is called once:
           // it is not lent to be called.
@@ -2650,7 +2597,9 @@ mutual {
         }
         // A borrow written in place for a parameter that takes a value
         // (`Some(&b)`) is lent as a borrowed argument is.
-        None => if lin_is_borrow_term(a) && (lin_term_is_view(c, a) || lin_arg_stays_lent(c, param, a)) {
+        None => if lin_is_borrow_term(a) && (
+          lin_term_is_view(c, a) || lin_arg_stays_lent(c, param, a)
+        ) {
           lin_lend_in(j, &mut c, a, accesses, true)
         } else if lin_holds_borrow_term(c, a) || lin_arg_stays_lent(c, param, a) {
           ⊢ Unit from match lin_borrowed_place(c, a) {
@@ -2672,14 +2621,13 @@ mutual {
             }
             None => lin_lending_call_in(j, &mut c, a)
           }
-          accesses
+          lin_hold_loans(&mut c, accesses, c.lent, span_of(a))
         } else if lin_is_borrow(c, a) && not(lin_is_var(a)) {
           lin_error(&mut c, lin_lend_to_borrowed_parameter_message(), span_of(a))
           accesses
         } else {
           let acc: List(Access) := lin_move_access(&mut c, accesses, a)
           lin_drop_in(j, &mut c, a, PosMove)
-          lin_hold_arg(&mut c, a)
           acc
         }
       }
@@ -2768,7 +2716,7 @@ mutual {
       Succ(j) => ⊢ Unit from match value.kind {
         // `#(o, 1)`: a product borrows what its members do.
         SkApp(function, arguments) => if rows_is_product(function, arguments) {
-          lin_lending_each_in(j, &mut c, arguments)
+          lin_product_in(j, &mut c, arguments, true, c.outer_accesses, Nil)
         } else {
           lin_app_in(j, &mut c, value, function, arguments, true)
         }
@@ -2812,7 +2760,11 @@ mutual {
         // `let t := s.f` of a binding `s` that holds a borrow: `t` borrows
         // what `s` does.
         SkVar(^n) => if not(lin_inherit(&mut c, value)) { lin_plain_in(j, &mut c, value, PosMove) }
-        SkField(^base, ^n) => if not(lin_inherit(&mut c, value)) { lin_plain_in(j, &mut c, value, PosMove) }
+        SkAscribe(inner, ^ty) => if lin_has_borrow_type(c, value) { lin_lending_call_in(j, &mut c, inner) } else { lin_plain_in(j, &mut c, value, PosMove) }
+        SkField(base, n) => if lin_has_borrow_type(c, base) && lin_has_borrow_type(c, value) && not(lin_has_place(base)) {
+          let roots := lin_call_lending_in(j, &mut c, base)
+          set_to(&mut c.lent, List::append(c.lent, loans_at_paths(roots, Cons(Cons(n, Nil), Nil))))
+        } else if not(lin_inherit(&mut c, value)) { lin_plain_in(j, &mut c, value, PosMove) }
         // `let x := &p`: the binding borrows `p`.
         SkBorrow(^m, ^m_orig, ^x) => {
           let accesses: List(Access) := lin_lend_in(j, &mut c, value, Nil, true)
@@ -2831,14 +2783,69 @@ mutual {
     }
   }
 
-  pub fn lin_lending_each_in(k: Nat, c: &mut Lin, ts: List(SurfaceTerm)): Unit {
+  // `lin_product_in` that collects, with each member's loans kept apart at
+  // its field (`fst`, `snd`): `product_meeting` of `lin.rs`. `accesses` is
+  // what the members before hold, as `lin_product_in` checks it.
+  pub fn lin_product_members_in(
+    k: Nat,
+    c: &mut Lin,
+    ts: List(SurfaceTerm),
+    outer: List(Access),
+    accesses: List(Access)
+  ): List(List(Text) × List(Nat × Bool × List(Text))) {
+    match k {
+      Zero => Nil
+      Succ(j) => ⊢ List(List(Text) × List(Nat × Bool × List(Text))) from match ts {
+        Nil => Nil
+        Cons(t, rest) => {
+          let mark := c.count
+          set_to(&mut c.outer_accesses, List::append(outer, accesses))
+          let lent: List(Nat × Bool × List(Text)) := lin_call_lending_in(j, &mut c, t)
+          set_to(&mut c.outer_accesses, outer)
+          let acc: List(Access) := lin_hold_loans(&mut c, accesses, lent, span_of(t))
+          lin_hold_operand(&mut c, t, None)
+          let tl := lin_product_members_in(j, &mut c, rest, outer, acc)
+          lin_truncate(&mut c, mark)
+          Cons(#(Cons(pair_member_field_terms(rest), Nil), lent), tl)
+        }
+      }
+    }
+  }
+
+  // The members of a product; `accesses` is what the members before hold: a
+  // later member runs while they are live
+  // (`#(Vec::get(&v, 0), Vec::get_mut(&mut v, 0))`). `outer` is what the
+  // calls around hold.
+  pub fn lin_product_in(
+    k: Nat,
+    c: &mut Lin,
+    ts: List(SurfaceTerm),
+    collect: Bool,
+    outer: List(Access),
+    accesses: List(Access)
+  ): Unit {
     match k {
       Zero => #()
       Succ(j) => ⊢ Unit from match ts {
         Nil => #()
         Cons(t, rest) => {
-          lin_lending_call_in(j, &mut c, t)
-          lin_lending_each_in(j, &mut c, rest)
+          let mark := c.count
+          set_to(&mut c.outer_accesses, List::append(outer, accesses))
+          let before: List(Nat × Bool × List(Text)) := c.lent
+          let lends: Bool := collect || lin_holds_borrow_term(c, t)
+          if lends {
+            set_to(&mut c.lent, Nil)
+            lin_lending_call_in(j, &mut c, t)
+          } else {
+            lin_drop_in(j, &mut c, t, PosMove)
+          }
+          let mine: List(Nat × Bool × List(Text)) := lent_mine(lends, c.lent)
+          set_to(&mut c.lent, lent_kept(lends, collect, before, c.lent))
+          set_to(&mut c.outer_accesses, outer)
+          let acc: List(Access) := lin_hold_loans(&mut c, accesses, mine, span_of(t))
+          lin_hold_operand(&mut c, t, None)
+          lin_product_in(j, &mut c, rest, collect, outer, acc)
+          lin_truncate(&mut c, mark)
         }
       }
     }
@@ -2860,25 +2867,33 @@ mutual {
       Zero => #()
       Succ(j) => ⊢ Unit from match fs {
         Nil => #()
-        Cons(f, rest) => if not(lin_field_is_borrow(c, f.value)) {
-          if collect && lin_is_view_call(c, f.value) {
-            lin_lending_call_in(j, &mut c, f.value)
-          } else {
-            lin_drop_in(j, &mut c, f.value, PosMove)
-          }
-          lin_view_record_in(j, &mut c, rest, pos, collect, accesses)
-        } else {
-          let owner: Option(Text) := if pos_is_result(pos) { lin_local_owner(c, f.value) } else { None }
-          ⊢ Unit from match owner {
+        Cons(f, rest) => {
+          let mark := c.count
+          let r#borrow := lin_field_borrow(c, f.value)
+          let owned := match r#borrow { None => true, Some(^m) => false }
+          let owner: Option(Text) := if not(owned) && pos_is_result(pos) { lin_local_owner(c, f.value) } else { None }
+          let next: List(Access) := match owner {
             Some(root) => {
               lin_error(&mut c, lin_borrow_returned_message(root), span_of(f.value))
-              lin_view_record_in(j, &mut c, rest, pos, collect, accesses)
+              accesses
             }
             None => {
-              let acc: List(Access) := lin_lend_in(j, &mut c, f.value, accesses, collect)
-              lin_view_record_in(j, &mut c, rest, pos, collect, acc)
+              let after: List(Access) := if owned {
+                if collect && lin_is_view_call(c, f.value) {
+                  lin_lending_call_in(j, &mut c, f.value)
+                } else {
+                  lin_drop_in(j, &mut c, f.value, PosMove)
+                }
+                accesses
+              } else {
+                lin_lend_in(j, &mut c, f.value, accesses, collect)
+              }
+              lin_hold_operand(&mut c, f.value, r#borrow)
+              after
             }
           }
+          lin_view_record_in(j, &mut c, rest, pos, collect, next)
+          lin_truncate(&mut c, mark)
         }
       }
     }
@@ -2935,7 +2950,7 @@ mutual {
     match k {
       Zero => None
       Succ(j) => ⊢ Option(List(Text) × Bool) from match lam.kind {
-        SkLam(params, body, _, _) => lin_capture_and_check_in(j, &mut c, free_vars(lam), params, body, Nil)
+        SkLam(params, body, _, _) => lin_capture_and_check_in(j, &mut c, free_vars(lam), params, body, Nil, Nil)
         _ => None
       }
     }
@@ -2950,7 +2965,8 @@ mutual {
         text_without(free_vars(surface_term_mk(SkLam(f.params, f.body, Nil, Nil), f.start, f.end)), f.name),
         f.params,
         f.body,
-        f.generics
+        f.generics,
+        fn_no_borrow_generics(f.generics, f.bounds)
       )
     }
   }
@@ -2961,7 +2977,8 @@ mutual {
     free: List(Text),
     params: List(Text),
     body: SurfaceTerm,
-    own: List(Text)
+    own: List(Text),
+    plain: List(Text)
   ): Option(List(Text) × Bool) {
     match k {
       Zero => None
@@ -2975,6 +2992,7 @@ mutual {
           0,
           lin_without_all(lin_frame(c).bounded, own),
           lin_without_all(lin_frame(c).direct_bounded, own),
+          List::append(local_param_names(plain, local_param_site(body)), lin_frame(c).borrow_bounds),
           false
         )
         let saved: LinSaved := lin_enter_body(&mut c, frame)
@@ -3000,6 +3018,7 @@ mutual {
           0,
           lin_bounded(f.generics, f.bounds),
           rows_direct_generics(f.generics, f.bounds),
+          fn_no_borrow_generics(f.generics, f.bounds),
           fn_returns_borrow(f)
         )
         let saved: LinSaved := lin_enter_body(&mut c, frame)
@@ -3030,7 +3049,7 @@ mutual {
           }
           // The result may borrow a borrowed parameter and never a binding of
           // the body: what the tail lends is checked as the body's blocks end.
-          None => if lin_term_is_view(c, f.body) || lin_holds_lent(c, lin_term_type(c, f.body)) {
+          None => if lin_body_lends(c, f) {
             let lm: List(Nat × Bool × List(Text)) × Bool := lin_meeting_in(j, &mut c, f.body)
             if lm.snd && keeps {
               lin_error(&mut c, lin_lent_function_kept_message(), span_of(f.body))
@@ -3109,7 +3128,12 @@ mutual {
             Nil
           }
           ⊢ Unit from match lin_find(c, name) {
-            Some(i) => lin_absorb(lent, &mut c, i, span_of(value))
+            Some(i) => match lent {
+              Nil => #()
+              Cons(^first, ^rest) => lin_store_loans(
+                Cons(i, lin_place_indices(lin_get(c, i).alias_places)), lent, false, &mut c, span_of(value)
+              )
+            }
             None => #()
           }
           lin_assign(&mut c, name, name_place, value)
@@ -3154,12 +3178,34 @@ mutual {
     match k {
       Zero => #()
       Succ(j) => {
-        let lm: List(Nat × Bool × List(Text)) × Bool := lin_scrutinee_in(j, &mut c, scrutinee)
+        // `match #(Vec::get(&s.l, 0), Vec::get_mut(&mut s.r, 0))`: each
+        // member's names borrow what that member does.
+        let members: List(List(Text) × List(Nat × Bool × List(Text))) := ⊢ List(
+          List(Text) × List(Nat × Bool × List(Text))
+        ) from match scrutinee.kind {
+          SkApp(function, arguments) => if rows_is_product(function, arguments) && (
+            lin_is_view_call(c, scrutinee) || lin_holds_lent(c, lin_term_type(c, scrutinee))
+          ) {
+            let outer: Bool := c.met
+            set_to(&mut c.met, false)
+            let ms := lin_product_members_in(j, &mut c, arguments, c.outer_accesses, Nil)
+            set_to(&mut c.met, outer || c.met)
+            ms
+          } else {
+            Nil
+          }
+          _ => Nil
+        }
+        let lm: List(Nat × Bool × List(Text)) × Bool := ⊢ (List(Nat × Bool × List(Text)) × Bool) from match members {
+          Nil => lin_scrutinee_in(j, &mut c, scrutinee)
+          Cons(^m, ^ms) => #(member_loans_all(members), c.met)
+        }
         let start: Option(List(LinState)) := lin_snapshot(c)
         let ty: Option(Ty) := lin_term_type(c, scrutinee)
+        let scr: List(Nat × List(Text)) := lin_scrutinee_places(c, scrutinee)
         let paths: List(
           Option(List(LinState))
-        ) := lin_match_arms_in(j, &mut c, arms, start, ty, pos, lm.fst, lm.snd, tail)
+        ) := lin_match_arms_in(j, &mut c, arms, start, ty, pos, lm.fst, lm.snd, tail, scr, members)
         lin_merge(&mut c, paths, span_of(t))
       }
     }
@@ -3172,20 +3218,30 @@ mutual {
       Zero => #(Nil, false)
       Succ(j) => ⊢ (List(Nat × Bool × List(Text)) × Bool) from match lin_borrowed_place(c, scrutinee) {
         Some(i) => {
+          // The arms' names keep what the borrowed name borrows
+          // (`let x := Vec::get(&v, 0)`, then `match x`), as `let y := x`
+          // does (`docs/design/ownership.md`「Freezing」).
+          let inherited := lin_sources_of(c, i)
+          // They also borrow through the name itself: `*xs := tail`
+          // overwrites what `item` points at, so it waits until the arm's
+          // borrowing names are gone, as with `let r := &xs.n`.
+          let path := ⊢ List(Text) from match lin_place(scrutinee) {
+            Some(p) => p.snd
+            None => Nil
+          }
+          let sources := ⊢ List(Nat × Bool × List(Text)) from match lin_get(c, i).mode {
+            ModeBorrow(m) => if frozen_has(inherited, i, #(m, path)) {
+              inherited
+            } else {
+              List::append(inherited, Cons(#(i, m, path), Nil))
+            }
+            _ => inherited
+          }
           lin_read(&mut c, i, span_of(scrutinee))
-          #(Nil, lin_get(c, i).lent_function)
+          #(sources, lin_get(c, i).lent_function)
         }
         None => ⊢ (List(Nat × Bool × List(Text)) × Bool) from match scrutinee.kind {
-          SkBorrow(^m, ^m_orig, term) => ⊢ (List(Nat × Bool × List(Text)) × Bool) from match lin_place_found(c, term) {
-            Some(i) => {
-              lin_read(&mut c, i, span_of(scrutinee))
-              #(Nil, lin_get(c, i).lent_function)
-            }
-            None => {
-              lin_drop_in(j, &mut c, term, PosDrop)
-              #(Nil, false)
-            }
-          }
+          SkBorrow(^m, ^m_orig, ^term) => lin_meeting_in(j, &mut c, scrutinee)
           SkApp(^f, ^args) => if lin_is_view_call(c, scrutinee) || lin_holds_lent(c, lin_term_type(c, scrutinee)) {
             lin_meeting_in(j, &mut c, scrutinee)
           } else {
@@ -3197,6 +3253,16 @@ mutual {
           } else {
             lin_drop_in(j, &mut c, scrutinee, PosMove)
             #(Nil, false)
+          }
+          // A holder named as the scrutinee hands its freezes to the arms'
+          // names, as a borrowed name does.
+          SkVar(^n) => {
+            let sources := ⊢ List(Nat × Bool × List(Text)) from match lin_place_found(c, scrutinee) {
+              Some(i) => lin_sources_of(c, i)
+              None => Nil
+            }
+            lin_drop_in(j, &mut c, scrutinee, PosMove)
+            #(sources, false)
           }
           _ => {
             lin_drop_in(j, &mut c, scrutinee, PosMove)
@@ -3216,7 +3282,9 @@ mutual {
     pos: LinPos,
     lent: List(Nat × Bool × List(Text)),
     met: Bool,
-    tail: Bool
+    tail: Bool,
+    scr: List(Nat × List(Text)),
+    members: List(List(Text) × List(Nat × Bool × List(Text)))
   ): List(Option(List(LinState))) {
     match k {
       Zero => Nil
@@ -3226,7 +3294,16 @@ mutual {
           lin_restore(&mut c, start)
           let mark: Nat := c.count
           lin_dropped(&mut c, arm.pattern, ty, span_of(arm.body))
-          lin_push_arm_names(pattern_names_ordered(arm.pattern), &mut c, arm.body.start, lent, met)
+          lin_push_arm_names(
+            pattern_names_ordered(arm.pattern),
+            &mut c,
+            arm.body.start,
+            lent,
+            met,
+            scr,
+            pattern_member_paths(arm.pattern, Nil),
+            members
+          )
           lin_opt_drop_in(j, &mut c, arm.guard, PosDrop)
           if tail {
             lin_lending_call_in(j, &mut c, arm.body)
@@ -3239,7 +3316,7 @@ mutual {
           let snap: Option(List(LinState)) := lin_snapshot(c)
           let tl: List(
             Option(List(LinState))
-          ) := lin_match_arms_in(j, &mut c, rest, start, ty, pos, lent, met, tail)
+          ) := lin_match_arms_in(j, &mut c, rest, start, ty, pos, lent, met, tail, scr, members)
           Cons(snap, tl)
         }
       }

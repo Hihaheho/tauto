@@ -136,10 +136,10 @@ def Key.Le (I I' : Interp) : Key → Prop
 `Sem` does not look into a function type with `Div` in its row. -/
 inductive Occ : Bool → Ty → Key → Prop where
   | data {d a} : Occ true (.data d a) (.data d a)
-  | param {ps B ρ q p k} : divEff ∉ ρ → q ∈ ps → Occ p q k → Occ (!p) (.fn ps B ρ) k
-  | ret {ps B ρ p k} : divEff ∉ ρ → Occ p B k → Occ p (.fn ps B ρ) k
-  | args {ps B ρ e} : divEff ∉ ρ → e ∈ ρ → Occ true (.fn ps B ρ) (.args e)
-  | ans {ps B ρ e} : divEff ∉ ρ → e ∈ ρ → Occ false (.fn ps B ρ) (.ans e)
+  | param {κ ps B ρ q p k} : divEff ∉ ρ → q ∈ ps → Occ p q k → Occ (!p) (.fn κ ps B ρ) k
+  | ret {κ ps B ρ p k} : divEff ∉ ρ → Occ p B k → Occ p (.fn κ ps B ρ) k
+  | args {κ ps B ρ e} : divEff ∉ ρ → e ∈ ρ → Occ true (.fn κ ps B ρ) (.args e)
+  | ans {κ ps B ρ e} : divEff ∉ ρ → e ∈ ρ → Occ false (.fn κ ps B ρ) (.ans e)
   | lparam {ps B ρ q p k} : divEff ∉ ρ → q ∈ ps → Occ p q k → Occ (!p) (.lfn ps B ρ) k
   | lret {ps B ρ p k} : divEff ∉ ρ → Occ p B k → Occ p (.lfn ps B ρ) k
   | largs {ps B ρ e} : divEff ∉ ρ → e ∈ ρ → Occ true (.lfn ps B ρ) (.args e)
@@ -196,7 +196,7 @@ mutual
     | .union ts, _, _, hp, hn, _, v, h =>
         SemAny.interp_mono ts (fun t ht k hk => hp k (.union ht hk))
           (fun t ht k hk => hn k (.union ht hk)) v h
-    | .fn ps B ρ, I, I', hp, hn, _, v, h => by
+    | .fn κ ps B ρ, I, I', hp, hn, _, v, h => by
         simp only [Sem] at h ⊢
         refine ⟨h.1, h.2.1, h.2.2.1, ?_⟩
         by_cases hd : divEff ∈ ρ
@@ -342,11 +342,11 @@ theorem Occ.rank_le {p A k} (h : Occ p A k) : k.rank ≤ 2 * A.size := by
       have := Tys.size_le hq
       simp only [Ty.size] at this ⊢; omega
   | ret _ _ ih => simp only [Ty.size] at ih ⊢; omega
-  | @args ps B _ _ _ he =>
-      have := Ty.size_fn_eff (qs := ps) (B := B) he
+  | @args κ ps B _ _ _ he =>
+      have := Ty.size_fn_eff (κ := κ) (qs := ps) (B := B) he
       simp only [Key.rank]; omega
-  | @ans ps B _ _ _ he =>
-      have := Ty.size_fn_eff (qs := ps) (B := B) he
+  | @ans κ ps B _ _ _ he =>
+      have := Ty.size_fn_eff (κ := κ) (qs := ps) (B := B) he
       simp only [Key.rank]; omega
   | lparam _ hq _ ih =>
       have := Tys.size_le hq
@@ -368,11 +368,58 @@ theorem Strat.of_rank {sg : Sig} (h : ∀ p k k', Dep sg p k k' → k'.rank < k.
   ⟨Nat, (· < ·), Key.rank, Nat.lt_wfRel.wf, fun _ _ hd => .inr (h _ _ _ hd),
     fun _ _ hd => h _ _ _ hd⟩
 
+/-- **Levels from names.** Each key is given a name (`name`), and an edge
+between names, with a polarity, covers each use between keys (`hcov`). If a
+level on names puts what a name uses the same way at or below it and what it
+uses the other way strictly below, there are levels. The checker of Nib
+(`rows/positive.rs`) takes the declarations as the names and the order of
+the strongly connected components of its edges as the level, and refuses a
+negative edge inside a component. -/
+theorem Strat.of_names {sg : Sig} {N : Type} (name : Key → N) (E : Bool → N → N → Prop)
+    (hcov : ∀ p k k', Dep sg p k k' → E p (name k) (name k')) (lv : N → Nat)
+    (hpos : ∀ n m, E true n m → lv m ≤ lv n) (hneg : ∀ n m, E false n m → lv m < lv n) :
+    Strat sg :=
+  ⟨Nat, (· < ·), fun k => lv (name k), Nat.lt_wfRel.wf,
+    fun _ _ hd => (Nat.lt_or_eq_of_le (hpos _ _ (hcov _ _ _ hd))).elim .inr .inl,
+    fun _ _ hd => hneg _ _ (hcov _ _ _ hd)⟩
+
+/-- A key that uses itself the other way has no level. -/
+theorem Strat.not_of_neg_self {sg : Sig} {k : Key} (h : Dep sg false k k) : ¬ Strat sg := by
+  intro ⟨_, lt, lvl, hwf, _, hneg⟩
+  have key : ∀ x, Acc lt x → ¬ lt x x := by
+    intro x hx
+    induction hx with
+    | intro x _ ih => exact fun hxx => ih x hxx hxx
+  exact key _ (hwf.apply _) (hneg _ _ h)
+
+/-- `struct W { f: (W) -> Unit }`: `W` uses itself through the parameter of
+a function type without `Div`, so it has no level, and `halts` says nothing
+of it (`app(W { f: app })` with `fn app(w: W) { (w.f)(w) }` does not stop). -/
+theorem Strat.not_self_param :
+    ¬ Strat { op := fun _ => none, defs := fun _ => none,
+              data := fun d => if d = 0 then some [[.fn .shared [.data 0 []] .unit []]] else none } := by
+  apply Strat.not_of_neg_self (k := .data 0 [])
+  refine ⟨[[.fn .shared [.data 0 []] .unit []]], by simp, _, List.mem_singleton_self _,
+    (Ty.fn .shared [.data 0 []] .unit []).inst (instOf [] []),
+    List.mem_map_of_mem (List.mem_singleton_self _), ?_⟩
+  simp only [Ty.inst, List.map, List.flatMap_nil]
+  exact .param (by simp) (List.mem_singleton_self _) .data
+
 /-- **With levels, a `Good` interpretation exists.** -/
 theorem Strat.good {sg : Sig} (h : Strat sg) : ∃ I, Good sg I := by
   obtain ⟨L, lt, lvl, hwf, hpos, hneg⟩ := h
   obtain ⟨J, hJ⟩ := strat_fix lt lvl (Phi sg) hwf (Dep sg true) (Dep sg false) Phi.mono hpos hneg
   exact ⟨_, Phi.good hJ⟩
+
+/-- **Levels are enough to stop.** With the levels the checker finds
+(`Strat.of_names`), a closed program whose row has no `Div` reaches a value,
+an operation of its row no handler answers, or a run-time failure. -/
+theorem halts_of_strat {sg : Sig} (hst : Strat sg) (hb : Builtins sg) (hs : SigOk sg)
+    (hdo : DefsOrdered sg) (hbasic : ∀ d A b, sg.defs d = some (A, b) → b.Basic)
+    {t A ρ} (ht : HasType sg [] t A ρ) (htb : t.Basic) (hρ : divEff ∉ ρ) :
+    ∃ t', Steps sg t t' ∧ (Value t' ∨ Blocked t' ρ) := by
+  obtain ⟨I, hI⟩ := hst.good
+  exact halts hI hb hs hdo hbasic ht htb hρ
 
 /-! ## What rules 3 and 4 are used as -/
 

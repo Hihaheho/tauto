@@ -248,7 +248,7 @@ theorem img_const {Y : Ty} (h : ∀ θ, Y.inst θ = Y) : ∀ ctx, img Y ctx = Y
   | a :: ctx => by simp only [img, h]; exact img_const h ctx
 
 theorem img_fn : ∀ ctx qs B ρ,
-    img (.fn qs B ρ) ctx = .fn (qs.map (img · ctx)) (img B ctx) (rimg ρ ctx)
+    img (.fn κ qs B ρ) ctx = .fn κ (qs.map (img · ctx)) (img B ctx) (rimg ρ ctx)
   | [], qs, B, ρ => by simp [img, rimg]
   | a :: ctx, qs, B, ρ => by
       simp only [img, rimg, Ty.inst]
@@ -326,8 +326,8 @@ theorem div_mem_rimg : ∀ ctx ρ, divEff ∈ rimg ρ ctx ↔ divEff ∈ ρ
 
 /-- A state not at a type variable stands for a type of the same form. -/
 theorem img_inv {Y : Ty} {ctx} (hY : ∀ i, Y ≠ .tvar i) :
-    (∀ {ps B ρ}, img Y ctx = .fn ps B ρ →
-      ∃ qs B' ρ', Y = .fn qs B' ρ' ∧ ps = qs.map (img · ctx) ∧ B = img B' ctx ∧ ρ = rimg ρ' ctx) ∧
+    (∀ {κ ps B ρ}, img Y ctx = .fn κ ps B ρ →
+      ∃ qs B' ρ', Y = .fn κ qs B' ρ' ∧ ps = qs.map (img · ctx) ∧ B = img B' ctx ∧ ρ = rimg ρ' ctx) ∧
     (∀ {ts}, img Y ctx = .union ts → ∃ ts', Y = .union ts' ∧ ts = ts'.map (img · ctx)) ∧
     (∀ {a T}, img Y ctx = .tag a T → ∃ T', Y = .tag a T' ∧ T = img T' ctx) ∧
     (∀ {d a}, img Y ctx = .data d a → ∃ c, Y = .data d c ∧ a = c.map (img · ctx)) := by
@@ -391,8 +391,8 @@ def Lab.marked : Lab → Bool
 
 /-- A step of the machine. -/
 inductive CStep (sg : Sig) : Lab → Cfg → Cfg → Prop where
-  | param {qs B ρ q ctx} : q ∈ qs → divEff ∉ ρ → CStep sg .neg (.fn qs B ρ, ctx) (q, ctx)
-  | ret {qs B ρ ctx} : CStep sg .plain (.fn qs B ρ, ctx) (B, ctx)
+  | param {κ qs B ρ q ctx} : q ∈ qs → divEff ∉ ρ → CStep sg .neg (.fn κ qs B ρ, ctx) (q, ctx)
+  | ret {κ qs B ρ ctx} : CStep sg .plain (.fn κ qs B ρ, ctx) (B, ctx)
   | lparam {qs B ρ q ctx} : q ∈ qs → divEff ∉ ρ → CStep sg .neg (.lfn qs B ρ, ctx) (q, ctx)
   | lret {qs B ρ ctx} : CStep sg .plain (.lfn qs B ρ, ctx) (B, ctx)
   | union {ts t ctx} : t ∈ ts → CStep sg .plain (.union ts, ctx) (t, ctx)
@@ -403,7 +403,7 @@ inductive CStep (sg : Sig) : Lab → Cfg → Cfg → Prop where
   /-- Back to the type argument. -/
   | pop {i a ctx} : CStep sg .plain (.tvar i, a :: ctx) (a.getD i .never, ctx)
   /-- From a function without `Div` to the types of an operation it performs. -/
-  | jump {Y ctx qs B ρ e ps R A} : (img Y ctx = .fn qs B ρ ∨ img Y ctx = .lfn qs B ρ) →
+  | jump {Y ctx qs B ρ e ps R A} : ((∃ κ, img Y ctx = .fn κ qs B ρ) ∨ img Y ctx = .lfn qs B ρ) →
       divEff ∉ ρ → e ∈ ρ →
       sg.op e = some (ps, R) → A ∈ R :: ps → CStep sg .jump (Y, ctx) (A, [])
 
@@ -437,13 +437,13 @@ theorem CStep.kind {l c c'} (h : CStep sg l c c') (hl : l ≠ .jump) :
   | jump => exact absurd rfl hl
 
 theorem CStep.neg_inv {c c'} (h : CStep sg .neg c c') :
-    ∃ qs B ρ, (c.1 = .fn qs B ρ ∨ c.1 = .lfn qs B ρ) ∧ c'.1 ∈ qs ∧ c'.2 = c.2 ∧ divEff ∉ ρ := by
+    ∃ qs B ρ, ((∃ κ, c.1 = .fn κ qs B ρ) ∨ c.1 = .lfn qs B ρ) ∧ c'.1 ∈ qs ∧ c'.2 = c.2 ∧ divEff ∉ ρ := by
   cases h with
-  | param hq hd => exact ⟨_, _, _, .inl rfl, hq, rfl, hd⟩
+  | param hq hd => exact ⟨_, _, _, .inl ⟨_, rfl⟩, hq, rfl, hd⟩
   | lparam hq hd => exact ⟨_, _, _, .inr rfl, hq, rfl, hd⟩
 
 theorem CStep.jump_inv {c c'} (h : CStep sg .jump c c') :
-    ∃ qs B ρ e ps R A, (img c.1 c.2 = .fn qs B ρ ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ ∧
+    ∃ qs B ρ e ps R A, ((∃ κ, img c.1 c.2 = .fn κ qs B ρ) ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ ∧
       sg.op e = some (ps, R) ∧ A ∈ R :: ps ∧ c' = (A, []) := by
   cases h with
   | jump h1 h2 h3 h4 h5 => exact ⟨_, _, _, _, _, _, _, h1, h2, h3, h4, h5, rfl⟩
@@ -771,9 +771,9 @@ theorem run_unbounded (hdata : DataOk sg) (hfin : DataFin sg)
   simp only [Ty.declOf] at hj3G
   subst hj3G
   rw [img_data] at r2
-  rcases hfn with hfn | hfn
+  rcases hfn with ⟨κ, hfn⟩ | hfn
   · rw [hfn, img_fn] at r1
-    have := hdata _ cs F _ _ _ _ hd hF hA (.inl r1) (.inl ⟨_, List.mem_map_of_mem hq, _, r2⟩)
+    have := hdata _ cs F _ _ _ _ hd hF hA (.inl ⟨_, r1⟩) (.inl ⟨_, List.mem_map_of_mem hq, _, r2⟩)
     exact hdiv ((div_mem_rimg ps ρ).mp this)
   · rw [hfn, img_lfn] at r1
     have := hdata _ cs F _ _ _ _ hd hF hA (.inr r1) (.inl ⟨_, List.mem_map_of_mem hq, _, r2⟩)
@@ -791,7 +791,7 @@ theorem run_nojump (hdata : DataOk sg) (hfin : DataFin sg)
 
 /-- A `jump` by `e`. -/
 def JumpBy (sg : Sig) (c c' : Cfg) (e : Eff) : Prop :=
-  ∃ qs B ρ ps R A, (img c.1 c.2 = .fn qs B ρ ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ ∧
+  ∃ qs B ρ ps R A, ((∃ κ, img c.1 c.2 = .fn κ qs B ρ) ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ ∧
     sg.op e = some (ps, R) ∧ A ∈ R :: ps ∧ c' = (A, [])
 
 theorem CStep.jumpBy {c c'} (h : CStep sg .jump c c') : ∃ e, JumpBy sg c c' e := by
@@ -813,7 +813,7 @@ theorem jump_desc {rr : Eff → Eff → Prop} (hE : EffBelow sg rr)
     | jump =>
         obtain ⟨e'', qs, B, ρ, ps'', R'', A'', hfn, hd, he'', hop'', hA'', hr''⟩ := hst.jumpBy
         have hlt := hE e' ps' R' hop' A' hA' e'' ⟨qs, B, ρ,
-          hfn.elim (fun h => .inl (h ▸ hre)) (fun h => .inr (h ▸ hre)), hd, he''⟩
+          hfn.elim (fun ⟨κ, h⟩ => .inl ⟨κ, h ▸ hre⟩) (fun h => .inr (h ▸ hre)), hd, he''⟩
         refine ⟨e'', ps'', R'', A'', .inr ?_, hop'', hA'', by rw [hr'']; exact .refl⟩
         rcases he' with rfl | h
         · exact .single hlt
@@ -827,7 +827,7 @@ theorem jump_desc {rr : Eff → Eff → Prop} (hE : EffBelow sg rr)
   rintro t hst e' ⟨qs, B, ρ, -, -, -, hfn, hd, he', -, -, -⟩
   obtain ⟨e'', ps', R', A', he'', hop', hA', hre⟩ := inv t hst
   have hlt := hE e'' ps' R' hop' A' hA' e' ⟨qs, B, ρ,
-    hfn.elim (fun h => .inl (h ▸ hre)) (fun h => .inr (h ▸ hre)), hd, he'⟩
+    hfn.elim (fun ⟨κ, h⟩ => .inl ⟨κ, h ▸ hre⟩) (fun h => .inr (h ▸ hre)), hd, he'⟩
   rcases he'' with rfl | h
   · exact .single hlt
   · exact .trans (.single hlt) h
@@ -997,8 +997,8 @@ its type arguments, or a function without `Div` that performs the
 operation. -/
 def Rep (c : Cfg) : Key → Prop
   | .data d a => img c.1 c.2 = .data d a
-  | .args e => ∃ qs B ρ, (img c.1 c.2 = .fn qs B ρ ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ
-  | .ans e => ∃ qs B ρ, (img c.1 c.2 = .fn qs B ρ ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ
+  | .args e => ∃ qs B ρ, ((∃ κ, img c.1 c.2 = .fn κ qs B ρ) ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ
+  | .ans e => ∃ qs B ρ, ((∃ κ, img c.1 c.2 = .fn κ qs B ρ) ∨ img c.1 c.2 = .lfn qs B ρ) ∧ divEff ∉ ρ ∧ e ∈ ρ
 
 section Sim
 variable {sg : Sig}
@@ -1029,7 +1029,7 @@ theorem Occ.sim {p X k} (h : Occ p X k) : ∀ c : Cfg, img c.1 c.2 = X →
     ∃ c' b, Walk sg b c c' ∧ Rep c' k ∧ (p = false → b = true ∨ k.isOp = true) := by
   induction h with
   | data => exact fun c hc => ⟨c, false, .refl, hc, fun h => by cases h⟩
-  | @param ps B ρ q p k hd hq _ ih =>
+  | @param κ ps B ρ q p k hd hq _ ih =>
       intro c hc
       obtain ⟨Y, ctx, hw, he, hY⟩ := unpop' (sg := sg) (fun _ h => by cases h) hc
       obtain ⟨qs, B', ρ', rfl, rfl, -, rfl⟩ := (img_inv hY).1 he
@@ -1043,8 +1043,8 @@ theorem Occ.sim {p X k} (h : Occ p X k) : ∀ c : Cfg, img c.1 c.2 = X →
       obtain ⟨qs, B', ρ', rfl, -, rfl, -⟩ := (img_inv hY).1 he
       obtain ⟨c', b, hw', hr, hb⟩ := ih (B', ctx) rfl
       exact ⟨c', b, by simpa [Lab.marked] using hw.trans (.step .ret hw'), hr, hb⟩
-  | args hd he => exact fun c hc => ⟨c, false, .refl, ⟨_, _, _, .inl hc, hd, he⟩, fun h => by cases h⟩
-  | ans hd he => exact fun c hc => ⟨c, false, .refl, ⟨_, _, _, .inl hc, hd, he⟩, fun _ => .inr rfl⟩
+  | args hd he => exact fun c hc => ⟨c, false, .refl, ⟨_, _, _, .inl ⟨_, hc⟩, hd, he⟩, fun h => by cases h⟩
+  | ans hd he => exact fun c hc => ⟨c, false, .refl, ⟨_, _, _, .inl ⟨_, hc⟩, hd, he⟩, fun _ => .inr rfl⟩
   | @lparam ps B ρ q p k hd hq _ ih =>
       intro c hc
       obtain ⟨Y, ctx, hw, he, hY⟩ := unpop' (sg := sg) (fun _ h => by cases h) hc

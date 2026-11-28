@@ -373,7 +373,11 @@ impl<'a> Lowerer<'a> {
         // A function item is held at the tier of its own row, as a closure
         // literal is.
         let item = matches!(init.kind, ExprKind::FnValue { .. }) && written.is_none();
-        let ty = if is_lam || item || (!borrow && holds_ref(&init.ty)) {
+        // Checked data arguments erase the effect row of a nested function.
+        // An inferred local holds the instantiated type produced by the call.
+        let nested_function =
+            declared.is_none() && matches!(&init.ty, Ty::Data(_, _) if init.ty.has_fn());
+        let ty = if is_lam || item || nested_function || (!borrow && holds_ref(&init.ty)) {
             init.ty.clone()
         } else {
             let mut ty = self.conv(&lty);
@@ -411,7 +415,7 @@ impl<'a> Lowerer<'a> {
         {
             made.tier = held.tier;
         }
-        if (is_lam || item || raised) && matches!(ty, Ty::Fn(_)) {
+        if nested_function || (is_lam || item || raised) && matches!(ty, Ty::Fn(_)) {
             cx.held.insert(local.id, ty.clone());
         }
         // A data type written with a row argument (`Lift(!{log})`) tells the
@@ -528,7 +532,13 @@ impl<'a> Lowerer<'a> {
         };
         self.note_capture(cx, i);
         let b = cx.bindings[i].clone();
-        let inner = b.ty.unborrowed().clone();
+        // A `var` that holds a shared borrow takes the new borrow itself: a
+        // shared borrow can't be written through, so the assignment is the
+        // var changing which value it borrows.
+        let inner = match (&b.mode, &b.ty) {
+            (Mode::Var, crate::types::Ty::Borrow(_, false)) => b.ty.clone(),
+            _ => b.ty.unborrowed().clone(),
+        };
         let v = self.expr_expect(cx, value, &inner)?;
         let ty = self.conv(&inner);
         Ok(tauto_nir::Stmt::Assign {
@@ -1166,6 +1176,26 @@ impl<'a> Lowerer<'a> {
                 let (from, into) = ((**from).clone(), (**into).clone());
                 self.copy_option(e, &from, &into, to)
             }
+            // `&Option(&A)` lent where `&Option(A)` is (`show(&Vec::get(…))`,
+            // `Debug(Option(A))` at `A`): the copy is lent, a temporary of
+            // the call.
+            (Ty::Ref(x), Ty::Ref(y))
+                if let (Ty::Option(from), Ty::Option(into)) = (&**x, &**y)
+                    && self.copies_to(from, into) =>
+            {
+                let held = (**x).clone();
+                let read = expr_of(
+                    ExprKind::Deref {
+                        value: Box::new(e),
+                        how: Use::Copy,
+                    },
+                    held,
+                    span,
+                );
+                let copied = self.coerce(read, y);
+                expr_of(ExprKind::TempRef(Box::new(copied)), to.clone(), span)
+            }
+            (Ty::Pair(..), Ty::Pair(..)) if self.copies_to(&e.ty, to) => self.copy_pair(e, to),
             (Ty::Union(from), Ty::Union(into)) => {
                 let (from, into) = (*from, *into);
                 expr_of(
@@ -1342,7 +1372,97 @@ impl<'a> Lowerer<'a> {
         self.coerce(wrapped, &to)
     }
 
+    /// A shared `var` (one a closure that may outlive it captures) is a
+    /// cell, which a `&mut` can't point into: an argument `&mut v` lends a
+    /// copy of what the cell holds, and the expression it is lent in writes
+    /// the copy back to the cell when it has run, so what the borrower wrote
+    /// is the var's value after it.
     pub fn expr(&mut self, cx: &mut Cx, t: &SurfaceTerm) -> R<Expr> {
+        let before = self.write_backs.len();
+        let e = self.expr_here(cx, t);
+        let backs = self.write_backs.split_off(before);
+        let e = e?;
+        if backs.is_empty() {
+            return Ok(e);
+        }
+        let (ty, span) = (e.ty.clone(), e.span);
+        let mut stmts = Vec::new();
+        for (copy, var, vty) in &backs {
+            let how = if matches!(var.repr, Repr::SharedVar(true)) {
+                Use::Copy
+            } else {
+                Use::Clone
+            };
+            stmts.push(tauto_nir::Stmt::Let {
+                local: copy.clone(),
+                ty: vty.clone(),
+                init: expr_of(
+                    ExprKind::Read {
+                        local: var.clone(),
+                        how,
+                    },
+                    vty.clone(),
+                    span,
+                ),
+                span,
+                stack: false,
+            });
+        }
+        if ty == Ty::Never {
+            return Ok(expr_of(
+                ExprKind::Block(tauto_nir::Block {
+                    stmts,
+                    tail: Some(Box::new(e)),
+                }),
+                ty,
+                span,
+            ));
+        }
+        let result = self.fresh_local("written_back", Repr::Plain);
+        stmts.push(tauto_nir::Stmt::Let {
+            local: result.clone(),
+            ty: ty.clone(),
+            init: e,
+            span,
+            stack: false,
+        });
+        for (copy, var, vty) in &backs {
+            stmts.push(tauto_nir::Stmt::Assign {
+                target: Place {
+                    local: var.clone(),
+                    path: Vec::new(),
+                    ty: vty.clone(),
+                },
+                value: expr_of(
+                    ExprKind::Read {
+                        local: copy.clone(),
+                        how: Use::Move,
+                    },
+                    vty.clone(),
+                    span,
+                ),
+                span,
+            });
+        }
+        let tail = expr_of(
+            ExprKind::Read {
+                local: result,
+                how: Use::Move,
+            },
+            ty.clone(),
+            span,
+        );
+        Ok(expr_of(
+            ExprKind::Block(tauto_nir::Block {
+                stmts,
+                tail: Some(Box::new(tail)),
+            }),
+            ty,
+            span,
+        ))
+    }
+
+    fn expr_here(&mut self, cx: &mut Cx, t: &SurfaceTerm) -> R<Expr> {
         let span = t.span;
         Ok(match &*t.kind {
             // `#()`: the one value of `Unit`.
@@ -1939,6 +2059,45 @@ impl<'a> Lowerer<'a> {
         )
     }
 
+    /// The type field `name` of a value of type `base` has at its type
+    /// arguments, where only a type argument makes it a borrow: a field
+    /// declared `&A` is read as `field_holds_plain` and `view_field` say.
+    fn instance_field(&self, base: &TTy, name: &str) -> Option<TTy> {
+        let TTy::Named(d, args) = base.unborrowed() else {
+            return None;
+        };
+        let decl = self.types.datas.decls.get(d)?;
+        decl.constructors.iter().enumerate().find_map(|(ci, c)| {
+            let fi = c
+                .fields
+                .iter()
+                .position(|(f, _)| f.as_deref() == Some(name))?;
+            if matches!(c.fields[fi].1, TTy::Borrow(..)) {
+                return None;
+            }
+            self.types
+                .datas
+                .fields(d, ci, args)
+                .into_iter()
+                .nth(fi)
+                .map(|(_, t)| t)
+        })
+    }
+
+    /// The borrow of a duplicable value that field `name` of `base` holds
+    /// where a type argument makes it one (`fst` of `Pair(&i64, i64)`): the
+    /// place has the borrow's type, so that reading the value copies out of
+    /// what it lends rather than out of the borrow.
+    fn held_borrow(&mut self, base: &SurfaceTerm, name: &str) -> Option<Ty> {
+        let held = self.instance_field(self.types.term(base)?, name)?;
+        // A borrow of a value that is not duplicable is read through, as
+        // the place of what it lends.
+        if !matches!(&held, TTy::Borrow(inner, _) if self.kind_of(inner).dup()) {
+            return None;
+        }
+        Some(self.conv(&held))
+    }
+
     /// Whether field `name` of `base` is declared `&A` of a duplicable,
     /// known `A`, which the data holds as the value.
     fn field_holds_plain(&self, base: &SurfaceTerm, name: &str) -> bool {
@@ -1947,9 +2106,9 @@ impl<'a> Lowerer<'a> {
         };
         self.types.datas.decls.get(n).is_some_and(|d| {
             d.constructors.iter().any(|c| {
-                c.fields
-                    .iter()
-                    .any(|(f, t)| f.as_deref() == Some(name) && self.plain_borrow(t).is_some())
+                c.fields.iter().any(|(f, t)| {
+                    f.as_deref() == Some(name) && self.plain_field_borrow(n, t).is_some()
+                })
             })
         })
     }
@@ -2027,12 +2186,21 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
-    /// What `t` holds when it is a `&rc T`.
+    /// What `t` holds when it is a `&rc T`, or a borrow of one: the place
+    /// of a borrowed variable is the place of what it borrows.
     fn rc_contents(&self, t: &SurfaceTerm) -> Option<TTy> {
-        match self.types.term(t) {
+        match self.types.term(t).map(|ty| ty.unborrowed()) {
             Some(TTy::Rc(contents)) => Some((**contents).clone()),
             _ => None,
         }
+    }
+
+    /// Whether `n` names a `var` whose type is a shared borrow.
+    pub fn holds_shared_borrow(&self, cx: &Cx, n: &Name) -> bool {
+        self.find(cx, n).is_some_and(|i| {
+            let b = &cx.bindings[i];
+            b.mode == Mode::Var && matches!(b.ty, crate::types::Ty::Borrow(_, false))
+        })
     }
 
     pub fn place(&mut self, cx: &mut Cx, t: &SurfaceTerm) -> R<Option<Place>> {
@@ -2081,12 +2249,15 @@ impl<'a> Lowerer<'a> {
                     self.refuse_sealed_repr(&data, accessor.as_ref());
                 }
                 let index = self.pair_index(base, name);
-                let mut ty = match self.types.term(t) {
-                    Some(ty) => {
-                        let ty = ty.unborrowed().clone();
-                        self.conv(&ty)
-                    }
-                    None => self.untyped(t),
+                let mut ty = match self.held_borrow(base, name) {
+                    Some(held) => held,
+                    None => match self.types.term(t) {
+                        Some(ty) => {
+                            let ty = ty.unborrowed().clone();
+                            self.conv(&ty)
+                        }
+                        None => self.untyped(t),
+                    },
                 };
                 if let Some(tier) = self
                     .types
@@ -2388,8 +2559,89 @@ impl<'a> Lowerer<'a> {
         match (from, to) {
             (Ty::Ref(x), t) => **x == *t && self.dup_use(x).is_some(),
             (Ty::Option(a), Ty::Option(b)) => self.copies_to(a, b),
+            // A member that already is the wanted type is left as it is.
+            (Ty::Pair(a, b), Ty::Pair(c, d)) => {
+                (a == c || self.copies_to(a, c))
+                    && (b == d || self.copies_to(b, d))
+                    && (a != c || b != d)
+            }
             _ => false,
         }
+    }
+
+    /// `Pair(&A, B)` held where `Pair(A, B)` is wanted (`&A ≡ A`): each
+    /// member that is a borrow of a duplicable type is copied out of it, as
+    /// [`Self::copy_option`] does inside an `Option`. A pair written out is
+    /// made again from its members; another is taken apart.
+    fn copy_pair(&mut self, e: Expr, to: &Ty) -> Expr {
+        let span = e.span;
+        let Ty::Pair(want_fst, want_snd) = to else {
+            return e;
+        };
+        if let ExprKind::Ctor { ctor, fields } = e.kind {
+            let fields = fields
+                .into_iter()
+                .enumerate()
+                .map(|(i, (name, f))| {
+                    let want = if ctor.slot(i, name.as_deref()) == 0 {
+                        want_fst
+                    } else {
+                        want_snd
+                    };
+                    (name, self.coerce(f, want))
+                })
+                .collect();
+            return expr_of(ExprKind::Ctor { ctor, fields }, to.clone(), span);
+        }
+        let Ty::Pair(have_fst, have_snd) = &e.ty else {
+            return e;
+        };
+        let (have_fst, have_snd) = ((**have_fst).clone(), (**have_snd).clone());
+        let Some(mk) = self.ctor_ref_in(&tauto_surface::bindings::library_name("Pair::Mk"), None)
+        else {
+            return e;
+        };
+        let tmp = self.fresh_local("member", Repr::Plain);
+        let root_ty = e.ty.clone();
+        let part = |this: &mut Self, name: &str, index: usize, ty: &Ty| {
+            let read = expr_of(
+                ExprKind::Read {
+                    local: tmp.clone(),
+                    how: Use::Place,
+                },
+                root_ty.clone(),
+                span,
+            );
+            this.pair_field(read, name, index, ty.clone(), Use::Move, span)
+        };
+        let fst = part(self, "fst", 0, &have_fst);
+        let snd = part(self, "snd", 1, &have_snd);
+        let (fst, snd) = (self.coerce(fst, want_fst), self.coerce(snd, want_snd));
+        let pair = expr_of(
+            ExprKind::Ctor {
+                ctor: mk,
+                fields: vec![
+                    (Some("fst".to_string()), fst),
+                    (Some("snd".to_string()), snd),
+                ],
+            },
+            to.clone(),
+            span,
+        );
+        expr_of(
+            ExprKind::Block(tauto_nir::Block {
+                stmts: vec![tauto_nir::Stmt::Let {
+                    stack: false,
+                    local: tmp,
+                    ty: root_ty,
+                    init: e,
+                    span,
+                }],
+                tail: Some(Box::new(pair)),
+            }),
+            to.clone(),
+            span,
+        )
     }
 
     /// `Option(&A)` held where `Option(A)` is wanted (`&A ≡ A`): the value
@@ -2491,12 +2743,20 @@ impl<'a> Lowerer<'a> {
             pairs.push(at.clone());
             at = next;
         }
+        // Each member is made at the type its `Pair` holds it at, so that a
+        // borrow member (`#(&n, 2)`) stays the borrow the field is declared.
+        let mut held: Vec<Option<TTy>> = pairs
+            .iter()
+            .map(|p| match p {
+                TTy::Named(_, args) => Some(args[0].clone()),
+                _ => None,
+            })
+            .collect();
+        held.push((!matches!(at, TTy::Var(_))).then(|| at.clone()));
         let mut exprs = Vec::new();
-        for m in members {
-            let mt = self
-                .types
-                .term(m)
-                .map(|t| t.unborrowed().clone())
+        for (m, held) in members.iter().zip(held) {
+            let mt = held
+                .or_else(|| self.types.term(m).map(|t| t.unborrowed().clone()))
                 .unwrap_or(TTy::Var(0));
             exprs.push(self.expr_expect(cx, m, &mt)?);
         }
@@ -2625,12 +2885,17 @@ impl<'a> Lowerer<'a> {
             }
             _ => return Ok(None),
         };
-        let ty = match self.types.term(t) {
-            Some(ty) => {
+        let held = match &*t.kind {
+            TermKind::Field { base, name } => self.held_borrow(base, name),
+            _ => None,
+        };
+        let ty = match (held, self.types.term(t)) {
+            (Some(held), _) => held,
+            (None, Some(ty)) => {
                 let ty = ty.unborrowed().clone();
                 self.conv(&ty)
             }
-            None => self.untyped(t),
+            (None, None) => self.untyped(t),
         };
         Ok(Some(expr_of(kind, ty, t.span)))
     }
@@ -2995,6 +3260,21 @@ impl<'a> Lowerer<'a> {
                 span,
             ));
         }
+        // An integer `+`, `-` or `*` may perform `overflow`: declare the
+        // operation, so a backend that leaves an abort with it finds it in
+        // the package as it finds `divzero` for `div`.
+        if matches!(num, Num::Int(_)) && matches!((op, args.len()), ("-", 1) | ("+" | "-" | "*", 2))
+        {
+            if let Some(effect) = self
+                .types
+                .effects
+                .keys()
+                .find(|e| tauto_surface::bindings::is_library(e, "overflow"))
+                .cloned()
+            {
+                self.op_index(&effect);
+            }
+        }
         let kind = match (op, args.len()) {
             ("+", 1) => return Ok(args.remove(0)),
             ("-", 1) => ExprKind::Arith {
@@ -3230,7 +3510,7 @@ impl<'a> Lowerer<'a> {
     fn plain_field(&self, ctor: &Name, ty: &TTy, ix: usize, want: &TTy) -> Option<TTy> {
         let (d, i) = self.types.datas.resolve_ctor(ctor, Some(ty)).ok()?;
         let declared = &self.types.datas.decls[d].constructors[*i].fields.get(ix)?.1;
-        if !matches!(declared, TTy::Borrow(_, false)) {
+        if !matches!(declared, TTy::Borrow(_, false)) || self.is_lent_data(d) {
             return None;
         }
         self.plain_borrow(want)
@@ -3452,6 +3732,10 @@ impl<'a> Lowerer<'a> {
             let mut found = false;
             visit(t, &mut |t| match &*t.kind {
                 TermKind::Var(n) if n == v => found = true,
+                // `!e` written as a type argument, `App(!e)`.
+                TermKind::Row(es) if es.iter().any(|e| e.row_variable().as_ref() == Some(v)) => {
+                    found = true
+                }
                 TermKind::Pi {
                     effects: Some(effects),
                     ..
@@ -3832,7 +4116,23 @@ impl<'a> Lowerer<'a> {
                 }
             });
             let e = match (&pty, tier) {
-                (TTy::Borrow(inner, m), _) => self.borrow_arg(cx, a, inner, *m, tier)?,
+                (TTy::Borrow(inner, m), _) => {
+                    let e = self.borrow_arg(cx, a, inner, *m, tier)?;
+                    // A borrow of a value holding borrows lent where one
+                    // of their copies is wanted (`&Option(&A)` for
+                    // `&Option(A)`, `&A ≡ A`).
+                    // The host's `&Slots` is passed as it is: it is a view of
+                    // a range of the slots, which a borrow of the local
+                    // holding it would not carry.
+                    let to = Ty::Ref(Box::new(self.conv(inner)));
+                    if !*m
+                        && !matches!(&to, Ty::Ref(x) if matches!(&**x, Ty::Std(StdType::Slots, _)))
+                    {
+                        self.coerce(e, &to)
+                    } else {
+                        e
+                    }
+                }
                 // A closure literal for a parameter written with a row is
                 // made for the tier that row gives, whatever its own body
                 // performs: the callee calls it as a function of that tier.
@@ -3909,12 +4209,43 @@ impl<'a> Lowerer<'a> {
         tier: Option<Tier>,
     ) -> R<Expr> {
         let span = a.span;
+        if mutable {
+            let named = match &*a.kind {
+                TermKind::Var(n) => Some(n),
+                TermKind::Borrow { term, .. } => match &*term.kind {
+                    TermKind::Var(n) => Some(n),
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(i) = named.and_then(|n| self.find(cx, n)) {
+                let b = cx.bindings[i].clone();
+                if b.celled && matches!(b.local.repr, Repr::SharedVar(_)) {
+                    self.note_capture(cx, i);
+                    let ty = self.binding_type(cx, &b, b.ty.unborrowed());
+                    let copy = self.fresh_local("lent", Repr::Plain);
+                    self.write_backs
+                        .push((copy.clone(), b.local.clone(), ty.clone()));
+                    let place = Place {
+                        local: copy,
+                        path: Vec::new(),
+                        ty: ty.clone(),
+                    };
+                    return Ok(expr_of(
+                        ExprKind::RefMut(place),
+                        Ty::RefMut(Box::new(ty)),
+                        span,
+                    ));
+                }
+            }
+        }
         match &*a.kind {
             TermKind::Lam { .. } | TermKind::BorrowLam { .. } if matches!(inner, TTy::Fn(..)) => {
                 let TTy::Fn(ps, _, _) = inner else {
                     unreachable!()
                 };
-                self.closure(cx, a, tier, true, Some(ps))
+                let e = self.closure(cx, a, tier, true, Some(ps))?;
+                Ok(lend_owned_closure(e, span))
             }
             // `&(() => ..)` lends the closure literal as the literal alone
             // does: it is made where the borrow is, for the parameter's tier.
@@ -3927,7 +4258,8 @@ impl<'a> Lowerer<'a> {
                 let TTy::Fn(ps, _, _) = inner else {
                     unreachable!()
                 };
-                self.closure(cx, term, tier, true, Some(ps))
+                let e = self.closure(cx, term, tier, true, Some(ps))?;
+                Ok(lend_owned_closure(e, span))
             }
             TermKind::Borrow { mutable, term, .. } => {
                 let mut e = self.borrow_expr(cx, a, *mutable, term)?;
@@ -4229,7 +4561,14 @@ impl<'a> Lowerer<'a> {
         // A function a row check leaves `divzero` out of (checked extraction
         // showed it total) does only what its row says: a zero divisor stops
         // the run in the call itself, with no operation for a handler to answer.
-        if self.rows.is_total(&self.inst_names[cx.inst].name) {
+        // A row that names `divzero` asks for it, total or not.
+        let current = self.inst_names[cx.inst].name.clone();
+        if self.rows.is_total(&current)
+            && !self
+                .fn_row(&current)
+                .iter()
+                .any(|e| tauto_surface::bindings::is_library(e, "divzero"))
+        {
             return Ok(call(args));
         }
         let Some(effect) = self
@@ -4494,9 +4833,11 @@ impl<'a> Lowerer<'a> {
                 return unsupported(msg!("nir-a-multi-shot-closure-that-may"), span);
             }
         }
-        if tier == Tier::M && borrowed {
-            return unsupported(msg!("nir-a-borrowing-closure-that-may-suspend"), span);
-        }
+        // A lent closure of the M tier may be resumed more than once, after
+        // the call it is lent to has returned to a handler: its future may
+        // outlive the frame it borrows from. It is made as an owned closure,
+        // which copies what it captured (and refuses what it cannot copy).
+        let borrowed = borrowed && tier != Tier::M;
         let mark = cx.bindings.len();
         let capture_mark = cx.capture_bindings.len();
         // A borrowing closure of the O tier holds references to what it uses
@@ -4743,6 +5084,18 @@ impl<'a> Lowerer<'a> {
             ty,
             span,
         ))
+    }
+}
+
+/// A closure literal for a borrowed parameter that was made owned (one of
+/// the M tier, `Lowerer::closure`) is lent as a temporary: the call borrows
+/// it and it is dropped after the call, as `let f := ..; g(&f)` is.
+fn lend_owned_closure(e: Expr, span: Span) -> Expr {
+    if matches!(&e.kind, ExprKind::Closure(c) if !c.borrowed) {
+        let ty = e.ty.clone();
+        expr_of(ExprKind::TempRef(Box::new(e)), Ty::Ref(Box::new(ty)), span)
+    } else {
+        e
     }
 }
 

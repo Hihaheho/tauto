@@ -61,7 +61,7 @@ nir.error = "Tier: a call of f@0 states the tier O, the function is S"
 @ cases.a-continuation-is-given-the-function-value-it-only-calls
 description = "`twice` calls `body` after its first call suspends: the continuation after that point calls `body` without reading it, and its environment holds it."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 fn twice<!e>(body: &(() -> nat ! e)): nat ! e { body() + body() }
 fn render_twice(draw: () -> nat ! {wait}): nat ! {wait} { twice(() => draw()) }
 show(&render_twice(() => 21))

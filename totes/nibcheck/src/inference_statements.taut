@@ -761,16 +761,9 @@ pub fn inference_statement(
         (bound: Unit, c2: Checker, env2: Scope) => pattern_bind_one(
           <A: Unit, B: Ty>,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2))
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2))
         ),
-        ck_bind_local(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f))
-        )
+        ck_bind_function(c1, env, f, scheme)
       ),
       ck_signature(c, f)
     )
@@ -1029,16 +1022,9 @@ pub theorem inference_statement_frame(
         (bound: Unit, c2: Checker, env2: Scope) => pattern_bind_one(
           <A: Unit, B: Ty>,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2))
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2))
         ),
-        ck_bind_local(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f))
-        )
+        ck_bind_function(c1, env, f, scheme)
       ),
       ck_signature(c, f),
       run_frame_read(c, ck_signature(c, f), ck_signature_frame(c, f), ordered),
@@ -1048,31 +1034,16 @@ pub theorem inference_statement_frame(
         (bound: Unit, c2: Checker, env2: Scope) => pattern_bind_one(
           <A: Unit, B: Ty>,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2))
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2))
         ),
-        ck_bind_local(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f))
-        ),
-        ck_bind_local_scope_frame(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f)),
-          o_c1
-        ),
+        ck_bind_function(c1, env, f, scheme),
+        AndIntro(o_c1, Refl),
         bound => c2 => env2 => o_c2 => pattern_bind_one_frame(
           <A: Unit, B: Ty>,
           c2,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2)),
-          inference_use_ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2), o_c2, ih),
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2)),
+          inference_use_ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2), o_c2, ih),
           checked => c3 => o_c3 => pattern_return_frame(c3, env2, TyUnit, o_c3)
         )
       )

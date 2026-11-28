@@ -6,6 +6,7 @@ import "ledger.taut"
 import sha256::sha256
 import totebag::spec
 import std::base
+import std::builtin::host
 import std::text
 
 // The history of an index (`crates/totebag/src/index/checkpoint.rs`): a
@@ -38,12 +39,12 @@ pub(open) struct TbHistory {
   checkpoints: List(TbCheckpoint),
 }
 
-pub fn tb_hex_value(c: u64): u64 {
+pub fn tb_hex_value(c: u64): u64 ! {overflow} {
   if c >= 97 { c - 87 } else { c - 48 }
 }
 
 // Lowercase hex as its bytes.
-pub fn tb_hex_bytes(hex: Text): Bytes {
+pub fn tb_hex_bytes(hex: Text): Bytes ! {div, overflow} {
   let b := Bytes::of_text(hex)
   let n := Bytes::len(b)
   var out: List(u8) := Nil
@@ -60,7 +61,7 @@ pub fn tb_byte1(x: u64): Bytes {
 }
 
 // The digest of a checkpoint whose parent's digest is `parent`.
-pub fn tb_checkpoint_digest(parent: Option(Text), rev: Text, payload: Bytes, config: Bytes, batch: Bytes): Text {
+pub fn tb_checkpoint_digest(parent: Option(Text), rev: Text, payload: Bytes, config: Bytes, batch: Bytes): Text ! {div, overflow} {
   let head := Bytes::concat(Bytes::of_text("tauto-index-checkpoint-v1"), tb_byte1(0))
   let p := match parent {
     None => tb_byte1(0)
@@ -72,7 +73,7 @@ pub fn tb_checkpoint_digest(parent: Option(Text), rev: Text, payload: Bytes, con
 
 // The text of a commit's header up to its first empty line: its tree and
 // its parents.
-pub fn tb_commit_header(payload: Bytes): Option(Text) × List(Text) {
+pub fn tb_commit_header(payload: Bytes): Option(Text) × List(Text) ! {div, overflow} {
   var tree: Option(Text) := None
   var parents: List(Text) := Nil
   var rest := tb_split(payload, 10)
@@ -114,7 +115,7 @@ pub fn tb_after(t: Text, k: u64): Text {
 }
 
 // The blob `name` at the root of `tree`, of mode 100644.
-pub fn tb_root_blob(dir: Text, tree: Text, name: Text, max: u64): Result(Bytes, Text) {
+pub fn tb_root_blob(dir: Text, tree: Text, name: Text, max: u64): Result(Bytes, Text) ! {div, environ, overflow, proc_run} {
   match tb_root_entry(dir, tree, name) {
     Ok(Some(e)) => if e.fst == "100644" { tb_blob(dir, e.snd, max) } else { Err("totebag-root-not-regular") }
     Ok(None) => Err("totebag-has-no")
@@ -122,7 +123,7 @@ pub fn tb_root_blob(dir: Text, tree: Text, name: Text, max: u64): Result(Bytes, 
   }
 }
 
-pub fn tb_bytes_same(a: Bytes, b: Bytes): Bool {
+pub fn tb_bytes_same(a: Bytes, b: Bytes): Bool ! {div, overflow} {
   let n := Bytes::len(a)
   if n != Bytes::len(b) {
     return false
@@ -140,7 +141,7 @@ pub fn tb_bytes_same(a: Bytes, b: Bytes): Bool {
 // The history that ends at `head`, read from the mirror at `dir`: every
 // commit back to the root, each with at most one parent, `Index.eure` the
 // same throughout, the root's batch numbered 0 and empty.
-pub fn tb_history(dir: Text, head: Text): Result(TbHistory, Text) {
+pub fn tb_history(dir: Text, head: Text): Result(TbHistory, Text) ! {div, environ, overflow, proc_run} {
   // Head first: each commit's rev, tree and payload.
   var line: List(Text × (Text × Bytes)) := Nil
   var count: u64 := 0
@@ -272,6 +273,6 @@ pub fn tb_history_id(h: TbHistory): Text {
   }
 }
 
-pub fn tb_config_id(h: TbHistory): Text {
+pub fn tb_config_id(h: TbHistory): Text ! {div, overflow} {
   Text::concat("sha256:", sha256_hex([h.config_bytes]))
 }

@@ -409,3 +409,69 @@ fn m(): i64 {
 }
 ```
 lin = "ok"
+
+// A name that holds a borrow, matched by name, hands what it borrows to the
+// arms' names: `j` keeps `b` frozen as `found` did.
+@ cases.matched-holder-keeps-the-freeze-in-the-arm
+source = ```nib
+struct Job { name: Text }
+struct Build { jobs: Vec(Job) }
+fn add(b: &mut Build): Unit { Vec::push(&mut b.jobs, Job { name: "later" }) }
+fn first(): Text {
+  var b := Build { jobs: Vec::new() }
+  add(&mut b)
+  let found := Vec::get(&b.jobs, 0)
+  match found { Some(j) => { add(&mut b); j.name }, None => "" }
+}
+```
+lin = "error: b is frozen by j"
+
+@ cases.rewrapped-holder-keeps-the-freeze-in-the-arm
+source = ```nib
+struct Job { name: Text }
+struct Build { jobs: Vec(Job) }
+fn add(b: &mut Build): Unit { Vec::push(&mut b.jobs, Job { name: "later" }) }
+fn first(): Text {
+  var b := Build { jobs: Vec::new() }
+  add(&mut b)
+  let found := match Vec::get(&b.jobs, 0) { Some(j) => Some(j), None => None }
+  match found { Some(j) => { add(&mut b); j.name }, None => "" }
+}
+```
+lin = "error: b is frozen by j"
+
+@ cases.matched-holder-freeze-ends-at-the-arm-name-last-use
+source = ```nib
+struct Job { name: Text }
+struct Build { jobs: Vec(Job) }
+fn add(b: &mut Build): Unit { Vec::push(&mut b.jobs, Job { name: "later" }) }
+fn first(): Text {
+  var b := Build { jobs: Vec::new() }
+  add(&mut b)
+  let found := Vec::get(&b.jobs, 0)
+  match found {
+    Some(j) => {
+      let n := j.name
+      add(&mut b)
+      n
+    }
+    None => {
+      add(&mut b)
+      ""
+    }
+  }
+}
+show(&first())
+```
+stdout = "\"later\"\n"
+
+@ cases.matched-local-holder-keeps-the-freeze-in-the-arm
+source = ```nib
+struct(affine) Job { name: Text }
+fn first(v: Vec(Job)): Text {
+  var w := v
+  let found := Vec::get(&w, 0)
+  match found { Some(j) => { Vec::clear(&mut w); j.name }, None => "" }
+}
+```
+lin = "error: w is frozen by j"

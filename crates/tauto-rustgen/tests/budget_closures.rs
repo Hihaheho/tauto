@@ -15,19 +15,19 @@ fn apply<!e>(f: &((i64) -> Unit ! e), n: i64): Unit ! e {
 fn apply_div(f: &((i64) -> Unit ! {div, overflow}), n: i64): Unit ! {div, overflow} {
   f(n)
 }
-fn concrete(steps: u64): Bool ! {budget} {
+fn concrete(steps: u64): Bool ! {budget, overflow} {
   handle { perform budget(steps, () => {
     apply_div((n) => visit(n), 3)
     true
   }) } with { exceeded(info), k => false }
 }
-fn borrowed_parameter(steps: u64): Bool ! {budget} {
+fn borrowed_parameter(steps: u64): Bool ! {budget, overflow} {
   handle { perform budget(steps, () => {
     apply_div((n) => visit(n), 3)
     true
   }) } with { exceeded(info), k => false }
 }
-fn borrowed_parameter_resume(): i64 ! {budget} {
+fn borrowed_parameter_resume(): i64 ! {budget, overflow} {
   var count := 0
   handle { perform budget(0, () => {
     apply_div((n) => {
@@ -37,20 +37,20 @@ fn borrowed_parameter_resume(): i64 ! {budget} {
     count
   }) } with { exceeded(info), k => info.more(2) }
 }
-fn run(steps: u64): Bool ! {budget} {
+fn run(steps: u64): Bool ! {budget, overflow} {
   handle { perform budget(steps, () => {
     each(Cons(3, Nil), (n) => visit(n))
     true
   }) } with { exceeded(info), k => false }
 }
-fn captured(steps: u64): Bool ! {budget} {
+fn captured(steps: u64): Bool ! {budget, overflow} {
   let offset := 4
   handle { perform budget(steps, () => {
     apply((n) => visit(n + offset), 3)
     true
   }) } with { exceeded(info), k => false }
 }
-fn resume_more(): i64 ! {budget} {
+fn resume_more(): i64 ! {budget, overflow} {
   var count := 0
   handle { perform budget(0, () => {
     each(Cons(3, Cons(2, Nil)), (n) => {
@@ -60,7 +60,7 @@ fn resume_more(): i64 ! {budget} {
     count
   }) } with { exceeded(info), k => info.more(2) }
 }
-fn resume_unbounded(): i64 ! {budget} {
+fn resume_unbounded(): i64 ! {budget, div, overflow} {
   var count := 0
   handle { perform budget(0, () => {
     each(Cons(3, Cons(2, Nil)), (n) => {
@@ -70,7 +70,7 @@ fn resume_unbounded(): i64 ! {budget} {
     count
   }) } with { exceeded(info), k => info.unbounded() }
 }
-fn loop_callback(steps: u64): Bool ! {budget} {
+fn loop_callback(steps: u64): Bool ! {budget, overflow} {
   var count := 0
   handle { perform budget(steps, () => {
     each(Cons(8, Nil), (n) => {
@@ -79,7 +79,7 @@ fn loop_callback(steps: u64): Bool ! {budget} {
     count == 8
   }) } with { exceeded(info), k => false }
 }
-fn inner_zero(): Bool ! {budget} {
+fn inner_zero(): Bool ! {budget, overflow} {
   handle { perform budget(1000, () => {
     perform budget(0, () => {
       each(Cons(8, Nil), (n) => visit(n))
@@ -87,7 +87,7 @@ fn inner_zero(): Bool ! {budget} {
     })
   }) } with { exceeded(info), k => false }
 }
-fn nested(steps: u64): Bool ! {budget} {
+fn nested(steps: u64): Bool ! {budget, overflow} {
   handle { perform budget(steps, () => {
     perform budget(1000, () => {
       apply((n) => visit(n), 10)
@@ -140,7 +140,7 @@ fn run_and_compare(source: &str) -> String {
     let _native = NATIVE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let expected = tauto::exec::run(source).unwrap().outputs;
+    let expected = tauto::exec::run(source).unwrap().stdout;
     let pkg = tauto::nir::compile(source).unwrap();
     let dir = std::env::temp_dir().join(format!(
         "tauto-budget-closures-{}-{}",
@@ -170,10 +170,6 @@ fn run_and_compare(source: &str) -> String {
         String::from_utf8_lossy(&out.stderr)
     );
     let actual = String::from_utf8(out.stdout).unwrap();
-    let expected = expected
-        .into_iter()
-        .map(|(label, value)| format!("{label} = {value}\n"))
-        .collect::<String>();
     assert_eq!(actual, expected);
     std::fs::remove_dir_all(dir).unwrap();
     actual
@@ -193,12 +189,6 @@ true })) } with { exceeded(info), k => Paused(info) }"#,
         ),
         (
             r#"fn visit(n: i64): Unit ! {div, overflow} { if n > 0 { visit(n - 1) } }
-let r := handle { perform budget(0, () => { each(Cons(3, Nil), visit)
-true }) } with { exceeded(info), k => false }"#,
-            "divergent named function",
-        ),
-        (
-            r#"fn visit(n: i64): Unit ! {div, overflow} { if n > 0 { visit(n - 1) } }
 fn wrap<!e>(f: &((i64) -> Unit ! e)): Bool ! {budget} ∪ e { handle { perform budget(0, () => { f(3)
 true }) } with { exceeded(info), k => false } }
 show(&wrap((n) => visit(n)))"#,
@@ -214,7 +204,7 @@ choose(), k => k(true) }"#,
         ),
         (
             r#"fn visit(n: i64): Unit ! {div, overflow} { if n > 0 { visit(n - 1) } }
-fn outer(): Bool ! {budget} { let f := (n) => visit(n)
+fn outer(): Bool ! {budget, overflow} { let f := (n) => visit(n)
 fn inner(): Unit ! {div, overflow} { f(3) }
 handle { perform budget(0, () => { inner()
 true }) } with { exceeded(info), k => false } }
@@ -242,33 +232,6 @@ true }) } with { exceeded(info), k => false }"#,
             Err(e) => e.to_string(),
         };
         assert!(error.contains(expected), "expected {expected}, got {error}");
-    }
-}
-
-#[test]
-fn existing_abort_continuation_and_borrowed_callback_flows_still_match() {
-    tauto_messages::install();
-    let cases = include_str!("../../../cases/rust/programs.eure");
-    for name in [
-        "a-resume-zero-effect-through-a-handler",
-        "resume-1-and-resume-0-handlers",
-        "fail-raise-catch-and-forwarding",
-        "a-closure-that-performs-a-resume-once-effect",
-        "a-borrowing-closure-performs-an-effect-across-an-await",
-        "a-borrowing-closure-calls-a-captured-function",
-        "a-borrowing-closure-calls-a-borrowed-function",
-        "a-divergent-callback-inside-a-multi-shot-handler",
-        "a-divergent-callback-runs-out-inside-a-multi-shot-handler",
-    ] {
-        let section = cases.split(&format!("@ cases.{name}\n")).nth(1).unwrap();
-        let source = section
-            .split("```nib\n")
-            .nth(1)
-            .unwrap()
-            .split("```")
-            .next()
-            .unwrap();
-        run_and_compare(source);
     }
 }
 

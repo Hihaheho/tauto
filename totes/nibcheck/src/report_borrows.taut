@@ -20,72 +20,6 @@ import "../../identity/src/identity.taut"
 // report, once every type is settled, as `types.rs` reads them when it
 // finishes.
 
-// The generics of a function bounded by `NoBorrow`.
-pub fn fn_no_borrow_generics(gs: List(Text), bounds: List(Option(Text))): List(Text) {
-  match gs {
-    Nil => Nil
-    Cons(g, rest) => ⊢ List(Text) from match bounds {
-      Nil => Nil
-      Cons(b, more) => ⊢ List(Text) from match b {
-        Some(x) => if bound_no_borrow(x) {
-          Cons(g, fn_no_borrow_generics(rest, more))
-        } else {
-          fn_no_borrow_generics(rest, more)
-        }
-        None => fn_no_borrow_generics(rest, more)
-      }
-    }
-  }
-}
-
-// Each function of the statements with the generics it bounds by `NoBorrow`,
-// for those that bound any.
-mutual {
-  pub fn no_borrow_table(ss: List(SurfaceStmt), out: List(Text × List(Text))): List(Text × List(Text)) {
-    match ss {
-      Nil => out
-      Cons(s, rest) => no_borrow_table(rest, no_borrow_stmt(s, out))
-    }
-  }
-
-  pub fn no_borrow_stmt(s: SurfaceStmt, out: List(Text × List(Text))): List(Text × List(Text)) {
-    match s {
-      StFn(f) => ⊢ List(Text × List(Text)) from match fn_no_borrow_generics(f.generics, f.bounds) {
-        Nil => out
-        Cons(g, gs) => Cons(#(f.name, Cons(g, gs)), out)
-      }
-      StMutual(stmts, ^start, ^end) => no_borrow_table(stmts, out)
-      _ => out
-    }
-  }
-}
-
-pub fn no_borrow_of(table: List(Text × List(Text)), name: Text): List(Text) {
-  match table {
-    Nil => Nil
-    Cons(e, rest) => if e.fst == name { e.snd } else { no_borrow_of(rest, name) }
-  }
-}
-
-// A type that holds a borrow: a borrow, a declaration that holds one, or a
-// type applied to one (`is_view` of `types.rs`).
-mutual {
-  pub fn report_is_view(d: Datas, t: Ty): Bool {
-    match t {
-      TyBorrow(^x, ^m) => true
-      TyNamed(n, args) => data_is_view(d, surface_name_text(n)) || report_any_view(d, args)
-      _ => false
-    }
-  }
-
-  pub fn report_any_view(d: Datas, ts: List(Ty)): Bool {
-    match ts {
-      Nil => false
-      Cons(t, rest) => report_is_view(d, t) || report_any_view(d, rest)
-    }
-  }
-}
-
 // The uses that give a generic bounded by `NoBorrow` a type that holds a
 // borrow.
 pub fn use_borrow_errors(
@@ -97,7 +31,10 @@ pub fn use_borrow_errors(
 ): List(TypeError) {
   match gs {
     Nil => out
-    Cons(g, rest) => if list_has_text(plain, g.fst) && report_is_view(d, g.snd) {
+    Cons(g, rest) => if list_has_text(
+      plain,
+      g.fst
+    ) && type_may_hold_borrow(d, u.borrow_bounds, g.snd) {
       use_borrow_errors(
         d,
         plain,
@@ -111,20 +48,10 @@ pub fn use_borrow_errors(
   }
 }
 
-pub fn uses_borrow_errors(
-  d: Datas,
-  table: List(Text × List(Text)),
-  us: List(TyUse),
-  out: List(TypeError)
-): List(TypeError) {
+pub fn uses_borrow_errors(d: Datas, us: List(TyUse), out: List(TypeError)): List(TypeError) {
   match us {
     Nil => out
-    Cons(u, rest) => uses_borrow_errors(
-      d,
-      table,
-      rest,
-      use_borrow_errors(d, no_borrow_of(table, u.name), u.generics, u, out)
-    )
+    Cons(u, rest) => uses_borrow_errors(d, rest, use_borrow_errors(d, u.plain, u.generics, u, out))
   }
 }
 
@@ -184,7 +111,7 @@ pub fn effect_argument_errors(
           terms,
           plain,
           rest,
-          Cons(TypeError { message: generic_effect_argument_message(n), start: a.start, end: a.end }, out)
+          Cons(TypeError { message: generic_effect_argument_message(ty_param_shown(n)), start: a.start, end: a.end }, out)
         )
       }
     }
@@ -212,6 +139,29 @@ pub fn performs_borrow_errors(
   }
 }
 
+// Local type parameter identities are distinct across bodies, so their
+// bounds can be read together when inspecting the types in the report.
+pub fn local_no_borrow_stmts(ss: List(SurfaceStmt), plain: List(Text)): List(Text) {
+  match ss {
+    Nil => plain
+    Cons(s, rest) => ⊢ List(Text) from match s {
+      StFn(f) => local_no_borrow_stmts(rest, List::append(
+        local_param_names(fn_no_borrow_generics(f.generics, f.bounds), local_param_site(f.body)), plain))
+      _ => local_no_borrow_stmts(rest, plain)
+    }
+  }
+}
+
+pub fn local_no_borrow_terms(ts: List(SurfaceTerm), plain: List(Text)): List(Text) {
+  match ts {
+    Nil => plain
+    Cons(t, rest) => ⊢ List(Text) from match t.kind {
+      SkBlock(ss) => local_no_borrow_terms(rest, local_no_borrow_stmts(ss, plain))
+      _ => local_no_borrow_terms(rest, plain)
+    }
+  }
+}
+
 // The statements' performs, each read with the generics its function bounds
 // by `NoBorrow`. The errors come newest first.
 mutual {
@@ -228,25 +178,564 @@ mutual {
 
   pub fn stmt_effect_errors(terms: Ordmap(TermAt, Ty), s: SurfaceStmt, out: List(TypeError)): List(TypeError) {
     match s {
-      StFn(f) => performs_borrow_errors(
-        terms,
-        fn_no_borrow_generics(f.generics, f.bounds),
-        List::reverse(subterms(f.body, Nil)),
-        out
-      )
+      StFn(f) => {
+        let body := List::reverse(subterms(f.body, Nil))
+        performs_borrow_errors(terms, local_no_borrow_terms(body, fn_no_borrow_generics(f.generics, f.bounds)), body, out)
+      }
       StMutual(stmts, ^start, ^end) => stmts_effect_errors(terms, stmts, out)
-      _ => performs_borrow_errors(terms, Nil, List::reverse(subterms_stmt(s, Nil)), out)
+      _ => {
+        let body := List::reverse(subterms_stmt(s, Nil))
+        performs_borrow_errors(terms, local_no_borrow_terms(body, Nil), body, out)
+      }
+    }
+  }
+}
+
+// A data type's generics bounded by `NoBorrow` (`struct Box(T: Shared +
+// NoBorrow)`) take no type that may hold a borrow where the type is written
+// applied (`types.rs`'s `data_arguments`). The written types are read from
+// the signatures and the fields: each name in scope is a generic, and
+// whether it is bounded by `NoBorrow`, the nearest first.
+
+pub fn data_flags(gs: List(Text), bounds: List(Option(Text))): List(Bool) {
+  match gs {
+    Nil => Nil
+    Cons(^g, rest) => ⊢ List(Bool) from match bounds {
+      Nil => Nil
+      Cons(b, more) => Cons(
+        ⊢ Bool from match b { Some(x) => bound_no_borrow(x), None => false },
+        data_flags(rest, more)
+      )
+    }
+  }
+}
+
+pub fn flags_any(fs: List(Bool)): Bool {
+  match fs { Nil => false, Cons(f, rest) => f || flags_any(rest) }
+}
+
+pub fn scope_bind(gs: List(Text), bounds: List(Option(Text)), scope: List(Text × Bool)): List(Text × Bool) {
+  match gs {
+    Nil => scope
+    Cons(g, rest) => ⊢ List(Text × Bool) from match bounds {
+      Nil => Cons(#(g, false), scope_bind(rest, Nil, scope))
+      Cons(b, more) => Cons(
+        #(g, ⊢ Bool from match b { Some(x) => bound_no_borrow(x), None => false }),
+        scope_bind(rest, more, scope)
+      )
+    }
+  }
+}
+
+pub fn scope_find(scope: List(Text × Bool), n: Text): Option(Bool) {
+  match scope {
+    Nil => None
+    Cons(e, rest) => if e.fst == n { Some(e.snd) } else { scope_find(rest, n) }
+  }
+}
+
+pub fn flags_find(decls: List(Text × List(Bool)), n: Text): Option(List(Bool)) {
+  match decls {
+    Nil => None
+    Cons(e, rest) => if e.fst == n { Some(e.snd) } else { flags_find(rest, n) }
+  }
+}
+
+// The data types of the statements with a generic bounded by `NoBorrow`.
+mutual {
+  pub fn stmts_data_flags(ss: List(SurfaceStmt), out: List(Text × List(Bool))): List(Text × List(Bool)) {
+    match ss {
+      Nil => out
+      Cons(s, rest) => stmts_data_flags(rest, stmt_data_flags(s, out))
+    }
+  }
+
+  pub fn stmt_data_flags(s: SurfaceStmt, out: List(Text × List(Bool))): List(Text × List(Bool)) {
+    match s {
+      StStruct(d) => datas_flags_one(d, out)
+      StEnum(d) => datas_flags_one(d, out)
+      StMutual(stmts, ^start, ^end) => stmts_data_flags(stmts, out)
+      StModule(^name, ^vis, items, ^start, ^end) => stmts_data_flags(items, out)
+      StAttributed(^name, ^arg, ^generates, inner) => stmt_data_flags(inner, out)
+      _ => out
+    }
+  }
+}
+
+pub fn datas_flags_one(d: SurfaceData, out: List(Text × List(Bool))): List(Text × List(Bool)) {
+  let flags := data_flags(d.generics, d.bounds)
+  if flags_any(flags) { Cons(#(d.name, flags), out) } else { out }
+}
+
+// Whether a written type may hold a borrow, as `type_may_hold_borrow` reads
+// the type it stands for.
+mutual {
+  pub fn written_may_hold_borrow(d: Datas, scope: List(Text × Bool), t: SurfaceTerm): Bool {
+    match t {
+      SurfaceTermIndexedMk(k, ^start, ^end, ^occurrence) => written_kind_may_hold_borrow(d, scope, k)
+    }
+  }
+
+  pub fn written_kind_may_hold_borrow(d: Datas, scope: List(Text × Bool), k: SurfaceKind): Bool {
+    match k {
+      SkVar(n) => ⊢ Bool from match scope_find(scope, surface_name_text(n)) {
+        Some(bounded) => not(bounded)
+        None => data_is_view(d, surface_name_text(n))
+      }
+      SkApp(h, args) => written_may_hold_borrow(d, scope, h) || writtens_may_hold_borrow(d, scope, args)
+      SkBorrow(^m, ^o, ^v) => true
+      SkTagged(^tag, v) => written_may_hold_borrow(d, scope, v)
+      SkUnion(parts) => writtens_may_hold_borrow(d, scope, parts)
+      _ => false
+    }
+  }
+
+  pub fn writtens_may_hold_borrow(d: Datas, scope: List(Text × Bool), ts: List(SurfaceTerm)): Bool {
+    match ts {
+      Nil => false
+      Cons(t, rest) => written_may_hold_borrow(d, scope, t) || writtens_may_hold_borrow(d, scope, rest)
+    }
+  }
+}
+
+pub fn written_head_name(h: SurfaceTerm): Option(Text) {
+  match h.kind {
+    SkVar(n) => Some(surface_name_text(n))
+    _ => None
+  }
+}
+
+pub fn data_argument_errors(
+  d: Datas,
+  scope: List(Text × Bool),
+  flags: List(Bool),
+  args: List(SurfaceTerm),
+  start: Nat,
+  end: Nat,
+  out: List(TypeError)
+): List(TypeError) {
+  match args {
+    Nil => out
+    Cons(a, rest) => ⊢ List(TypeError) from match flags {
+      Nil => out
+      Cons(f, more) => data_argument_errors(
+        d,
+        scope,
+        more,
+        rest,
+        start,
+        end,
+        if f && written_may_hold_borrow(d, scope, a) {
+          Cons(TypeError { message: view_type_argument_message(), start: start, end: end }, out)
+        } else {
+          out
+        }
+      )
+    }
+  }
+}
+
+// The applications of such a data type written in `t`, outer first.
+mutual {
+  pub fn written_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    scope: List(Text × Bool),
+    t: SurfaceTerm,
+    out: List(TypeError)
+  ): List(TypeError) {
+    match t {
+      SurfaceTermIndexedMk(k, start, end, ^occurrence) => written_kind_data_errors(d, decls, scope, k, start, end, out)
+    }
+  }
+
+  pub fn written_kind_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    scope: List(Text × Bool),
+    k: SurfaceKind,
+    start: Nat,
+    end: Nat,
+    out: List(TypeError)
+  ): List(TypeError) {
+    match k {
+      SkApp(h, args) => {
+        let here := ⊢ List(TypeError) from match written_head_name(h) {
+          Some(n) => ⊢ List(TypeError) from match scope_find(scope, n) {
+            Some(^b) => out
+            None => ⊢ List(TypeError) from match flags_find(decls, n) {
+              Some(flags) => if start == end { out } else { data_argument_errors(d, scope, flags, args, start, end, out) }
+              None => out
+            }
+          }
+          None => written_data_errors(d, decls, scope, h, out)
+        }
+        writtens_data_errors(d, decls, scope, args, here)
+      }
+      SkBorrow(^m, ^o, v) => written_data_errors(d, decls, scope, v, out)
+      SkTagged(^tag, v) => written_data_errors(d, decls, scope, v, out)
+      SkUnion(parts) => writtens_data_errors(d, decls, scope, parts, out)
+      SkPi(params, result, ^effects) => written_data_errors(d, decls, scope, result, params_data_errors(d, decls, scope, params, out))
+      _ => out
+    }
+  }
+
+  pub fn writtens_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    scope: List(Text × Bool),
+    ts: List(SurfaceTerm),
+    out: List(TypeError)
+  ): List(TypeError) {
+    match ts {
+      Nil => out
+      Cons(t, rest) => writtens_data_errors(d, decls, scope, rest, written_data_errors(d, decls, scope, t, out))
+    }
+  }
+
+  pub fn params_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    scope: List(Text × Bool),
+    ps: List(SurfaceParam),
+    out: List(TypeError)
+  ): List(TypeError) {
+    match ps {
+      Nil => out
+      Cons(p, rest) => params_data_errors(d, decls, scope, rest, written_data_errors(d, decls, scope, p.ty, out))
+    }
+  }
+}
+
+pub fn opts_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  ts: List(Option(SurfaceTerm)),
+  out: List(TypeError)
+): List(TypeError) {
+  match ts {
+    Nil => out
+    Cons(t, rest) => opts_data_errors(d, decls, scope, rest, ⊢ List(TypeError) from match t {
+      Some(x) => written_data_errors(d, decls, scope, x, out)
+      None => out
+    })
+  }
+}
+
+pub fn fields_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  fs: List(SurfaceDataField),
+  out: List(TypeError)
+): List(TypeError) {
+  match fs {
+    Nil => out
+    Cons(f, rest) => fields_data_errors(d, decls, scope, rest, written_data_errors(d, decls, scope, f.ty, out))
+  }
+}
+
+pub fn ctors_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  cs: List(SurfaceDataCtor),
+  out: List(TypeError)
+): List(TypeError) {
+  match cs {
+    Nil => out
+    Cons(c, rest) => ctors_data_errors(d, decls, scope, rest, fields_data_errors(d, decls, scope, c.fields, out))
+  }
+}
+
+// A function's signature, then the types written in its body; a function
+// declared in the body is read the same way under its own generics too.
+pub fn fn_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  outer: List(Text × Bool),
+  f: SurfaceFn,
+  out: List(TypeError)
+): List(TypeError) {
+  fn_data_errors_k(4096, d, decls, outer, f, out)
+}
+
+// The spans of the functions declared in the blocks among `ts`.
+pub fn local_fn_spans(ts: List(SurfaceTerm), out: List(Nat × Nat)): List(Nat × Nat) {
+  match ts {
+    Nil => out
+    Cons(t, rest) => local_fn_spans(rest, ⊢ List(Nat × Nat) from match t.kind {
+      SkBlock(ss) => local_stmt_spans(ss, out)
+      _ => out
+    })
+  }
+}
+
+pub fn local_stmt_spans(ss: List(SurfaceStmt), out: List(Nat × Nat)): List(Nat × Nat) {
+  match ss {
+    Nil => out
+    Cons(s, rest) => local_stmt_spans(rest, ⊢ List(Nat × Nat) from match s {
+      StFn(f) => Cons(#(f.start, f.end), out)
+      _ => out
+    })
+  }
+}
+
+pub fn span_inside(spans: List(Nat × Nat), t: SurfaceTerm): Bool {
+  match spans {
+    Nil => false
+    Cons(p, rest) => (p.fst <= t.start && t.end <= p.snd) || span_inside(rest, t)
+  }
+}
+
+// The terms of a body outside the functions declared in it: those are read
+// with their own generics.
+pub fn outside_local_fns(spans: List(Nat × Nat), ts: List(SurfaceTerm)): List(SurfaceTerm) {
+  match ts {
+    Nil => Nil
+    Cons(t, rest) => if span_inside(spans, t) { outside_local_fns(spans, rest) } else {
+      Cons(t, outside_local_fns(spans, rest))
+    }
+  }
+}
+
+// The functions declared in the blocks among `ts`.
+pub fn local_fns_of(ts: List(SurfaceTerm), out: List(SurfaceFn)): List(SurfaceFn) {
+  match ts {
+    Nil => out
+    Cons(t, rest) => local_fns_of(rest, ⊢ List(SurfaceFn) from match t.kind {
+      SkBlock(ss) => local_stmt_fns(ss, out)
+      _ => out
+    })
+  }
+}
+
+pub fn local_stmt_fns(ss: List(SurfaceStmt), out: List(SurfaceFn)): List(SurfaceFn) {
+  match ss {
+    Nil => List::reverse(out)
+    Cons(s, rest) => local_stmt_fns(rest, ⊢ List(SurfaceFn) from match s {
+      StFn(f) => Cons(f, out)
+      _ => out
+    })
+  }
+}
+
+// `k` is spent by each function read, so it bounds how many are.
+mutual {
+  pub fn fn_data_errors_k(
+    k: Nat,
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    outer: List(Text × Bool),
+    f: SurfaceFn,
+    out: List(TypeError)
+  ): List(TypeError) {
+    match k {
+      Zero => out
+      Succ(j) => {
+        let scope := scope_bind(f.generics, f.bounds, outer)
+        let sig := opts_data_errors(d, decls, scope, f.param_types, out)
+        let res := ⊢ List(TypeError) from match f.result {
+          Some(r) => written_data_errors(d, decls, scope, r, sig)
+          None => sig
+        }
+        let ts := List::reverse(subterms(f.body, Nil))
+        let own := outside_local_fns(local_fn_spans(ts, Nil), ts)
+        local_fns_k(j, d, decls, scope, local_fns_of(own, Nil), local_fns_data_errors(d, decls, scope, own, res))
+      }
+    }
+  }
+
+  pub fn local_fns_k(
+    k: Nat,
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    scope: List(Text × Bool),
+    fs: List(SurfaceFn),
+    out: List(TypeError)
+  ): List(TypeError) {
+    match k {
+      Zero => out
+      Succ(j) => ⊢ List(TypeError) from match fs {
+        Nil => out
+        Cons(f, rest) => local_fns_k(j, d, decls, scope, rest, fn_data_errors_k(j, d, decls, scope, f, out))
+      }
+    }
+  }
+}
+
+pub fn local_stmts_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  ss: List(SurfaceStmt),
+  out: List(TypeError)
+): List(TypeError) {
+  match ss {
+    Nil => out
+    Cons(s, rest) => local_stmts_data_errors(d, decls, scope, rest, ⊢ List(TypeError) from match s {
+      StLet(^name, ty, ^value, ^b, ^m, ^unused, ^stack) => opts_data_errors(d, decls, scope, Cons(ty, Nil), out)
+      StVar(^name, ty, ^value, ^b, ^unused, ^stack) => opts_data_errors(d, decls, scope, Cons(ty, Nil), out)
+      _ => out
+    })
+  }
+}
+
+// `ts` are the terms of the body outside its functions, nested blocks among
+// them: the types written in `let`, `var`, `(e: T)` and on a closure's
+// parameters.
+pub fn local_fns_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  ts: List(SurfaceTerm),
+  out: List(TypeError)
+): List(TypeError) {
+  match ts {
+    Nil => out
+    Cons(t, rest) => local_fns_data_errors(d, decls, scope, rest, ⊢ List(TypeError) from match t.kind {
+      SkBlock(ss) => local_stmts_data_errors(d, decls, scope, ss, out)
+      SkAscribe(^value, ty) => written_data_errors(d, decls, scope, ty, out)
+      SkLam(^params, ^body, types, ^unused) => opts_data_errors(d, decls, scope, types, out)
+      _ => out
+    })
+  }
+}
+
+pub fn fns_data_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  scope: List(Text × Bool),
+  fs: List(SurfaceFn),
+  out: List(TypeError)
+): List(TypeError) {
+  match fs {
+    Nil => out
+    Cons(f, rest) => fns_data_errors(d, decls, scope, rest, fn_data_errors(d, decls, scope, f, out))
+  }
+}
+
+pub fn data_decl_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  x: SurfaceData,
+  out: List(TypeError)
+): List(TypeError) {
+  ctors_data_errors(d, decls, scope_bind(x.generics, x.bounds, Nil), x.constructors, out)
+}
+
+pub fn datas_decl_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  xs: List(SurfaceData),
+  out: List(TypeError)
+): List(TypeError) {
+  match xs {
+    Nil => out
+    Cons(x, rest) => datas_decl_errors(d, decls, rest, data_decl_errors(d, decls, x, out))
+  }
+}
+
+// The classes of the statements.
+mutual {
+  pub fn stmts_classes(ss: List(SurfaceStmt), out: List(SurfaceClass)): List(SurfaceClass) {
+    match ss {
+      Nil => out
+      Cons(s, rest) => stmts_classes(rest, stmt_classes(s, out))
+    }
+  }
+
+  pub fn stmt_classes(s: SurfaceStmt, out: List(SurfaceClass)): List(SurfaceClass) {
+    match s {
+      StClass(c) => Cons(c, out)
+      StMutual(stmts, ^start, ^end) => stmts_classes(stmts, out)
+      StModule(^name, ^vis, items, ^start, ^end) => stmts_classes(items, out)
+      StAttributed(^name, ^arg, ^generates, inner) => stmt_classes(inner, out)
+      _ => out
+    }
+  }
+}
+
+pub fn class_find(cs: List(SurfaceClass), n: Text): Option(SurfaceClass) {
+  match cs {
+    Nil => None
+    Cons(c, rest) => if c.name == n { Some(c) } else { class_find(rest, n) }
+  }
+}
+
+// An instance on such a data type reads the class's signatures with the
+// class's parameter standing for the type, as the checker instantiates them.
+pub fn instance_class_errors(
+  d: Datas,
+  decls: List(Text × List(Bool)),
+  classes: List(SurfaceClass),
+  i: SurfaceInstance,
+  out: List(TypeError)
+): List(TypeError) {
+  match written_head_name(i.head) {
+    None => out
+    Some(h) => ⊢ List(TypeError) from match flags_find(decls, h) {
+      None => out
+      Some(flags) => ⊢ List(TypeError) from match class_find(classes, i.r#class) {
+        None => out
+        Some(c) => fns_data_errors(d, Cons(#(c.param, flags), decls), Nil, c.methods, out)
+      }
+    }
+  }
+}
+
+mutual {
+  pub fn stmts_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    classes: List(SurfaceClass),
+    ss: List(SurfaceStmt),
+    out: List(TypeError)
+  ): List(TypeError) {
+    match ss {
+      Nil => out
+      Cons(s, rest) => stmts_data_errors(d, decls, classes, rest, stmt_data_errors(d, decls, classes, s, out))
+    }
+  }
+
+  pub fn stmt_data_errors(
+    d: Datas,
+    decls: List(Text × List(Bool)),
+    classes: List(SurfaceClass),
+    s: SurfaceStmt,
+    out: List(TypeError)
+  ): List(TypeError) {
+    match s {
+      StFn(f) => fn_data_errors(d, decls, Nil, f, out)
+      StStruct(x) => data_decl_errors(d, decls, x, out)
+      StEnum(x) => data_decl_errors(d, decls, x, out)
+      StInstance(i) => instance_class_errors(d, decls, classes, i, fns_data_errors(d, decls, scope_bind(i.generics, i.bounds, Nil), i.methods, out))
+      StExtern(fns, ^instances, ^types, structs, enums, ^start, ^end) => datas_decl_errors(
+        d,
+        decls,
+        enums,
+        datas_decl_errors(d, decls, structs, fns_data_errors(d, decls, Nil, fns, out))
+      )
+      StMutual(stmts, ^start, ^end) => stmts_data_errors(d, decls, classes, stmts, out)
+      StModule(^name, ^vis, items, ^start, ^end) => stmts_data_errors(d, decls, classes, items, out)
+      StAttributed(^name, ^arg, ^generates, inner) => stmt_data_errors(d, decls, classes, inner, out)
+      _ => out
     }
   }
 }
 
 // The report with what `NoBorrow` asks of it reported after what the
 // checker found.
-pub fn report_borrow_checks(r: TypeReport, prelude: List(SurfaceStmt), program: List(SurfaceStmt)): TypeReport {
-  let table := no_borrow_table(program, no_borrow_table(prelude, Nil))
-  let found := stmts_effect_errors(r.terms, program, uses_borrow_errors(r.datas, table, r.uses, Nil))
+pub fn report_borrow_checks(r: TypeReport, program: List(SurfaceStmt)): TypeReport {
+  let found := stmts_effect_errors(r.terms, program, uses_borrow_errors(r.datas, r.uses, Nil))
+  let decls := stmts_data_flags(program, Nil)
+  let applied := ⊢ List(TypeError) from match decls {
+    Nil => found
+    Cons(^x, ^more) => stmts_data_errors(datas_mark_views(Ordmap::entries(r.datas.decls), r.datas), decls, stmts_classes(program, Nil), program, found)
+  }
   TypeReport {
-    errors: List::append(r.errors, List::reverse(found)),
+    errors: List::append(r.errors, List::reverse(applied)),
     widths: r.widths,
     lets: r.lets,
     locals: r.locals,

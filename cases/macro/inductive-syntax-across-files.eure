@@ -1,103 +1,35 @@
-//! `tauto check FILE` of a file that uses what another file of the tote makes with
-//! `inductive_syntax!`: a macro of that file, or a type declared after the syntax. The tables of
-//! the grammars are the fixtures of `crates/tauto/tests/syntax_fixtures`: each grammar is its
-//! `.par` file there, so `scripts/generate-syntax-fixtures.taut` writes and checks its table.
-use std::{fs, path::PathBuf, process::Command};
+description = "A file that uses what `inductive_syntax!` of another file of the program makes: a macro of that file, or a type declared after the syntax, checks without writing out a function of a `mutual` block for ever."
 
-struct Fixture(PathBuf);
-impl Drop for Fixture {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
 
-fn check_ok(name: &str, files: &[(&str, &str)], table: &str, entry: &str) {
-    let root = std::env::temp_dir().join(format!(
-        "tauto-inductive-syntax-across-files-{name}-{}",
-        std::process::id()
-    ));
-    let fixture = Fixture(root.clone());
-    let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(root.join("src")).unwrap();
-    fs::create_dir_all(root.join(".tauto-syntax")).unwrap();
-    fs::write(
-        root.join("Tauto.eure"),
-        "package {\n  name = \"app\"\n  version = \"0.1.0\"\n}\n",
-    )
-    .unwrap();
-    for (path, text) in files {
-        fs::write(root.join(path), text).unwrap();
-    }
-    let tables = format!("{table}.tables");
-    fs::copy(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../tauto/tests/syntax_fixtures/.tauto-syntax")
-            .join(&tables),
-        root.join(".tauto-syntax").join(&tables),
-    )
-    .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_tauto"))
-        .args(["check", entry])
-        .current_dir(&fixture.0)
-        .output()
-        .unwrap();
-    let text = String::from_utf8_lossy(&output.stdout).to_string()
-        + &String::from_utf8_lossy(&output.stderr);
-    assert!(output.status.success(), "{text}");
-    assert!(text.trim_end().ends_with("ok"), "{text}");
-}
-
-/// The grammar has a hole, an alternative of `Atom` that `Atom::I` has no constructor for: `Atom::to_i` is `None` on it.
-#[test]
-fn an_embedded_expression_in_the_grammar_of_a_macro_of_another_file() {
-    check_ok(
-        "an_embedded_expression_in_the_grammar_of_a_macro_of_another_file",
-        &[
-            (
-                "src/a.taut",
-                concat!(
-                    r#"import std::builtin::macro { SynExpr }
+// The grammar has a hole, an alternative of `Atom` that `Atom::I` has no constructor for: `Atom::to_i` is `None` on it.
+@ cases.an-embedded-expression-in-the-grammar-of-a-macro-of-another-file
+files."src/a.taut" = ````tauto
+import std::builtin::macro { SynExpr }
 import std::text { Text }
 
 inductive_syntax!(g, ```par
-"#,
-                    include_str!("../../tauto/tests/syntax_fixtures/atom_embed.par"),
-                    r#"```) => enum Atom, fn parse, inductive Atom::I, fn Atom::to_i
+{{par:atom_embed}}```) => enum Atom, fn parse, inductive Atom::I, fn Atom::to_i
 
 pub macro fn f(s: g::Atom): SynExpr {
   quote { 0 }
 }
-"#
-                ),
-            ),
-            (
-                "src/b.taut",
-                r#"import "a.taut" { f }
+````
+files."src/b.taut" = ````tauto
+import "a.taut" { f }
 
 fn t(): Nat { f!(`x`) }
-"#,
-            ),
-        ],
-        "04fd73754f1d8c7ec923626288fee01c6aecd10113d81c963d1a94dd371551dc",
-        "src/b.taut",
-    );
-}
+````
+entry = "src/b.taut"
+checks.t = "ok"
+diagnostics = []
 
-/// `count` is not defined by a `match` and calls itself through `one`: the macro of the other file runs, and writing out `count` ends.
-#[test]
-fn a_mutual_block_with_a_function_not_by_match_that_a_macro_of_another_file_calls() {
-    check_ok(
-        "a_mutual_block_with_a_function_not_by_match_that_a_macro_of_another_file_calls",
-        &[
-            (
-                "src/defs.taut",
-                concat!(
-                    r#"import std::builtin::macro { SynExpr }
+// `count` is not defined by a `match` and calls itself through `one`: the macro of the other file runs, and writing out `count` ends.
+@ cases.a-mutual-block-with-a-function-not-by-match-that-a-macro-of-another-file-calls
+files."src/defs.taut" = ````tauto
+import std::builtin::macro { SynExpr }
 import std::text { Text }
 inductive_syntax!(ab, ```par
-"#,
-                    include_str!("../../tauto/tests/syntax_fixtures/ab_word.par"),
-                    r#"```) =>
+{{par:ab_word}}```) =>
   enum Letter, struct Word, fn parse, inductive Letter::I, inductive Word::I,
   fn Letter::to_i, fn Word::to_i, fn Letter_list::to_i
 
@@ -121,31 +53,19 @@ mutual {
 }
 
 pub macro fn count_a(w: ab::Word): SynExpr { count(w.letter) }
-"#
-                ),
-            ),
-            (
-                "src/use.taut",
-                r#"import "defs.taut" { count_a }
+````
+files."src/use.taut" = ````tauto
+import "defs.taut" { count_a }
 theorem t(): count_a!(`aba`) = 2 { Refl }
-"#,
-            ),
-        ],
-        "a46f41972cba9ee3fc3b4750b73baabbc9620ed0401bbe6bd0e9b88fe1f8cd05",
-        "src/use.taut",
-    );
-}
+````
+entry = "src/use.taut"
+checks.t = "ok"
+diagnostics = []
 
-/// What `inductive_syntax!` makes is read from a text longer than the declaration: the executable source of `a.taut` keeps the declarations after it, and every character whole.
-#[test]
-fn a_file_with_an_inductive_syntax_and_characters_of_several_bytes_after_it_is_imported() {
-    check_ok(
-        "a_file_with_an_inductive_syntax_and_characters_of_several_bytes_after_it_is_imported",
-        &[
-            (
-                "src/a.taut",
-                concat!(
-                    r#"import std::builtin::macro { Syn, SynExpr, SynTok, SynToken }
+// What `inductive_syntax!` makes is read from a text longer than the declaration: the executable source of `a.taut` keeps the declarations after it, and every character whole.
+@ cases.a-file-with-an-inductive-syntax-and-characters-of-several-bytes-after-it-is-imported
+files."src/a.taut" = ````tauto
+import std::builtin::macro { macro_error, Syn, SynExpr, SynTok, SynToken }
 import std::syn_tree
 import std::text { Text }
 
@@ -153,9 +73,7 @@ import std::text { Text }
 // 結合の強さは ¬ > ∧ > ∨ > → の順。∧ と ∨ は左結合、→ は右結合。
 // P0, P1, … は原子命題、⊥ は矛盾。小文字の名前は論理式の変数（メタ変数）、$e は Tauto の式の埋め込み。
 inductive_syntax!(nd, ```par
-"#,
-                    include_str!("../../tauto/tests/syntax_fixtures/formula_embed.par"),
-                    r#"```, with(fmt: nd_fmt)) =>
+{{par:formula_embed}}```, with(fmt: nd_fmt)) =>
   enum Atom, struct Conj, struct Conj_Rep1, struct Disj, struct Disj_Rep1, struct Formula,
   struct Formula_Opt1, struct Neg, struct Paren, enum Unary, fn parse,
   inductive Atom::I, inductive Conj::I, inductive Conj_Rep1::I, inductive Disj::I,
@@ -177,7 +95,7 @@ pub(open) inductive 論理式: Type {
 
 // 論理式を書くためのマクロ。f!(`a ∧ b → a`) のように書く。
 mutual {
-  fn 式(f: nd::Formula): SynExpr {
+  fn 式(f: nd::Formula): SynExpr ! {macro_error, div} {
     let l := 選言(f.disj)
     match f.opt {
       None => l
@@ -187,10 +105,10 @@ mutual {
       }
     }
   }
-  fn 選言(d: nd::Disj): SynExpr {
+  fn 選言(d: nd::Disj): SynExpr ! {macro_error, div} {
     選言の続き(連言(d.conj), d.rep)
   }
-  fn 選言の続き(l: SynExpr, rest: List(nd::Disj_Rep1)): SynExpr {
+  fn 選言の続き(l: SynExpr, rest: List(nd::Disj_Rep1)): SynExpr ! {macro_error, div} {
     match rest {
       [] => l
       [x, ..xs] => {
@@ -199,10 +117,10 @@ mutual {
       }
     }
   }
-  fn 連言(c: nd::Conj): SynExpr {
+  fn 連言(c: nd::Conj): SynExpr ! {macro_error, div} {
     連言の続き(単項(c.unary), c.rep)
   }
-  fn 連言の続き(l: SynExpr, rest: List(nd::Conj_Rep1)): SynExpr {
+  fn 連言の続き(l: SynExpr, rest: List(nd::Conj_Rep1)): SynExpr ! {macro_error, div} {
     match rest {
       [] => l
       [x, ..xs] => {
@@ -211,7 +129,7 @@ mutual {
       }
     }
   }
-  fn 単項(u: nd::Unary): SynExpr {
+  fn 単項(u: nd::Unary): SynExpr ! {macro_error, div} {
     match u {
       Neg(n) => {
         let a := 単項(n.unary)
@@ -220,7 +138,7 @@ mutual {
       Atom(a) => 原子式(a)
     }
   }
-  fn 原子式(a: nd::Atom): SynExpr {
+  fn 原子式(a: nd::Atom): SynExpr ! {macro_error, div} {
     match a {
       Bot(_) => quote { 矛盾 }
       Prop(t) => {
@@ -235,7 +153,7 @@ mutual {
   }
 }
 
-pub macro fn f(s: nd::Formula): SynExpr {
+pub macro fn f(s: nd::Formula): SynExpr ! {macro_error, div} {
   式(s)
 }
 
@@ -289,38 +207,24 @@ fn fmt_at(a: 論理式, ctx: Nat): Text {
     ならば(b, c) => 括弧(Text::concat(fmt_at(b, 1), Text::concat(" → ", fmt_at(c, 0))), need)
   }
 }
-"#
-                ),
-            ),
-            (
-                "src/b.taut",
-                r#"import "a.taut" { 論理式 }
+````
+files."src/b.taut" = ````tauto
+import "a.taut" { 論理式 }
 
 fn t(): 論理式 { 矛盾 }
-"#,
-            ),
-        ],
-        "1fbd4c3cb9c3a62a453448c220629bda7fabf4a87d9525b43bcfd79dd0631fd2",
-        "src/b.taut",
-    );
-}
+````
+entry = "src/b.taut"
+checks.t = "ok"
+diagnostics = []
 
-/// `Proved` is a rule of the grammar and a declaration of `std::builtin::macro` the file does not import: the pattern on a `g::Stmt` is its constructor.
-#[test]
-fn a_rule_named_as_a_declaration_of_a_file_not_imported_is_the_matched_types_constructor() {
-    check_ok(
-        "a_rule_named_as_a_declaration_of_a_file_not_imported_is_the_matched_types_constructor",
-        &[
-            (
-                "src/a.taut",
-                concat!(
-                    r#"import std::builtin::macro { SynExpr }
+// `Proved` is a rule of the grammar and a declaration of `std::builtin::macro` the file does not import: the pattern on a `g::Stmt` is its constructor.
+@ cases.a-rule-named-as-a-declaration-of-a-file-not-imported-is-the-matched-types-constructor
+files."src/a.taut" = ````tauto
+import std::builtin::macro { SynExpr }
 import std::text { Text }
 
 inductive_syntax!(g, ```par
-"#,
-                    include_str!("../../tauto/tests/syntax_fixtures/proved_stmt.par"),
-                    r#"```) => enum Stmt, struct Proved, fn parse, inductive Stmt::I, inductive Proved::I, fn Stmt::to_i, fn Proved::to_i
+{{par:proved_stmt}}```) => enum Stmt, struct Proved, fn parse, inductive Stmt::I, inductive Proved::I, fn Stmt::to_i, fn Proved::to_i
 
 pub macro fn f(s: g::Stmt): SynExpr {
   match s {
@@ -331,34 +235,20 @@ pub macro fn f(s: g::Stmt): SynExpr {
     Other(_) => quote { None }
   }
 }
-"#
-                ),
-            ),
-            (
-                "src/b.taut",
-                r#"import "a.taut" { f }
+````
+files."src/b.taut" = ````tauto
+import "a.taut" { f }
 
 fn t(): Option(Nat) { f!(`po`) }
-"#,
-            ),
-        ],
-        "7fde99fa5796565882999e2f84170dad5b511b1025a154b0cce79f92446c3777",
-        "src/b.taut",
-    );
-}
+````
+entry = "src/b.taut"
+checks.t = "ok"
+diagnostics = []
 
-/// A `mutual` block of macro functions over a grammar of formulas, where `式` is not defined by a
-/// `match` and is reached again through `原子式`: a later file that uses the macro checks,
-/// instead of overflowing the stack while `式` is written out at its calls.
-#[test]
-fn a_macro_over_formulas_written_with_a_mutual_block_is_used_by_another_file() {
-    check_ok(
-        "a_macro_over_formulas_written_with_a_mutual_block_is_used_by_another_file",
-        &[
-            (
-                "src/a.taut",
-                concat!(
-                    r#"import std::builtin::macro { Syn, SynExpr, SynTok, SynToken }
+// A `mutual` block of macro functions over a grammar of formulas, where `式` is not defined by a `match` and is reached again through `原子式`: a later file that uses the macro checks, instead of overflowing the stack while `式` is written out at its calls.
+@ cases.a-macro-over-formulas-written-with-a-mutual-block-is-used-by-another-file
+files."src/a.taut" = ````tauto
+import std::builtin::macro { Syn, SynExpr, SynTok, SynToken }
 import std::syn_tree
 import std::text { Text }
 
@@ -366,9 +256,7 @@ import std::text { Text }
 // 結合の強さは ¬ > ∧ > ∨ > → の順。∧ と ∨ は左結合、→ は右結合。
 // P0, P1, … は原子命題、⊥ は矛盾。小文字の名前は論理式の変数（メタ変数）、$e は Tauto の式の埋め込み。
 inductive_syntax!(nd, ```par
-"#,
-                    include_str!("../../tauto/tests/syntax_fixtures/formula.par"),
-                    r#"```) =>
+{{par:formula}}```) =>
   enum Atom, struct Conj, struct Conj_Rep1, struct Disj, struct Disj_Rep1, struct Formula,
   struct Formula_Opt1, struct Neg, struct Paren, enum Unary, fn parse,
   inductive Atom::I, inductive Conj::I, inductive Conj_Rep1::I, inductive Disj::I,
@@ -446,19 +334,12 @@ mutual {
 pub macro fn f(s: nd::Formula): SynExpr {
   式(s)
 }
-
-"#
-                ),
-            ),
-            (
-                "src/b.taut",
-                r#"import "a.taut" { 論理式, f }
+````
+files."src/b.taut" = ````tauto
+import "a.taut" { 論理式, f }
 
 fn t(): 論理式 { f!(`⊥`) }
-"#,
-            ),
-        ],
-        "188ac08cf9074c6b74f8760edd3f7a6a68a2daeacc7c6cfd3a25472f00b9aa24",
-        "src/b.taut",
-    );
-}
+````
+entry = "src/b.taut"
+checks.t = "ok"
+diagnostics = []

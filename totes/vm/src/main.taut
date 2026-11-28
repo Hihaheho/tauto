@@ -7,8 +7,7 @@ import "wire.taut"
 import std::int
 import std::text
 import std::uint
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 import std::builtin::secret { secret }
 import std::base
 import std::secret

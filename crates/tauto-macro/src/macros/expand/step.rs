@@ -202,6 +202,16 @@ impl Expander<'_> {
                 self.errors.len(),
                 self.file_steps
             ));
+            // A cached expansion includes the work and output admitted by these limits.
+            text.push_str(&format!(
+                "|{}|{}|{}|{}|{}|{}",
+                self.opts.call_steps,
+                self.opts.file_steps,
+                self.opts.allocations,
+                self.opts.output_nodes,
+                self.opts.depth,
+                self.opts.input_bytes,
+            ));
             let mut a = std::collections::hash_map::DefaultHasher::new();
             text.hash(&mut a);
             let mut b = std::collections::hash_map::DefaultHasher::new();
@@ -868,6 +878,7 @@ impl Expander<'_> {
         at: Span,
     ) -> Option<Vec<HoleGoal>> {
         let check = Stmt::Theorem(crate::surface::TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: Default::default(),
             decreasing_by: None,
@@ -965,6 +976,7 @@ impl Expander<'_> {
         let mut params = context.to_vec();
         params.push((VALUE.into(), found.clone()));
         let check = Stmt::Theorem(crate::surface::TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: Default::default(),
             decreasing_by: None,
@@ -1155,18 +1167,11 @@ impl Expander<'_> {
                 return None;
             }
         };
-        let lib = self.lib.as_ref().expect("the library is built");
         let function = self.macros[&name].function.clone();
         let mut host = Host::new(self.opts.call_steps, self.opts.allocations);
         host.resolve_global = Some(self.global_resolver(&name));
         host.elab = Some(self.elab_for(id, &atoms));
-        let ran = self.opts.runner.call(
-            &lib.program,
-            &lib.report,
-            &info.function,
-            &[input],
-            &mut host,
-        );
+        let ran = self.run_macro(&info.function, &[input], &mut host, false);
         let (out, stats) = match ran {
             Ok(r) => r,
             Err(e) => {

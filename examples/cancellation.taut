@@ -1,4 +1,4 @@
-import std::builtin::par
+import std::builtin::host
 import std::prelude::std
 
 // The ticket must be consumed on both the normal and cancellation paths.

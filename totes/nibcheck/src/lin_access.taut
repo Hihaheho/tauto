@@ -1,0 +1,264 @@
+// The places one call or tuple lends or moves, and the checks that two of
+// them do not overlap.
+import std::base
+import std::list
+import std::text
+import "messages.taut"
+import "checker.taut"
+import "lin_state.taut"
+import "lin_flow.taut"
+
+pub fn use_is_mut(u: LinUse): Bool {
+  match u {
+    UseMut => true
+    _ => false
+  }
+}
+
+// The borrows an operand's value holds, recorded as the accesses of the call
+// or tuple it is in: one that overlaps a borrow another operand holds or
+// lends is reported as two borrows in one call.
+pub fn lin_hold_loans(
+  c: &mut Lin,
+  accesses: List(Access),
+  loans: List(Nat × Bool × List(Text)),
+  span: TySpan
+): List(Access) {
+  match loans {
+    Nil => accesses
+    Cons(l, rest) => {
+      let how: LinUse := if l.snd.fst { UseMut } else { UseShared }
+      let acc: List(Access) := lin_access_as(&mut c, accesses, l.fst, l.snd.snd, how, true, span)
+      lin_hold_loans(&mut c, acc, rest, span)
+    }
+  }
+}
+
+pub fn use_is_move(u: LinUse): Bool {
+  match u {
+    UseMove => true
+    _ => false
+  }
+}
+
+pub fn lin_use_of(mutable: Bool): LinUse {
+  if mutable { UseMut } else { UseShared }
+}
+
+pub fn path_has_prefix(prefix: List(Text), path: List(Text)): Bool {
+  match prefix {
+    Nil => true
+    Cons(p, prest) => ⊢ Bool from match path {
+      Nil => false
+      Cons(q, qrest) => if p == q { path_has_prefix(prest, qrest) } else { false }
+    }
+  }
+}
+
+// What a place one call lent or moved before says about using it `how` now:
+// `rest` when the two may go together.
+pub fn access_clash(prev: LinUse, how: LinUse, name: Text, rest: Option(Text)): Option(Text) {
+  match prev {
+    UseMove => ⊢ Option(Text) from match how {
+      UseMove => rest
+      UseShared => Some(lin_borrowed_after_move_message(name))
+      UseMut => Some(lin_borrowed_after_move_message(name))
+    }
+    UseShared => ⊢ Option(Text) from match how {
+      UseMove => Some(lin_moved_while_borrowed_message(name))
+      UseShared => rest
+      UseMut => Some(lin_borrowed_twice_message(name))
+    }
+    UseMut => ⊢ Option(Text) from match how {
+      UseMove => Some(lin_moved_while_borrowed_message(name))
+      UseShared => Some(lin_borrowed_twice_message(name))
+      UseMut => Some(lin_borrowed_twice_message(name))
+    }
+  }
+}
+
+pub fn access_overlap(
+  prevs: List(Access),
+  root: Nat,
+  path: List(Text),
+  how: LinUse,
+  name: Text
+): Option(Text) {
+  match prevs {
+    Nil => None
+    Cons(prev, rest) => if Nat::eq(
+      prev.root,
+      root
+    ) && (path_has_prefix(path, prev.path) || path_has_prefix(prev.path, path)) {
+      access_clash(prev.how, how, name, access_overlap(rest, root, path, how, name))
+    } else {
+      access_overlap(rest, root, path, how, name)
+    }
+  }
+}
+
+pub fn lin_access(
+  c: &mut Lin,
+  accesses: List(Access),
+  root: Nat,
+  path: List(Text),
+  how: LinUse,
+  span: TySpan
+): List(Access) {
+  lin_access_as(&mut c, accesses, root, path, how, false, span)
+}
+
+// `lin_access`, with whether the borrow is one a value already holds.
+pub fn lin_access_as(
+  c: &mut Lin,
+  accesses: List(Access),
+  root: Nat,
+  path: List(Text),
+  how: LinUse,
+  held: Bool,
+  span: TySpan
+): List(Access) {
+  List::append(accesses, accesses_marked(lin_checked_accesses(&mut c, accesses, root, path, how, span), held))
+}
+
+// `accesses`, each marked as a borrow a value already holds or not.
+pub fn accesses_marked(accesses: List(Access), held: Bool): List(Access) {
+  match accesses {
+    Nil => Nil
+    Cons(a, rest) => Cons(AccessMk(a.root, a.path, a.how, held), accesses_marked(rest, held))
+  }
+}
+
+pub fn lin_loan_accesses(c: &mut Lin, accesses: List(Access), loans: List(Nat × Bool × List(Text)), how: LinUse, span: TySpan): List(Access) {
+  match loans {
+    Nil => Nil
+    Cons(l, rest) => {
+      let here := lin_checked_accesses(&mut c, accesses, l.fst, l.snd.snd, how, span)
+      List::append(here, lin_loan_accesses(&mut c, accesses, rest, how, span))
+    }
+  }
+}
+
+pub fn lin_checked_accesses(c: &mut Lin, accesses: List(Access), root: Nat, path: List(Text), how: LinUse, span: TySpan): List(Access) {
+  if class_is_dup(lin_get(c, root).r#class) && use_is_move(how) { Nil } else {
+    lin_check_places(&mut c, accesses, lin_access_places(c, root, path), how, span, Nil)
+  }
+}
+
+pub fn lin_check_places(c: &mut Lin, accesses: List(Access), places: List(Nat × List(Text)), how: LinUse, span: TySpan, held: List(Access)): List(Access) {
+  match places {
+    Nil => held
+    Cons(p, rest) => ⊢ List(Access) from match lin_checked_access(&mut c, accesses, p.fst, p.snd, how, span) {
+      Some(a) => lin_check_places(&mut c, accesses, rest, how, span, List::append(held, Cons(a, Nil)))
+      None => Nil
+    }
+  }
+}
+
+pub fn lin_checked_access(
+  c: &mut Lin,
+  accesses: List(Access),
+  root: Nat,
+  path: List(Text),
+  how: LinUse,
+  span: TySpan
+): Option(Access) {
+  let b: Binding := lin_get(c, root)
+  ⊢ Option(Access) from match access_overlap(accesses, root, path, how, b.name) {
+      Some(message) => {
+        lin_error(&mut c, message, span)
+        None
+      }
+      None => ⊢ Option(Access) from match access_held(c.outer_accesses, root, path, how, b.name) {
+        Some(message) => {
+          lin_error(&mut c, message, span)
+          None
+        }
+        None => Some(AccessMk(root, path, how, false))
+      }
+  }
+}
+
+pub fn use_is_shared(u: LinUse): Bool {
+  match u {
+    UseShared => true
+    _ => false
+  }
+}
+
+// A borrow an enclosing call's earlier argument holds: that call has not run
+// yet, so the borrow is live here, and a `&mut` or a move of the place would
+// change what it sees. Reading the place under an enclosing `&mut` is left
+// alone: nothing writes through that `&mut` until the call runs, and an
+// argument right of `&mut p` may write `p` (`f(&mut w, g(&mut w))`): the
+// callee reads the place when it runs, after the arguments. A borrow a value
+// already holds is live now: only two shared borrows go together.
+pub fn access_held_clash(p: Access, how: LinUse): Bool {
+  if p.held {
+    not(use_is_shared(p.how) && use_is_shared(how))
+  } else {
+    not(use_is_shared(how)) && not(use_is_mut(p.how) && use_is_mut(how))
+  }
+}
+
+pub fn access_held(
+  outer: List(Access),
+  root: Nat,
+  path: List(Text),
+  how: LinUse,
+  name: Text
+): Option(Text) {
+  ⊢ Option(Text) from match outer {
+    Nil => None
+    Cons(p, rest) => if access_held_clash(p, how) && Nat::eq(
+      p.root,
+      root
+    ) && (path_has_prefix(path, p.path) || path_has_prefix(p.path, path)) {
+      if use_is_move(how) {
+        Some(lin_moved_while_borrowed_message(name))
+      } else {
+        Some(lin_borrowed_in_argument_message(name))
+      }
+    } else {
+      access_held(rest, root, path, how, name)
+    }
+  }
+}
+
+// The accesses that are not moves.
+pub fn accesses_not_moves(accesses: List(Access)): List(Access) {
+  match accesses {
+    Nil => Nil
+    Cons(a, rest) => if use_is_move(a.how) { accesses_not_moves(rest) } else {
+      Cons(a, accesses_not_moves(rest))
+    }
+  }
+}
+
+// The accesses that are not moves, after the first `skip`.
+pub fn accesses_held(accesses: List(Access), skip: Nat): List(Access) {
+  match skip {
+    Succ(j) => ⊢ List(Access) from match accesses {
+      Nil => Nil
+      Cons(^a, rest) => accesses_held(rest, j)
+    }
+    Zero => accesses_not_moves(accesses)
+  }
+}
+
+// What a product member lends: what was gathered while it ran, when it was
+// walked as lending.
+pub fn lent_mine(lends: Bool, now: List(Nat × Bool × List(Text))): List(Nat × Bool × List(Text)) {
+  if lends { now } else { Nil }
+}
+
+// What stays gathered after a product member: what it lends is added only
+// when the product's own value is lent (`collect`).
+pub fn lent_kept(
+  lends: Bool,
+  collect: Bool,
+  before: List(Nat × Bool × List(Text)),
+  now: List(Nat × Bool × List(Text))
+): List(Nat × Bool × List(Text)) {
+  if lends { if collect { List::append(before, now) } else { before } } else { now }
+}

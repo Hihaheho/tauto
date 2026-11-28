@@ -147,7 +147,7 @@ fn a_top_level_beside_an_entry_only_names_entries() {
     let d = Fixture::new("exit");
     d.write(
         "exit.taut",
-        "import std::builtin::os\n\nperform test(\"t\", () => expect(true, \"no\"))\nperform exit(7)\n",
+        "import std::builtin::host\n\nperform test(\"t\", () => expect(true, \"no\"))\nperform exit(7)\n",
     );
     let out = d.run(&["--json"]);
     assert_eq!(out.status.code(), Some(1));
@@ -166,7 +166,7 @@ fn a_test_that_is_not_selected_is_not_called() {
     let d = Fixture::new("select");
     d.write(
         "t.taut",
-        "import std::builtin::os\n\nperform main(() => print(\"main ran\\n\"))\nperform test(\"quiet\", () => expect(true, \"no\"))\nperform test(\"loud\", () => { print(\"loud ran\\n\"); expect(false, \"no\") })\n",
+        "import std::builtin::host\n\nperform main(() => print(\"main ran\\n\"))\nperform test(\"quiet\", () => expect(true, \"no\"))\nperform test(\"loud\", () => { print(\"loud ran\\n\"); expect(false, \"no\") })\n",
     );
     let out = d.run(&["--filter", "quiet", "--json"]);
     let json = parse(&out);
@@ -191,6 +191,30 @@ fn a_test_that_is_not_selected_is_not_called() {
         .output()
         .unwrap();
     assert_eq!(String::from_utf8_lossy(&run.stdout), "main ran\n");
+}
+
+#[test]
+fn a_filter_finds_a_test_whose_name_is_not_written() {
+    // Files whose text names every test are skipped when no name matches;
+    // a test named by a value is found by running its file.
+    let d = Fixture::new("unwritten");
+    d.write(
+        "a.taut",
+        "perform test(\"written\", () => expect(true, \"no\"))\n",
+    );
+    d.write(
+        "b.taut",
+        "let name := \"computed\"\nperform test(name, () => expect(true, \"no\"))\n",
+    );
+    let out = d.run(&["--filter", "computed", "--json"]);
+    let json = parse(&out);
+    assert!(out.status.success(), "{json}");
+    assert_eq!(json["tests"].as_array().unwrap().len(), 1, "{json}");
+    assert_eq!(json["tests"][0]["name"], "b.taut::computed", "{json}");
+    let out = d.run(&["--filter", "written", "--json"]);
+    let json = parse(&out);
+    assert_eq!(json["tests"].as_array().unwrap().len(), 1, "{json}");
+    assert_eq!(json["tests"][0]["name"], "a.taut::written", "{json}");
 }
 
 #[test]
@@ -220,7 +244,7 @@ fn a_test_that_failed_is_called_again_when_retries_are_given() {
     d.write(
         "src/t.taut",
         &format!(
-            "import std::builtin::os\n\nperform test(\"flaky\", () => match read_file(\"{mark}\") {{\n  Ok(text) => #()\n  Err(why) => {{\n    raise(write_file(\"{mark}\", \"x\"))\n    expect(false, \"first call\")\n  }}\n}})\nperform test(\"broken\", () => expect(false, \"always\"))\n"
+            "import std::builtin::host\n\nperform test(\"flaky\", () => match read_file(\"{mark}\") {{\n  Ok(text) => #()\n  Err(why) => {{\n    raise(write_file(\"{mark}\", \"x\"))\n    expect(false, \"first call\")\n  }}\n}})\nperform test(\"broken\", () => expect(false, \"always\"))\n"
         ),
     );
     for backend in [
@@ -314,7 +338,7 @@ fn entries_that_make_no_plan_are_errors_before_a_body_is_called() {
     );
     d.write(
         "mains.taut",
-        "import std::builtin::os\n\nperform main(() => print(\"one\\n\"))\nperform main(() => print(\"two\\n\"))\n",
+        "import std::builtin::host\n\nperform main(() => print(\"one\\n\"))\nperform main(() => print(\"two\\n\"))\n",
     );
     let run = Command::new(env!("CARGO_BIN_EXE_tauto"))
         .env("TAUTO_LANG", "en")
@@ -360,7 +384,7 @@ fn test_bodies_can_print() {
     let d = Fixture::new("print");
     d.write(
         "print.taut",
-        "import std::builtin::os\n\nperform test(\"prints\", () => print(\"hi\\n\"))\nperform test(\"fails\", () => { print(\"hi\\n\"); expect(false, \"no\") })\n",
+        "import std::builtin::host\n\nperform test(\"prints\", () => print(\"hi\\n\"))\nperform test(\"fails\", () => { print(\"hi\\n\"); expect(false, \"no\") })\n",
     );
     for backend in [
         &[][..],

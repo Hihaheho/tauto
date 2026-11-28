@@ -222,7 +222,8 @@ pub fn rs_declare_data(st: &mut RsState, d: SurfaceData): SurfaceData ! {overflo
     coerce_field: d.coerce_field,
     visibility: d.visibility,
     unused_generics: d.unused_generics,
-    rows: d.rows
+    rows: d.rows,
+    bounds: d.bounds
   }
 }
 
@@ -597,7 +598,8 @@ pub fn rs_data(st: &mut RsState, d: SurfaceData): SurfaceData ! {div, out_of_bou
     coerce_field: d.coerce_field,
     visibility: d.visibility,
     unused_generics: d.unused_generics,
-    rows: d.rows
+    rows: d.rows,
+    bounds: d.bounds
   }
 }
 

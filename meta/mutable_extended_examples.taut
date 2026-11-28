@@ -8,6 +8,13 @@ import "mutable_conditions.taut" {
 import "mutable_state.taut" { Pair, first, second }
 import "mutable_effects.taut" {
   Program,
+  ArmContract,
+  Ops,
+  Answers,
+  Reply,
+  interpret,
+  interpret_safe,
+  source_safe_bind,
   load,
   lower,
   lowering_safe,
@@ -317,5 +324,79 @@ pub theorem wait_target(): target_safe(
     no_update,
     unit_post,
     wait_source()
+  )
+}
+
+// After the handler resumes, the program reads the world supplied on resumption.
+pub ghost fn wait_then_read(): Program(World(Cell(Nat)), Operation, Response, World(Cell(Nat))) {
+  Comp::bind(
+    Ops(World(Cell(Nat)), Operation),
+    Answers(World(Cell(Nat)), Operation, Response),
+    wait_with_loan(),
+    unit => load(world => CompPure(world))
+  )
+}
+
+pub theorem wait_read_valid(
+  arm: ∀ event: Pair(
+    Operation,
+    World(Cell(Nat))
+  ). ((Reply(World(Cell(Nat)), Operation, Response, event)) -> World(Cell(Nat))) -> World(
+    Cell(Nat)
+  ),
+  contract: ArmContract(
+    World(Cell(Nat)),
+    Operation,
+    Response,
+    World(Cell(Nat)),
+    WorldValid(Cell(Nat), loan_valid),
+    (op, world) => can_suspend(multiplicity, borrowed_result, borrowed_arguments, op, world),
+    frozen_transfer,
+    arm,
+    WorldValid(Cell(Nat), loan_valid)
+  )
+): WorldValid(
+  Cell(Nat),
+  loan_valid,
+  interpret(wait_then_read(), borrowed_world(), out => first(out), arm)
+) {
+  let safe: source_safe(
+    wait_then_read(),
+    borrowed_world(),
+    WorldValid(Cell(Nat), loan_valid),
+    no_update,
+    (op, world) => can_suspend(multiplicity, borrowed_result, borrowed_arguments, op, world),
+    frozen_transfer,
+    (value, final_state) => value = final_state
+  ) := source_safe_bind(
+    wait_with_loan(),
+    unit => load(world => CompPure(world)),
+    borrowed_world(),
+    WorldValid(Cell(Nat), loan_valid),
+    no_update,
+    (op, world) => can_suspend(multiplicity, borrowed_result, borrowed_arguments, op, world),
+    frozen_transfer,
+    unit_post,
+    (value, final_state) => value = final_state,
+    wait_source(),
+    (unit, world, valid, post) => AndIntro(
+      valid,
+      AndIntro(valid, Refl(<A: World(Cell(Nat)), a: world>))
+    )
+  )
+  interpret_safe(
+    wait_then_read(),
+    borrowed_world(),
+    WorldValid(Cell(Nat), loan_valid),
+    no_update,
+    (op, world) => can_suspend(multiplicity, borrowed_result, borrowed_arguments, op, world),
+    frozen_transfer,
+    (value, final_state) => value = final_state,
+    out => first(out),
+    arm,
+    WorldValid(Cell(Nat), loan_valid),
+    (out, valid, same) => Eq::subst(WorldValid(Cell(Nat), loan_valid), Eq::sym(same), valid),
+    contract,
+    safe
   )
 }

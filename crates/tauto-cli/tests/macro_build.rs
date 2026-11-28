@@ -90,7 +90,7 @@ fn imported_macro_builds_in_both_backends_and_executes() {
         f.write(
             "src/main.taut",
             r#"import "z_macros.taut"
-show(&(passthrough!(2)))
+perform main(() => show(&(passthrough!(2))))
 "#,
         );
         let reference = Command::new(env!("CARGO_BIN_EXE_tauto"))
@@ -128,7 +128,7 @@ pub fn answer(): i64 { passthrough!(2) }
     f.write(
         "app/src/main.taut",
         r#"import "helper.taut"
-show(&answer())
+perform main(() => show(&answer()))
 "#,
     );
     f.succeeds(&f.0.join("app"));
@@ -195,7 +195,7 @@ fn file_offsets_and_generated_rust_locations_follow_macro_origins() {
     f.write(
         "src/main.taut",
         r#"import "z_macros.taut"
-show(&(passthrough!(1 + 1)))
+perform main(() => show(&(passthrough!(1 + 1))))
 "#,
     );
     let loaded = tauto_build::tote_program(&f.0).unwrap();
@@ -211,7 +211,6 @@ show(&(passthrough!(1 + 1)))
             file.path
         );
     }
-    assert!(loaded.locate(tauto::surface::PRELUDE_BASE).is_none());
     let package =
         tauto_nibcheck::lower::compile_loaded_with_observer(&loaded, false, tauto_nir::Target::Rust, |_| {})
             .unwrap();
@@ -257,7 +256,7 @@ fn imported_macro_keeps_relative_include_text_inputs() {
     f.write(
         "src/main.taut",
         r#"import "helpers/macros.taut"
-show(&(passthrough!(Text::len(include_text!("assets/value.txt")))))
+perform main(() => show(&(passthrough!(Text::len(include_text!("assets/value.txt"))))))
 "#,
     );
     f.succeeds(&f.0);

@@ -3,7 +3,7 @@ import "../../src/compile.taut"
 import "../../src/cps.taut"
 import std::base
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // What the machine does with inputs that a producer might write: it reads each input as
 // `INPUT.md` defines it and compiles it, and decides for itself what it runs. Each input is

@@ -7,6 +7,15 @@ use std::collections::{HashMap, HashSet};
 use tauto_message::{Message, msg};
 use tauto_surface::inductive_data;
 
+/// The names `stmts` declare.
+pub(super) fn declared_names(stmts: &[Stmt]) -> HashSet<Name> {
+    let mut out = HashSet::new();
+    for s in stmts {
+        names(s, &mut out);
+    }
+    out
+}
+
 fn names(s: &Stmt, out: &mut HashSet<Name>) {
     match s {
         Stmt::Fn(f) => {
@@ -45,6 +54,15 @@ pub(super) type Why = HashMap<Name, Message>;
 /// kernel reads as computation trees: those whose reading is skipped or
 /// fails run as written too, as before the kernel read effects; and why
 /// each of the names runs as written.
+/// The prelude read as a program of its own. It is the same text in every
+/// call: read once per process (a page's compiler checks one program after
+/// another).
+pub(crate) fn builtin() -> &'static Result<crate::read::Program, Message> {
+    static BUILTIN: std::sync::OnceLock<Result<crate::read::Program, Message>> =
+        std::sync::OnceLock::new();
+    BUILTIN.get_or_init(|| super::parse_prelude(crate::nibstd::PRELUDE))
+}
+
 pub(super) fn separate(
     loaded: &mut crate::program::Loaded,
 ) -> Result<(HashSet<Name>, HashSet<Name>, Why), Message> {
@@ -59,14 +77,7 @@ pub(super) fn separate(
     }
     let mut statements = Vec::new();
     flatten(&loaded.program.stmts, &mut statements);
-    // The prelude is the same text in every call: read it once per process
-    // (a page's compiler checks one program after another).
-    static BUILTIN: std::sync::OnceLock<Result<crate::read::Program, Message>> =
-        std::sync::OnceLock::new();
-    let builtin = BUILTIN
-        .get_or_init(|| super::parse_prelude(crate::nibstd::PRELUDE))
-        .as_ref()
-        .map_err(Clone::clone)?;
+    let builtin = builtin().as_ref().map_err(Clone::clone)?;
     let mut runtime = HashSet::new();
     for s in &builtin.stmts {
         names(s, &mut runtime);
@@ -225,7 +236,8 @@ pub(super) fn separate(
             }
         }
     }
-    // An effect the proofs can read: no generics, and types the kernel has.
+    // A proof-readable effect can quantify over types. Its parameter and
+    // answer types must be readable, and its generics cannot stand for rows.
     // Functions that perform or handle only such effects are checked as
     // computation trees (`check/effects.rs`) and extracted; the others run
     // as written.
@@ -236,6 +248,7 @@ pub(super) fn separate(
     let mut effectful = HashSet::new();
     loop {
         let before = runtime.len();
+        // Indexed function copies may precede the operation declarations they use.
         for s in &statements {
             if let Stmt::Effect(e) = s {
                 let mut refs = HashSet::new();
@@ -247,7 +260,7 @@ pub(super) fn separate(
                             .filter(|name| !tauto_surface::bindings::is_library(name, "=")),
                     );
                 }
-                let readable = e.generics.is_empty()
+                let readable = !e.rows.contains(&true)
                     && e.params.iter().all(Option::is_some)
                     && !refs.iter().any(|n| runtime.contains(n));
                 if readable {
@@ -258,8 +271,9 @@ pub(super) fn separate(
                         .or_insert_with(|| msg!("tauto-why-effect"));
                     runtime.insert(e.name.clone());
                 }
-                continue;
             }
+        }
+        for s in &statements {
             // A `def` that names a type the kernel does not have (`i64`, a
             // `struct`) is a type of the program: it runs as written, like
             // the type it names, and what mentions it does too.
@@ -320,8 +334,17 @@ pub(super) fn separate(
             }
             // A row variable of the function's own is read as the effects
             // it stands for (`check/effects.rs`).
-            let readable = |e: &Name| {
-                kernel_effects.contains(e)
+            let known_effect = |e: &Name, runtime: &HashSet<Name>| match e {
+                Name::Effect(instance) => {
+                    kernel_effects.contains(&Name::Global(instance.effect().clone()))
+                        && instance.arguments().iter().all(|ty| {
+                            super::check::free_vars(ty).iter().all(|name| !runtime.contains(name))
+                        })
+                }
+                _ => kernel_effects.contains(e),
+            };
+            let readable = |e: &Name, runtime: &HashSet<Name>| {
+                known_effect(e, runtime)
                     || e.row_variable().is_some_and(|v| f.generics.contains(&v))
             };
             // The effects of the function that the kernel does not read.
@@ -329,7 +352,7 @@ pub(super) fn separate(
                 .effects
                 .iter()
                 .flatten()
-                .filter(|e| !readable(e))
+                .filter(|e| !readable(e, &runtime))
                 .cloned()
                 .collect();
             let mut executable = !unread.is_empty()
@@ -349,7 +372,7 @@ pub(super) fn separate(
                     }
                 });
             }
-            executable |= rows.iter().any(|e| !readable(e));
+            executable |= rows.iter().any(|e| !readable(e, &runtime));
             let mut refs = crate::lin::free_vars(&f.body);
             for ty in f.param_types.iter().flatten().chain(f.result.iter()) {
                 refs.extend(super::check::free_vars(ty));
@@ -406,14 +429,14 @@ pub(super) fn separate(
                 }
                 TermKind::Pi {
                     effects: Some(row), ..
-                } if row.iter().any(|effect| !readable(effect)) => {
+                } if row.iter().any(|effect| !readable(effect, &runtime)) => {
                     executable = true;
                 }
                 TermKind::Record { name, .. } if runtime.contains(name) => {
                     refs.push(name.clone());
                     executable = true;
                 }
-                TermKind::Perform { effect, .. } if !kernel_effects.contains(effect) => {
+                TermKind::Perform { effect, .. } if !known_effect(effect, &runtime) => {
                     unread.push(effect.clone());
                     executable = true
                 }
@@ -421,9 +444,9 @@ pub(super) fn separate(
                     for h in handlers {
                         match h {
                             crate::surface::Handler::Operation { effect, guard, .. }
-                                if guard.is_some() || !kernel_effects.contains(effect) =>
+                                if guard.is_some() || !known_effect(effect, &runtime) =>
                             {
-                                if !kernel_effects.contains(effect) {
+                                if !known_effect(effect, &runtime) {
                                     unread.push(effect.clone());
                                 }
                                 executable = true
@@ -489,6 +512,50 @@ pub(super) fn separate(
         for stmts in &loaded.kernel_files {
             flatten(stmts, &mut written);
         }
+        // An instance of a plain `class` at a type that only the program has
+        // (`i64`, a `struct`) or at a function type is not one the kernel can be given, so its class
+        // runs as written with all of its instances.
+        let program_instances: HashSet<Name> = written
+            .iter()
+            .filter_map(|s| match s {
+                Stmt::Instance(i)
+                    if std::iter::once(&i.head)
+                        .chain(&i.arguments)
+                        .any(|t| matches!(&*t.kind, TermKind::Pi { .. }))
+                        || std::iter::once(&i.head)
+                            .chain(&i.arguments)
+                            .flat_map(super::check::free_vars)
+                            .any(|n| runtime.contains(&n))
+                        // The kernel names an instance by its class and head
+                        // only, so one of a class of more arguments over a
+                        // fixed-width integer (`Convert(i64, Bool)`) runs as
+                        // written.
+                        || (!i.arguments.is_empty()
+                            && std::iter::once(&i.head)
+                                .chain(&i.arguments)
+                                .flat_map(super::check::free_vars)
+                                .any(|n| machine.contains_key(&n)))
+                        // A method that calls what runs as written
+                        // (`Nat::of_u64`) is not one the kernel can be given.
+                        || i.methods.iter().any(|m| {
+                            let mut uses = false;
+                            let mut body = m.body.clone();
+                            walk::term(&mut body, &mut |t| {
+                                if let TermKind::Var(n) | TermKind::Record { name: n, .. } =
+                                    &*t.kind
+                                    && runtime.contains(n)
+                                {
+                                    uses = true;
+                                }
+                            });
+                            uses
+                        }) =>
+                {
+                    Some(i.class.clone())
+                }
+                _ => None,
+            })
+            .collect();
         for s in written {
             // A function constrained by a class that runs as written takes
             // that class's methods, which the kernel does not have.
@@ -520,6 +587,21 @@ pub(super) fn separate(
             }
             let Stmt::Class(c) = s else { continue };
             if runtime.contains(&c.name) || c.inductive {
+                continue;
+            }
+            // A plain `class` is a class of the proof language too when the
+            // kernel can read it: pure typed signatures over the kernel's
+            // types. Otherwise it runs as written.
+            let mentions_runtime = c
+                .methods
+                .iter()
+                .flat_map(|m| m.param_types.iter().flatten().chain(m.result.iter()))
+                .flat_map(super::check::free_vars)
+                .any(|n| runtime.contains(&n) && !c.parameters.iter().any(|(p, _)| *p == n));
+            if tauto_kernel::check::class_proof_incompatibility(c).is_none()
+                && !mentions_runtime
+                && !program_instances.contains(&c.name)
+            {
                 continue;
             }
             if let Some(law) = c.laws.first() {
@@ -607,9 +689,31 @@ pub(super) fn separate(
         }
     }
     for standard in standard {
+        // Before the file's first definition, after the types the effects
+        // name: a signature of the file whose row names one of them
+        // (`std/uhost.taut`'s `run_host`) is read with the effect declared.
         let stmts = &mut loaded.kernel_files[standard.home];
-        stmts.extend(standard.families.into_iter().map(Stmt::Inductive));
-        stmts.extend(standard.effects.into_iter().map(Stmt::Effect));
+        let at = stmts
+            .iter()
+            .position(|s| {
+                !matches!(
+                    s,
+                    Stmt::Import { .. }
+                        | Stmt::Reexport { .. }
+                        | Stmt::Inductive(_)
+                        | Stmt::Struct(_)
+                        | Stmt::Enum(_)
+                        | Stmt::Effect(_)
+                )
+            })
+            .unwrap_or(stmts.len());
+        let added: Vec<Stmt> = standard
+            .families
+            .into_iter()
+            .map(Stmt::Inductive)
+            .chain(standard.effects.into_iter().map(Stmt::Effect))
+            .collect();
+        stmts.splice(at..at, added);
     }
     // A type written without `inductive` is given to the kernel because it
     // could be read; it, and each declaration that uses it, is skipped and
@@ -665,7 +769,7 @@ pub(super) fn separate(
     Ok((runtime, effectful, why))
 }
 
-/// What the kernel is given of the prelude's `std/builtin/os.taut` in the
+/// What the kernel is given of the prelude's `std/builtin/host.taut` in the
 /// file that brings it (`std/os.taut`, at `home`).
 struct Standard {
     home: usize,
@@ -677,7 +781,7 @@ struct Standard {
     effects: Vec<crate::surface::EffectDecl>,
 }
 
-/// The standard effects (`std/builtin/os.taut`), and those that the proofs
+/// The standard effects (`std/builtin/host.taut`), and those that the proofs
 /// read with the file that brings them to the kernel, when the program has
 /// it (`std/os.taut`): each effect without generics whose parameter and
 /// answer types the kernel has, written with the proof side's families of
@@ -691,12 +795,15 @@ fn standard_effects(
     runtime: &HashSet<Name>,
 ) -> (HashSet<Name>, Vec<Standard>) {
     // The effects of the arithmetic operators (`std/prelude/num.taut`) are
-    // the kernel's in the file that handles them by name (`std/uint.taut`).
+    // the kernel's in the files that handle them by name: `overflow` and
+    // `divzero` in `std/uint.taut`, the word's (`uhost_add`, `Width`, …) in
+    // `std/uhost.taut`. Each of those files is given what it imports.
     let mut names = HashSet::new();
     let mut all = Vec::new();
     for (file, home) in [
-        ("std/builtin/os.taut", "os.taut"),
+        ("std/builtin/host.taut", "os.taut"),
         ("std/prelude/num.taut", "uint.taut"),
+        ("std/prelude/num.taut", "uhost.taut"),
     ] {
         let (these, standard) = standard_effects_of(loaded, prelude, runtime, file, home);
         names.extend(these);
@@ -720,13 +827,23 @@ fn standard_effects_of(
             .unwrap_or_default()
     };
     let os = text_of(crate::nibstd::PRELUDE_FILES, prelude_file);
+    let model = text_of(crate::stdlib::FILES, home_file);
+    // A home that imports the prelude file by a list takes what it lists,
+    // so two homes of one prelude file never declare the same effect.
+    let module = prelude_file.trim_end_matches(".taut").replace('/', "::");
+    let listed: Option<HashSet<&str>> = model
+        .lines()
+        .find_map(|line| line.strip_prefix(&format!("import {module} {{")))
+        .and_then(|rest| rest.split('}').next())
+        .map(|list| list.split(',').map(str::trim).filter(|n| !n.is_empty()).collect());
     let mut prelude_statements = Vec::new();
     flatten(prelude, &mut prelude_statements);
     let in_os = |keyword: &str, name: &Name| {
         let short = crate::surface::qualify::short(name);
-        [" ", "(", "<"]
-            .iter()
-            .any(|after| os.contains(&format!("{keyword} {short}{after}")))
+        listed.as_ref().is_none_or(|l| l.contains(short))
+            && [" ", "(", "<"]
+                .iter()
+                .any(|after| os.contains(&format!("{keyword} {short}{after}")))
     };
     let declared: Vec<&crate::surface::EffectDecl> = prelude_statements
         .iter()
@@ -737,7 +854,6 @@ fn standard_effects_of(
         .filter(|e| in_os("effect", &e.name))
         .collect();
     let names: HashSet<Name> = declared.iter().map(|e| e.name.clone()).collect();
-    let model = text_of(crate::stdlib::FILES, home_file);
     let home = loaded
         .files
         .iter()
@@ -1021,10 +1137,93 @@ pub(super) fn as_families(loaded: &mut crate::program::Loaded, families: &HashSe
     for stmts in &loaded.kernel_files {
         lent_structs(stmts, &mut lent);
     }
-    for stmts in &mut loaded.kernel_files {
+    // What extraction reads: the files without the lent types.
+    let mut unlent = loaded.kernel_files.clone();
+    for stmts in &mut unlent {
         read_lent_structs(stmts, &lent);
         rewrite_families(stmts, families, &kernel_types);
     }
+    let data = super::lend::data_lent(&loaded.kernel_files, &lent.by_spelling());
+    for stmts in &mut loaded.kernel_files {
+        super::lend::read_lent_data(stmts, &data, &lent.by_spelling());
+        read_lent_structs(stmts, &lent);
+        rewrite_families(stmts, families, &kernel_types);
+    }
+    loaded.unlent_kernel_files = unlent;
+    let mut lending = super::lend::Lending::new(loaded.kernel_files.iter(), lent.by_spelling());
+    prelude_classes(&mut lending);
+    lending.data = data;
+    lending.find_plain(loaded.kernel_files.iter());
+    let mut program = Vec::new();
+    flatten_all(&loaded.program.stmts, &mut program);
+    let instances = super::lend::lent_instances(&program, &lending);
+    for stmts in &mut loaded.kernel_files {
+        super::lend::read_lent_generics(stmts, &lending);
+    }
+    for (owner, instance) in instances {
+        if let Some(stmts) = loaded
+            .kernel_files
+            .iter_mut()
+            .find(|stmts| declares(stmts, &owner))
+        {
+            // The functions its `lend` calls.
+            let mut called: Vec<Name> = Vec::new();
+            if let Stmt::Instance(i) = &instance {
+                for m in &i.methods {
+                    crate::surface::walk::visit(&m.body, &mut |t| {
+                        if let crate::surface::TermKind::Var(n) = &*t.kind {
+                            called.push(n.clone());
+                        }
+                        true
+                    });
+                }
+            }
+            let mut made = vec![instance];
+            read_lent_structs(&mut made, &lent);
+            super::lend::read_lent_generics(&mut made, &lending);
+            // Just after the types and what its `lend` calls, before anything
+            // else that lends them.
+            let at = stmts
+                .iter()
+                .rposition(|s| {
+                    let one = std::slice::from_ref(s);
+                    declares(one, &owner)
+                        || lent.types.get(&owner).is_some_and(|l| declares(one, l))
+                        || called.iter().any(|n| declares_fn(one, n))
+                })
+                .map_or(stmts.len(), |i| i + 1);
+            stmts.splice(at..at, made);
+        }
+    }
+}
+
+/// Every statement of `stmts`, those of `mutual` and `module` too.
+fn flatten_all<'a>(stmts: &'a [Stmt], out: &mut Vec<&'a Stmt>) {
+    for s in stmts {
+        if let Stmt::Mutual { items, .. } | Stmt::Module { items, .. } = s {
+            flatten_all(items, out);
+        } else {
+            out.push(s);
+        }
+    }
+}
+
+/// Whether `stmts` declares the type `name`.
+fn declares(stmts: &[Stmt], name: &Name) -> bool {
+    stmts.iter().any(|s| match s {
+        Stmt::Inductive(d) => d.name.as_str() == name.as_str(),
+        Stmt::Struct(d) | Stmt::Enum(d) => d.name.as_str() == name.as_str(),
+        Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => declares(items, name),
+        _ => false,
+    })
+}
+
+fn declares_fn(stmts: &[Stmt], name: &Name) -> bool {
+    stmts.iter().any(|s| match s {
+        Stmt::Fn(f) => f.name.as_str() == name.as_str(),
+        Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => declares_fn(items, name),
+        _ => false,
+    })
 }
 
 /// `stmts`, the declarations a macro's check gives the kernel, with their
@@ -1037,12 +1236,18 @@ pub(crate) fn prefix_families(stmts: &[Stmt]) -> Vec<Stmt> {
     let families = kernel_data(false, &flat, &HashSet::new(), &kernel_types);
     let mut stmts = stmts.to_vec();
     if families.is_empty() {
+        let mut lending = super::lend::Lending::new(std::iter::once(&stmts), HashMap::new());
+        prelude_classes(&mut lending);
+        super::lend::read_lent_generics(&mut stmts, &lending);
         return stmts;
     }
     let mut lent = Lent::default();
     lent_structs(&stmts, &mut lent);
     read_lent_structs(&mut stmts, &lent);
     rewrite_families(&mut stmts, &families, &kernel_types);
+    let mut lending = super::lend::Lending::new(std::iter::once(&stmts), lent.by_spelling());
+    prelude_classes(&mut lending);
+    super::lend::read_lent_generics(&mut stmts, &lending);
     stmts
 }
 
@@ -1402,6 +1607,14 @@ fn machine_types(
                 {
                     number = true
                 }
+                // `div` and `mod` of a family perform `divzero`: a function
+                // whose row lacks it is the program's to report (`rows`), so
+                // its reading is as tentative as one with a numeral.
+                TermKind::Var(name)
+                    if matches!(crate::surface::qualify::short(name), "div" | "mod") =>
+                {
+                    number = true
+                }
                 TermKind::Var(name) => refs.push(name.clone()),
                 TermKind::Nat(_) => number = true,
                 _ => {}
@@ -1473,6 +1686,36 @@ fn machine_as_families<T>(
                     rewrite(ty);
                 }
             }
+            // An instance on a fixed-width integer (`instance RowKey(u64)`)
+            // is one on the kernel's family of it, as a function over it is.
+            // The kernel names an instance by its class and head only, so an
+            // instance of a class of more arguments is left as written.
+            Stmt::Instance(i) if i.arguments.is_empty() => {
+                rewrite(&mut i.head);
+                for ty in &mut i.generic_types {
+                    rewrite(ty);
+                }
+                for m in &mut i.methods {
+                    for ty in m
+                        .param_types
+                        .iter_mut()
+                        .flatten()
+                        .chain(m.result.iter_mut())
+                    {
+                        rewrite(ty);
+                    }
+                    rewrite(&mut m.body);
+                }
+            }
+            Stmt::Theorem(t) | Stmt::Def(t) => {
+                for (_, ty) in t.params.iter_mut() {
+                    rewrite(ty);
+                }
+                rewrite(&mut t.ty);
+                if let Some(body) = &mut t.body {
+                    rewrite(body);
+                }
+            }
             _ => {}
         }
     }
@@ -1484,6 +1727,15 @@ fn machine_as_families<T>(
 struct Lent {
     types: HashMap<Name, Name>,
     constructors: HashMap<Name, Name>,
+}
+
+impl Lent {
+    fn by_spelling(&self) -> HashMap<String, Name> {
+        self.types
+            .iter()
+            .map(|(o, l)| (o.as_str().to_string(), l.clone()))
+            .collect()
+    }
 }
 
 fn lent_structs(stmts: &[Stmt], out: &mut Lent) {
@@ -1579,5 +1831,13 @@ fn read_lent_structs(stmts: &mut [Stmt], lent: &Lent) {
             _ => params(s),
         }
         walk::stmt(s, &mut rename);
+    }
+}
+
+/// The classes of the kernel prelude lend as the kernel reads them
+/// (`check::kernel_prelude`), in every program that asks them.
+fn prelude_classes(lending: &mut super::lend::Lending) {
+    if let Ok(prelude) = crate::check::kernel_prelude_as_written() {
+        lending.add_classes(&prelude.stmts);
     }
 }

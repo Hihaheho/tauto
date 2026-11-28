@@ -14,7 +14,7 @@ import "print_blocks.taut"
 import "../../text/src/text.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 pub fn nir_line(parts: List(Text)): Unit ! {stdout} {
   print(Text::concat_all(parts))

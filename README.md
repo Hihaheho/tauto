@@ -242,7 +242,7 @@ tauto init [PATH]                         # a local tote without overwriting fil
 tauto add --git URL [NAME] | --path DIR   # depend on a tote; Tauto.eure and Tauto.lock together
 tauto remove NAME | update [NAME…] | lock [--check] | fetch | deps  # the totes a tote depends on
 tauto index sync | status | check | new | observe | decide | publish  # the indexes Trust.eure trusts, and one's own
-tauto fmt [--check] FILE…                 # formatter
+tauto fmt [--check] PATH…                 # formatter (a directory: every .taut under it)
 tauto lint [--json] [--fix] PATH…         # files, or the .taut files under a directory; rejects holes and other things std/ and meta/ avoid; --json: [{file, line, col, message, kind}]; --fix: writes the import lists and the `=> …` lists
 tauto extract FILE…                       # the Nib that `run` makes of the programs, for reading
 tauto goals | try | fill | suggest | expand | library FILE …  # proofs a step at a time
@@ -313,7 +313,7 @@ tauto library FILE [--json]            # the constants a proof may use, with the
 tauto assumptions FILE [NAME] [--json] # per declaration: the axioms it rests on, the extern functions it reaches, its holes; exit 0, 3, 1 as check
 tauto elaborate FILE [NAME] [--json]   # the term the kernel checks for each body: implicit arguments, instances and motives written out
 tauto proof FILE [NAME] [--format block|node|tree|tree-html|natural|json] [--full] [--output FILE] # read-only proof views; natural is the default
-tauto proof-status [PATH] [--json]     # counts over the .taut files under PATH: ok, incomplete, holes, failed, axioms used, externs
+tauto proof-status [PATH] [--json] [--strict] # counts over the .taut files under PATH, in total and by file: ok, incomplete, holes, failed, axioms used, externs; no .taut file under PATH fails, and --strict also fails on axioms, holes and skipped declarations
 tauto eval  FILE EXPR                  # EXPR in normal form after FILE's declarations, and its type (a `Text` also as its characters); only shown, a proof states it as a `Refl` theorem
 ```
 
@@ -636,7 +636,7 @@ syntax restrictions; see [universe specialization](docs/design/universes.md).
   parameters and to plain (index-free, non-mutual) types such as `List` or
   `Option`; the instantiated constructors are checked for positivity, so
   `Fn(Bad)` with a negative parameter is rejected.
-* **Formatter.** `tauto fmt [--check] FILE…` lays a file out again without
+* **Formatter.** `tauto fmt [--check] PATH…` lays a file out again without
   changing a token: two spaces per enclosing `{`, one way of spacing, and a
   line longer than 100 characters broken at its outermost bracket that does
   not fit, one argument per line. A line with a comment inside brackets is

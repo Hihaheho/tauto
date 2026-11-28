@@ -1,3 +1,4 @@
+import std::map
 import "checker.taut"
 import std::text
 import "ty.taut"
@@ -5,7 +6,8 @@ import "../../surface/src/surface.taut"
 import "../../identity/src/identity.taut"
 
 pub fn expr_local_name(local: Local): Text { local.name }
-pub fn expr_local_ty(local: Local): Ty { local.ty }
+pub fn expr_local_generics(local: Local): List(Text × Kind) { local.scheme.generics }
+pub fn expr_local_ty(local: Local): Ty { local.scheme.ty }
 
 // The first matching local is the binding in scope. An older binding cannot
 // be selected through a newer binding of the same name.
@@ -21,6 +23,29 @@ pub(open) inductive LocalBinding: (List(Local), Text, Local) -> Prop {
     different: (expr_local_name(head) = name) -> False,
     tail: LocalBinding(rest, name, local)
   ): LocalBinding(Cons(head, rest), name, local)
+}
+
+pub fn local_generic_name(generic: Text × Kind): Text { generic.fst }
+
+// A local function's type arguments substitute only the parameters that it binds.
+pub(open) inductive LocalSubstitution: (
+  List(Text × Kind),
+  Ordmap(Text, Ty),
+  Ordmap(Text, Ty)
+) -> Prop {
+  LocalSubstitutionNil(map: Ordmap(Text, Ty)): LocalSubstitution(Nil, map, map)
+  LocalSubstitutionCons(
+    generic: Text × Kind,
+    value: Ty,
+    rest: List(Text × Kind),
+    before: Ordmap(Text, Ty),
+    after: Ordmap(Text, Ty),
+    tail: LocalSubstitution(
+      rest,
+      Ordmap::insert(before, local_generic_name(generic), value, Ordmap::compare_text),
+      after
+    )
+  ): LocalSubstitution(Cons(generic, rest), before, after)
 }
 
 // The value/type fragment for text, floats, booleans, and names of locals. This is
@@ -47,6 +72,20 @@ pub(open) inductive AtomicTyping(env: List(Local)): (SurfaceTerm, Ty) -> Prop {
     local: Local,
     start: Nat,
     end: Nat,
-    binding: LocalBinding(env, surface_name_text(name), local)
+    binding: LocalBinding(env, surface_name_text(name), local),
+    mono: expr_local_generics(local) = Nil
   ): AtomicTyping(env, surface_term_mk(SkVar(name), start, end), expr_local_ty(local))
+  AtomicLocalInstance(
+    name: SurfaceName,
+    local: Local,
+    start: Nat,
+    end: Nat,
+    map: Ordmap(Text, Ty),
+    binding: LocalBinding(env, surface_name_text(name), local),
+    substitution: LocalSubstitution(expr_local_generics(local), Ordmap::empty(), map)
+  ): AtomicTyping(
+    env,
+    surface_term_mk(SkVar(name), start, end),
+    ty_substitute(expr_local_ty(local), map)
+  )
 }

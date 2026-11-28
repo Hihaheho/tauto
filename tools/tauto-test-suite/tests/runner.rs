@@ -224,7 +224,11 @@ stdout = "wrong""#,
         "stdout",
     );
     f.passes(
-        r#"source = `while true { }`
+        r#"source = ```tauto
+fn spin(): i64 ! {div} { while true { }
+  0 }
+let d := spin()
+```
 budget = 0
 run_error = "step limit""#,
     );
@@ -252,7 +256,7 @@ fn holes_preserve_the_goal_and_ordered_context() {
 #[test]
 fn external_sources_are_resolved_for_the_rust_backend() {
     let f = Fixture::new();
-    f.write("lib/helper.taut", r#"pub fn twice(n: i64): i64 { n + n }"#);
+    f.write("lib/helper.taut", r#"pub fn twice(n: i64): i64 ! {overflow} { n + n }"#);
     f.write(
         "lib/main.taut",
         r#"import "helper.taut"
@@ -265,7 +269,7 @@ show(&twice(21))"#,
     let cases = tauto_test_suite::rust_cases(&f.0).unwrap();
     let source = cases[0].compilation_source().unwrap();
     assert!(!source.contains("import "));
-    tauto::nir::compile(&source).unwrap();
+    cases[0].compile("rust").unwrap();
 }
 #[test]
 fn utf8_diagnostics_use_byte_offsets_and_character_columns() {
@@ -280,7 +284,7 @@ fn runtime_streams_and_nonzero_exit_are_checked() {
     let f = Fixture::new();
     f.passes(
         r#"source = ```tauto
-import std::builtin::os
+import std::builtin::host
 print("hello"); eprint("warning"); perform exit(7)
 ```
 stdout = "hello"
@@ -315,14 +319,14 @@ fn missing_path_expectations_are_not_backend_inputs() {
 #[test]
 fn imports_keep_source_positions_and_work_for_the_backend() {
     let f = Fixture::new();
-    f.write("lib/helper.taut", r#"pub fn twice(n: i64): i64 { n + n }"#);
+    f.write("lib/helper.taut", r#"pub fn twice(n: i64): i64 ! {overflow} { n + n }"#);
     f.passes(
         r#"source = `show(&twice(21))`
 imports = [path`lib/helper.taut`]
 stdout = "42\n""#,
     );
     let cases = tauto_test_suite::rust_cases(&f.0).unwrap();
-    tauto::nir::compile(&cases[0].compilation_source().unwrap()).unwrap();
+    cases[0].compile("rust").unwrap();
     f.write("lib/proof.taut", r#"theorem identity(n: Nat): Nat { n }"#);
     f.passes(
         r#"source = `theorem bad(): Eq(Nat, 0, 1) { Refl }`
@@ -356,7 +360,7 @@ fn tote_sources_use_the_manifest_and_runtime_assertions() {
     );
     f.write(
         "demo/src/main.taut",
-        "import std::builtin::os\nprint(\"hello\")",
+        "import std::builtin::host\nperform main(() => print(\"hello\"))",
     );
     f.passes("tote = path`demo`\nstdout = \"hello\"");
 }
@@ -731,6 +735,58 @@ fn backend_output_contracts_keep_streams_and_exit_distinct() {
 }
 
 #[test]
+fn a_backend_gives_its_own_output_in_place_of_the_cases() {
+    let f = Fixture::new();
+    let case = f.backend_case(
+        "source = \"\"\nstdout = \"1\\n\"\nrust.stdout = \"\"\nrust.stderr = \"out of stack\\n\"\nrust.exit = 1",
+    );
+    assert_eq!(
+        case.check_output("rust", "", "out of stack\n", Some(1)),
+        Ok(None)
+    );
+    assert!(
+        case.check_output("rust", "1\n", "", Some(0))
+            .unwrap_err()
+            .contains("exit")
+    );
+    assert!(
+        case.check_output("rust", "", "other\n", Some(1))
+            .unwrap_err()
+            .contains("stderr")
+    );
+    // Every other backend still gives the case's output.
+    assert_eq!(case.check_output("vm", "1\n", "", Some(0)), Ok(None));
+    assert!(
+        case.check_output("vm", "", "out of stack\n", Some(1))
+            .is_err()
+    );
+    // Only the fields it gives are its own.
+    let exit_only = f.backend_case("source = \"\"\nstdout = \"1\\n\"\nvm.exit = 3");
+    assert_eq!(exit_only.check_output("vm", "1\n", "", Some(3)), Ok(None));
+    assert!(exit_only.check_output("vm", "2\n", "", Some(3)).is_err());
+    for (text, wanted) in [
+        ("source = \"\"\nrust.exit = 1", "replace the case's"),
+        ("source = \"\"\nstdout = \"\"\neval.exit = 1", "not one"),
+        (
+            "source = \"\"\nstdout = \"\"\nrust.stdout = \"\"",
+            "already says",
+        ),
+        (
+            "source = \"\"\nstdout = \"\"\nrust.exit = 1\nrust.bug = \"output: exit\"",
+            "not both",
+        ),
+        (
+            "source = \"\"\nrun_error = \"x\"\nrust.exit = 2",
+            "replace the case's",
+        ),
+    ] {
+        f.write("case.eure", text);
+        let error = tauto_test_suite::rust_cases(&f.0).err().unwrap_or_default();
+        assert!(error.contains(wanted), "{text}: {error}");
+    }
+}
+
+#[test]
 fn a_budget_is_no_native_coverage_gap() {
     let f = Fixture::new();
     // The machine counts budget steps as the backends do, so a budget is no gap.
@@ -749,7 +805,7 @@ fn multifile_backend_inputs_preserve_imports_and_source_maps() {
 import "lib.nib"
 show(&twice(21))
 ```
-files."lib.nib" = `pub fn twice(n: i64): i64 { n + n }`
+files."lib.nib" = `pub fn twice(n: i64): i64 ! {overflow} { n + n }`
 stdout = "42\n"
 build = "ok""#,
     );
@@ -798,15 +854,20 @@ fn extracted_file_and_tote_compilation_keep_kernel_checked_evidence() {
 pub fn mapped(xs: List(Nat)): List(Nat) { List::map(twice, xs) }
 "#;
     let case = f.backend_case(&format!(
-        "extract = true\nimports = [path`{}`]\nfiles.\"main.tauto\" = {:?}\nentry = \"main.tauto\"\nstdout = \"[4]\\n\"",
+        "extract = true\nimports = [path`{}`]\nfiles.\"main.tauto\" = {:?}\nentry = \"main.tauto\"\nstdout = \"four\"",
         base.display(),
         format!(
-r#"{}show(&mapped(Cons(2, Nil)))
+r#"import std::builtin::host
+{}perform main(() => print(match mapped(Cons(2, Nil)) {{ Cons(4, Nil) => "four", _ => "other" }}))
 "#,
 proof
 )
     ));
-    let flattened = case.compilation_source().unwrap();
+    // The flattened source names what it uses, not what it imports.
+    let flattened = format!(
+        "import std::builtin::host\n{}",
+        case.compilation_source().unwrap()
+    );
     for backend in ["rust", "javascript"] {
         case.compile(backend).unwrap();
         let without_evidence = if backend == "rust" {
@@ -814,9 +875,18 @@ proof
         } else {
             tauto::nir::compile_javascript(&flattened)
         };
+        // The flattened source reads back; it is the rows that reject it, for
+        // the `div` that the kernel's evidence of `twice` would have removed.
+        let error = match without_evidence {
+            Ok(_) => panic!("flattened {backend} source forged totality"),
+            Err(error) => error.to_string(),
+        };
         assert!(
-            without_evidence.is_err(),
-            "flattened {backend} source forged totality"
+            // The message is the rendered one or its key, by what ran before.
+            (error.starts_with("rows-may-perform(name: \"twice\", effect: \"div\"")
+                || error.starts_with("`twice` may perform div"))
+                && !error.contains("syntax"),
+            "flattened {backend} source is rejected for another reason: {error}"
         );
     }
 
@@ -838,10 +908,11 @@ proof
     real_tote.write(
         "src/main.tauto",
         r#"import "proof.tauto"
-show(&mapped(Cons(2, Nil)))"#,
+import std::builtin::host
+perform main(() => print(match mapped(Cons(2, Nil)) { Cons(4, Nil) => "four", _ => "other" }))"#,
     );
     let tote = f.backend_case(&format!(
-        "tote = path`{}`\nstdout = \"[4]\\n\"",
+        "tote = path`{}`\nstdout = \"four\"",
         real_tote.0.display()
     ));
     assert_eq!(tote.tote.as_deref(), Some(real_tote.0.as_path()));
@@ -854,7 +925,7 @@ show(&mapped(Cons(2, Nil)))"#,
 fn runtime_arguments_preserve_order_unicode_and_empty_values() {
     let f = Fixture::new();
     let document = r#"source = ```tauto
-import std::builtin::os
+import std::builtin::host
 show(&(perform argv()))
 ```
 args = ["first", "日本語", ""]
@@ -882,20 +953,18 @@ dependencies { support { path = "../support" } }
 ```
 files."app/src/main.taut" = ```tauto
 import support::library
-show(&answer())
+perform main(() => show(&answer()))
 ```
 files."app/unlisted.taut" = `show(&0)`
 files."support/Tauto.eure" = `package { name = "support" }`
 files."support/src/library.tauto" = `pub fn answer(): i64 { 42 }`
-files."support/src/main.taut" = `show(&0)`
-files."support/src/main.tauto" = `show(&0)`
+files."support/src/main.taut" = `perform main(() => show(&0))`
 stdout = "42\n""#;
     f.passes(document);
     let case = f.backend_case(document);
     let source = case.compilation_source().unwrap();
     assert!(!source.contains("outside declared sources"));
     assert!(!source.contains("dependency taut entry"));
-    assert!(!source.contains("dependency tauto entry"));
     for backend in ["rust", "javascript"] {
         let package = case.compile(backend).unwrap();
         let sources = package.sources.expect("tote source boundaries retained");
@@ -916,7 +985,6 @@ stdout = "42\n""#;
                 .files
                 .iter()
                 .all(|file| !file.path.ends_with("support/src/main.taut")
-                    && !file.path.ends_with("support/src/main.tauto")
                     && !file.path.ends_with("app/unlisted.taut"))
         );
     }
@@ -1014,12 +1082,12 @@ fn nir_expectations_compare_the_printed_text() {
     );
     f.fails(
         &case(text, "nir.passes = [\"tail\"]"),
-        "nir needs fns, datas, evidence, package or error",
+        "nir needs fns, datas, evidence, exports, package or error",
     );
     // A program's NIR is checked beside what the program shows.
     let program =
         "source = \"fn one(): u64 { 1 }\\nshow(&one())\"\nstdout = \"1\\n\"\n";
-    let one = "fn one@1(): u64 S = 1u64";
+    let one = "fn one@2(): u64 S = 1u64";
     f.passes(&format!("{program}nir.fns.one = ```nir\n{one}\n```"));
     f.fails(
         &format!(

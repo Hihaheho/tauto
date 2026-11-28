@@ -4,7 +4,7 @@
 
 @ cases.set-in-row-names-its-effects
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 effect Inner {log}
@@ -49,8 +49,7 @@ stdout = "7\n"
 @ cases.task-body-uses-caller-effect-through-its-own-handler
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 effect log(m: Text): Unit resume 1
 

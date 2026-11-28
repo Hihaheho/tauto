@@ -90,54 +90,48 @@ impl StdNames {
     }
 
     pub(crate) fn new(sources: &[(crate::program::SourceFile, Vec<Stmt>)]) -> Self {
-        let mut own = HashSet::new();
-        let mut std = HashSet::new();
-        let mut borrows = HashMap::new();
-        let mut lent_params = HashSet::new();
-        fn gather(
-            stmts: &[Stmt],
-            out: &mut HashMap<Name, Vec<Option<bool>>>,
-            params: &mut HashSet<Name>,
-        ) {
-            for s in stmts {
-                match s {
-                    Stmt::Fn(f) => {
-                        for (p, b) in f.params.iter().zip(&f.borrows) {
-                            if *b == Some(false) {
-                                params.insert(p.clone());
-                            }
-                        }
-                        if f.borrows.contains(&Some(false)) {
-                            out.insert(f.name.clone(), f.borrows.clone());
-                        }
-                    }
-                    Stmt::Mutual { items, .. } => gather(items, out, params),
-                    _ => {}
-                }
-            }
-        }
+        let mut names = StdNames {
+            own: HashSet::new(),
+            std: HashSet::new(),
+            prelude: crate::bindings::library_bindings()
+                .bindings()
+                .map(|(_, reference)| Name::Global(reference.clone()))
+                .collect(),
+            borrows: HashMap::new(),
+            lent_params: HashSet::new(),
+        };
         for (file, stmts) in sources {
-            gather(stmts, &mut borrows, &mut lent_params);
+            names.record_borrows(stmts);
             // A file read by its path that is a copy of a file of `std/`, word
             // for word, declares what that file declares.
-            let of_std = file.is_standard();
-            let set = if of_std { &mut std } else { &mut own };
+            let set = if file.is_standard() {
+                &mut names.std
+            } else {
+                &mut names.own
+            };
             set.extend(
                 tauto_surface::bindings::declared_names(stmts)
                     .into_iter()
                     .cloned(),
             );
         }
-        let prelude = crate::bindings::library_bindings()
-            .bindings()
-            .map(|(_, reference)| Name::Global(reference.clone()))
-            .collect();
-        StdNames {
-            own,
-            std,
-            prelude,
-            borrows,
-            lent_params,
+        names
+    }
+
+    fn record_borrows(&mut self, stmts: &[Stmt]) {
+        for stmt in stmts {
+            match stmt {
+                Stmt::Fn(f) if f.borrows.contains(&Some(false)) => {
+                    self.borrows.insert(f.name.clone(), f.borrows.clone());
+                    for (param, borrow) in f.params.iter().zip(&f.borrows) {
+                        if *borrow == Some(false) {
+                            self.lent_params.insert(param.clone());
+                        }
+                    }
+                }
+                Stmt::Mutual { items, .. } => self.record_borrows(items),
+                _ => {}
+            }
         }
     }
 
@@ -255,7 +249,8 @@ pub const MAPPED_TYPES: &[(&str, &str)] = &[
     // `std/slots_store.taut`: the slots written out as fields; the
     // host's `Slots` is its representation.
     ("Slots", "Slots"),
-    // The lent range of it (`struct &Slots`): a reference to the slots it lends.
+    // The lent range of it (`struct &Slots`): the host's borrow of the slots,
+    // which carries the range it lends (`Slots::part`).
     ("&Slots", "Slots"),
     ("SInt", "SInt"),
     ("Float", "Float"),
@@ -292,6 +287,8 @@ pub const SWAPPED_FNS: &[&str] = &[
     "Slots::take",
     "Slots::resize",
     "Slots::lend_range",
+    "Slots::lend_part",
+    "Slots::lent_part",
     "Slots::own_with",
     "Slots::lent_cap",
     "Slots::lent_get",
@@ -364,19 +361,20 @@ pub(super) fn marker_class(name: &str) -> bool {
 pub(super) const MARKER_PRELUDE_CLASS: &str = "PolicyState";
 
 /// The heads mapped onto builtins of Nib whose instances of a mapped class
-/// Nib's `std` declares (`std/builtin/classes.taut`).
+/// Nib's `std` declares (`std/builtin/classes.taut`): a word `UInt(64)` is
+/// Nib's `u64`, whose `Ord` is there.
 fn std_instance_head(name: &str) -> bool {
-    matches!(name, "Nat" | "Bool" | "Text")
+    matches!(name, "Nat" | "Bool" | "Text" | "UInt" | "SInt")
 }
 
 /// Whether `s` is a declaration of the lent form of a type the host
-/// represents (`Slots`): its `struct &T`, or its instance of `Lend`. Neither is
+/// represents (`Slots`): its `struct &T`, or its instance of `Lend` or `Clone`. None is
 /// written to run: the host's reference is the lent form of the type, and what
 /// the instance's functions do is the mapped functions.
 pub(crate) fn lend_of_mapped(s: &Stmt, std: &StdNames) -> bool {
     match s {
         Stmt::Instance(i) => {
-            i.class.as_str().rsplit("::").next() == Some("Lend")
+            matches!(i.class.as_str().rsplit("::").next(), Some("Lend" | "Clone"))
                 && head_name(&i.head).is_some_and(|n| std.of(n).and_then(mapped_type).is_some())
         }
         Stmt::Struct(d) => d.borrowed && std.of(&d.name).and_then(mapped_type).is_some(),
@@ -515,7 +513,17 @@ pub const MAPPED_FNS: &[(&str, &str)] = &[
     ("Slots::mark", "Slots::mark($0, $1)"),
     ("Slots::get", "Slots::get($0, $1)"),
     ("Slots::get_mut", "Slots::get_mut($0, $1)"),
+    // `&Slots` is the host's borrow of the slots with the range it lends:
+    // `Slots::part` narrows it, and `cap`, `get` and `copy` read through it.
     ("Slots::lend_range", "$0"),
+    (
+        "Slots::lend_part",
+        "{ let slots_r := $0\n let slots_lo := $1\n let slots_hi := $2\n Slots::part(slots_r, slots_lo, slots_hi - slots_lo) }",
+    ),
+    (
+        "Slots::lent_part",
+        "{ let slots_r := $0\n let slots_lo := $1\n let slots_hi := $2\n Slots::part(slots_r, slots_lo, slots_hi - slots_lo) }",
+    ),
     ("Slots::own_with", "Slots::copy($2, $0, $1)"),
     ("Slots::lent_cap", "Slots::cap($0)"),
     ("Slots::lent_get", "Slots::get($0, $1)"),
@@ -1137,6 +1145,7 @@ fn inline_only(name: &str) -> bool {
             | "Slots::new" | "Slots::cap" | "Slots::state" | "Slots::mark"
             | "Slots::get" | "Slots::get_mut" | "Slots::put"
             | "Slots::take" | "Slots::resize" | "Slots::lend_range" | "Slots::own_with"
+            | "Slots::lend_part" | "Slots::lent_part"
             | "Slots::lent_cap" | "Slots::lent_get"
             | "SlotsModel::new" | "SlotsModel::state" | "SlotsModel::mark_at" | "SlotsModel::get"
             | "SlotsModel::get_mut" | "SlotsModel::put"
@@ -1147,7 +1156,7 @@ fn inline_only(name: &str) -> bool {
 
 /// What every extracted program starts with: the helpers the tables use.
 const HELPERS: &str = "\
-// Extracted by tauto: do not edit.\n\nfn extract_nat_sub(a: nat, b: nat): nat {\n  if a < b { 0 } else { a - b }\n}\n\nfn extract_float_checked_div(a: Float, b: Float): Option(Float) {\n  if b == 0.0 { None } else { Some(a / b) }\n}\n\nfn extract_float_is_infinite(x: Float): Bool {\n  Float::abs(x) > 1.7976931348623157e308\n}\n\nfn extract_float32_checked_div(a: Float32, b: Float32): Option(Float32) {\n  if b == Float32::of_float(0.0) { None } else { Some(a / b) }\n}\n\nfn extract_float32_is_infinite(x: Float32): Bool {\n  Float::abs(Float::of_float32(x)) > 1.7976931348623157e308\n}\n\nfn extract_i64_of_float_checked(x: Float): Option(i64) {\n  let t := Float::trunc(x)\n  if t >= -9223372036854775808.0 && t < 9223372036854775808.0 { Some(I64::of_float(t)) } else { None }\n}\n\nfn extract_nat_div(a: nat, b: nat): nat {\n  if b == 0 { 0 } else { div(a, b) }\n}\n\nfn extract_nat_mod(a: nat, b: nat): nat {\n  if b == 0 { a } else { mod(a, b) }\n}\n\nfn extract_nat_divmod(a: nat, b: nat, q: nat, r: nat): nat × nat {\n  if b == 0 || r >= b {\n    #(q, r + a)\n  } else {\n    #(q + div(r + a, b), mod(r + a, b))\n  }\n}\n\n// Never called: it stands for a match on a proof with no arms. Its\n// recursion is written as `div`, so the program is also a Tauto program.\nfn extract_unreachable<A: Linear>(): A ! {div} {\n  extract_unreachable()\n}\n";
+// Extracted by tauto: do not edit.\n\nfn extract_nat_sub(a: nat, b: nat): nat {\n  if a < b { 0 } else { a - b }\n}\n\nfn extract_float_checked_div(a: Float, b: Float): Option(Float) {\n  if b == 0.0 { None } else { Some(a / b) }\n}\n\nfn extract_float_is_infinite(x: Float): Bool {\n  Float::abs(x) > 1.7976931348623157e308\n}\n\nfn extract_float32_checked_div(a: Float32, b: Float32): Option(Float32) {\n  if b == Float32::of_float(0.0) { None } else { Some(a / b) }\n}\n\nfn extract_float32_is_infinite(x: Float32): Bool {\n  Float::abs(Float::of_float32(x)) > 1.7976931348623157e308\n}\n\nfn extract_i64_of_float_checked(x: Float): Option(i64) {\n  let t := Float::trunc(x)\n  if t >= -9223372036854775808.0 && t < 9223372036854775808.0 { Some(I64::of_float(t)) } else { None }\n}\n\nfn extract_nat_div(a: nat, b: nat): nat {\n  if b == 0 { 0 } else { div(a, b) }\n}\n\nfn extract_nat_mod(a: nat, b: nat): nat {\n  if b == 0 { a } else { mod(a, b) }\n}\n\nfn extract_nat_divmod(a: nat, b: nat, q: nat, r: nat): nat × nat {\n  if b == 0 || r >= b {\n    #(q, r + a)\n  } else {\n    #(q + div(r + a, b), mod(r + a, b))\n  }\n}\n\n// Never called: it stands for a match on a proof with no arms. If a\n// program does reach it, the extraction and the program disagree about a\n// value, so it stops the run at once with an internal error\n// (the host says what `extract_internal_error` stands for).\nfn extract_unreachable<A: Linear>(): A ! {extract_internal_error} {\n  match perform extract_internal_error() {}\n}\n";
 
 /// The helpers of the `Text` functions, written when `std/text.taut` is
 /// in the program.
@@ -1245,8 +1254,8 @@ pub fn extract_files(roots: &[PathBuf]) -> Result<String, String> {
 }
 
 fn extract_files_in(roots: &[PathBuf]) -> Result<String, Message> {
-    let input = crate::read::check_files_for_extraction(roots, None, true, false)?;
-    let (text, _, _) = extract_checked(&input, false, roots)?;
+    let mut input = crate::read::check_files_for_extraction(roots, None, true, false)?;
+    let (text, _, _) = extract_checked(&mut input, false, roots)?;
     let (loaded, _) = runtime::assemble(&input, &text, roots)?;
     write_source(&loaded)
 }
@@ -1280,14 +1289,17 @@ fn dependent_visibility(
             Stmt::Inductive(i) if !protected.contains(&i.name) => i.vis = Vis::Open,
             Stmt::Theorem(t) | Stmt::Def(t) => t.vis = Vis::Pub,
             Stmt::Effect(e) if !protected.contains(&e.name) => e.vis = Vis::Open,
-            Stmt::Class(c) => c.vis = Vis::Pub,
+            // `pub(open)` is what lets another file write an instance. The
+            // recheck below would reject those instances if the class were
+            // only `pub`.
+            Stmt::Class(c) if c.vis != Vis::Open => c.vis = Vis::Pub,
             Stmt::Module { items, .. } | Stmt::Mutual { items, .. } => {
                 items.iter_mut().for_each(|s| open(s, protected))
             }
             _ => {}
         }
     }
-    let mut files = loaded.kernel_files.clone();
+    let mut files = loaded.source_kernel_files().clone();
     for statements in &mut files {
         statements.iter_mut().for_each(|s| open(s, protected));
     }
@@ -1308,8 +1320,8 @@ pub(crate) fn extract_tote(roots: &[PathBuf]) -> Result<Extracted, String> {
 }
 
 pub(crate) fn extract_tote_in(roots: &[PathBuf]) -> Result<Extracted, Message> {
-    let input = crate::read::check_files_for_extraction(roots, None, true, true)?;
-    extract_of_input(&input, roots)
+    let mut input = crate::read::check_files_for_extraction(roots, None, true, true)?;
+    extract_of_input(&mut input, roots)
 }
 
 /// As [`extract_tote_in`], and first what every file the roots import, other
@@ -1365,7 +1377,15 @@ pub(crate) fn extract_tote_in_checking_imports_exporting(
             roots.push(file.path.clone());
         }
     }
-    let roots = &roots[..];
+    extract_input_checking_imports(input, &roots, refuse)
+}
+
+/// Checks every imported source as a root before extracting the reachable program.
+pub(crate) fn extract_input_checking_imports(
+    mut input: crate::read::ExtractionInput,
+    roots: &[PathBuf],
+    refuse: impl FnOnce(Extracted) -> Result<(), Message>,
+) -> Result<Extracted, Message> {
     let own: HashSet<PathBuf> = roots
         .iter()
         .map(|r| crate::program::canonical_path(r))
@@ -1383,20 +1403,17 @@ pub(crate) fn extract_tote_in_checking_imports_exporting(
     }
     if !all.is_empty() {
         all.extend(roots.iter().cloned());
-        refuse(extract_of_input(&input, &all)?)?;
+        refuse(extract_of_input(&mut input, &all)?)?;
     }
-    extract_of_input(&input, roots)
+    extract_of_input(&mut input, roots)
 }
 
 fn extract_of_input(
-    input: &crate::read::ExtractionInput,
+    input: &mut crate::read::ExtractionInput,
     roots: &[PathBuf],
 ) -> Result<Extracted, Message> {
     let (text, _, total) = extract_checked(input, true, roots)?;
-    let (loaded, generated) = runtime::assemble(input, &text, roots)?;
-    let mut total: HashSet<_> = total.into_iter().filter(Name::is_resolved).collect();
-    total.extend(generated);
-    Ok(Extracted { loaded, total })
+    assemble_checked(input, &text, roots, total)
 }
 
 /// The program a command runs: every file of `files` is read and checked,
@@ -1405,41 +1422,33 @@ fn extract_of_input(
 /// of them that `main` does not use, such as a proof, is checked but not
 /// extracted.
 pub(crate) fn extract_command(files: &[PathBuf], main: &Path) -> Result<Extracted, Message> {
-    let input = crate::read::check_files_for_extraction(files, None, true, true)?;
+    let mut input = crate::read::check_files_for_extraction(files, None, true, true)?;
     let seeds = [main.to_path_buf()];
-    let (text, _, total) = extract_checked(&input, true, &seeds)?;
-    let (loaded, generated) = runtime::assemble(&input, &text, &seeds)?;
-    let mut total: HashSet<_> = total.into_iter().filter(Name::is_resolved).collect();
-    total.extend(generated);
-    Ok(Extracted { loaded, total })
+    let (text, _, total) = extract_checked(&mut input, true, &seeds)?;
+    assemble_checked(&input, &text, &seeds, total)
 }
 
 /// As [`extract_tote_in`] of `roots`, from the kernel's check of them that
 /// has been made already ([`crate::read::check_files_for_extraction`]).
 pub(crate) fn extract_input(
-    input: crate::read::ExtractionInput,
+    mut input: crate::read::ExtractionInput,
     roots: &[PathBuf],
 ) -> Result<Extracted, Message> {
-    let (text, _, total) = extract_checked(&input, true, roots)?;
-    let (loaded, generated) = runtime::assemble(&input, &text, roots)?;
-    let mut total: HashSet<_> = total.into_iter().filter(Name::is_resolved).collect();
-    total.extend(generated);
-    Ok(Extracted { loaded, total })
+    let (text, _, total) = extract_checked(&mut input, true, roots)?;
+    assemble_checked(&input, &text, roots, total)
 }
 
 /// The program [`crate::program::load_tote_in`] reads from `roots`, extracted
 /// from `input`, the kernel's check of those same roots.
 pub(crate) fn extract_program(
-    input: &crate::read::ExtractionInput,
+    input: &mut crate::read::ExtractionInput,
     roots: &[PathBuf],
 ) -> Result<crate::program::Loaded, Message> {
     let (text, _, total) = extract_checked(input, true, roots)?;
     crate::phases::mark("extract_text");
-    let (loaded, generated) = runtime::assemble(input, &text, roots)?;
+    let extracted = assemble_checked(input, &text, roots, total)?;
     crate::phases::mark("extract_assemble");
-    let mut total: HashSet<_> = total.into_iter().filter(Name::is_resolved).collect();
-    total.extend(generated);
-    crate::program::load_extracted_tote(Extracted { loaded, total })
+    crate::program::load_extracted_tote(extracted)
 }
 
 /// The extraction of a loaded program as `tauto extract` prints it.
@@ -1450,7 +1459,7 @@ pub fn extracted_source(loaded: &crate::program::Loaded) -> Result<String, Strin
 
 pub(crate) fn write_source(loaded: &crate::program::Loaded) -> Result<String, Message> {
     let statements = loaded
-        .kernel_files
+        .source_kernel_files()
         .iter()
         .flatten()
         .cloned()
@@ -1697,6 +1706,7 @@ fn executable_prefix_in(prefix: &[Stmt], standard: &HashSet<Name>) -> Result<Vec
         }
     }
     let mut std_names = StdNames::new(&[]);
+    std_names.record_borrows(prefix);
     std_names.own = own;
     std_names.std = std;
     let mut ex = Extractor {
@@ -1705,6 +1715,7 @@ fn executable_prefix_in(prefix: &[Stmt], standard: &HashSet<Name>) -> Result<Vec
         lent_locals: std::cell::RefCell::new(HashSet::new()),
         checked: &checked,
         linear_data: linear_data(prefix),
+        affine_data: affine_data(prefix),
         field_selections: None,
         generated: HashSet::new(),
         out: String::from(HELPERS),
@@ -1719,11 +1730,12 @@ fn executable_prefix_in(prefix: &[Stmt], standard: &HashSet<Name>) -> Result<Vec
         written: HashSet::new(),
         pending: Vec::new(),
         unused: HashSet::new(),
-        aliases: std::rc::Rc::new(type_aliases(&checked, &kept)),
+        aliases: std::sync::Arc::new(type_aliases(&checked, &kept)),
+        variants: std::sync::Arc::new(named_variants(&resolved)),
         proof_takers: HashSet::new(),
         refined_takers: HashSet::new(),
         module_segments: module_segments(&checked, &[]),
-        file_modules: std::rc::Rc::new(Vec::new()),
+        file_modules: std::sync::Arc::new(Vec::new()),
         module_locals: HashMap::new(),
         writers: HashSet::new(),
     };
@@ -1849,28 +1861,368 @@ fn with_prelude_imports(text: &str, own: &HashSet<String>) -> String {
 
 /// The `struct`s and `enum`s that `stmts` declare `linear`.
 pub(super) fn linear_data<'s>(stmts: impl IntoIterator<Item = &'s Stmt>) -> HashSet<Name> {
-    fn go(s: &Stmt, out: &mut HashSet<Name>) {
+    declared_data(stmts, "linear")
+}
+
+/// The `struct`s and `enum`s that `stmts` declare `affine`: extracted, they
+/// stay affine though no field of theirs is linear.
+pub(super) fn affine_data<'s>(stmts: impl IntoIterator<Item = &'s Stmt>) -> HashSet<String> {
+    // By spelling: the extracted family is a new declaration of that name.
+    declared_data(stmts, "affine")
+        .iter()
+        .map(|n| n.as_str().to_string())
+        .collect()
+}
+
+fn declared_data<'s>(stmts: impl IntoIterator<Item = &'s Stmt>, kind: &str) -> HashSet<Name> {
+    fn go(s: &Stmt, out: &mut HashSet<Name>, kind: &str) {
         match s {
             Stmt::Struct(d) | Stmt::Enum(d)
-                if tauto_surface::inductive_data::written_kind(d) == Some("linear") =>
+                if tauto_surface::inductive_data::written_kind(d) == Some(kind) =>
             {
                 out.insert(d.name.clone());
             }
-            Stmt::Mutual { items, .. } => items.iter().for_each(|s| go(s, out)),
-            Stmt::Attributed { stmt, .. } => go(stmt, out),
+            Stmt::Mutual { items, .. } => items.iter().for_each(|s| go(s, out, kind)),
+            Stmt::Attributed { stmt, .. } => go(stmt, out, kind),
             _ => {}
         }
     }
     let mut out = HashSet::new();
-    stmts.into_iter().for_each(|s| go(s, &mut out));
+    stmts.into_iter().for_each(|s| go(s, &mut out, kind));
     out
 }
 
-fn extract_checked(
+/// `name` is the standard library's declaration whose short name is `spelling`.
+/// A declaration of the program with the same short name is a different name.
+fn is_std(std: &StdNames, name: &Name, spelling: &str) -> bool {
+    std.of(name) == Some(spelling)
+}
+
+fn is_std_list(std: &StdNames, ty: &crate::types::Ty) -> bool {
+    match ty {
+        crate::types::Ty::Named(name, _) => is_std(std, name, "List"),
+        _ => false,
+    }
+}
+
+fn callee_is_std(term: &SurfaceTerm, std: &StdNames, spelling: &str) -> bool {
+    match &*term.kind {
+        TermKind::Var(name) => is_std(std, name, spelling),
+        _ => false,
+    }
+}
+
+/// Source expressions of `for` expansions inside functions the kernel does not check.
+fn runtime_for_sources(
+    sources: &[(crate::program::SourceFile, Vec<Stmt>)],
+    runtime: &HashSet<Name>,
+    std: &StdNames,
+) -> Vec<crate::surface::TermId> {
+    fn source_of(stmt: &Stmt, std: &StdNames) -> Option<crate::surface::TermId> {
+        let Stmt::Expr(term) = stmt else {
+            return None;
+        };
+        let TermKind::Block(body) = &*term.kind else {
+            return None;
+        };
+        let [Stmt::Let { value, .. }, Stmt::Expr(call)] = body.as_slice() else {
+            return None;
+        };
+        let TermKind::App {
+            function,
+            arguments,
+        } = &*value.kind
+        else {
+            return None;
+        };
+        if !callee_is_std(function, std, "iterator_ready") || arguments.len() != 1 {
+            return None;
+        }
+        let TermKind::App {
+            function: ready,
+            arguments: ready_args,
+        } = &*call.kind
+        else {
+            return None;
+        };
+        if !callee_is_std(ready, std, "for_ready") || ready_args.len() != 3 {
+            return None;
+        }
+        Some(arguments[0].id())
+    }
+    fn walk_term(
+        term: &SurfaceTerm,
+        in_runtime: bool,
+        runtime: &HashSet<Name>,
+        std: &StdNames,
+        out: &mut Vec<crate::surface::TermId>,
+    ) {
+        if let TermKind::Block(stmts) = &*term.kind {
+            for stmt in stmts {
+                walk_stmt(stmt, in_runtime, runtime, std, out);
+            }
+            return;
+        }
+        let mut term = term.clone();
+        crate::surface::walk::children(&mut term, &mut |child| {
+            walk_term(child, in_runtime, runtime, std, out);
+        });
+    }
+    fn walk_stmt(
+        stmt: &Stmt,
+        in_runtime: bool,
+        runtime: &HashSet<Name>,
+        std: &StdNames,
+        out: &mut Vec<crate::surface::TermId>,
+    ) {
+        match stmt {
+            Stmt::Fn(function) => {
+                walk_term(
+                    &function.body,
+                    runtime.contains(&function.name),
+                    runtime,
+                    std,
+                    out,
+                );
+            }
+            Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => {
+                for item in items {
+                    walk_stmt(item, in_runtime, runtime, std, out);
+                }
+            }
+            Stmt::Attributed { stmt, .. } => walk_stmt(stmt, in_runtime, runtime, std, out),
+            _ => {
+                if in_runtime && let Some(source) = source_of(stmt, std) {
+                    out.push(source);
+                }
+                let mut stmt = stmt.clone();
+                crate::surface::walk::roots(&mut stmt, &mut |term| {
+                    walk_term(term, in_runtime, runtime, std, out);
+                });
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (_, stmts) in sources {
+        for stmt in stmts {
+            walk_stmt(stmt, false, runtime, std, &mut out);
+        }
+    }
+    out
+}
+
+/// Source terms whose own type is the standard library's `List`. A term that
+/// merely shares the source's span does not count, and neither does a type
+/// the program declares.
+fn list_sources(
+    sites: &[crate::surface::TermId],
+    report: &crate::types::TypeReport,
+    std: &StdNames,
+) -> HashSet<crate::surface::TermId> {
+    sites
+        .iter()
+        .copied()
+        .filter(|site| {
+            report
+                .terms
+                .get(site)
+                .is_some_and(|ty| is_std_list(std, ty))
+        })
+        .collect()
+}
+
+/// Replaces a `for` expansion over the standard library's `List` with one
+/// call of that library's `for_list`.
+fn rewrite_runtime_list_fors(input: &mut crate::read::ExtractionInput) {
+    let std = StdNames::new(&input.sources);
+    let Some(for_list) = std.declared("for_list") else {
+        return;
+    };
+    let sites = runtime_for_sources(&input.sources, &input.checked.runtime, &std);
+    if sites.is_empty() {
+        return;
+    }
+    let report = crate::types::check_program(&input.loaded.program_with_imports());
+    let lists = list_sources(&sites, &report, &std);
+    if lists.is_empty() {
+        return;
+    }
+    let runtime = input.checked.runtime.clone();
+    let mut rewrote = false;
+    for (_, stmts) in &mut input.sources {
+        for stmt in stmts {
+            rewrote |= rewrite_list_for_stmt(stmt, false, &lists, &for_list, &runtime, &std);
+        }
+    }
+    input.rewrote_list_for = rewrote;
+}
+
+fn for_list_call(
+    stmt: &Stmt,
+    lists: &HashSet<crate::surface::TermId>,
+    for_list: &Name,
+    std: &StdNames,
+) -> Option<SurfaceTerm> {
+    let Stmt::Expr(term) = stmt else {
+        return None;
+    };
+    let TermKind::Block(body) = &*term.kind else {
+        return None;
+    };
+    let [Stmt::Let { value, .. }, Stmt::Expr(call)] = body.as_slice() else {
+        return None;
+    };
+    let TermKind::App {
+        function,
+        arguments,
+    } = &*value.kind
+    else {
+        return None;
+    };
+    if !callee_is_std(function, std, "iterator_ready") || arguments.len() != 1 {
+        return None;
+    }
+    if !lists.contains(&arguments[0].id()) {
+        return None;
+    }
+    let TermKind::App {
+        function: ready,
+        arguments: ready_args,
+    } = &*call.kind
+    else {
+        return None;
+    };
+    if !callee_is_std(ready, std, "for_ready") || ready_args.len() != 3 {
+        return None;
+    }
+    let span = term.span;
+    let function = SurfaceTerm::new(TermKind::Var(for_list.clone()), span).lowered();
+    Some(
+        SurfaceTerm::new(
+            TermKind::App {
+                function: Box::new(function),
+                arguments: vec![
+                    arguments[0].clone(),
+                    ready_args[1].clone(),
+                    ready_args[2].clone(),
+                ],
+            },
+            span,
+        )
+        .lowered(),
+    )
+}
+
+fn rewrite_list_for_term(
+    term: &mut SurfaceTerm,
+    in_runtime: bool,
+    lists: &HashSet<crate::surface::TermId>,
+    for_list: &Name,
+    runtime: &HashSet<Name>,
+    std: &StdNames,
+) -> bool {
+    if let TermKind::Block(stmts) = std::sync::Arc::make_mut(&mut term.kind) {
+        let mut rewrote = false;
+        for stmt in stmts {
+            rewrote |= rewrite_list_for_stmt(stmt, in_runtime, lists, for_list, runtime, std);
+        }
+        return rewrote;
+    }
+    let mut rewrote = false;
+    crate::surface::walk::children(term, &mut |child| {
+        rewrote |= rewrite_list_for_term(child, in_runtime, lists, for_list, runtime, std);
+    });
+    rewrote
+}
+
+fn rewrite_list_for_stmt(
+    stmt: &mut Stmt,
+    in_runtime: bool,
+    lists: &HashSet<crate::surface::TermId>,
+    for_list: &Name,
+    runtime: &HashSet<Name>,
+    std: &StdNames,
+) -> bool {
+    match stmt {
+        Stmt::Fn(function) => {
+            let function_runtime = runtime.contains(&function.name);
+            rewrite_list_for_term(
+                &mut function.body,
+                function_runtime,
+                lists,
+                for_list,
+                runtime,
+                std,
+            )
+        }
+        Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => {
+            let mut rewrote = false;
+            for item in items {
+                rewrote |= rewrite_list_for_stmt(item, in_runtime, lists, for_list, runtime, std);
+            }
+            rewrote
+        }
+        Stmt::Attributed { stmt, .. } => {
+            rewrite_list_for_stmt(stmt, in_runtime, lists, for_list, runtime, std)
+        }
+        _ => {
+            if in_runtime && let Some(mut call) = for_list_call(stmt, lists, for_list, std) {
+                rewrite_list_for_term(&mut call, true, lists, for_list, runtime, std);
+                *stmt = Stmt::Expr(call);
+                return true;
+            }
+            let mut rewrote = false;
+            crate::surface::walk::roots(stmt, &mut |term| {
+                rewrote |= rewrite_list_for_term(term, in_runtime, lists, for_list, runtime, std);
+            });
+            rewrote
+        }
+    }
+}
+
+/// The program assembled from the extraction. After a `for_list` rewrite it
+/// is checked: that call was not in the program the kernel checked, so its
+/// types, effect row and borrows are checked on the program that runs. It is
+/// checked as it runs, with `total`, the functions the kernel checked: an
+/// operator of theirs performs `overflow` or `divzero` only where their row
+/// names it, since what they extract to stays in range by their proofs.
+fn assemble_checked(
     input: &crate::read::ExtractionInput,
+    text: &str,
+    roots: &[PathBuf],
+    total: HashSet<Name>,
+) -> Result<Extracted, Message> {
+    let (loaded, generated) = runtime::assemble(input, text, roots)?;
+    let mut total: HashSet<_> = total.into_iter().filter(Name::is_resolved).collect();
+    total.extend(generated);
+    if input.rewrote_list_for {
+        let checked = crate::program::load_extracted_tote(Extracted {
+            loaded: loaded.clone(),
+            total: total.clone(),
+        })?;
+        if let Some(error) = crate::program::first_error(&checked) {
+            return Err(error);
+        }
+    }
+    Ok(Extracted { loaded, total })
+}
+
+fn extract_checked(
+    input: &mut crate::read::ExtractionInput,
     mixed: bool,
     roots: &[PathBuf],
 ) -> Result<(String, Vec<(PathBuf, String)>, HashSet<Name>), Message> {
+    if mixed {
+        // A `for` over the standard library's `List`, in code the kernel does
+        // not check, cannot call `iterator_ready`: that passes an `Iterator`
+        // dictionary, and the dictionary's step returns an indexed
+        // `FiniteStep`. `for_list` is the list eliminator, which the kernel
+        // checks, so the caller passes no dictionary and no proof. The call
+        // is checked again, for types, effects and borrows, when the program
+        // is assembled. A `for` the kernel checks, and a `for` whose source
+        // is not that `List`, is left as `iterator_ready` and `for_ready`.
+        rewrite_runtime_list_fors(input);
+    }
     let checked = &input.checked;
     let mut problems = Vec::new();
     let unproved = unproved_laws(&checked);
@@ -1953,7 +2305,7 @@ fn extract_checked(
     }
     crate::phases::mark("extract_verdicts");
     let std = StdNames::new(&input.sources);
-    let lowered = dependent::lower(input, roots, &std)?;
+    let lowered = dependent::lower(input, roots, &std, 0)?;
     crate::phases::mark("extract_lower");
     let file_modules = file_modules_of(input);
     let mut ex = Extractor {
@@ -1962,6 +2314,7 @@ fn extract_checked(
         lent_locals: std::cell::RefCell::new(HashSet::new()),
         checked: &checked,
         linear_data: linear_data(input.sources.iter().flat_map(|(_, s)| s)),
+        affine_data: affine_data(input.sources.iter().flat_map(|(_, s)| s)),
         field_selections: None,
         generated: generated.clone(),
         out: String::from(HELPERS),
@@ -1980,10 +2333,11 @@ fn extract_checked(
         written: HashSet::new(),
         pending: Vec::new(),
         unused,
-        aliases: std::rc::Rc::new(type_aliases(
+        aliases: std::sync::Arc::new(type_aliases(
             checked,
             input.sources.iter().flat_map(|(_, s)| s),
         )),
+        variants: std::sync::Arc::new(named_variants(input.sources.iter().flat_map(|(_, s)| s))),
         proof_takers: HashSet::new(),
         refined_takers: HashSet::new(),
         module_segments: module_segments(&checked, &file_modules),
@@ -2075,6 +2429,14 @@ fn dotted(t: &crate::surface::SurfaceTerm) -> Option<String> {
         TermKind::Field { base, name } => Some(format!("{}::{name}", dotted(base)?)),
         _ => None,
     }
+}
+
+/// A program as source that reads back: what the printer writes for a name a
+/// hygiene rename made (`debug@0`, `Debug::debug@List`) is written with a
+/// fresh plain name, as `tauto extract` writes them. The printer's own
+/// output stays the display form of `tauto macro expand`.
+pub fn print_reparsable(stmts: &[crate::surface::Stmt]) -> String {
+    legal_names(&crate::surface::print::print_stmts(stmts)).0
 }
 
 fn legal_names(text: &str) -> (String, HashMap<String, String>) {
@@ -3131,10 +3493,11 @@ fn reachable(
     let mut unsupported = HashSet::new();
     let mut dependencies = std::collections::HashMap::<Name, HashSet<Name>>::new();
     let std_names = StdNames::new(&input.sources);
-    let aliases = std::rc::Rc::new(type_aliases(
+    let aliases = std::sync::Arc::new(type_aliases(
         checked,
         input.sources.iter().flat_map(|(_, s)| s),
     ));
+    let variants = std::sync::Arc::new(named_variants(input.sources.iter().flat_map(|(_, s)| s)));
     let file_modules = file_modules_of(input);
     let segments = module_segments(checked, &file_modules);
     fn references(s: &Stmt) -> HashSet<Name> {
@@ -3162,7 +3525,18 @@ fn reachable(
             }
         }
     }
-    for (file, source_stmts) in &input.sources {
+    // Each file is read on its own: what one file's functions are found to use does not depend
+    // on another's, so the files are read side by side and what they found is put together in
+    // the files' order.
+    #[derive(Default)]
+    struct Part {
+        needed: HashSet<Name>,
+        candidates: HashSet<Name>,
+        unsupported: HashSet<Name>,
+        dependencies: std::collections::HashMap<Name, HashSet<Name>>,
+    }
+    let read_file = |file: &crate::program::SourceFile, source_stmts: &Vec<Stmt>| -> Part {
+        let mut part = Part::default();
         let path = &file.path;
         let mut stmts = Vec::new();
         flatten(source_stmts.clone(), &mut stmts);
@@ -3182,12 +3556,12 @@ fn reachable(
                 // A function an imported file runs as written is extracted
                 // when something reached uses it, as `unused_imported` reads
                 // it; its uses make what it uses needed then, not before.
-                dependencies
+                part.dependencies
                     .entry(f.name.clone())
                     .or_default()
                     .extend(references(&s));
             } else if executable(&s, &checked.runtime) || matches!(s, Stmt::Instance(_)) {
-                needed.extend(references(&s));
+                part.needed.extend(references(&s));
             } else if let Some((f, def)) = match s {
                 Stmt::Fn(f) => Some((f, false)),
                 Stmt::Def(t) => def_as_fn(&t).map(|f| (f, true)),
@@ -3199,6 +3573,7 @@ fn reachable(
                     lent_locals: std::cell::RefCell::new(HashSet::new()),
                     checked,
                     linear_data: HashSet::new(),
+                    affine_data: HashSet::new(),
                     field_selections: None,
                     generated: HashSet::new(),
                     out: String::new(),
@@ -3214,6 +3589,7 @@ fn reachable(
                     pending: Vec::new(),
                     unused: HashSet::new(),
                     aliases: aliases.clone(),
+                    variants: variants.clone(),
                     proof_takers: HashSet::new(),
                     refined_takers: HashSet::new(),
                     module_segments: segments.clone(),
@@ -3222,7 +3598,7 @@ fn reachable(
                     writers: HashSet::new(),
                 };
                 if probe.function(path, &f).is_err() {
-                    unsupported.insert(f.name.clone());
+                    part.unsupported.insert(f.name.clone());
                     continue;
                 }
                 // Follow the erased executable body, not its proof arguments or
@@ -3233,10 +3609,54 @@ fn reachable(
                     && exports.contains(&crate::program::canonical_path(path))
                     && !probe.out.is_empty()
                 {
-                    candidates.insert(f.name.clone());
+                    part.candidates.insert(f.name.clone());
                 }
-                dependencies.insert(f.name, refs);
+                part.dependencies.insert(f.name, refs);
             }
+        }
+            part
+    };
+    let jobs = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let sources = &input.sources;
+    let mut parts: Vec<(usize, Part)> = if jobs.min(sources.len()) <= 1 {
+        // One worker, or a target without threads such as wasm32: read in turn
+        // on this thread instead of spawning.
+        sources
+            .iter()
+            .enumerate()
+            .map(|(i, (file, stmts))| (i, read_file(file, stmts)))
+            .collect()
+    } else {
+        std::thread::scope(|scope| {
+            let workers: Vec<_> = (0..jobs.min(sources.len()).max(1))
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut out = Vec::new();
+                        loop {
+                            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            let Some((file, stmts)) = sources.get(i) else {
+                                break;
+                            };
+                            out.push((i, read_file(file, stmts)));
+                        }
+                        out
+                    })
+                })
+                .collect();
+            workers
+                .into_iter()
+                .flat_map(|w| w.join().expect("a file's reading does not panic"))
+                .collect()
+        })
+    };
+    parts.sort_by_key(|(i, _)| *i);
+    for (_, part) in parts {
+        needed.extend(part.needed);
+        candidates.extend(part.candidates);
+        unsupported.extend(part.unsupported);
+        for (name, refs) in part.dependencies {
+            dependencies.entry(name).or_default().extend(refs);
         }
     }
     // A function that uses an unsupported one is unsupported: followed from
@@ -3376,6 +3796,8 @@ struct Extractor<'a> {
     /// Token {}`): a family the proofs read that holds one is linear in Nib
     /// too, as Nib requires it to say.
     linear_data: HashSet<Name>,
+    /// The ones the source declares `affine`, which stay so.
+    affine_data: HashSet<String>,
     field_selections: Option<HashMap<crate::surface::TermId, HashSet<Name>>>,
     /// The names `inductive_syntax!` declarations make for Nib.
     generated: HashSet<Name>,
@@ -3406,7 +3828,12 @@ struct Extractor<'a> {
     unused: HashSet<Name>,
     /// The functions that return a type, by name: a type naming one is
     /// read as its body, as the checker reads it, since Nib has no aliases.
-    aliases: std::rc::Rc<HashMap<Name, FnDecl>>,
+    aliases: std::sync::Arc<HashMap<Name, TypeAlias>>,
+    /// Each variant of a program's `enum`, by constructor, with the names of
+    /// its fields where they are written with names (`Rect { w: i64, h: i64 }`):
+    /// Nib names them as the program does, in the declaration, its patterns
+    /// and its values. An `enum` of one variant stays an enum.
+    variants: std::sync::Arc<HashMap<Name, Vec<Option<String>>>>,
     /// The functions written out that take a proof among the parameters a
     /// call writes (not the laws a `where` adds).
     proof_takers: HashSet<Name>,
@@ -3415,11 +3842,11 @@ struct Extractor<'a> {
     refined_takers: HashSet<Name>,
     /// Each segment of a module path a declaration is written in, shared by
     /// every extractor of one program.
-    module_segments: std::rc::Rc<HashSet<String>>,
+    module_segments: std::sync::Arc<HashSet<String>>,
     /// The module of each file of the program (`app::src::help`), longest
     /// first: a function `T::f` that a file declares has the module of the
     /// file in its full name, and is written without it ([`written_path`]).
-    file_modules: std::rc::Rc<Vec<String>>,
+    file_modules: std::sync::Arc<Vec<String>>,
     /// The fresh name a local named as such a segment is written with, once
     /// one is.
     module_locals: HashMap<String, String>,
@@ -3430,20 +3857,46 @@ struct Extractor<'a> {
     writers: HashSet<Name>,
 }
 
-/// The functions among `stmts` that return a type and take only types,
-/// which a type written for Nib unfolds.
+/// A declaration that returns a type and takes only types, as a type
+/// written for Nib unfolds it: its parameters and the type it names.
+pub(crate) struct TypeAlias {
+    params: Vec<Name>,
+    body: SurfaceTerm,
+}
+
+/// The functions and `def`s among `stmts` that return a type and take only
+/// types, which a type written for Nib unfolds. A `def` that names a record
+/// type (`def Scenes(): Type := { entity: Entity }`) is one, as a `fn` is.
 fn type_aliases<'s>(
     checked: &Checked,
     stmts: impl IntoIterator<Item = &'s Stmt>,
-) -> HashMap<Name, FnDecl> {
-    fn walk(checked: &Checked, s: &Stmt, out: &mut HashMap<Name, FnDecl>) {
+) -> HashMap<Name, TypeAlias> {
+    fn names_a_type(checked: &Checked, n: &Name) -> bool {
+        checked.signatures.get(n).is_some_and(|sig| {
+            sig.result == Role::Type && sig.params.iter().all(|r| *r == Role::Type)
+        })
+    }
+    fn walk(checked: &Checked, s: &Stmt, out: &mut HashMap<Name, TypeAlias>) {
         match s {
             Stmt::Mutual { items, .. } => items.iter().for_each(|s| walk(checked, s, out)),
-            Stmt::Fn(f) if f.generics.is_empty() => {
-                if checked.signatures.get(&f.name).is_some_and(|sig| {
-                    sig.result == Role::Type && sig.params.iter().all(|r| *r == Role::Type)
-                }) {
-                    out.insert(f.name.clone(), f.clone());
+            Stmt::Fn(f) if f.generics.is_empty() && names_a_type(checked, &f.name) => {
+                out.insert(
+                    f.name.clone(),
+                    TypeAlias {
+                        params: f.params.clone(),
+                        body: f.body.clone(),
+                    },
+                );
+            }
+            Stmt::Def(d) if names_a_type(checked, &d.name) => {
+                if let Some(body) = &d.body {
+                    out.insert(
+                        d.name.clone(),
+                        TypeAlias {
+                            params: d.params.iter().map(|(n, _)| n.clone()).collect(),
+                            body: body.clone(),
+                        },
+                    );
                 }
             }
             _ => {}
@@ -3456,12 +3909,48 @@ fn type_aliases<'s>(
     out
 }
 
+/// The variants of the `enum`s among `stmts` by constructor, with the names
+/// of their fields in order where they are written with names
+/// ([`Extractor::variants`]).
+fn named_variants<'s>(stmts: impl IntoIterator<Item = &'s Stmt>) -> HashMap<Name, Vec<Option<String>>> {
+    fn walk(s: &Stmt, out: &mut HashMap<Name, Vec<Option<String>>>) {
+        match s {
+            Stmt::Mutual { items, .. } => items.iter().for_each(|s| walk(s, out)),
+            Stmt::Enum(d) => {
+                for c in &d.constructors {
+                    out.insert(c.name.clone(), c.fields.iter().map(|(n, _)| n.clone()).collect());
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = HashMap::new();
+    for s in stmts {
+        walk(s, &mut out);
+    }
+    out
+}
+
+/// The field names of the variant `c` of a program's `enum`, when each of its
+/// `count` value fields is written with a name.
+pub(crate) fn variant_names<'v>(
+    variants: &'v HashMap<Name, Vec<Option<String>>>,
+    c: &Name,
+    count: usize,
+) -> Option<Vec<&'v str>> {
+    let names = variants.get(c)?;
+    if names.len() != count || count == 0 {
+        return None;
+    }
+    names.iter().map(|n| n.as_deref()).collect()
+}
+
 type Locals = HashSet<Name>;
 
 /// Each segment of the module path of a name `checked` declares
 /// (`m::src::left` of `m::src::left::emit`), the modules the program is
 /// written in, none with a fresh name yet ([`Extractor::local`]).
-fn module_segments(checked: &Checked, file_modules: &[String]) -> std::rc::Rc<HashSet<String>> {
+fn module_segments(checked: &Checked, file_modules: &[String]) -> std::sync::Arc<HashSet<String>> {
     let segments = checked
         .signatures
         .keys()
@@ -3470,17 +3959,17 @@ fn module_segments(checked: &Checked, file_modules: &[String]) -> std::rc::Rc<Ha
         .flat_map(|m| m.split("::"))
         .map(str::to_string)
         .collect();
-    std::rc::Rc::new(segments)
+    std::sync::Arc::new(segments)
 }
 
 /// The module of each file of the program, longest first.
-fn file_modules_of(input: &crate::read::ExtractionInput) -> std::rc::Rc<Vec<String>> {
+fn file_modules_of(input: &crate::read::ExtractionInput) -> std::sync::Arc<Vec<String>> {
     let files: Vec<crate::program::SourceFile> =
         input.sources.iter().map(|(f, _)| f.clone()).collect();
     let mut modules = crate::program::module_names(&files);
     modules.sort_by_key(|m| std::cmp::Reverse(m.len()));
     modules.dedup();
-    std::rc::Rc::new(modules)
+    std::sync::Arc::new(modules)
 }
 
 /// A name as it is written out: `M::T::f` of a declaration `T::f` in the file
@@ -3808,11 +4297,12 @@ impl Extractor<'_> {
                     }
                     TermKind::Record { name, .. }
                         if !runtime.contains(name)
-                            && self
-                                .checked
-                                .records
-                                .get(name)
-                                .is_some_and(|(ctor, _)| takes_proof(ctor)) =>
+                            && takes_proof(
+                                self.checked
+                                    .records
+                                    .get(name)
+                                    .map_or(name, |(ctor, _)| ctor),
+                            ) =>
                     {
                         (name.clone(), "tauto-extract-unchecked-proof-field")
                     }
@@ -3931,6 +4421,7 @@ impl Extractor<'_> {
             .map(|((name, _), _)| name.clone())
             .collect();
         if let [c] = i.constructors.as_slice()
+            && !self.variants.contains_key(&c.name)
             && let Some((_, names)) = self.struct_fields(&c.name)
         {
             // One constructor with fields: a struct, so that Nib reads
@@ -3955,7 +4446,7 @@ impl Extractor<'_> {
             debug_assert_eq!(fields.len(), names.len());
             let decl = format!(
                 "struct({}) {}{} {{ {} }}",
-                if linear { "linear" } else { "shared" },
+                self.data_kind(linear, &i.name),
                 raw(&i.name),
                 type_params(&generics),
                 fields.join(", ")
@@ -4011,7 +4502,7 @@ impl Extractor<'_> {
         });
         let mut decl = format!(
             "enum({}) {}{} {{\n",
-            if linear { "linear" } else { "shared" },
+            self.data_kind(linear, &i.name),
             raw(&i.name),
             type_params(&generics)
         );
@@ -4027,6 +4518,16 @@ impl Extractor<'_> {
                     fields.push(self.ty(path, t, &locals)?);
                 }
                 locals.insert(n.clone());
+            }
+            let name = &c.name;
+            if let Some(names) = variant_names(&self.variants, name, fields.len()) {
+                let fields: Vec<String> = names
+                    .iter()
+                    .zip(&fields)
+                    .map(|(f, t)| format!("{}: {t}", raw(f)))
+                    .collect();
+                let _ = writeln!(decl, "  {name} {{ {} }}", fields.join(", "));
+                continue;
             }
             // A variant is declared by its own name: one another type's
             // variant shares has its full name (`m::Bytecode::CBranch`), which
@@ -4062,6 +4563,17 @@ impl Extractor<'_> {
                 .map(|r| *r == Role::Type)
                 .collect(),
             None => vec![true; fam.params],
+        }
+    }
+
+    /// The kind a family is declared with in the extracted program.
+    pub(super) fn data_kind(&self, linear: bool, name: &Name) -> &'static str {
+        if linear {
+            "linear"
+        } else if self.affine_data.contains(name.as_str()) {
+            "affine"
+        } else {
+            "shared"
         }
     }
 
@@ -4103,9 +4615,56 @@ impl Extractor<'_> {
         found
     }
 
+    /// `d`, a struct the kernel reads as a family that runs as written,
+    /// without the fields the kernel reads as proofs: they are not data, and extraction erases
+    /// them wherever the struct is built or read.
+    fn erase_proof_fields(&self, d: &mut crate::surface::DataDecl) {
+        if d.coerce.is_some() {
+            return;
+        }
+        let Some((ctor, _)) = self.checked.records.get(&d.name) else {
+            return;
+        };
+        let Some((_, fam)) = self.checked.family_of_ctor(ctor) else {
+            return;
+        };
+        let Some(roles) = self
+            .checked
+            .signatures
+            .get(ctor)
+            .and_then(|sig| sig.params.get(fam.params..))
+        else {
+            return;
+        };
+        let roles = roles.to_vec();
+        let [c] = d.constructors.as_mut_slice() else {
+            return;
+        };
+        if roles.len() != c.fields.len() || roles.iter().all(|r| *r == Role::Value) {
+            return;
+        }
+        let keep = |i: usize| roles[i] == Role::Value;
+        let mut i = 0;
+        c.fields.retain(|_| {
+            i += 1;
+            keep(i - 1)
+        });
+        if !d.unused_fields.is_empty() {
+            let mut i = 0;
+            d.unused_fields.retain(|_| {
+                i += 1;
+                keep(i - 1)
+            });
+        }
+    }
+
     /// For the one constructor of a family of data with fields: the family
     /// and the names of its value fields (it is extracted as a struct).
     fn struct_fields(&self, ctor: &Name) -> Option<(Name, Vec<Name>)> {
+        // A program's `enum` of one variant is an enum, not a struct.
+        if self.variants.contains_key(ctor) {
+            return None;
+        }
         let (family, (_, names)) = self.checked.record_of_ctor(ctor)?;
         let fam = self.checked.families.get(family)?;
         if fam.prop || fam.indices > 0 || self.mapped_type(family).is_some() {
@@ -4116,6 +4675,9 @@ impl Extractor<'_> {
             .iter()
             .zip(sig.params.get(fam.params..)?)
             .filter(|(_, r)| **r == Role::Value)
+            // The `lend@K` of a lending class's record is the kernel's own
+            // (`crate::read::lend`): a program's record does not hold it.
+            .filter(|(n, _)| !n.as_str().rsplit("::").next().is_some_and(|m| m.starts_with("lend@")))
             .map(|(n, _)| n.clone())
             .collect();
         (!values.is_empty()).then(|| (family.clone(), values))
@@ -4275,7 +4837,11 @@ impl Extractor<'_> {
             .iter()
             .flatten()
             .any(|e| e.row_variable().is_some_and(|v| f.generics.contains(&v)));
-        let n_generics = f.generics.len() + records + usize::from(row_var);
+        // The lent types the kernel's reading of `&` adds are not in its signature
+        // (`check/roles.rs`).
+        let n_generics = f.generics.iter().filter(|g| !g.ends_with("@lent")).count()
+            + records
+            + usize::from(row_var);
         for (k, (n, t)) in f.params.iter().zip(&f.param_types).enumerate() {
             let Some(t) = t else {
                 return fail(
@@ -4353,7 +4919,9 @@ impl Extractor<'_> {
         let generics: Vec<&str> = generics.iter().map(String::as_str).collect();
         let wheres = self.where_clause(path, &f.where_, &locals)?;
         let row = match f.effects.as_deref() {
-            Some(row) if !row.is_empty() => format!(" ! {}", row_text(row)),
+            Some(row) if !row.is_empty() => {
+                format!(" ! {}", self.row_text(path, row, &locals, &HashMap::new())?)
+            }
             _ => String::new(),
         };
         // `borrows(…)` after the result: keep it so a live item still freezes
@@ -4407,7 +4975,24 @@ impl Extractor<'_> {
         {
             return Ok(());
         }
-        let locals = Locals::new();
+        let locals: Locals = e.generics.iter().cloned().collect();
+        let generics: Vec<_> = e
+            .generics
+            .iter()
+            .enumerate()
+            .map(|(i, g)| {
+                let bound = e.bounds.get(i).and_then(Option::as_deref);
+                let unused = if e.unused_generics.get(i).is_some_and(Option::is_some) {
+                    "^"
+                } else {
+                    ""
+                };
+                let row = e.rows.get(i) == Some(&true);
+                let generic = crate::surface::print::written_generic(g, bound, row);
+                format!("{unused}{generic}")
+            })
+            .collect();
+        let generics: Vec<_> = generics.iter().map(String::as_str).collect();
         let mut params = Vec::new();
         for (i, p) in e.params.iter().enumerate() {
             let Some(p) = p else {
@@ -4441,8 +5026,9 @@ impl Extractor<'_> {
             .unwrap_or_default();
         let _ = writeln!(
             self.out,
-            "\neffect {}({}): {result}{resume}",
+            "\neffect {}{}({}): {result}{resume}",
             raw(&e.name),
+            angle(&generics),
             params.join(", ")
         );
         Ok(())
@@ -4588,13 +5174,17 @@ impl Extractor<'_> {
             _ => head_name(&i.head),
         };
         for m in &i.methods {
-            let target = head_ref.and_then(|head| {
-                self.checked.instance_methods.get(&(
-                    i.class.clone(),
-                    head.clone(),
-                    m.name.to_string(),
-                ))
-            });
+            let target = head_ref
+                .and_then(|head| {
+                    self.checked.instance_methods.get(&(
+                        i.class.clone(),
+                        head.clone(),
+                        m.name.to_string(),
+                    ))
+                })
+                .or_else(|| {
+                    machine_instance_method(&self.checked.instance_methods, i, &m.name.to_string())
+                });
             let Some(sig) = target.and_then(|n| self.checked.signatures.get(n)).cloned() else {
                 return fail(
                     path,
@@ -4654,6 +5244,54 @@ impl Extractor<'_> {
         Ok(())
     }
 
+    /// An extracted row uses the same native types in its effect instances as
+    /// the corresponding operations and handler arms.
+    fn row_text(
+        &self,
+        path: &Path,
+        row: &[Name],
+        locals: &Locals,
+        env: &HashMap<Name, String>,
+    ) -> Result<String, Message> {
+        let mut effects = Vec::new();
+        let mut variables = Vec::new();
+        for entry in row {
+            if let Some(variable) = entry.row_variable() {
+                variables.push(variable.to_string());
+            } else if let Name::Effect(instance) = entry {
+                let mut inner = locals.clone();
+                inner.extend(instance.parameters().iter().cloned().map(Name::Local));
+                let args = instance
+                    .arguments()
+                    .iter()
+                    .map(|arg| self.ty_in(path, arg, &inner, env))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let prefix = if instance.is_universal() {
+                    let params = instance
+                        .parameters()
+                        .iter()
+                        .map(|p| p.display())
+                        .collect::<Vec<_>>();
+                    format!("∀ {}. ", params.join(", "))
+                } else {
+                    String::new()
+                };
+                let head = raw(instance.effect().display());
+                effects.push(if args.is_empty() {
+                    format!("{prefix}{head}")
+                } else {
+                    format!("{prefix}{head}({})", args.join(", "))
+                });
+            } else {
+                effects.push(entry.to_string());
+            }
+        }
+        if !effects.is_empty() || variables.is_empty() {
+            variables.insert(0, format!("{{{}}}", effects.join(", ")));
+        }
+        Ok(variables.join(" ∪ "))
+    }
+
     fn ty(&self, path: &Path, t: &SurfaceTerm, locals: &Locals) -> Result<String, Message> {
         self.ty_in(path, t, locals, &HashMap::new())
     }
@@ -4685,6 +5323,15 @@ impl Extractor<'_> {
             TermKind::Var(n) if env.contains_key(n) => Ok(env[n].clone()),
             TermKind::Var(n) if locals.contains(n) => Ok(n.to_string()),
             TermKind::Var(n) if self.aliases.contains_key(n) => self.unfold(path, n, Vec::new()),
+            // A lent type `A@lent` (`crate::read::lend`) the kernel read a `&A` as:
+            // the borrow is the parameter's own, and the type lent from is `A`.
+            TermKind::Var(n) if let Some(owner) = n.as_str().strip_suffix("@lent") => {
+                let named = |m: &Name| m.as_str() == owner;
+                match env.keys().find(|m| named(m)).or_else(|| locals.iter().find(|m| named(m))) {
+                    Some(m) => self.ty_in(path, &SurfaceTerm::var(m, t.span), locals, env),
+                    None => Ok(owner.to_string()),
+                }
+            }
             TermKind::Var(n) => self.type_name(path, n).map(|s| s.to_string()),
             TermKind::App {
                 function,
@@ -4769,7 +5416,9 @@ impl Extractor<'_> {
                     }
                 }
                 let row = match effects.as_deref() {
-                    Some(row) if !row.is_empty() => format!(" ! {}", row_text(row)),
+                    Some(row) if !row.is_empty() => {
+                        format!(" ! {}", self.row_text(path, row, &inner, &env)?)
+                    }
                     _ => String::new(),
                 };
                 Ok(format!(
@@ -4798,6 +5447,18 @@ impl Extractor<'_> {
                 path,
                 msg!("tauto-extract-a-type-is-not-extracted", ty = show(t)),
             ),
+        }
+    }
+
+    /// A place made of a local and any number of field projections
+    /// (`x.f.g`), as Nib writes it; `None` when the root is not a local.
+    fn field_place(&mut self, t: &SurfaceTerm) -> Option<String> {
+        match &*t.kind {
+            TermKind::Var(x) => Some(self.local(x)),
+            TermKind::Field { base, name } => {
+                Some(format!("{}.{}", self.field_place(base)?, raw(name)))
+            }
+            _ => None,
         }
     }
 
@@ -4942,9 +5603,9 @@ impl Extractor<'_> {
             TermKind::Borrow { mutable, term, .. } => {
                 let place = match &*term.kind {
                     TermKind::Var(x) => self.local(x),
-                    TermKind::Field { base, name } => match &*base.kind {
-                        TermKind::Var(x) => format!("{}.{}", self.local(x), raw(name)),
-                        _ => {
+                    TermKind::Field { .. } => match self.field_place(term) {
+                        Some(place) => place,
+                        None => {
                             return fail(
                                 path,
                                 msg!("tauto-extract-is-not-extracted", ty = show(t)),
@@ -5173,6 +5834,7 @@ impl Extractor<'_> {
                 }
                 Handler::Operation {
                     effect,
+                    instance,
                     patterns,
                     cont,
                     guard,
@@ -5182,6 +5844,26 @@ impl Extractor<'_> {
                     if guard.is_some() {
                         return fail(path, msg!("tauto-extract-a-guard-on-a-handler"));
                     }
+                    inner.extend(instance.forall.iter().cloned());
+                    let forall = if instance.forall.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            "∀ {}. ",
+                            instance
+                                .forall
+                                .iter()
+                                .map(Name::as_str)
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        )
+                    };
+                    let types = instance
+                        .args
+                        .iter()
+                        .map(|arg| self.ty(path, arg, &inner))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let types: Vec<_> = types.iter().map(String::as_str).collect();
                     let xs = patterns
                         .iter()
                         .map(|p| name(path, p))
@@ -5193,8 +5875,9 @@ impl Extractor<'_> {
                     let xs: Vec<String> = xs.iter().map(|x| self.local(x)).collect();
                     let k = self.local(&k);
                     arms.push(format!(
-                        "{pad}{}({}), {k} => {e}",
+                        "{pad}{forall}{}{}({}), {k} => {e}",
                         raw(effect),
+                        angle(&types),
                         xs.join(", ")
                     ));
                 }
@@ -5341,6 +6024,10 @@ impl Extractor<'_> {
                     lines.push(format!("{star}{target} := {v}"));
                 }
                 Stmt::Expr(e) => lines.push(self.expr(path, e, &inner, depth + 1)?),
+                // `return e` leaves the function, in Nib as in the program.
+                Stmt::Return(Some(e)) => {
+                    lines.push(format!("return {}", self.expr(path, e, &inner, depth + 1)?))
+                }
                 _ => {
                     return fail(path, msg!("tauto-extract-a-block-holds-only-let"));
                 }
@@ -5516,6 +6203,21 @@ impl Extractor<'_> {
             }
             Some(first.as_slice())
         });
+        // A call the kernel wrote out (a class expansion) passes the lent types
+        // and `Lent` records the reading of `&` added: they are not extracted.
+        let stripped: Vec<SurfaceTerm>;
+        let args: &[SurfaceTerm] = match self.checked.lent_positions.get(n) {
+            Some(positions) if args.len() == sig.params.len() + positions.len() => {
+                stripped = args
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| !positions.contains(i))
+                    .map(|(_, a)| a.clone())
+                    .collect();
+                &stripped
+            }
+            _ => args,
+        };
         let (prefix, roles): (Vec<&SurfaceTerm>, &[Role]) = if args.len() == sig.params.len() {
             (Vec::new(), &sig.params)
         } else if args.len() + sig.implicit == sig.params.len() {
@@ -5532,10 +6234,18 @@ impl Extractor<'_> {
                         ),
                     );
                 };
-                (
-                    prefix.iter().collect(),
-                    &sig.params[..],
-                )
+                // The lent types and `Lent` records among them are not extracted.
+                let positions = self.checked.lent_positions.get(n);
+                let prefix: Vec<&SurfaceTerm> = match positions {
+                    Some(p) if prefix.len() == sig.implicit + p.len() => prefix
+                        .iter()
+                        .enumerate()
+                        .filter(|(i, _)| !p.contains(i))
+                        .map(|(_, a)| a)
+                        .collect(),
+                    _ => prefix.iter().collect(),
+                };
+                (prefix, &sig.params[..])
             } else {
                 (Vec::new(), &sig.params[sig.implicit..])
             }
@@ -5664,6 +6374,14 @@ impl Extractor<'_> {
                 .collect();
             return Ok(format!("{family} {{ {} }}", fields.join(", ")));
         }
+        if let Some(names) = variant_names(&self.variants, n, values.len()) {
+            let fields: Vec<String> = names
+                .iter()
+                .zip(values)
+                .map(|(f, v)| format!("{}: {v}", raw(f)))
+                .collect();
+            return Ok(format!("{} {{ {} }}", self.ctor_ref(n), fields.join(", ")));
+        }
         if let Some(m) = self.std.of(n)
             && let Some(folded) = literal_shift(m, values)
         {
@@ -5700,34 +6418,8 @@ impl Extractor<'_> {
     /// Compiler templates contribute their checked standard declarations to
     /// reachability, even when the source function's body is replaced.
     fn template_dependencies(&mut self, template: &str) -> Result<(), Message> {
-        let slots = template
-            .split('$')
-            .skip(1)
-            .filter_map(|tail| {
-                tail.split(|c: char| !c.is_ascii_digit())
-                    .next()?
-                    .parse::<usize>()
-                    .ok()
-            })
-            .max()
-            .map_or(0, |index| index + 1);
-        let source = fill(template, &vec!["0".into(); slots]);
-        let mut program = tauto_parse::parse_program_unresolved_at(&source, 0)?;
-        if let Some((error, _)) = program.errors.first() {
-            return Err(error.clone());
-        }
-        for statement in &mut program.stmts {
-            crate::surface::walk::stmt(statement, &mut |term| {
-                let TermKind::Var(reference) = &*term.kind else {
-                    return;
-                };
-                for declaration in &self.std.std {
-                    if self.std.of(declaration) == Some(reference.as_str()) {
-                        self.dependencies.insert(declaration.clone());
-                    }
-                }
-            });
-        }
+        self.dependencies
+            .extend(template_declarations(self.std, template)?);
         Ok(())
     }
 
@@ -6442,6 +7134,15 @@ impl Extractor<'_> {
                             .collect();
                         format!("{family} {{ {} }}", fields.join(", "))
                     }
+                    _ if variant_names(&self.variants, name, parts.len()).is_some() => {
+                        let fields: Vec<String> = variant_names(&self.variants, name, parts.len())
+                            .unwrap()
+                            .into_iter()
+                            .zip(&parts)
+                            .map(|(f, p)| format!("{}: {p}", raw(f)))
+                            .collect();
+                        format!("{} {{ {} }}", self.ctor_ref(name), fields.join(", "))
+                    }
                     (_, []) => self.ctor_ref(name),
                     _ => format!("{}({})", self.ctor_ref(name), parts.join(", ")),
                 })
@@ -6670,6 +7371,42 @@ fn mapped_ctor(n: &str, values: &[String]) -> Option<String> {
     })
 }
 
+/// The declarations of the standard library that `template` names
+/// (`Int::add` in the template of `SInt::checked_add64`): the functions the
+/// program must have for the template to be its body.
+fn template_declarations(std: &StdNames, template: &str) -> Result<Vec<Name>, Message> {
+    let slots = template
+        .split('$')
+        .skip(1)
+        .filter_map(|tail| {
+            tail.split(|c: char| !c.is_ascii_digit())
+                .next()?
+                .parse::<usize>()
+                .ok()
+        })
+        .max()
+        .map_or(0, |index| index + 1);
+    let source = fill(template, &vec!["0".into(); slots]);
+    let mut program = tauto_parse::parse_program_unresolved_at(&source, 0)?;
+    if let Some((error, _)) = program.errors.first() {
+        return Err(error.clone());
+    }
+    let mut found = Vec::new();
+    for statement in &mut program.stmts {
+        crate::surface::walk::stmt(statement, &mut |term| {
+            let TermKind::Var(reference) = &*term.kind else {
+                return;
+            };
+            for declaration in &std.std {
+                if std.of(declaration) == Some(reference.as_str()) {
+                    found.push(declaration.clone());
+                }
+            }
+        });
+    }
+    Ok(found)
+}
+
 /// A function of a width of `std/uint.taut` or `std/sint.taut`
 /// (`UInt::sub_or_overflow64`).
 /// The function a numeral at a width is read as (`SInt::mk64`).
@@ -6796,7 +7533,7 @@ fn text_literal(s: &str) -> String {
 }
 
 fn show(t: &SurfaceTerm) -> String {
-    crate::check::describe(t)
+    crate::check::describe_naming_kind(t)
 }
 
 /// The statements an `inductive_syntax!` declaration makes: the types and `<syntax>.parse` of Nib,
@@ -6931,10 +7668,10 @@ show(&twice(2))
         )
         .unwrap();
         let roots = vec![source.clone()];
-        let input = crate::read::check_files_for_extraction(&roots, None, false, true).unwrap();
+        let mut input = crate::read::check_files_for_extraction(&roots, None, false, true).unwrap();
         std::fs::write(&source, r#"fn twice(n: Nat): Nat { twice(n) }"#).unwrap();
         std::fs::remove_file(&included).unwrap();
-        let (text, runtime, total) = extract_checked(&input, true, &roots).unwrap();
+        let (text, runtime, total) = extract_checked(&mut input, true, &roots).unwrap();
         assert!(total.iter().any(|name| name.as_str() == "twice"));
         assert!(text.contains("+ 1"), "{text}");
         assert!(
@@ -6990,7 +7727,7 @@ show(&twice(2))
         entry.entry.verdict =
             Verdict::Failed(tauto_surface::diagnostic::Diagnostic::new("rejected", None));
         input.checked.runtime.insert(name.into());
-        let Err(e) = extract_checked(&input, true, &roots) else {
+        let Err(e) = extract_checked(&mut input, true, &roots) else {
             panic!("a rejected function was extracted");
         };
         // The problems come as a chain of `tauto-extract-problems`; the rejected
@@ -7013,26 +7750,6 @@ show(&twice(2))
             }
         }
         assert!(rejected, "{e:?}");
-    }
-}
-
-/// A row as written, a set expression: its effects `{A, B}`, then its variable united with them,
-/// `{A, B} ∪ e`; a row of a variable alone is `e`.
-fn row_text(row: &[Name]) -> String {
-    let (vars, effects): (Vec<&Name>, Vec<&Name>) =
-        row.iter().partition(|e| e.row_variable().is_some());
-    let effects = effects
-        .iter()
-        .map(|e| e.as_str())
-        .collect::<Vec<_>>()
-        .join(", ");
-    match vars.first() {
-        Some(v) if effects.is_empty() => v.row_variable().expect("a row variable").to_string(),
-        Some(v) => format!(
-            "{{{effects}}} ∪ {}",
-            v.row_variable().expect("a row variable")
-        ),
-        None => format!("{{{effects}}}"),
     }
 }
 
@@ -7135,4 +7852,29 @@ fn borrowed_ty(mark: &str, ty: &str) -> String {
     } else {
         format!("{mark}{ty}")
     }
+}
+
+/// The method the kernel checked of an instance on a fixed-width integer
+/// (`instance C(u64)`), which the kernel reads as one on its family of it
+/// (`UInt(64)`) and names by that family (`UInt@64`).
+pub(crate) fn machine_instance_method<'a>(
+    checked: &'a HashMap<(Name, Name, String), Name>,
+    i: &crate::surface::InstanceDecl,
+    method: &str,
+) -> Option<&'a Name> {
+    let TermKind::Var(head) = &*i.head.kind else {
+        return None;
+    };
+    let short = crate::surface::qualify::short(head);
+    let family = tauto_surface::inductive_data::proof_type(short)?;
+    let label = match tauto_surface::inductive_data::proof_width(short) {
+        Some(w) => format!("{family}@{w}"),
+        None => family.to_string(),
+    };
+    checked
+        .iter()
+        .find(|((class, h, name), _)| {
+            *class == i.class && name == method && crate::surface::qualify::short(h) == label
+        })
+        .map(|(_, n)| n)
 }

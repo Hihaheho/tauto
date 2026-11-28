@@ -1,6 +1,5 @@
 import std::base
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 import json::json
 import text::text
 import query_flow::flow

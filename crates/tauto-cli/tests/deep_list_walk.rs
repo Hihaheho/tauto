@@ -15,7 +15,7 @@ fn program() -> String {
 
 fn program_of(cells: u64) -> String {
     format!(
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 
 fn cells(n: u64, acc: List(Nat)): List(Nat) {{
   if n == 0 {{ acc }} else {{ cells(n - 1, Cons(97, acc)) }}
@@ -58,7 +58,7 @@ fn a_long_list_is_walked_in_linear_time() {
     fs::write(&file, program()).unwrap();
     // The first run after a rebuild also builds the machine; only later runs are timed.
     let warm = dir.join("warm.taut");
-    fs::write(&warm, "import std::builtin::os\nshow(&0)\n").unwrap();
+    fs::write(&warm, "import std::builtin::host\nshow(&0)\n").unwrap();
     let expected = format!("{}\n", CELLS + 1);
     let warmed = run(&warm);
     assert!(

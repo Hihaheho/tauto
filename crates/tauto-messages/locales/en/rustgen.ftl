@@ -40,7 +40,6 @@ rustgen-extern-type-not-send =
     {"  "}A value that is not Send + Sync stays on the host: keep it there, behind a direct effect that takes an id (affine) instead of the value.
 rustgen-write-failed = { $dir }: { $error }
 rustgen-cannot-run-cargo = cannot run cargo: { $error }
-rustgen-lock-out-of-date = error: Cargo.lock is out of date; run tauto build --update-lock
 rustgen-lock-failed =
     error: cannot resolve Cargo.lock:
     { $stderr }

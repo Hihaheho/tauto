@@ -581,7 +581,7 @@ perform main(() => {
   let value := TautoErasedNat_1(0)
 })
 ```
-run_error = "`TautoErasedNat_1` is not defined"
+run_error = "TautoErasedNat_1 is not defined"
 compile_errors.rust = "front: TautoErasedNat_1 is not defined"
 compile_errors.javascript = "front: TautoErasedNat_1 is not defined"
 compile_errors.vm = "front: TautoErasedNat_1 is not defined"

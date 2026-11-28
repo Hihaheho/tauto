@@ -96,7 +96,7 @@ run_error = "the number is too large"
 @ cases.num-atomic-fetch-add-wraps-at-u64
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Atomic::new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let a := perform atomic_new(18446744073709551615)
 show(&perform atomic_fetch_add(a, 0))

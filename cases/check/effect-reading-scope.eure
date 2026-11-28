@@ -81,7 +81,8 @@ fn wander(n: Nat): Nat ! {ask} decreasing_by measure(id_nat) => theorem wander::
 checks."input/main.taut::wander@step" = "error: type mismatch"
 
 @ cases.an-effect-with-type-generics-is-read
-source = ```tauto
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
 effect fail<E>(e: E): Nat
 
 fn guard(x: Nat): Nat ! {fail(Nat)} {
@@ -101,6 +102,8 @@ theorem safe_zero(): safe(Zero) = Succ(Succ(Zero)) { Refl }
 theorem safe_succ(m: Nat): safe(Succ(m)) = m { Refl }
 ```
 checks_all = "ok"
+checks."input/main.taut::safe_zero" = "ok"
+checks."input/main.taut::safe_succ" = "ok"
 
 @ cases.an-instance-at-a-generic-of-the-function-is-read
 source = ```tauto
@@ -177,3 +180,21 @@ checks_all = "ok"
 checks."input/main.taut::each@step" = "ok"
 checks."input/main.taut::each" = "ok"
 checks."input/main.taut::each::eq" = "ok"
+
+@ cases.calling-a-generic-operation-at-a-concrete-type-preserves-its-proof
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+effect get<A>(): A
+
+fn read_at<A>(^witness: A): A ! {get(A)} { perform get() }
+fn read_nat(n: Nat): Nat ! {get(Nat)} { read_at(n) }
+
+fn answer(n: Nat): Nat {
+  handle { read_nat(n) } with {
+    get<Nat>(), k => k(n)
+  }
+}
+
+theorem answer_is(n: Nat): answer(n) = n { Refl }
+```
+checks."input/main.taut::answer_is" = "ok"

@@ -120,7 +120,9 @@ Accept(P)  ⟺  Expand(P, φ) = ok P' ∧ Check(P')
 
 `Check` is ordinary checking (both kernels, `types`, `rows`, `lin`).
 
-- **E1 (termination)**: `Expand` is structural in fuel; at most `φ` steps.
+- **E1 (termination)**: the expansion model charges one unit per macro call.
+  Siblings, generated calls and successive declarations share the file budget.
+  The VM separately meters the work inside each call.
 - **E2**: `ok P'` contains no `call`.
 - **E3**: depth limit `D` and output limit `N` bound the steps by `N^D`
   independently of fuel (a resource estimate).
@@ -200,14 +202,14 @@ D ⟹_typed C[e']
   equality: `quote { $c + $c }` keeps the type and `lin` rejects it
   (`a-macro-may-not-use-an-affine-value-twice` in `cases/macro/code.eure`).
 - **T4**: free atoms of `e'` are in `dom Γ`; no name lookup, so no capture.
-- **T5 (substitution, for local rechecking)**: for executed code, if
-  `⊢ C[e] ok`, `Γ ⊢ e : A ! ε ▷ U`, `Γ ⊢ e' : A ! ε' ▷ U'`, `ε' ⊆ ε`, `U' = U` on
-  linear bindings, `moved(U') ⊆ moved(U)` on affine ones,
-  `borrowed_mut(U') ⊆ borrowed_mut(U)` and `q(ε') ⊆ q(ε)` (resume quantities),
-  then `⊢ C[e'] ok`. For the kernel fragment, if `C` does not depend
-  definitionally on `e` (`⊢ C[x] ok` for fresh `x : A`), `Γ ⊢_K e' : A` gives
-  `⊢ C[e'] ok`. Acceptance does not use T5 (it rechecks the declaration);
-  rechecking only the position waits for T5 in Lean.
+- **T5 (substitution, for local rechecking)**: executable replacement must
+  preserve the enclosing typing and use derivations. Matching the four usage
+  labels, even at the same type and effect row, is insufficient: `moved`
+  records that a linear binding occurs in a move, while its binder requires
+  exactly one use on every branch. The Lean frame rules below give sufficient
+  conditions for particular positions. Acceptance rechecks the declaration.
+  For the kernel fragment, if `C` does not depend definitionally on `e`
+  (`⊢ C[x] ok` for fresh `x : A`), `Γ ⊢_K e' : A` gives `⊢ C[e'] ok`.
 - **T6**: (7) proves `e = e'` in the kernel's logic. Reading it as
   observational equality would need adequacy, which is not shown.
 
@@ -240,13 +242,47 @@ In `lean/Proto/Macro/`, all without `sorry`; `meta/macro_scope.taut` ports
 | `Names.lean` | ids are independent of display; locals and globals never mix |
 | `Judgement.lean` | C1, and acceptance preserves type, row, signature and atoms (T1, T2, T4, E5) |
 | `Plug.lean`, `Spot.lean` | the kernel half and the typing half of T5 |
+| `UseSpot.lean` | use preservation for binding and branch contexts, argument lists, handler returns and operation-clause sub-derivations |
+| `HandlerClause.lean` | typing, use and coverage after replacing the handler body, an operation-clause guard or an operation-clause body in either handler form |
+| `UseSummary.lean` | equal maximum uses at the same type and row can yield different use judgments at a linear binder; a pure conditional can replace a unit value in an argument position |
 
-Not formalized:
+`UseBounds` requires the maximum occurrence count of each variable to stay
+the same or decrease, and its minimum to stay the same or increase. This
+suffices to preserve affine upper bounds, exactly-once uses, and absence of
+captures under binders. `UseSpot.replace` composes these bounds through
+function bodies, conditional branches, local variable bodies, tags and
+assignment values. Under a projection `Lin.replaceProj` also needs the
+replacement to keep the type of the projected term, since the strict rule
+reads its declaration. `UseSpot.replaceChecked` combines this
+use derivation with the typing derivation for the same position.
 
-- The usage half of T5 (`lean/Proto/Nib/Lin.lean`): `Lin` uses its own
-  sub-derivations (`Quiet`, `Firm`, `Held`, `handle` typing), so replacement
-  lemmas must carry each frame, and `Value`/`Quiet`/`Firm` of the filled part do
-  not follow from row bounds.
+For a call, constructor or operation argument, an old value may be replaced
+by a computation that is quiet and, under strict checking, firm. It may
+also be replaced by another value. A quiet argument must stay quiet, and
+a firm argument must stay firm under strict checking. The conditions on
+values held to the left and code held to the right still apply. The same
+rules cover the initializer of a local variable and either operand of a write through a
+borrow. A strict write also requires that the borrowed place can drop its
+old contents. Replacing a conditional's test preserves its quietness and,
+under strict checking, its firmness whenever the original test had them.
+`PartUse.ofTyping` derives these two properties when each typing witness is
+preserved at a smaller row. It separately requires use bounds, the condition
+on replacing a value, and the capture conditions.
+
+A handler return uses typing and usage derivations at the same position.
+A replacement handler body may perform a subset of its original row:
+coverage transfers by inclusion, and preserving each typing witness at a
+smaller row preserves the return arm's suspension conditions.
+For an operation-clause edit, `HandlerBody.replaceClause` combines the
+selected typing position with a use-preserving edit of the same clause.
+Its operation, patterns and presence of a guard preserve coverage.
+The surrounding clauses retain their derivations, including when another
+clause is identical to the edited one.
+
+Open obligations:
+
+- A replacement theorem for arbitrary executable positions needs a
+  path-sensitive usage summary and the auxiliary premises of each frame.
 - A mechanical correspondence between Rust's environment construction and
   Lean's; Rust compares sorted marks and searches inside out, and per-construct
   regions are covered by cases. `meta/macro_scope.taut` proves candidate

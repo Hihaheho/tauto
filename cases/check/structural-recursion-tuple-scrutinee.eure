@@ -15,6 +15,7 @@ fn both(a: T, b: T): Bool {
 ```
 
 checks_all = "ok"
+checks."Debug::debug@T" = "skipped"
 checks."input/main.taut::both" = "ok"
 
 @ cases.a-tuple-scrutinee-of-three-parameters-recurs-0
@@ -33,6 +34,7 @@ fn all3(a: T, b: T, c: T): Bool {
 ```
 
 checks_all = "ok"
+checks."Debug::debug@T" = "skipped"
 checks."input/main.taut::all3" = "ok"
 
 @ cases.a-tuple-scrutinee-still-rejects-a-call-on-the-whole-component-0

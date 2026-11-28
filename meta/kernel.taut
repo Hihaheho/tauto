@@ -1,10 +1,11 @@
+import std::std { plus }
 import std::mode { mode }
 import "renaming.taut" { upR }
 import std::prelude::std { List }
 
 // The dependent core of the Rust kernel, as in lean/Proto/Kernel/: terms, renaming
 // and substitution, one-step reduction and conversion, weak-head normalization
-// that returns the conversion it performed, the declarative typing `KTyping`,
+// that records its forward reduction steps, the declarative typing `KTyping`,
 // and a type checker for it written in tauto. The checker is sound by
 // construction: what it accepts comes with a `KTyping` derivation.
 
@@ -260,27 +261,39 @@ pub fn hstepR(t: KTm): StepR(t) {
   }
 }
 
+pub(open) inductive Reds: (KTm, KTm) -> Prop {
+  RedsDone(t: KTm): Reds(t, t)
+  RedsStep<t: KTm, u: KTm, v: KTm>(first: Red1(t, u), rest: Reds(u, v)): Reds(t, v)
+}
+
+pub theorem reds_conv<t: KTm, u: KTm>(steps: Reds(t, u)): KConv(t, u) {
+  match steps {
+    RedsDone(x) => ⊢ KConv(x, x) from CvRefl(x)
+    RedsStep(x, y, z, first, rest) => ⊢ KConv(x, z) from CvTrans(CvStep(first), reds_conv(rest))
+  }
+}
+
 pub(open) inductive WhnfR(t: KTm): Type {
-  Wh<t2: KTm>(h: KConv(t, t2)): WhnfR(t)
+  Wh<t2: KTm>(h: Reds(t, t2)): WhnfR(t)
 }
 
 pub fn whnf_cont(t: KTm, t2: KTm, rr: Red1(t, t2), w: WhnfR(t2)): WhnfR(t) {
   match w {
-    Wh(^t3, h) => Wh(CvTrans(CvStep(rr), h))
+    Wh(^t3, h) => Wh(RedsStep(rr, h))
   }
 }
 
 pub fn whnf_go(t: KTm, r: StepR(t), rec: ∀ u: KTm. WhnfR(u)): WhnfR(t) {
   match r {
-    Stuck => Wh(CvRefl(t))
+    Stuck => Wh(RedsDone(t))
     Stepped(t2, rr) => whnf_cont(t, t2, rr, rec(t2))
   }
 }
 
-// Weak-head normal form within `fuel` steps; the result carries the conversion.
+// Take at most `fuel` weak-head steps. Exhaustion returns the current term.
 pub fn whnf(fuel: Nat, t: KTm): WhnfR(t) {
   match fuel {
-    Zero => Wh(CvRefl(t))
+    Zero => Wh(RedsDone(t))
     Succ(k) => whnf_go(t, hstepR(t), u => whnf(k, u))
   }
 }
@@ -290,6 +303,150 @@ pub fn whnf_result(t: KTm, w: WhnfR(t)): KTm {
     Wh(t2, ^h) => t2
   }
 }
+
+pub fn reduce_for(fuel: Nat, t: KTm): KTm { whnf_result(t, whnf(fuel, t)) }
+
+theorem cont_result(
+  t: KTm,
+  u: KTm,
+  step: Red1(t, u),
+  out: WhnfR(u)
+): whnf_result(t, whnf_cont(t, u, step, out)) = whnf_result(u, out) {
+  match out { Wh(v, path) => Refl }
+}
+
+theorem reduce_stuck(
+  fuel: Nat,
+  t: KTm,
+  stopped: hstepR(t) = Stuck(<t: t>)
+): reduce_for(fuel, t) = t {
+  match fuel {
+    Zero => Refl
+    Succ(k) => Eq::congr(r => whnf_result(t, whnf_go(t, r, u => whnf(k, u))), stopped)
+  }
+}
+
+theorem reduce_stepped(
+  fuel: Nat,
+  t: KTm,
+  u: KTm,
+  step: Red1(t, u),
+  taken: hstepR(t) = Stepped(step)
+): reduce_for(Succ(fuel), t) = reduce_for(fuel, u) {
+  Eq::trans(
+    Eq::congr(r => whnf_result(t, whnf_go(t, r, v => whnf(fuel, v))), taken),
+    cont_result(t, u, step, whnf(fuel, u))
+  )
+}
+
+pub theorem reduce_add(
+  n: Nat,
+  m: Nat,
+  t: KTm
+): reduce_for(plus(n, m), t) = reduce_for(m, reduce_for(n, t)) {
+  match n {
+    Zero => Refl
+    Succ(k) => match hstepR(t) eqn choice {
+      Stuck => ⊢ reduce_for(
+        plus(Succ(k), m),
+        t
+      ) = reduce_for(
+        m,
+        reduce_for(Succ(k), t)
+      ) from Eq::trans(
+        reduce_stuck(plus(Succ(k), m), t, choice),
+        Eq::sym(
+          Eq::trans(
+            Eq::congr(u => reduce_for(m, u), reduce_stuck(Succ(k), t, choice)),
+            reduce_stuck(m, t, choice)
+          )
+        )
+      )
+      Stepped(u, step) => ⊢ reduce_for(
+        plus(Succ(k), m),
+        t
+      ) = reduce_for(
+        m,
+        reduce_for(Succ(k), t)
+      ) from Eq::trans(
+        reduce_stepped(plus(k, m), t, u, step, choice),
+        Eq::trans(
+          reduce_add(k, m, u),
+          Eq::sym(Eq::congr(v => reduce_for(m, v), reduce_stepped(k, t, u, step, choice)))
+        )
+      )
+    }
+  }
+}
+
+// Inspect the residual term even at the fuel boundary. A pending step is a
+// witness for resumption, and is not charged until it is taken.
+fn step_finished<t: KTm>(r: StepR(t)): Bool {
+  match r { Stuck => true, Stepped(^u, ^step) => false }
+}
+
+pub fn head_finished(t: KTm): Bool {
+  step_finished(hstepR(t))
+}
+
+pub theorem finished_stable(
+  t: KTm,
+  fuel: Nat,
+  done: head_finished(t) = true
+): reduce_for(fuel, t) = t {
+  match hstepR(t) eqn view {
+    Stuck => ⊢ reduce_for(fuel, t) = t from reduce_stuck(fuel, t, view)
+    Stepped(u, step) => ⊢ reduce_for(
+      fuel,
+      t
+    ) = t from False::elim(
+      false_ne_true(Eq::trans(Eq::sym(Eq::congr(r => step_finished(r), view)), done))
+    )
+  }
+}
+
+pub theorem finished_run_stable(
+  t: KTm,
+  used: Nat,
+  more: Nat,
+  done: head_finished(reduce_for(used, t)) = true
+): reduce_for(plus(used, more), t) = reduce_for(used, t) {
+  Eq::trans(reduce_add(used, more, t), finished_stable(reduce_for(used, t), more, done))
+}
+
+pub theorem pending_run_step(
+  t: KTm,
+  used: Nat,
+  pending: head_finished(reduce_for(used, t)) = false
+): Red1(reduce_for(used, t), reduce_for(plus(used, 1), t)) {
+  let current: KTm := reduce_for(used, t)
+  match hstepR(current) eqn view {
+    Stuck => ⊢ Red1(
+      current,
+      reduce_for(plus(used, 1), t)
+    ) from False::elim(
+      true_ne_false(Eq::trans(Eq::sym(Eq::congr(r => step_finished(r), view)), pending))
+    )
+    Stepped(u, step) => ⊢ Red1(
+      current,
+      reduce_for(plus(used, 1), t)
+    ) from Eq::subst(
+      v => Red1(current, v),
+      Eq::sym(Eq::trans(reduce_add(used, 1, t), reduce_stepped(0, current, u, step, view))),
+      step
+    )
+  }
+}
+
+// A beta step can reproduce its input. Equality with the previous term
+// does not establish that weak-head evaluation has stopped.
+pub theorem self_application_pending(): head_finished(
+  reduce_for(1, Kapp(Klam(Kapp(Kvar(0), Kvar(0))), Klam(Kapp(Kvar(0), Kvar(0)))))
+) = false { Refl }
+
+pub theorem beta_boundary_done(): head_finished(
+  reduce_for(1, Kapp(Klam(Kvar(0)), Kzero))
+) = true { Refl }
 
 pub theorem whnf_computes(): whnf_result(
   Kapp(Klam(Kvar(0)), Kzero),
@@ -611,7 +768,7 @@ pub fn conv_go2(
   rec: ∀ x: KTm, y: KTm. ConvR(x, y)
 ): ConvR(a, b) {
   match wb {
-    Wh(b2, hb) => conv_fin(a, b, a2, b2, ha, hb, cmp_go(a2, b2, rec))
+    Wh(b2, hb) => conv_fin(a, b, a2, b2, ha, reds_conv(hb), cmp_go(a2, b2, rec))
   }
 }
 
@@ -623,7 +780,7 @@ pub fn conv_go(
   rec: ∀ x: KTm, y: KTm. ConvR(x, y)
 ): ConvR(a, b) {
   match wa {
-    Wh(a2, ha) => conv_go2(a, b, a2, ha, wb, rec)
+    Wh(a2, ha) => conv_go2(a, b, a2, reds_conv(ha), wb, rec)
   }
 }
 
@@ -883,7 +1040,7 @@ pub fn sub_top2(
   cdv: ∀ x: KTm, y: KTm. ConvR(x, y)
 ): SubR(A, B) {
   match wb {
-    Wh(B2, hb) => sub_pair(A, B, A2, B2, ha, hb, full, cvr, cdv)
+    Wh(B2, hb) => sub_pair(A, B, A2, B2, ha, reds_conv(hb), full, cvr, cdv)
   }
 }
 
@@ -897,7 +1054,7 @@ pub fn sub_top(
   cdv: ∀ x: KTm, y: KTm. ConvR(x, y)
 ): SubR(A, B) {
   match wa {
-    Wh(A2, ha) => sub_top2(A, B, A2, ha, wb, full, cvr, cdv)
+    Wh(A2, ha) => sub_top2(A, B, A2, reds_conv(ha), wb, full, cvr, cdv)
   }
 }
 
@@ -995,7 +1152,7 @@ pub fn sort_fin3(
 
 pub fn sort_fin2(G: List(KTm), A: KTm, T: KTm, h: KTyping(G, A, T), w: WhnfR(T)): SortR(G, A) {
   match w {
-    Wh(T2, hT) => sort_fin3(G, A, T, h, T2, hT)
+    Wh(T2, hT) => sort_fin3(G, A, T, h, T2, reds_conv(hT))
   }
 }
 
@@ -1057,7 +1214,7 @@ pub fn pi_fin2(
   srtk: ∀ A: KTm, B: KTm. SortR(G, Kpi(A, B))
 ): PiR(G, f) {
   match w {
-    Wh(T2, hT) => pi_fin3(G, f, T, h, T2, hT, srtk)
+    Wh(T2, hT) => pi_fin3(G, f, T, h, T2, reds_conv(hT), srtk)
   }
 }
 
@@ -1466,7 +1623,7 @@ pub fn lam_fin(
   kb: ∀ X: KTm, B1: KTm. CheckR(Cons(<A: KTm>, X, G), b, B1)
 ): Out(Jcheck(G, Klam(b), A)) {
   match w {
-    Wh(A2, hA) => lam_fin2(G, b, A, A2, hA, rsA, kX, kb)
+    Wh(A2, hA) => lam_fin2(G, b, A, A2, reds_conv(hA), rsA, kX, kb)
   }
 }
 
@@ -1527,6 +1684,21 @@ pub fn accepted(j: Job, r: Out(j)): Nat {
   }
 }
 
+pub ghost fn JobTyping(j: Job): Prop {
+  match j {
+    Jinfer(G, t) => ∃ A: KTm. KTyping(G, t, A)
+    Jcheck(G, t, A) => KTyping(G, t, A)
+  }
+}
+
+pub theorem accepted_typing<j: Job>(out: Out(j), ok: accepted(j, out) = 1): JobTyping(j) {
+  match out {
+    OInf(G, t, A, h) => ⊢ JobTyping(Jinfer(G, t)) from ExIntro(A, h)
+    OChk(G, t, A, h) => ⊢ JobTyping(Jcheck(G, t, A)) from h
+    OFail(job) => ⊢ JobTyping(job) from Nat::noconf(JobTyping(job), 0, 1, ok)
+  }
+}
+
 pub fn check_ok(t: KTm, A: KTm): Nat {
   accepted(Jcheck(Nil(<A: KTm>), t, A), tc(40, Jcheck(Nil(<A: KTm>), t, A)))
 }
@@ -1560,4 +1732,16 @@ pub fn plusTm(): KTm {
 
 pub theorem Tc::recursor(): infer_ok(plusTm()) = 1 { Refl }
 
-pub theorem Tc::recursor_wrong_step(): infer_ok(KnatRec(Klam(Knat), Kzero, Kzero, Kzero)) = 0 { Refl }
+pub theorem Tc::recursor_wrong_step(): infer_ok(
+  KnatRec(Klam(Knat), Kzero, Kzero, Kzero)
+) = 0 { Refl }
+
+fn induction_context(): List(KTm) {
+  Cons(stepTy(Kvar(1)), Cons(Kapp(Kvar(0), Kzero), Cons(Kpi(Knat, Ksort(0)), Nil(<A: KTm>))))
+}
+
+// In the context P : Nat → Prop, z : P zero, step : stepTy P.
+pub theorem Tc::dependent_induction(): accepted(
+  Jinfer(induction_context(), KnatRec(Kvar(2), Kvar(1), Kvar(0), Ksucc(Kzero))),
+  tc(40, Jinfer(induction_context(), KnatRec(Kvar(2), Kvar(1), Kvar(0), Ksucc(Kzero))))
+) = 1 { Refl }

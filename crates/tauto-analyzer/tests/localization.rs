@@ -129,6 +129,14 @@ theorem t(): Nat { math!(`1 = 1`) }
         let after = ws.report(&path);
         assert!(after.as_ref().unwrap().text().contains(phrase));
         same(&after, &batch(&path, &moved));
+        // Generated Debug methods of an imported syntax are reported with
+        // that import even though their entries follow the entry file's.
+        assert!(
+            after
+                .unwrap()
+                .text()
+                .contains(&format!("of {} (", lib_path.display()))
+        );
         // The statement only moved and its expansion was made again as it was: what the
         // kernel said of it is placed again, not checked again.
         assert_eq!(ws.stats(&path).checked, before.checked);

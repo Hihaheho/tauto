@@ -56,3 +56,41 @@ fn answer(): Nat {
 show(&answer())
 ```
 stdout = "1\n"
+
+@ cases.generic-effect-result-agrees-with-its-row-and-handler
+imports = [path`../std/base.taut`]
+entry = "input/main.taut"
+extract = true
+files."input/main.taut" = ```tauto
+effect get<A>(): A
+
+fn read_nat(): Nat ! {get(Nat)} { perform get() }
+
+fn answer(): Nat {
+  handle { read_nat() } with {
+    get<Nat>(), k => k(Succ(Zero))
+  }
+}
+
+theorem answer_is(): answer() = Succ(Zero) { Refl }
+
+show(&answer())
+```
+checks."input/main.taut::read_nat" = "ok"
+checks."input/main.taut::answer_is" = "ok"
+stdout = "1\n"
+
+@ cases.record-literal-as-effect-argument-run
+description = "A record written as the argument of an operation (`perform read(Item { value: 1 })`) is extracted as the constructor call it stands for, for a generic effect instantiated with the struct and for an effect that names it, and the handler returns it."
+source = ```tauto
+struct Item { value: i64 }
+effect read<T: Shared>(x: T): T
+effect touch(x: Item): Item
+fn generic(): i64 ! {read(Item)} { perform read(Item { value: 1 }).value }
+fn named(): i64 ! {touch} { perform touch(Item { value: 2 }).value }
+let a := handle { generic() } with { read<Item>(x), k => k(x) }
+let b := handle { named() } with { touch(x), k => k(x) }
+show(&a)
+show(&b)
+```
+stdout = "1\n2\n"

@@ -6,7 +6,7 @@ import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
 import "../../unicode/src/unicode.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // Prints `== <path>` and the dump of the program read from each file given on
 // the command line, or `error` (the differential test's input,

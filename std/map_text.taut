@@ -33,7 +33,12 @@ pub theorem Ordmap::select3_false_false(
   }
 }
 
-pub theorem Ordmap::select3_true(p: Bool, q: Bool, r: Ordering, hp: p = true): Ordmap::select3(p, q, r) = Less {
+pub theorem Ordmap::select3_true(
+  p: Bool,
+  q: Bool,
+  r: Ordering,
+  hp: p = true
+): Ordmap::select3(p, q, r) = Less {
   match p {
     false => False::elim(false_ne_true(hp))
     true => Refl
@@ -69,7 +74,10 @@ pub theorem Bytes::compare_step(
       false => Bytes::compare(xs, ys)
       true => Greater
     }) = Ordmap::select3(false, y < x, Bytes::compare(xs, ys)) from match y < x {
-      false => ⊢ Bytes::compare(xs, ys) = Ordmap::select3(false, false, Bytes::compare(xs, ys)) from Refl
+      false => ⊢ Bytes::compare(
+        xs,
+        ys
+      ) = Ordmap::select3(false, false, Bytes::compare(xs, ys)) from Refl
       true => ⊢ Greater = Ordmap::select3(false, true, Bytes::compare(xs, ys)) from Refl
     }
     true => ⊢ Less = Ordmap::select3(true, y < x, Bytes::compare(xs, ys)) from Refl
@@ -243,7 +251,11 @@ pub theorem Ordmap::compare_text_same(a: Text): Ordmap::compare_text(a, a) = Equ
   Bytes::compare_same(Text::bytes(a))
 }
 
-pub theorem Ordmap::compare_text_eq(a: Text, b: Text, e: Ordmap::compare_text(a, b) = Equal): a = b {
+pub theorem Ordmap::compare_text_eq(
+  a: Text,
+  b: Text,
+  e: Ordmap::compare_text(a, b) = Equal
+): a = b {
   match a {
     Mk(xs) => match b {
       Mk(ys) => Eq::congr(Text::Mk, Bytes::compare_eq(xs, ys, e))

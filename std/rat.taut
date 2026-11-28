@@ -86,7 +86,10 @@ pub fn Rat::neg(x: Rat): Rat {
 
 pub fn Rat::add(x: Rat, y: Rat): Rat {
   Rat::reduce(
-    Int::add(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))),
+    Int::add(
+      Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+      Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+    ),
     Nat::mul(Rat::den(x), Rat::den(y))
   )
 }
@@ -115,15 +118,24 @@ pub fn Rat::div(x: Rat, y: Rat, h: Rat::is_zero(y) = false): Rat {
 }
 
 pub fn Rat::eq(x: Rat, y: Rat): Bool {
-  Int::eq(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))))
+  Int::eq(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+  )
 }
 
 pub fn Rat::lt(x: Rat, y: Rat): Bool {
-  Int::lt(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))))
+  Int::lt(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+  )
 }
 
 pub fn Rat::le(x: Rat, y: Rat): Bool {
-  Int::le(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))))
+  Int::le(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+  )
 }
 
 pub fn Rat::abs(x: Rat): Rat {
@@ -145,7 +157,10 @@ pub fn Rat::pow2_neg(k: Nat): Rat {
   Rat::Mk(IntOfNat(1), Nat::pow2(k) - 1)
 }
 
-pub theorem Rat::examples(): Rat::eq(Rat::add(Rat::frac(1, 1), Rat::frac(1, 2)), Rat::frac(5, 5)) = true {
+pub theorem Rat::examples(): Rat::eq(
+  Rat::add(Rat::frac(1, 1), Rat::frac(1, 2)),
+  Rat::frac(5, 5)
+) = true {
   Refl
 }
 

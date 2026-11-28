@@ -1,5 +1,4 @@
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn produce(ch: Channel(u64), n: u64): u64 ! {div, overflow, wait, mutex_claim, mutex_take_claimed, mutex_put} {
   var i: u64 := 0

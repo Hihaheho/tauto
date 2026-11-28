@@ -4,7 +4,7 @@
 @ cases.two-callbacks-share-a-suspending-row
 llvm.unimplemented = "generate: the LLVM backend does not write a call that may stop yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn both<!e>(load: (k: nat) -> nat ! e, put: (v: nat) -> nat ! e): nat ! e {
   put(load(1)) + put(load(2))
@@ -18,7 +18,7 @@ stdout = "32\n"
 @ cases.two-callbacks-share-a-suspending-row-passed-down
 llvm.unimplemented = "generate: the LLVM backend does not write a closure that may stop yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn steps<!e>(ks: List(u64), load: (k: u64) -> Result(u64, u64) ! {div} ∪ e, put: (v: u64) -> Bool ! {div} ∪ e): Option(u64) ! {div, overflow} ∪ e {
   match ks {
@@ -54,7 +54,7 @@ stdout = ```
 @ cases.two-callbacks-share-a-suspending-row-captured
 llvm.unimplemented = "generate: the LLVM backend does not write a closure that may stop yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn each<!e>(ks: List(nat), f: (k: nat) -> nat ! e): nat ! e {
   match ks {
@@ -72,7 +72,7 @@ stdout = "63\n"
 @ cases.callback-of-a-smaller-row-passed-with-a-suspending-one
 llvm.unimplemented = "generate: the LLVM backend does not write a call that may stop yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn both<!e>(load: (k: u64) -> u64 ! {div} ∪ e, put: (v: u64) -> u64 ! {div} ∪ e): u64 ! {div, overflow} ∪ e {
   put(load(1)) + put(load(2))
@@ -87,7 +87,7 @@ stdout = "32\n"
 @ cases.wrapped-callback-of-a-smaller-row-passed-with-a-suspending-one
 llvm.unimplemented = "generate: the LLVM backend does not write a call that may stop yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn both<!e>(load: (k: u64) -> Result(u64, u64) ! {div} ∪ e, put: (v: u64) -> Bool ! {div} ∪ e): Bool ! {div} ∪ e {
   match load(1) {

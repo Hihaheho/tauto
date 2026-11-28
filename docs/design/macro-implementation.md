@@ -133,6 +133,29 @@ term), and `defeq`/`whnf` in the frozen environment. They call `check.rs`
 only, never `check/core.rs`; accepted declarations are rechecked by core as
 usual. `tauto check --json` adds `expansions`.
 
+### The program a macro runs in
+
+A macro's function runs in the files before the file that calls it, checked
+as executable code and lowered for the machine. That program is made when a
+macro is first called and kept for the files after while it holds the
+function of each macro they call; a macro whose function it lacks makes it
+again from every file before the call.
+
+The program holds the functions that the functions of the macros declared so
+far name, directly or through other functions, and every statement that is
+not a function: a function changes the check of another statement only where
+that statement names it. When that program lacks a macro's function, the
+program of every function of the files is made in its place, and says
+whether the function checks. A typed macro's declaration is checked with
+every function of the files before it.
+
+A tote's files are read in this order: the standard library, the files that
+declare a macro together with every file they import, then the rest, each
+group in import order. A file that declares a macro imports none of the
+rest, so every file still follows the files it imports. The macros of the
+program are then all in the program made for the first file that only calls
+them, wherever the calls are and whatever the order of the imports.
+
 ### What an attribute macro's declaration is checked after
 
 An attribute macro's declaration is checked before the macro reads it, after

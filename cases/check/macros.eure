@@ -16,6 +16,7 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@swp::Pair" = "skipped"
 checks."input/mk.nib::swp::parse" = "skipped"
 checks."input/mk.nib::mk" = "skipped"
 checks."input/main.nib::user" = "skipped"
@@ -68,6 +69,7 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@swp::Pair" = "skipped"
 checks."input/mk.nib::swp::parse" = "skipped"
 checks."input/mk.nib::mk" = "skipped"
 checks."input/main.nib::user" = "skipped"
@@ -229,6 +231,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/math.nib::math::parse" = "skipped"
 checks."input/math.nib::math_term" = "skipped"
 checks."input/math.nib::math_rest" = "skipped"
@@ -477,6 +484,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/main.nib::math::parse" = "skipped"
 checks."input/main.nib::math_term" = "skipped"
 checks."input/main.nib::math_rest" = "skipped"
@@ -639,6 +651,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/math.nib::math::parse" = "skipped"
 checks."input/math.nib::rec" = "skipped"
 checks."input/math.nib::macro" = "error: "
@@ -685,6 +702,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/math.nib::math::parse" = "skipped"
 checks."input/math.nib::spin" = "skipped"
 checks."input/math.nib::math" = "skipped"
@@ -702,7 +724,7 @@ theorem t(): math!(`1 = 1`) { Refl(<A: Nat, a: 1>) }
 ```
 files."input/math.nib" = ````tauto
 import std::builtin::macro
-import std::builtin::os
+import std::builtin::host
 
 syntax!(math, ```par
 %start Eqn
@@ -732,6 +754,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/math.nib::math::parse" = "skipped"
 checks."input/math.nib::math" = "skipped"
 checks."input/main.nib::macro" = "error: "
@@ -883,6 +910,11 @@ files."input/.tauto-syntax/7a04e69a7f1a1a212182c13e462121e239681beac367537d3edaa
 files."input/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables" = path`../../crates/tauto/tests/syntax_fixtures/.tauto-syntax/b86f53836c1c73c63bc2cafa5aef421cbe7ea84ad052a16d711e2a5dadfcaec4.tables`
 
 checks_all = "ok"
+checks."Debug::debug@math::Term" = "skipped"
+checks."Debug::debug@math::Sum_Rep1" = "skipped"
+checks."Debug::debug@math::Sum" = "skipped"
+checks."Debug::debug@math::Paren" = "skipped"
+checks."Debug::debug@math::Eqn" = "skipped"
 checks."input/math.nib::math::parse" = "skipped"
 checks."input/math.nib::math_term" = "skipped"
 checks."input/math.nib::math_rest" = "skipped"

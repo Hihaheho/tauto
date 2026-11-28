@@ -2116,11 +2116,11 @@ impl Kernel {
                     unreachable!()
                 };
                 self.equality(
+                    t,
                     tauto_surface::bindings::is_library(&op, "!="),
                     &arguments[0],
                     &arguments[1],
                     ctx,
-                    sp,
                 )
             }
             TermKind::App {
@@ -2355,6 +2355,17 @@ impl Kernel {
             && self.conv(typing, written, g)
         {
             return Ok(());
+        }
+        // A parameter written with the owner's type where the function takes a
+        // borrow of it is that borrow: the lent type (`tauto::read::lend`).
+        if let Some(lent) = self.lent_type_of(typing, written, written.span) {
+            let given = self.resolve(given);
+            if super::implicit::has_meta(&given) {
+                self.unify(typing, &given, &lent);
+            }
+            if self.conv(typing, &lent, &self.resolve(&given)) {
+                return Ok(());
+            }
         }
         err(
             msg!(
@@ -2605,7 +2616,9 @@ impl Kernel {
             }
             _ => return Ok((None, written)),
         };
-        let mut values = Vec::new();
+        let mut values: Vec<T> = Vec::new();
+        // The lent types filled in below, which are not among the written fields.
+        let mut filled = 0;
         for n in &order {
             let Some(n) = n else { return Ok((None, false)) };
             let shown = n.to_string();
@@ -2614,7 +2627,25 @@ impl Kernel {
                 _ => shown,
             };
             let Some((_, v)) = fields.iter().find(|(x, _)| x.as_str() == base.as_str()) else {
-                return Ok((None, false));
+                // The lent type `A@lent` of a generic `A` the call names is not
+                // written: it is the lent type of the named `A`.
+                let owner = base.strip_suffix("@lent").and_then(|owner| {
+                    order[..values.len()]
+                        .iter()
+                        .position(|m| m.as_ref().is_some_and(|m| m.as_str() == owner))
+                });
+                let Some(at) = owner else {
+                    return Ok((None, false));
+                };
+                let mut typing: Ctx = self.defining.clone();
+                typing.extend(ctx.iter().cloned());
+                let owner = values[at].clone();
+                let Some(lent) = self.lent_type_of(&typing, &owner, function.span) else {
+                    return Ok((None, false));
+                };
+                values.push(lent);
+                filled += 1;
+                continue;
             };
             let v = self.elaborate(v, ctx)?;
             // Elaborated as the type written on a λ's parameter is
@@ -2628,7 +2659,7 @@ impl Kernel {
                 Err(_) => return Ok((None, false)),
             }
         }
-        Ok(((values.len() == fields.len()).then_some(values), false))
+        Ok(((values.len() == fields.len() + filled).then_some(values), false))
     }
 
     /// For a call of a global with `n` arguments: for each argument whose
@@ -2656,7 +2687,11 @@ impl Kernel {
             telescope.push((params[0].0.clone(), params[0].1.clone()));
             ty = result;
         }
-        let skip = if n + g.implicit == telescope.len() {
+        // The dictionaries after the implicit arguments are not written either.
+        let implicit = g.implicit + super::implicit::dict_count(&g.ty, g.implicit);
+        let skip = if n + implicit == telescope.len() {
+            implicit
+        } else if n + g.implicit == telescope.len() {
             g.implicit
         } else {
             0
@@ -2842,12 +2877,30 @@ impl Kernel {
         let ind = &self.inds[&family];
         let c = &ind.ctors[0];
         let fty = c.args[c.implicit + at].1.clone();
+        let pnames: Vec<Name> = ind.params.iter().map(|(n, _)| n.clone()).collect();
+        let np = pnames.len().min(args.len());
+        let earlier: Vec<Name> = c.args[c.implicit..c.implicit + at]
+            .iter()
+            .map(|(n, _)| n.clone())
+            .collect();
+        let mut fty = self.instantiate(&fty, &pnames, &args[..np]);
+        // A field whose type names earlier fields (`ok: Small(n)`): its type
+        // is said of the base's fields (`Small(b.n)`), each taken as `x.f` is.
+        let dependent = earlier.iter().any(|f| occurs(&fty, f));
+        if dependent {
+            let mut named = Vec::new();
+            let mut taken = Vec::new();
+            for (field, binder) in fields.iter().zip(&earlier) {
+                if occurs(&fty, binder) {
+                    named.push(binder.clone());
+                    taken.push(self.field(occurrence, base, field.as_str(), ctx, sp)?);
+                }
+            }
+            fty = self.instantiate(&fty, &named, &taken);
+        }
         if fields.iter().any(|f| occurs(&fty, f)) {
             return err(msg!("kernel-field-depends", name = name), sp);
         }
-        let pnames: Vec<Name> = ind.params.iter().map(|(n, _)| n.clone()).collect();
-        let np = pnames.len().min(args.len());
-        let fty = self.instantiate(&fty, &pnames, &args[..np]);
         let vars: Vec<Name> = fields.iter().map(|f| self.fresh_name(f)).collect();
         let arm = crate::surface::MatchArm {
             goal: None,
@@ -2858,8 +2911,19 @@ impl Kernel {
             guard: None,
             body: SurfaceTerm::new(TermKind::Var(vars[at].clone()), sp),
         };
-        let term =
-            self.match_on_elaborated(base, Some((base_e, base_ty)), &fty, None, &[arm], ctx, sp)?;
+        // The type of a dependent field shows the base: the match is one
+        // whose result is said of the term it takes apart, so that its arm
+        // has the type at the constructor's own fields.
+        let equation = dependent.then(|| self.fresh_name("field"));
+        let term = self.match_on_elaborated(
+            base,
+            Some((base_e, base_ty)),
+            &fty,
+            equation.as_ref(),
+            &[arm],
+            ctx,
+            sp,
+        )?;
         self.written_fields
             .insert(sp, written_field(base, name, &self.written_fields));
         if self.record_sites {
@@ -3290,18 +3354,27 @@ impl Kernel {
     /// `text_eq` (and `not` of it).
     fn equality(
         &mut self,
+        whole: &SurfaceTerm,
         negated: bool,
         a: &SurfaceTerm,
         b: &SurfaceTerm,
         ctx: &[(Name, T)],
-        sp: tauto_parol::Span,
     ) -> Result<T, Diagnostic> {
+        let sp = whole.span;
         let (_, ty) = self.typed(a, ctx)?;
-        // At a fixed-width family, `==` is its `eq` (`check/machine.rs`).
+        // At a fixed-width family, `==` is its `eq` (`check/machine.rs`). The
+        // call keeps the occurrence of the comparison, so that extraction
+        // finds which function it was read as.
         if let Some(family) = self.machine_family(&ty)
             && let Some(eq) = self.machine_function(&family, "eq")
         {
-            let call = SurfaceTerm::app(&eq, vec![a.clone(), b.clone()], sp);
+            let call = whole.with_kind(
+                TermKind::App {
+                    function: Box::new(SurfaceTerm::var(&eq, sp)),
+                    arguments: vec![a.clone(), b.clone()],
+                },
+                sp,
+            );
             let call = if negated {
                 SurfaceTerm::app(
                     &tauto_surface::bindings::library_name("not"),
@@ -4517,6 +4590,36 @@ impl CallReplacement<'_> {
                 };
                 let info = &fns[n];
                 let shown = || super::shorten(&super::describe_written(t, self.written));
+                // The generics named as themselves (`f(<R: R>, …)`) are left out
+                // as unchanged; so are the records after them, the `Lent` ones the
+                // reading of `&` adds too.
+                let named_same = arguments.first().is_some_and(|a| match &*a.kind {
+                    TermKind::Record { name, fields, .. }
+                        if name.spelling() == Some(tauto_surface::IMPLICITS) =>
+                    {
+                        fields.iter().all(|(f, v)| {
+                            matches!(&*v.kind, TermKind::Var(x) if x.as_str() == f.as_str())
+                        })
+                    }
+                    _ => false,
+                });
+                let records = info.params[info.implicit.min(info.params.len())..]
+                    .iter()
+                    .take_while(|p| super::classes::is_dict(p))
+                    .count();
+                let implicit_all = info.implicit + records;
+                let rest: &[T] = if named_same { &arguments[1..] } else { arguments };
+                let arguments: &[T] = if rest.len() + implicit_all == info.params.len()
+                    && (named_same || rest.len() + info.implicit != info.params.len())
+                {
+                    &info.params[..implicit_all]
+                        .iter()
+                        .map(|p| T::var(p, sp))
+                        .chain(rest.iter().cloned())
+                        .collect::<Vec<_>>()
+                } else {
+                    arguments
+                };
                 // A call that leaves the generics out passes them unchanged.
                 let left_out = if arguments.len() + info.implicit == info.params.len() {
                     info.implicit

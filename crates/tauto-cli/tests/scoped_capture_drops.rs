@@ -132,7 +132,7 @@ pub fn dropped() -> i64 { DROPS.load(Ordering::SeqCst) }
     write(
         &root,
         "src/main.taut",
-        &r#"import std::builtin::os { stdout, stdout_flush }
+        &r#"import std::builtin::host { stdout, stdout_flush }
 struct(affine) Probe {}
 extern { fn make(n: i64): Probe
   fn dropped(): i64 }

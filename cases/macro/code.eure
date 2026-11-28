@@ -71,7 +71,7 @@ pub macro fn sig(e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error, elab, di
 ````
 files."main.nib" = ````nib
 import "lib.nib"
-import std::builtin::os
+import std::builtin::host
 effect note(t: Text): ()
 pub fn trace<!e>(k: () -> u64 ! {note} ∪ e): u64 ! {stdout} ∪ e {
   handle { k() } with {
@@ -1098,4 +1098,33 @@ show(&answer())
 ````
 stdout = ```
 "no"
+```
+
+@ cases.linear-parameter-moved-on-only-one-macro-branch
+files."lib.nib" = ````nib
+import std::builtin::macro
+
+pub(open) struct(linear) Handshake {}
+pub fn fresh(): Handshake { Handshake {} }
+pub macro fn choose(c: Judgement): SynExpr { quote { if false { $c } else { fresh() } } }
+````
+files."main.nib" = ````nib
+import "lib.nib"
+fn f(h: Handshake): Handshake { choose!(h) }
+````
+macro_error = "macro.ownership_rejected"
+
+@ cases.linear-parameter-moved-on-both-macro-branches
+files."lib.nib" = ````nib
+import std::builtin::macro
+
+pub(open) struct(linear) Handshake {}
+pub macro fn choose(c: Judgement): SynExpr { quote { if false { $c } else { $c } } }
+````
+files."main.nib" = ````nib
+import "lib.nib"
+fn f(h: Handshake): Handshake { choose!(h) }
+````
+expands = ```nib
+fn f(h: Handshake): Handshake { if false { h } else { h } }
 ```

@@ -8,7 +8,7 @@
 import std::text
 import std::base
 import std::array
-import std::builtin::os
+import std::builtin::host
 
 import "../../synrun/src/read.taut"
 import "../../synrun/src/syn.taut"

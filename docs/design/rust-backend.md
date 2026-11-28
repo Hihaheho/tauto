@@ -7,7 +7,10 @@ Builds on [`ownership.md`](ownership.md).
 - The kernel is unchanged. Part I syntax elaborates to kernel terms, vanishes
   at type positions, or becomes bodiless axioms (externs).
 - Generated code has no `unsafe`. `tauto-rt` has none outside
-  [Regions](#regions), whose API is safe and tested under Miri.
+  [Regions](#regions), whose API is safe and tested under Miri, and the
+  registration of a socket with the reactor (`tcp.rs`, `wait_ready`). The Wasm
+  bridge of the JavaScript backend has its own trusted part
+  ([`javascript-backend.md`](javascript-backend.md#rust-externs-through-wasm)).
 - `lin.rs` alone decides ownership; rustc rechecks it. A "moved value" error is
   a bug in `lin.rs` or the generator, never silenced with extra `.clone()` or
   `Rc<RefCell<…>>`.
@@ -224,8 +227,9 @@ generated at the receiver's tier.
 - One lifetime `'a` per function covers every borrowed parameter, view result
   and O/M future. Type variables get `Show` (`Clone` for `Shared`), and
   `'static` only in functions that create function values, use effects,
-  budgets, tasks or externs; closure builders that only create values use a
-  per-call `'f`.
+  budgets, tasks or externs. Closure builders that keep their function values
+  inside the call use a per-call `'f`. In an S or A function, a borrowed S or A
+  closure is a temporary `&mut FnMut` and contributes no `'static` bound.
 
 Function values by tier and kind (`&f` is a borrowing closure):
 
@@ -250,6 +254,16 @@ become `top__<tier>`.
 - A shared value's last use moves instead of cloning (backward liveness;
   closures, `handle` and `budget` keep everything live). Other clone sites are
   `Rc` extraction, cell reads and owned array elements in `match`.
+- A local that a value still used later may borrow from is live too, so its
+  read stays a clone. A shared value may be read while it is lent
+  (`ownership.md`「Freezing」), and a call's result borrows every borrowed
+  argument its `borrows(…)` does not leave out: in
+  `let r := find(&rs, &name); let t := name; … r …`, `name` is cloned, not
+  moved, and the generated signature keeps one lifetime for `rs`, `name` and
+  the result. A local may borrow from what is lent (`&x`) in its `let`, its
+  assignment or the scrutinee of the `match` that binds it, and from what the
+  locals read there borrow; only a local whose type may hold a borrow (a
+  borrow, a data type, a type parameter, a function) is followed.
 - Read-only recursive values are passed by reference. `TAUTO_KEEP_OWNED=1` and
   `TAUTO_KEEP_CLONES=1` turn these optimizations off.
 - **Tail self-calls** to the same instance pass borrowed and function arguments
@@ -301,7 +315,10 @@ budgets, O/M code, function values and exported functions.
 
 **Tail-resumptive lowering.** A `resume 1` / `<=1` operation whose arms are all
 in D1 form, perform only direct effects and contain no loops or nested
-`handle` is lowered as `direct`. Std `place` qualifies.
+`handle` is lowered as `direct`. The host's arms in the prelude's `Host::run`
+count among the arms, since the host is the outermost handler of every program.
+Std `place` qualifies, and so do the `uhost` operations, which the host answers
+with `k(Os::uhost_add(a, b))` and the like.
 
 `show` is handled by `Ev::host` through the generated `Show` trait.
 
@@ -364,6 +381,10 @@ heads, calls to `div` functions, and resumption after `info.unbounded()`.
 - Outside `budget`, a fuel check counts against `TAUTO_STEP_LIMIT` (eval's
   default) and fails with `interrupted: the step limit ran out`; `--allow-div`
   skips it.
+  A step takes one from the steps the thread was granted (65536 at most at
+  a time); the limit and a request to end the run are looked at only when
+  none is left. A binary built with `div` allowed has no limit to count
+  against: its runtime is built with `no-step-limit`, and a step is nothing.
 - Under `budget`, reachable `div` functions get O instances. In programs that
   contain a `budget`, every function value whose row has `div` is O, because
   values cross budgets untracked. Non-O values passed to O parameters,
@@ -439,9 +460,10 @@ Runs [`nib.md`](nib.md)「Tasks」.
   visible; `TAUTO_STACK_MB` overrides it.
 - `rust { main-thread = true }` runs `main` on the process's main thread
   instead, for host APIs that only work there (macOS's AppKit: windows and
-  the event loop). The program then has the main thread's stack, which the OS
-  sized (8 MiB by default on Linux and macOS), so deep recursion on `main`
-  overflows sooner; `stack-mb` still sizes the threads of tasks. It is a
+  the event loop). The main thread first switches to a stack of the same size
+  as the other threads' (`stack-mb`), so a recursion that ends with a thread of
+  its own ends on the main thread too; the 8 MiB stack the OS gave the main
+  thread is not where the program recurses. It is a
   `rust` setting because only the Rust backend moves `main` off the main
   thread: the VM and JavaScript already run it there.
 - A source file built on its own (`tauto build --backend rust src/main.taut`,
@@ -527,9 +549,20 @@ declarations are trusted.
 - The tote commits its lock, `Cargo.lock` beside `Tauto.eure`. Where a
   `Cargo.toml` of another crate sits there too, `Cargo.lock` is that crate's,
   and the tote's lock is `Tauto.Cargo.lock`: one name per owner, so neither
-  build reads or rewrites the other's pins. Builds use `--locked`, a stale lock stops
-  with a hint to run `tauto build --update-lock`, and a missing one is
-  generated and copied back. The `tote_locks` test and
+  build reads or rewrites the other's pins. Builds use `--locked` and report Cargo's error on failure.
+  An explicit `--update-lock` resolves a copy of the tote's lock (`cargo tree`, not
+  `cargo update`) and writes the result back when resolution succeeds. Versions
+  already pinned stay as they are and skip the publish-age check again; only
+  packages the lock lacks are resolved. Only a new lock starts from the
+  generated runtime's lock (`crates/tauto-rustgen/runtime.Cargo.lock`), embedded in the CLI. Cargo retains compatible pins, including
+  security fixes selected for the runtime, prunes unused packages and resolves
+  additional dependencies under the generated workspace's publish-age policy.
+  To refresh the bundled lock, emit an empty Rust tote named
+  `tauto-generated-runtime` without external dependencies. Seed its lock from
+  the reviewed repository Cargo.lock and run the pinned Cargo's
+  `tree --all-features --target all --depth 0` in the emitted directory.
+  Commit the resulting lock after reviewing its versions and checksums.
+  The `tote_locks` test and
   `scripts/check-tote-locks.taut` catch stale locks. Debug host builds that need
   only `tauto-rt` skip Cargo ([`build-cache.md`](build-cache.md)).
 - `tauto run --backend rust FILE` builds a temporary tote and prints the same

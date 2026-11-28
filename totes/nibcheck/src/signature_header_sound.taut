@@ -129,7 +129,7 @@ pub theorem ck_signature_elaborates(
       signature_source_generics(source),
       signature_source_bounds(source),
       0,
-      SigGenericsMk(Nil, Ordmap::empty(), Nil)
+      SigGenericsMk(Nil, Ordmap::empty(), Nil, fn_no_borrow_generics(signature_source_generics(source), signature_source_bounds(source)))
     ),
     ck_signature_header(c, source),
     ck_signature_body_sound(c, source, ordinary, clean)

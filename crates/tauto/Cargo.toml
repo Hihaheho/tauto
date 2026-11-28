@@ -7,6 +7,9 @@ license.workspace = true
 repository.workspace = true
 description = "Tauto: a minimal proof-oriented language with deep multi-shot effect handlers and a shared step budget"
 
+[features]
+selfhost = ["tauto-kernel/selfhost"]
+
 [dependencies]
 tauto-parse = { path = "../tauto-parse" }
 tauto-kernel = { path = "../tauto-kernel" }

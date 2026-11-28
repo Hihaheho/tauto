@@ -1,7 +1,7 @@
 @ cases.weak-upgrades-while-a-strong-handle-remains
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 let r := perform ref_new(5)
 let w := perform weak_of(r)
 perform ref_set(r, 6)
@@ -13,7 +13,7 @@ stdout = "6\n"
 @ cases.weak-sees-the-slot-the-ref-shares
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 let r := perform ref_new(1)
 let w := perform weak_of(r)
 match perform weak_get(w) {

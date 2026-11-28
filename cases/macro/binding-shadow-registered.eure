@@ -4,7 +4,7 @@
 @ cases.a-pattern-variable-hides-a-global-function-in-a-registered-fmt-function
 files."lib.taut" = ````tauto
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 fn tree(): Unit {
   let cell := perform ref_new(false)

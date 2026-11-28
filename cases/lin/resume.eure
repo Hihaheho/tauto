@@ -605,3 +605,242 @@ let r := handle { let p := perform poke()
 }
 ```
 lin = "error: `poke` answers a value that may hold a mutable borrow, so it resumes at most once: declare it `resume 1` or `resume <=1`"
+
+@ cases.mutable-field-reborrow-held-by-a-many-shot-body
+source = ```nib
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle {
+    let n := perform choose()
+    *child := n
+    n
+  } with { choose(), k => k(1) }
+}
+```
+differential = "lin"
+lin = "error: child is live across choose"
+
+@ cases.mutable-field-reborrow-held-by-a-single-shot-body
+source = ```nib
+import std::builtin::host
+effect pick(): i64 resume 1
+struct(copy) Pair { left: i64, right: i64 }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle {
+    let n := perform pick()
+    *child := n
+    n
+  } with { pick(), k => k(9) }
+}
+var both := Pair { left: 3, right: 4 }
+let result := update(&mut both)
+perform stdout(Text::of_i64(result))
+perform stdout(Text::of_i64(both.left))
+perform stdout(Text::of_i64(both.right))
+```
+differential = "lin"
+lin = "ok"
+stdout = "994"
+
+@ cases.reborrow-held-only-by-the-return-arm
+source = ```nib
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle { perform choose() } with {
+    choose(), k => k(1)
+    return n => { *child := n; n }
+  }
+}
+```
+differential = "lin"
+lin = "error: child is live across choose"
+
+@ cases.completed-reborrow-outside-the-captured-body
+source = ```nib
+import std::builtin::host
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn update(p: &mut Pair): i64 {
+  { let child := &mut p.left; *child := 7 }
+  handle { perform choose() } with { choose(), k => k(1) }
+}
+var both := Pair { left: 3, right: 4 }
+let result := update(&mut both)
+perform stdout(Text::of_i64(result))
+perform stdout(Text::of_i64(both.left))
+```
+differential = "lin"
+lin = "ok"
+stdout = "17"
+
+@ cases.mutable-reborrow-in-an-argument-before-a-many-shot-perform
+source = ```nib
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn set(slot: &mut i64, value: i64): i64 { *slot := value; value }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle { set(&mut child, perform choose()) } with { choose(), k => k(1) }
+}
+```
+differential = "lin"
+lin = "error: an argument before it is live across choose"
+
+@ cases.a-handler-in-the-next-argument-does-not-capture-the-mutable-operand
+source = ```nib
+import std::builtin::host
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn set(slot: &mut i64, value: i64): i64 { *slot := value; value }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  set(&mut child, handle { perform choose() } with { choose(), k => k(9) })
+}
+var both := Pair { left: 3, right: 4 }
+let result := update(&mut both)
+perform stdout(Text::of_i64(result))
+perform stdout(Text::of_i64(both.left))
+```
+differential = "lin"
+lin = "ok"
+stdout = "99"
+
+@ cases.a-mutable-operand-created-after-the-operation
+source = ```nib
+import std::builtin::host
+effect choose(): i64 resume ω
+struct(copy) Pair { left: i64, right: i64 }
+fn set(value: i64, slot: &mut i64): i64 { *slot := value; value }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle { set(perform choose(), &mut child) } with { choose(), k => k(9) }
+}
+var both := Pair { left: 3, right: 4 }
+let result := update(&mut both)
+perform stdout(Text::of_i64(result))
+perform stdout(Text::of_i64(both.left))
+```
+differential = "lin"
+lin = "ok"
+stdout = "99"
+
+@ cases.forwarding-from-the-next-argument-captures-the-mutable-operand
+source = ```nib
+effect choose(): i64 resume ω
+effect other(): i64 resume 1
+struct(copy) Pair { left: i64, right: i64 }
+fn set(slot: &mut i64, value: i64): i64 { *slot := value; value }
+fn update(p: &mut Pair): i64 {
+  let child := &mut p.left
+  handle {
+    set(&mut child, handle { perform choose() } with { other(), resumeOther => resumeOther(9) })
+  } with { choose(), resumeChoose => resumeChoose(1) }
+}
+```
+differential = "lin"
+lin = "error: an argument before it is live across choose"
+
+@ cases.record-field-held-across-many
+source = ```nib
+struct(affine) Token {}
+struct(affine) Envelope { token: Token, value: i64 }
+effect choose(): i64 resume ω
+fn build(): Envelope ! {choose} {
+  Envelope { token: Token {}, value: perform choose() }
+}
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "error: an argument before it is live across choose"
+
+@ cases.effect-operand-held-across-many
+source = ```nib
+struct(affine) Token {}
+effect deliver(token: Token, value: i64): Unit resume 1
+effect choose(): i64 resume ω
+fn send(): Unit ! {choose, deliver} {
+  perform deliver(Token {}, perform choose())
+}
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "error: an argument before it is live across choose"
+
+@ cases.mutable-view-value-held-across-many
+source = ```nib
+struct Item {}
+struct Edit { target: &mut Item }
+effect choose(): i64 resume ω
+fn apply(edit: Edit, n: i64): i64 { n }
+fn modify(p: &mut Item): i64 {
+  let edit := Edit { target: &mut p }
+  handle { apply(edit, perform choose()) } with { choose(), k => k(1) }
+}
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "error: edit is live across choose"
+
+@ cases.mutable-record-field-held-across-many
+source = ```nib
+struct Item {}
+struct Edit { target: &mut Item, value: i64 }
+effect choose(): i64 resume ω
+var item := Item {}
+let result := handle {
+  let edit := Edit { target: &mut item, value: perform choose() }
+  edit.value
+} with { choose(), k => k(1) }
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "error: an argument before it is live across choose"
+
+@ cases.effect-operation-consumes-the-held-operands
+source = ```nib
+struct(linear) Token {}
+effect deliver(token: Token, value: i64): Unit resume ω
+effect choose(): i64 resume 1
+fn send(): Unit ! {choose, deliver} {
+  perform deliver(Token {}, perform choose())
+}
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "ok"
+
+@ cases.product-member-held-across-many
+source = ```nib
+struct(affine) Token {}
+effect choose(): i64 resume ω
+fn build(): Token × i64 ! {choose} {
+  #(Token {}, perform choose())
+}
+```
+differential = "lin"
+types = "ok"
+rows = "ok"
+lin = "error: an argument before it is live across choose"
+
+@ cases.rejected-returned-borrow-is-not-held-across-the-next-field
+source = ```nib
+struct Item {}
+struct Edit { target: &mut Item, value: i64 }
+effect choose(): i64 resume ω
+fn edit(): Edit ! {choose} {
+  var item := Item {}
+  Edit { target: &mut item, value: perform choose() }
+}
+```
+differential = "lin"
+lin = "error: a borrow of item cannot be returned"

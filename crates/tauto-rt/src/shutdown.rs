@@ -1,9 +1,10 @@
-//! `shutdown_token` (`std/builtin/os.taut`): a request to end the run from
+//! `shutdown_token` (`std/builtin/host.taut`): a request to end the run from
 //! outside (SIGINT, SIGTERM) raises the signals the program asked for.
 //!
 //! The first `register` installs the handlers. A handler only sets a flag
 //! (all it may do there); the flag is turned into raised signals by `poll`,
-//! which the host calls at each step (`host_tick`) and while it waits
+//! which the host calls as steps are taken (`host_tick`, once in each grant of
+//! steps) and while it waits
 //! (`Signal::wait`), and, where tasks run on threads of their own, by a
 //! watcher thread, so a task blocked in a `wait` is woken. A second request
 //! ends the process at once with the status a shell gives a death by

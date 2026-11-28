@@ -80,7 +80,7 @@ pub fn greeting(name: Text): Text {
             ),
             (
                 "cmd/hi.taut",
-                r#"import std::builtin::os
+                r#"import std::builtin::host
 import std::prelude::collections
 import "../src/greet.taut"
 
@@ -99,7 +99,7 @@ each_name(perform argv())
             ),
             (
                 "cmd/cat.taut",
-                r#"import std::builtin::os
+                r#"import std::builtin::host
 import std::prelude::collections
 
 match perform argv() {
@@ -243,7 +243,7 @@ fn a_dependencys_externs_need_the_projects_trust() {
             ),
             (
                 "cmd/leak.taut",
-                r#"import std::builtin::os
+                r#"import std::builtin::host
 import "../src/ext.taut"
 
 print(leak("x"))
@@ -271,7 +271,7 @@ fn two_totes_giving_one_name_are_chosen_between() {
         "commands {\n  hi {\n    main = \"cmd/hi.taut\"\n    about = \"Another hi\"\n  }\n}\n",
         &[(
             "cmd/hi.taut",
-            r#"import std::builtin::os
+            r#"import std::builtin::host
 
 print("other\n")
 "#,
@@ -318,7 +318,7 @@ fn the_projects_own_command_runs_and_wins() {
         ),
         &[(
             "cmd/hi.taut",
-            r#"import std::builtin::os
+            r#"import std::builtin::host
 
 print("other\n")
 "#,
@@ -353,7 +353,7 @@ fn a_built_in_name_is_never_a_totes_command() {
         "commands {\n  test {\n    main = \"cmd/test.taut\"\n    about = \"Would be tauto test\"\n  }\n}\n",
         &[(
             "cmd/test.taut",
-            r#"import std::builtin::os
+            r#"import std::builtin::host
 
 print("other\n")
 "#,
@@ -401,7 +401,7 @@ fn check_reads_each_command_as_it_runs() {
     assert!(out.status.success(), "{}{}", stdout(&out), stderr(&out));
     fs::write(
         greet.join("cmd/hi.taut"),
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 import "../src/greet.taut"
 print(greeting(1))
 "#,

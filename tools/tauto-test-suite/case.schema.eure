@@ -42,11 +42,17 @@ $types {
     drops_at_call = `integer`
     drops_at_call.$optional = true
   }
-  backend-opt-out {
+  backend {
     unimplemented = `text`
     unimplemented.$optional = true
     bug = `text`
     bug.$optional = true
+    stdout = `text`
+    stdout.$optional = true
+    stderr = `text`
+    stderr.$optional = true
+    exit = `integer`
+    exit.$optional = true
   }
   fix-run {
     lint = `boolean`
@@ -264,19 +270,19 @@ $types {
     differential_program.$optional = true
     component_rejects = `boolean`
     component_rejects.$optional = true
-    eval = `$types.backend-opt-out`
+    eval = `$types.backend`
     eval.$optional = true
-    rust = `$types.backend-opt-out`
+    rust = `$types.backend`
     rust.$optional = true
-    javascript = `$types.backend-opt-out`
+    javascript = `$types.backend`
     javascript.$optional = true
-    vm = `$types.backend-opt-out`
+    vm = `$types.backend`
     vm.$optional = true
-    llvm = `$types.backend-opt-out`
+    llvm = `$types.backend`
     llvm.$optional = true
-    niri = `$types.backend-opt-out`
+    niri = `$types.backend`
     niri.$optional = true
-    nir_wf = `$types.backend-opt-out`
+    nir_wf = `$types.backend`
     nir_wf.$optional = true
     selfhost_entry = `text`
     selfhost_entry.$optional = true

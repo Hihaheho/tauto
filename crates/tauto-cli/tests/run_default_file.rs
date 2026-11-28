@@ -16,12 +16,12 @@ fn project(name: &str, run: &str) -> PathBuf {
     .unwrap();
     fs::write(
         d.join("app/hello.taut"),
-        "import std::builtin::os\n\nprint(\"hello\\n\")\n",
+        "import std::builtin::host\n\nprint(\"hello\\n\")\n",
     )
     .unwrap();
     fs::write(
         d.join("app/other.taut"),
-        "import std::builtin::os\n\nprint(\"other\\n\")\n",
+        "import std::builtin::host\n\nprint(\"other\\n\")\n",
     )
     .unwrap();
     d

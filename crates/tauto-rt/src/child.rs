@@ -1,5 +1,5 @@
 //! Programs the run starts and goes on with while they run (`proc_spawn` and
-//! its companions in `std/builtin/os.taut`): a table of children by number,
+//! its companions in `std/builtin/host.taut`): a table of children by number,
 //! as `tcp` keeps streams. Reading takes a deadline, a value of
 //! `monotonic_clock`; a wait whose deadline passes first answers `None`.
 

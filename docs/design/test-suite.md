@@ -111,6 +111,11 @@ backends write English only and do not run a case with `lang`.
 files; others must not change), `diff` (`--dry-run` output, trailing spaces
 ignored). Not with `files_tote`, `imports` or other program checks.
 
+`proof_status` runs `tauto proof-status` over `path` (relative to the files
+root; the root itself when absent), with `--strict` when `strict = true`, and
+compares its `--json` line (`json`) and exit status (`exit`). Not with
+`files_tote`, `imports` or other program checks.
+
 ## Macros and tools
 
 - `expands`: entry statements after expansion, printed by `print_stmts`, exact
@@ -155,8 +160,11 @@ ignored). Not with `files_tote`, `imports` or other program checks.
 
 - `stdout`, `stderr`, `exit` (default success), `tests`
   (names of every passing `perform test`, in order), `budget` (the step limit
-  of the in-process machine),
-  `run_error` (failure containing text; not with success outputs).
+  of the in-process machine, and of every backend: the host's limit outside
+  any `budget`),
+  `run_error` (failure containing text). `stdout` may be written with it: what the
+  run wrote before it failed, e.g. before the step limit. `tests`, `stderr` and `exit`
+  may not.
 - Runs are on the bytecode machine in process (`tauto::exec`). Inline sources
   are also run from a file. Where the drops go is checked statically, not at
   run time: `nir.passes = ["anf", "ownership"]` with `nir.package` compares
@@ -246,7 +254,16 @@ cases), or with expectations only a non-running scenario reads, fails.
   stage like the other backends, or the ownership rule a case breaks
   today (`UseAfterMove: …`, `Leak: …`, `split: …`).
 - One `stdout`, `stderr`, `exit` and `run_error` apply to the
-  in-process machine and every backend; there is no per-backend output. Compile-only
+  in-process machine and every backend. A backend whose run is meant to
+  differ, because its runtime itself reports something the others do not
+  (the Rust program running out of the stack `stack-mb` gives it), gives
+  `<backend>.stdout`, `<backend>.stderr` or `<backend>.exit` (`rust`,
+  `javascript`, `vm`, `llvm`, `niri`). Each stands in for the case's field of
+  that name on that backend only; the fields it does not give stay the
+  case's. The case still states the shared output, with no `tests` or
+  `run_error`; the backend does not also opt out; and a field that says what
+  the case already says is rejected. It is the expected behaviour, not a
+  failure: a run that is wrong today still opts out. Compile-only
   JavaScript cases still pass Node's syntax check.
 - Step counts differ per backend:
   `rust_budget_steps` is `tauto_rt::budget::STEPS`. `rust_stack_mb` gives

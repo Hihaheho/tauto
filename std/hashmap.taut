@@ -1,6 +1,6 @@
 import std::prelude::std { Option, concat }
 import std::prelude::collections { Vec }
-import std::builtin::os { hash_seed }
+import std::builtin::host { hash_seed }
 import std::uhost { UHost }
 import std::uint { UInt }
 import std::hash { SipSeed, Sip }
@@ -45,7 +45,7 @@ fn UHashMap::is_with<K: Linear, V: Linear>(
 }
 
 fn UHashMap::value<K: Linear, V: Linear>(p: &(K × V)): &V {
-  match p { #(a, b) => b }
+  match p { #(a, b) => &b }
 }
 
 fn UHashMap::find_with<K: Linear, V: Linear>(
@@ -104,7 +104,11 @@ pub fn UHashMap::get_mut<K: Linear, V: Linear>(
   UHashMap::get_mut_at(&mut m, h, k)
 }
 
-pub fn UHashMap::contains_at<K: Linear, V: Linear>(m: &UHashMap(K, V), h: UInt(64), k: &K): Bool where Key(K) {
+pub fn UHashMap::contains_at<K: Linear, V: Linear>(
+  m: &UHashMap(K, V),
+  h: UInt(64),
+  k: &K
+): Bool where Key(K) {
   match UHashMap::find_with(&m.table, h, Key::eq, k) {
     None => false
     Some(p) => true
@@ -204,45 +208,20 @@ pub fn UHashMap::insert_at<K: Linear, V: Linear>(
   #(old, rejected)
 }
 
-fn UHashMap::each_mut_entry<K: Linear, V: Linear>(
-  f: &((k: &K, v: &mut V) -> Unit),
-  p: &mut (K × V)
-): Unit {
-  match p { #(a, b) => f(a, b) }
-}
-
-fn UHashMap::each_mut_from<K: Linear, V: Linear>(
-  t: &mut SlotsModel(Table, Byte, K × V, tb_used),
-  f: &((k: &K, v: &mut V) -> Unit),
-  base: UInt(64),
-  left: Nat
-): Unit {
-  match left {
-    Zero => #()
-    Succ(rest) => match HT::idx(Table::cap(SlotsModel::state(t)), base) {
-      None => #()
-      Some(i) => {
-        match HT::get_mut_at(t, i) {
-          None => #()
-          Some(p) => UHashMap::each_mut_entry(f, p)
-        }
-        UHashMap::each_mut_from(&mut t, f, UInt::wrapping_add64(base, UInt::of_nat_mod64(1)), rest)
-      }
-    }
-  }
-}
-
 // Calls `f` on every entry once, for writing the value in place.
-pub fn UHashMap::each_mut<K: Linear, V: Linear>(
+pub fn UHashMap::each_mut<K: Linear, V: Linear + NoBorrow>(
   m: &mut UHashMap(K, V),
   f: &((k: &K, v: &mut V) -> Unit)
 ): Unit {
-  UHashMap::each_mut_from(
-    &mut m.table,
-    f,
-    UInt::of_nat_mod64(0),
-    UInt::val64(UHost::to_u64(Table::cap(SlotsModel::state(&m.table))))
-  )
+  HT::each_mut(<A: K × V>, &mut m.table, p => match p { #(k, v) => f(k, v) })
+}
+
+// Calls `f` on every value once, in the same order as `each_mut`.
+pub fn UHashMap::each_value_mut<K: Linear, V: Linear>(
+  m: &mut UHashMap(K, V),
+  f: &((v: &mut V) -> Unit)
+): Unit {
+  HT::each_mut(&mut m.table, p => f(UHashMap::value_mut(p)))
 }
 
 // Inserts `f()` for `k` when the key is missing; gives back the entry when the
@@ -275,7 +254,11 @@ pub fn UHashMap::insert_with_at<K: Shared, V: Linear>(
   }
 }
 
-fn UHashMap::step<K: Linear, V: Linear, B: Shared>(f: &((acc: B, k: &K, v: &V) -> B), acc: B, p: &(K × V)): B {
+fn UHashMap::step<K: Linear, V: Linear, B: Shared>(
+  f: &((acc: B, k: &K, v: &V) -> B),
+  acc: B,
+  p: &(K × V)
+): B {
   match p { #(a, b) => f(acc, a, b) }
 }
 
@@ -331,11 +314,19 @@ extern {
     UHashMap::get_mut_at(&mut m.core, h, k)
   }
 
-  pub fn HashMap::contains_at<K: Linear, V: Linear>(m: &HashMap(K, V), h: UInt(64), k: &K): Bool where Key(K) {
+  pub fn HashMap::contains_at<K: Linear, V: Linear>(
+    m: &HashMap(K, V),
+    h: UInt(64),
+    k: &K
+  ): Bool where Key(K) {
     UHashMap::contains_at(&m.core, h, k)
   }
 
-  pub fn HashMap::remove_at<K: Linear, V: Linear>(m: &mut HashMap(K, V), h: UInt(64), k: &K): Option(K × V) where Key(K) {
+  pub fn HashMap::remove_at<K: Linear, V: Linear>(
+    m: &mut HashMap(K, V),
+    h: UInt(64),
+    k: &K
+  ): Option(K × V) where Key(K) {
     UHashMap::remove_at(&mut m.core, h, k)
   }
 
@@ -357,11 +348,18 @@ extern {
     UHashMap::insert_with_at(&mut m.core, h, k, f)
   }
 
-  pub fn HashMap::each_mut<K: Linear, V: Linear>(
+  pub fn HashMap::each_mut<K: Linear, V: Linear + NoBorrow>(
     m: &mut HashMap(K, V),
     f: &((k: &K, v: &mut V) -> Unit)
   ): Unit {
     UHashMap::each_mut(&mut m.core, f)
+  }
+
+  pub fn HashMap::each_value_mut<K: Linear, V: Linear>(
+    m: &mut HashMap(K, V),
+    f: &((v: &mut V) -> Unit)
+  ): Unit {
+    UHashMap::each_value_mut(&mut m.core, f)
   }
 
   pub fn HashMap::fold<K: Linear, V: Linear, B: Shared>(
@@ -388,7 +386,10 @@ pub fn HashMap::new<K: Linear, V: Linear>(): HashMap(K, V) ! {hash_seed} {
   HashMap::with_seed(SipSeed::of(s.k0, s.k1))
 }
 
-pub fn HashMap::get<K: Linear, V: Linear>(m: &HashMap(K, V), k: &K): Option(&V) borrows(m) where Key(K) {
+pub fn HashMap::get<K: Linear, V: Linear>(
+  m: &HashMap(K, V),
+  k: &K
+): Option(&V) borrows(m) where Key(K) {
   HashMap::get_at(m, HashMap::hash(m, k), k)
 }
 
@@ -404,7 +405,10 @@ pub fn HashMap::contains<K: Linear, V: Linear>(m: &HashMap(K, V), k: &K): Bool w
   HashMap::contains_at(m, HashMap::hash(m, k), k)
 }
 
-pub fn HashMap::remove<K: Linear, V: Linear>(m: &mut HashMap(K, V), k: &K): Option(K × V) where Key(K) {
+pub fn HashMap::remove<K: Linear, V: Linear>(
+  m: &mut HashMap(K, V),
+  k: &K
+): Option(K × V) where Key(K) {
   let h := HashMap::hash(&m, k)
   HashMap::remove_at(&mut m, h, k)
 }
@@ -430,7 +434,11 @@ pub fn HashMap::insert_with<K: Shared, V: Linear>(
   HashMap::insert_with_at(&mut m, h, k, f)
 }
 
-fn HashMap::debug_entry<K: Linear, V: Linear>(acc: Bool × Text, k: &K, v: &V): Bool × Text where Debug(K), Debug(V) {
+fn HashMap::debug_entry<K: Linear, V: Linear>(
+  acc: Bool × Text,
+  k: &K,
+  v: &V
+): Bool × Text where Debug(K), Debug(V) {
   match acc {
     #(first, out) => {
       let sep := if first { "" } else { ", " }
@@ -443,7 +451,11 @@ fn HashMap::debug_entry<K: Linear, V: Linear>(acc: Bool × Text, k: &K, v: &V): 
 // which follows the seed and so changes from run to run.
 instance<K: Linear, V: Linear> Debug(HashMap(K, V)) where Debug(K), Debug(V) {
   fn debug(m: &HashMap(K, V)): Text {
-    match HashMap::fold(m, #(true, ""), (acc: Bool × Text, k: &K, v: &V) => HashMap::debug_entry(acc, k, v)) {
+    match HashMap::fold(
+      m,
+      #(true, ""),
+      (acc: Bool × Text, k: &K, v: &V) => HashMap::debug_entry(acc, k, v)
+    ) {
       #(_, out) => concat("HashMap[", concat(out, "]"))
     }
   }

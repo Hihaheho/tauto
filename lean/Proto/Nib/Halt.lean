@@ -120,7 +120,7 @@ mutual
     | .float, v => ∃ f, v = .flt f
     | .float32, v => ∃ f, v = .flt32 f
     | .never, _ => False
-    | .fn ps B ρ, v => Value v ∧ Inhab sg (.fn ps B ρ) v ∧ HasType sg [] v (.fn ps B ρ) [] ∧
+    | .fn κ ps B ρ, v => Value v ∧ Inhab sg (.fn κ ps B ρ) v ∧ HasType sg [] v (.fn κ ps B ρ) [] ∧
         (divEff ∈ ρ ∨ ∀ S' args, Sems sg I S' ps args →
           Comp sg I ρ (fun S'' w => Sem sg I S'' B w) S' (.app v args))
     | .lfn ps B ρ, v => Value v ∧ Inhab sg (.lfn ps B ρ) v ∧
@@ -204,19 +204,6 @@ theorem Sems.split : ∀ {As vs Bs ws}, As.length = vs.length → Sems sg I S (A
       exact ⟨⟨h.1, this.1⟩, this.2⟩
   | [], _ :: _, _, _, hl, _ => by simp at hl
   | _ :: _, [], _, _, hl, _ => by simp at hl
-
-theorem Sems.viewVal : ∀ {As vs}, Sems sg I S As vs → (∀ p ∈ As, ViewParam p) → ∀ v ∈ vs, ViewVal v
-  | [], [], _, _, v, hv => by cases hv
-  | A :: As, v :: vs, ⟨hv, hs⟩, hb, x, hx => by
-      rcases List.mem_cons.mp hx with rfl | hx
-      · rcases hb A (by simp) with hA | rfl
-        · match A, hA with
-          | .brw B, _ => obtain ⟨l, π, -, rfl, -⟩ := hv; exact .inl ⟨l, π, Or.inl rfl⟩
-          | .mbrw B, _ => obtain ⟨l, π, -, rfl, -⟩ := hv; exact .inl ⟨l, π, Or.inr rfl⟩
-        · obtain ⟨b, rfl⟩ := hv; exact .inr ⟨b, rfl⟩
-      · exact hs.viewVal (fun p hp => hb p (by simp [hp])) x hx
-  | [], _ :: _, h, _, _, _ => by simp [Sems] at h
-  | _ :: _, [], h, _, _, _ => by simp [Sems] at h
 
 theorem Sems.boolAt : ∀ {As vs}, Sems sg I S As vs →
     ∀ j : Nat, As[j]? = some Ty.bool → ∃ bb, vs[j]? = some (Tm.bool bb)
@@ -346,7 +333,7 @@ mutual
     | .float, _, h => by obtain ⟨f, rfl⟩ := h; exact ⟨.flt, .flt⟩
     | .float32, _, h => by obtain ⟨f, rfl⟩ := h; exact ⟨.flt32, .flt32⟩
     | .never, _, h => h.elim
-    | .fn _ _ _, _, h => ⟨h.1, h.2.1⟩
+    | .fn _ _ _ _, _, h => ⟨h.1, h.2.1⟩
     | .lfn _ _ _, _, h => ⟨h.1, h.2.1⟩
     | .union ts, _, h => by
         obtain ⟨t, ht, h'⟩ := SemAny.mem h
@@ -405,7 +392,7 @@ mutual
     | .float, _, _, h => by obtain ⟨f, rfl⟩ := h; exact .flt
     | .float32, _, _, h => by obtain ⟨f, rfl⟩ := h; exact .flt32
     | .never, _, _, h => h.elim
-    | .fn _ _ _, _, _, h => h.2.2.1
+    | .fn _ _ _ _, _, _, h => h.2.2.1
     | .lfn _ _ _, _, hp, _ => absurd .lfn hp
     | .union ts, v, hp, h => by
         obtain ⟨t, ht, h'⟩ := SemAny.mem h
@@ -457,7 +444,7 @@ mutual
     | .float, _, _, h => h
     | .float32, _, _, h => h
     | .never, _, _, h => h
-    | .fn _ _ _, _, _, h => h
+    | .fn _ _ _ _, _, _, h => h
     | .lfn _ _ _, _, hp, _ => absurd .lfn hp
     | .union _, _, hp, h => SemAny.port hI (fun _ ht => hp.member ht) h
     | .place _, _, _, h => h.elim
@@ -503,7 +490,7 @@ mutual
     | .float, _, h => by obtain ⟨b, rfl⟩ := h; exact ⟨b, by simp [Tm.ren]⟩
     | .float32, _, h => by obtain ⟨b, rfl⟩ := h; exact ⟨b, by simp [Tm.ren]⟩
     | .never, _, h => h.elim
-    | .fn _ _ _, v, h => by
+    | .fn _ _ _ _, v, h => by
         rw [h.2.2.1.ren_closed ξ]; exact h
     | .lfn _ _ _, v, h => by
         obtain ⟨hv, hi, hc⟩ := h
@@ -562,6 +549,39 @@ theorem Sem.data_inv (hI : Good sg I) {S d args v} (h : Sem sg I S (.data d args
     exact ⟨c, fs.map (·.ren ξ), cs, F, rfl, hv'.con_fields, hd, hc, Sems.ren hI hξ hfs⟩
 
 /-- A constructor with values of its fields' types is a value of its type. -/
+theorem Sems.brws : ∀ {As vs}, Sems sg I S As vs → (∀ B ∈ As, ∃ A, B = .brw A) →
+    ∀ f ∈ vs, ∃ n π, f = .brw n π
+  | [], [], _, _, v, hv => by cases hv
+  | A :: As, v :: vs, ⟨hv, hs⟩, hb, x, hx => by
+      rcases List.mem_cons.mp hx with rfl | hx
+      · obtain ⟨B, rfl⟩ := hb A (by simp)
+        obtain ⟨l, π, -, rfl, -⟩ := hv
+        exact ⟨l, π, rfl⟩
+      · exact hs.brws (fun p hp => hb p (by simp [hp])) x hx
+  | [], _ :: _, h, _, _, _ => by simp [Sems] at h
+  | _ :: _, [], h, _, _, _ => by simp [Sems] at h
+
+theorem Sems.viewVal (hI : Good sg I) : ∀ {As vs}, Sems sg I S As vs → (∀ p ∈ As, ViewParam sg p) →
+    ∀ v ∈ vs, ViewVal v
+  | [], [], _, _, v, hv => by cases hv
+  | A :: As, v :: vs, ⟨hv, hs⟩, hb, x, hx => by
+      rcases List.mem_cons.mp hx with rfl | hx
+      · rcases hb A (by simp) with hA | rfl | ⟨e, args, F, rfl, hd, hF⟩
+        · match A, hA with
+          | .brw B, _ => obtain ⟨l, π, -, rfl, -⟩ := hv; exact .inl ⟨l, π, Or.inl rfl⟩
+          | .mbrw B, _ => obtain ⟨l, π, -, rfl, -⟩ := hv; exact .inl ⟨l, π, Or.inr rfl⟩
+        · obtain ⟨b, rfl⟩ := hv; exact .inr (.inl ⟨b, rfl⟩)
+        · obtain ⟨c, fs, cs, F', rfl, -, hd', hc, hfs⟩ := Sem.data_inv hI hv
+          rw [hd] at hd'; cases hd'
+          cases c with
+          | zero =>
+              simp at hc; subst hc
+              exact .inr (.inr ⟨e, args, fs, rfl, hfs.brws hF⟩)
+          | succ => simp at hc
+      · exact hs.viewVal hI (fun p hp => hb p (by simp [hp])) x hx
+  | [], _ :: _, h, _, _, _ => by simp [Sems] at h
+  | _ :: _, [], h, _, _, _ => by simp [Sems] at h
+
 theorem Sem.mk_data (hI : Good sg I) {S d args c fs cs F} (hd : sg.data d = some cs)
     (hc : cs[c]? = some F) (hfs : Sems sg I S (fieldsOf F args) fs) :
     Sem sg I S (.data d args) (.con d args c fs) := by
@@ -636,9 +656,9 @@ theorem HasType.sem_closed_aux (hI : Good sg I) :
     have hpl := hat.plain_of
     refine hat.sem ?_
     by_cases hfn : IsFn P
-    · obtain ⟨ps, B, ρ', rfl⟩ : ∃ ps B ρ', P = .fn ps B ρ' := by
+    · obtain ⟨κ, ps, B, ρ', rfl⟩ : ∃ κ ps B ρ', P = .fn κ ps B ρ' := by
         cases P <;> simp_all [IsFn]
-      exact ⟨hv, hv.inhab hP, hP, Or.inl ((hdP _ .refl).2 _ _ _ rfl)⟩
+      exact ⟨hv, hv.inhab hP, hP, Or.inl ((hdP _ .refl).2 _ _ _ _ rfl)⟩
     have hh' := hv.head hP hpl hfn
     cases hv with
     | int => obtain ⟨rfl, hn', -⟩ := hh'; exact ⟨_, rfl, hn'⟩
@@ -925,7 +945,7 @@ end
 section
 variable {sg : Sig} {I : Interp} {S : World}
 
-theorem Inhab.fn_any {ps B ρ ps' B' ρ' v} (h : Inhab sg (.fn ps B ρ) v) : Inhab sg (.fn ps' B' ρ') v := by
+theorem Inhab.fn_any {ps B ρ ps' B' ρ' v} (h : Inhab sg (.fn κ ps B ρ) v) : Inhab sg (.fn κ ps' B' ρ') v := by
   cases h with
   | lam => exact .lam
   | prim => exact .prim
@@ -960,7 +980,7 @@ theorem Fits.sem {a b : Ty} (h : Fits a b) : ∀ {S} v, Sem sg I S a v → Sem s
       rcases hc with hd | hc
       · exact Or.inl hd
       · exact Or.inr fun S' args ha => (hc S' args ha).mono fun _ => ih
-  | @row ps B ρ ρ' hs =>
+  | @row κ ps B ρ ρ' hs =>
       intro _ v h
       simp only [Sem] at h ⊢
       obtain ⟨hv, hi, ht, hc⟩ := h
@@ -1689,7 +1709,7 @@ theorem budget_args (hI : Good sg I) (hbt : Builtins sg) {T ρ} (hok : BudgetOk 
     simp only [List.mem_singleton] at hA; subst hA
     intro B hB
     cases hB with
-    | refl => exact ⟨fun i h => (by cases h), fun _ _ _ h => (by cases h)⟩
+    | refl => exact ⟨fun i h => (by cases h), fun _ _ _ _ h => (by cases h)⟩
   · rcases hok.2.1 e he with rfl | ⟨ps', R', hop', hps⟩
     · rw [hbt.1] at hop; cases hop
     · rw [hop] at hop'; cases hop'
@@ -1780,7 +1800,7 @@ mutual
     | .flt _ => True
     | .flt32 _ => True
     | .prim _ _ _ => True
-    | .lam _ b => b.Basic
+    | .lam _ _ b => b.Basic
     | .llam _ b => b.Basic
     | .app f args => f.Basic ∧ Tms.Basic args
     | .ite c t f => c.Basic ∧ t.Basic ∧ f.Basic
@@ -1836,7 +1856,7 @@ mutual
     | .prim _ _ _, _ => by simp [Tm.inst, Tm.Basic]
     | .brw _ _, _ => by simp [Tm.inst, Tm.Basic]
     | .mbrw _ _, _ => by simp [Tm.inst, Tm.Basic]
-    | .lam _ b, h => by simp only [Tm.inst, Tm.Basic] at h ⊢; exact Tm.Basic.inst θ (t := b) h
+    | .lam _ _ b, h => by simp only [Tm.inst, Tm.Basic] at h ⊢; exact Tm.Basic.inst θ (t := b) h
     | .llam _ b, h => by simp only [Tm.inst, Tm.Basic] at h ⊢; exact Tm.Basic.inst θ (t := b) h
     | .app f args, h => by
         simp only [Tm.inst, Tm.Basic] at h ⊢
@@ -2140,14 +2160,34 @@ theorem prim_sem (hI : Good sg I) (hbt : Builtins sg) (hsig : SigOk sg) (hdk : D
       refine ⟨.prim, .prim, .prim hp, Or.inr fun S' args ha => ?_⟩
       obtain ⟨-, -, hps, -, b, _, hdef, hbody⟩ := hp
       have hlen := ha.length
-      obtain ⟨i, hrun⟩ := hbody.run args hlen.symm (fun j hj => ha.boolAt j hj)
+      obtain ⟨i, o, hrun⟩ := hbody.run args hlen.symm (fun j hj => ha.boolAt j hj)
       have hpi := hrun.ty
       obtain ⟨w, hw⟩ : ∃ w, args[i]? = some w := by
-        have : i < ps.length := (List.getElem?_eq_some_iff.mp hpi).1
+        have : i < ps.length := hpi.lt
         exact ⟨args[i]'(by omega), by simp⟩
-      have hbv := ha.viewVal hps
-      exact .step (.vcall hdef hrun hbv hw)
-        (.val (hbv w (List.mem_of_getElem? hw)).value (ha.get hpi hw))
+      have hbv := ha.viewVal hI hps
+      cases o with
+      | none =>
+          exact .step (.vcall hdef hrun hbv hw)
+            (.val (hbv w (List.mem_of_getElem? hw)).value (ha.get hpi hw))
+      | some k =>
+          obtain ⟨e, args', F, B, hj, hd, hk, rfl⟩ := hpi
+          obtain ⟨c', fs, cs', F', rfl, hfv, hd', hc', hfs⟩ := Sem.data_inv hI (ha.get hj hw)
+          rw [hd] at hd'; cases hd'
+          have hc0 : c' = 0 ∧ F = F' := by
+            cases c' with
+            | zero => simp at hc'; exact ⟨rfl, hc'⟩
+            | succ => simp at hc'
+          obtain ⟨rfl, rfl⟩ := hc0
+          have hBk : (fieldsOf F args')[k]? = some (B.inst (instOf args' [])) := by
+            simp [fieldsOf, hk]
+          have hlen' := Sems.length hfs
+          have : k < fs.length := by
+            have := (List.getElem?_eq_some_iff.mp hBk).1
+            omega
+          obtain ⟨u, hu⟩ : ∃ u, fs[k]? = some u := ⟨fs[k], List.getElem?_eq_getElem this⟩
+          have hus := Sems.get hfs hBk hu
+          exact .step (.vcall hdef hrun hbv hw) (.step (.proj hfv hu) (.val (Sem.inhab hI hus).1 hus))
 
 /-- The definitions that `sg'` lets a term use run as their types say. -/
 def RefsOk (sg sg' : Sig) (I : Interp) : Prop :=
@@ -2218,7 +2258,7 @@ theorem Prim.Ok.transfer (hop : sg'.op = sg.op) (hdata : sg'.data = sg.data)
   cases p with
   | vcall d ps =>
       obtain ⟨hρ, hm, hd⟩ := h
-      exact ⟨hρ, hm, hd.transfer hdefs⟩
+      exact ⟨hρ, hm, hd.transfer hdata hdefs⟩
   | _ => first | exact BudgetOk.transfer hop hdata h | trivial
 
 mutual
@@ -2417,8 +2457,8 @@ mutual
     | .dec => simp only [Tm.subst]; exact Or.inr (.val .dec ⟨_, rfl⟩)
     | .flt => simp only [Tm.subst]; exact Or.inr (.val .flt ⟨_, rfl⟩)
     | .flt32 => simp only [Tm.subst]; exact Or.inr (.val .flt32 ⟨_, rfl⟩)
-    | .lam (ps := ps) (A := B) (ρ := ρl) (body := bd) hbody =>
-        have hw0 : HasType sg (Γ.map (Ty.mask sg)) (.lam ps bd) (.fn ps B ρl) [] := by
+    | .lam (κ := κ) (ps := ps) (A := B) (ρ := ρl) (body := bd) hbody =>
+        have hw0 : HasType sg (Γ.map (Ty.mask sg)) (.lam κ ps bd) (.fn κ ps B ρl) [] := by
           have h2 := HasType.transfer hop hdata hdefs hbody
           rw [Ty.mask_transfer hdata] at h2
           exact .lam (by rwa [Ctx.mask_mask])
@@ -2862,8 +2902,8 @@ theorem DefsOrdered.defsOk (h : DefsOrdered sg) : DefsOk sg := fun d A b hd =>
 /-- A definition used at a function type with `Div` in its row runs to a
 value of that type: `Sem` asks nothing more of it than its type. -/
 theorem ref_div_sem (hs : SigOk sg) (hdo : DefsOrdered sg) {d ps r ρ b ts rs S}
-    (hd : sg.defs d = some (.fn ps r ρ, b)) (hρ : divEff ∈ ρ) (hts : ∀ t ∈ ts, Portable sg t) :
-    Comp sg I [] (fun S' w => Sem sg I S' ((Ty.fn ps r ρ).inst (instOf ts rs)) w) S
+    (hd : sg.defs d = some (.fn κ ps r ρ, b)) (hρ : divEff ∈ ρ) (hts : ∀ t ∈ ts, Portable sg t) :
+    Comp sg I [] (fun S' w => Sem sg I S' ((Ty.fn κ ps r ρ).inst (instOf ts rs)) w) S
       (.ref d ts rs) := by
   obtain ⟨hv, -⟩ := hdo d _ _ hd
   have ht := HasType.inst hs (instOf ts rs) (instOf_portable hts) (hdo.defsOk d _ _ hd)

@@ -4,7 +4,7 @@
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "The guard of `Mutex::lock` gives the content back when its block ends, so a second lock in the same task does not wait; the content is read and written through borrows of the guard."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 struct Counter { count: u64 }
 
@@ -32,7 +32,7 @@ stdout = "11\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A task started after a guard was dropped finds the mutex full; the task's own guard is dropped when its body ends, so the task that locks next finds it full again."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(0)
 {
@@ -70,7 +70,7 @@ stdout = ```
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A guard moved into a function is dropped when the function ends; nothing unlocks it by name."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn touch(g: MutexGuard(u64)): Unit { #() }
 
@@ -88,9 +88,9 @@ stdout = "5\n"
 
 @ cases.a-program-s-own-signal-type-meets-mutex-without-importing-os
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
-description = "The program names its own `Signal(T)` explicitly, keeping it distinct from the host flag without importing `std::builtin::os`."
+description = "The program names its own `Signal(T)` explicitly, keeping it distinct from the host flag without importing `std::builtin::host`."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 struct Signal(T: Type) { payload: T }
 
@@ -109,7 +109,7 @@ stdout = "4\n"
 @ cases.the-callback-form-of-mutex-lock-is-gone
 description = "`Mutex::lock` takes the mutex alone."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(0)
 Mutex::lock(m, (v) => v)
@@ -119,7 +119,7 @@ types = "error: a function of 1 values is given 2"
 @ cases.a-guard-cannot-be-moved-while-a-borrow-of-its-content-lives
 description = "The borrow `MutexGuard::get_mut` gives freezes the guard, whatever the content is, so the lock cannot be released under it."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 struct Counter { count: u64 }
 
@@ -138,7 +138,7 @@ lin = "error: g is frozen by c"
 @ cases.a-guard-cannot-be-moved-while-a-borrow-of-an-affine-content-lives
 description = "The same for a content that is not copied."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn eat(g: MutexGuard(Vec(u64))): Unit { #() }
 
@@ -157,7 +157,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a function that 
 description = "A `&mut` returned by `MutexGuard::get_mut` is an argument of a builtin as it is, and the content is read back through `MutexGuard::get`."
 source = ```nib
 import std::indexed_map { IndexedMap }
-import std::builtin::par
+import std::builtin::host
 
 var guard := Mutex::lock(perform mutex_new(IndexedMap::new()))
 IndexedMap::insert(MutexGuard::get_mut(&mut guard), (1: u64), "ok")
@@ -171,7 +171,7 @@ Some("ok")
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A `&mut` returned by `MutexGuard::get_mut` is the vector `Vec::push` appends to."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 var guard := Mutex::lock(perform mutex_new(Vec::new()))
 Vec::push(MutexGuard::get_mut(&mut guard), (1: u64))
@@ -184,7 +184,7 @@ stdout = "2\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A field of the content is written through a `&mut` of `MutexGuard::get_mut` inside a function, and read back through `MutexGuard::get`."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 struct Counter { count: u64 }
 

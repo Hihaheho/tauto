@@ -1,0 +1,28 @@
+import "effects_rows.taut"
+import std::text
+import std::base
+
+pub theorem comp_candidates_of_selection(
+  candidates: List(Text),
+  key: Text,
+  selected: comp_only_instance(candidates) = Some(key)
+): candidates = [key] {
+  match candidates {
+    Nil => match selected { }
+    Cons(first, rest) => match rest {
+      Nil => match selected { Refl => Refl }
+      Cons(second, others) => match selected { }
+    }
+  }
+}
+
+pub theorem comp_row_selection_iff(
+  cx: CompCx,
+  op: Text,
+  key: Text
+): (comp_instance_in(cx, op) = Some(key)) ↔ (comp_instance_candidates(cx, op) = [key]) {
+  IffIntro(
+    selected => comp_candidates_of_selection(comp_instance_candidates(cx, op), key, selected),
+    single => Eq::congr(comp_only_instance, single)
+  )
+}

@@ -51,6 +51,8 @@ pub(crate) enum Glue {
 
 pub(crate) struct Module<'p> {
     pub pkg: &'p Package,
+    /// Whether the program counts steps against the host's limit.
+    pub counts: bool,
     /// The glue asked for, each once, in the order it was asked for.
     glue: Vec<(Glue, Ty)>,
     glue_ids: HashMap<(Glue, Ty), usize>,
@@ -127,19 +129,24 @@ impl<'p> Module<'p> {
 
 /// The LLVM IR of `pkg`: a module whose `main` runs the program's top
 /// level, on system calls (`Sys::Linux`), with no library.
-pub fn emit(pkg: &Package) -> Result<String, Refused> {
-    emit_on(pkg, Sys::Linux)
+pub fn emit(pkg: &Package, steps: Option<u64>) -> Result<String, Refused> {
+    emit_on(pkg, Sys::Linux, steps)
 }
 
 /// The LLVM IR of `pkg` on the system `sys`. Only the runtime's system layer
 /// depends on it.
-pub fn emit_on(pkg: &Package, sys: Sys) -> Result<String, Refused> {
+///
+/// `steps` is the host's step limit, written into the module: the program
+/// stops at the first round of a `while` or call marked `tick host` past it.
+/// With `None` the program has no limit and nothing in it counts.
+pub fn emit_on(pkg: &Package, sys: Sys, steps: Option<u64>) -> Result<String, Refused> {
     mono::check(pkg).map_err(Refused)?;
     let Some(top) = pkg.top else {
         return refuse("a package without a top level");
     };
     let mut m = Module {
         pkg,
+        counts: steps.is_some(),
         glue: Vec::new(),
         glue_ids: HashMap::new(),
         strings: Vec::new(),
@@ -168,6 +175,9 @@ pub fn emit_on(pkg: &Package, sys: Sys) -> Result<String, Refused> {
     out.push_str(&rt::runtime(sys));
     out.push('\n');
     out.push_str(&rt::escaped());
+    if let Some(n) = steps {
+        let _ = writeln!(out, "@rt.steps = internal global i64 {n}");
+    }
     out.push('\n');
     for (i, s) in m.strings.iter().enumerate() {
         let _ = writeln!(

@@ -77,7 +77,7 @@ fn native_benchmark_builds_once_and_reports_real_samples() {
     assert!(target.join("target/release/calc").exists());
     fs::write(
         &source,
-        r#"import std::builtin::os
+        r#"import std::builtin::host
 perform exit(7)
 "#,
     )

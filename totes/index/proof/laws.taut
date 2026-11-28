@@ -244,3 +244,100 @@ pub theorem ix_pin_source_fixed(
   )
   AndIntro(Eq::congr(ix_trust_index, equality), Eq::congr(ix_trust_source, equality))
 }
+
+// The deadline and elapsed-time forms agree even for zero age and future receipts.
+pub theorem ix_mature_deadline(
+  first: Nat,
+  now: Nat,
+  age: Nat
+): ix_mature(first, now, age) = Nat::le(age + first, now) {
+  match first {
+    Zero => Refl
+    Succ(previous) => match now {
+      Zero => Refl
+      Succ(earlier) => ix_mature_deadline(previous, earlier, age)
+    }
+  }
+}
+
+pub theorem ix_receipt_deadline(
+  trust: IxTrust,
+  state: IxState,
+  observation: IxObservation,
+  now: Nat,
+  age: Nat,
+  receipt: IxReceipt,
+  accepted: ix_receipt_ready(trust, state, observation, now, age, receipt) = true
+): Nat::le(age + ix_receipt_first(receipt), now) = true {
+  let mature := ix_mature(ix_receipt_first(receipt), now, age)
+  let covers := ix_covers(state, observation, ix_receipt_point(receipt))
+  let source := Nat::eq(ix_trust_source(trust), ix_receipt_source(receipt))
+  let same_index := Nat::eq(ix_trust_index(trust), ix_receipt_index(receipt))
+  let age_ok: mature = true := ix_and_right(
+    covers,
+    mature,
+    ix_and_right(
+      source,
+      Bool::and(covers, mature),
+      ix_and_right(same_index, Bool::and(source, Bool::and(covers, mature)), accepted)
+    )
+  )
+  Eq::trans(Eq::sym(ix_mature_deadline(ix_receipt_first(receipt), now, age)), age_ok)
+}
+
+pub theorem ix_observation_deadline(
+  trust: IxTrust,
+  state: IxState,
+  key: IxKey,
+  digest: Nat,
+  states: List(IxState),
+  origins: List(IxOrigin),
+  local_receipts: List(IxReceipt),
+  witnesses: List(IxWitness),
+  now: Nat,
+  limits: IxLimits,
+  observation: IxObservation,
+  accepted: ix_observation_ready(
+    trust,
+    state,
+    key,
+    digest,
+    states,
+    origins,
+    local_receipts,
+    witnesses,
+    now,
+    limits,
+    observation
+  ) = true
+): Nat::le(ix_limits_age(limits) + ix_observation_first(observation), now) = true {
+  let first := ix_observation_first(observation)
+  let age := ix_limits_age(limits)
+  let mature := ix_mature(first, now, age)
+  let witnesses_ok := ix_all(
+    (witness: IxWitness) => ix_witness_ready(
+      trust,
+      state,
+      observation,
+      states,
+      origins,
+      local_receipts,
+      now,
+      limits,
+      witness
+    ),
+    witnesses
+  )
+  let same_key := ix_key_eq(key, ix_observation_key(observation))
+  let same_digest := Nat::eq(digest, ix_observation_digest(observation))
+  let age_ok: mature = true := ix_and_left(
+    mature,
+    witnesses_ok,
+    ix_and_right(
+      same_digest,
+      Bool::and(mature, witnesses_ok),
+      ix_and_right(same_key, Bool::and(same_digest, Bool::and(mature, witnesses_ok)), accepted)
+    )
+  )
+  Eq::trans(Eq::sym(ix_mature_deadline(first, now, age)), age_ok)
+}

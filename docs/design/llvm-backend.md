@@ -60,7 +60,7 @@ symbol, `Frag`, for a piece. `llvm::parse` reads a module and takes no hole;
 | `walk.taut` | what is read of every expression in an expression: the locals a closure captures, whether there is a `handle` |
 | `func.taut` | a function of the program |
 | `runtime.taut`, `emit.taut` | the runtime, and the module of a package |
-| `main.taut` | the shell: `llvm emit FILE...`, `llvm print FILE...` |
+| `main.taut` | the shell: `llvm emit [--steps N \| --allow-div] FILE...`, `llvm print FILE...` |
 
 The tote and the crate make the same choices in the same order, function by
 function, so their modules name every value and block alike.
@@ -264,6 +264,19 @@ is answered the same way unless the program has a `handle` of it, which is
 refused. The program has the authority of whoever runs it: the permission
 flags of `tauto run` are not enforced in a native binary. `fs_read` does not
 check that the file is UTF-8 yet.
+
+## The step limit
+
+Outside `budget`, `div` runs under the host's step limit
+([host effects](host-effects.md)), and a native program holds its limit
+itself: the module has the steps left in `@rt.steps`, the limit it was built
+with. A round of a `while` and a call marked `tick host` take one, on the way
+into the body and after the call's arguments, and the first step past the
+limit stops the program with `interrupted: the step limit ran out` and exit
+code 1. The limit is the host's default (ten million) or what `--steps N`
+gives (`tauto build --backend llvm --steps N`, `llvm emit --steps N`). With
+`--allow-div` the program has no limit: the module has no `@rt.steps` and
+nothing in it counts.
 
 A `handle` with an arm that does not resume or that keeps its continuation,
 an arm whose pattern may not fit or that has a guard, two arms of one

@@ -1,0 +1,104 @@
+// An effect bundle's members resolve in the scope of the file that declares
+// the bundle, so a file that only writes the bundle needs no import of the
+// file that declares its members.
+
+@ cases.bundle-members-from-third-file
+entry = "main.taut"
+files."keep.taut" = ```tauto
+pub effect touch(): i64 direct
+pub effect other(): i64 direct
+```
+files."bundle.taut" = ```tauto
+import "keep.taut"
+pub effect Both { touch, other }
+pub fn run(): i64 ! {Both} { perform touch() }
+```
+files."main.taut" = ```tauto
+import "bundle.taut"
+fn go(): i64 ! {Both} { run() }
+```
+types = "ok"
+rows = "ok"
+
+@ cases.tote-bundle-members-from-third-file
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app" }'
+files."app/src/keep.taut" = ```tauto
+pub effect ui(x: i64): i64 direct
+pub effect keeping(): i64 direct
+```
+files."app/src/bundle.taut" = ```tauto
+import "keep.taut"
+pub effect Delim { ui, keeping }
+pub fn run(): i64 ! {Delim} { perform keeping() }
+```
+files."app/src/other.taut" = ```tauto
+import "bundle.taut"
+fn go(): i64 ! {Delim} { run() }
+```
+tote_errors = []
+
+@ cases.dependency-bundle-members-from-third-file
+files_tote = "app"
+files."app/Tauto.eure" = ```eure
+package { name = "app" }
+dependencies { lib { path = "../lib" } }
+```
+files."lib/Tauto.eure" = 'package { name = "lib" }'
+files."lib/src/keep.taut" = ```tauto
+pub effect ui(x: i64): i64 direct
+pub effect keeping(): i64 direct
+```
+files."lib/src/bundle.taut" = ```tauto
+import "keep.taut"
+pub effect Delim { ui, keeping }
+pub fn run(): i64 ! {Delim} { perform keeping() }
+```
+files."app/src/main.taut" = ```tauto
+import lib::bundle
+fn go(): i64 ! {Delim} { run() }
+```
+tote_errors = []
+
+// An effect that takes arguments, with the argument types declared in the
+// file that declares the effect: the file that writes the bundle imports
+// neither.
+@ cases.applied-member-from-third-file
+entry = "main.taut"
+files."keep.taut" = ```tauto
+pub struct Kind { n: i64 }
+pub(open) effect ui<A, B>(a: A, b: B): Unit resume 1
+pub(open) effect keeping(): i64 direct
+```
+files."bundle.taut" = ```tauto
+import "keep.taut"
+pub effect Delim { ui(Kind, Text), keeping }
+pub fn run(): i64 ! {Delim} { perform keeping() }
+```
+files."main.taut" = ```tauto
+import "bundle.taut"
+fn go(): i64 ! {Delim} { run() }
+```
+check_errors = []
+
+// Writing the bundle does not bring the member's name into the file: a file
+// that names the effect itself still has to import its declaration.
+@ cases.member-name-still-needs-an-import
+entry = "main.taut"
+files."keep.taut" = ```tauto
+pub(open) effect ui<A, B>(a: A, b: B): Unit resume 1
+pub(open) effect keeping(): i64 direct
+```
+files."bundle.taut" = ```tauto
+import "keep.taut"
+pub effect Delim { ui(i64, Text), keeping }
+pub fn run(): i64 ! {Delim} { perform keeping() }
+```
+files."main.taut" = ```tauto
+import "bundle.taut"
+fn go(): i64 ! {keeping} { 0 }
+```
+check_errors = [
+  "`keeping` is declared by `keep`, which this file does not import",
+  "`keeping` is declared by `keep`, which this file does not import",
+]

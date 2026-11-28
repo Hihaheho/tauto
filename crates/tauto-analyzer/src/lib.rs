@@ -220,29 +220,25 @@ impl Workspace {
             }
             entries.extend(decl.entries.iter().map(|e| shifted(e, delta)));
         }
-        session::with(ctx.ws, &ctx.entry, |session| {
-            if let Some(loaded) = session.loaded.as_ref() {
-                tauto::check::attach_macro_failures(loaded, &mut entries);
-            }
-        });
         let sources: BTreeMap<PathBuf, String> = shape
             .files
             .iter()
             .map(|f| (f.path.clone(), (*f.text).clone()))
             .collect();
         let library = self.ask(Library(ctx.clone()))?;
-        let source_names = session::with(ctx.ws, &ctx.entry, |session| {
+        Ok(session::with(ctx.ws, &ctx.entry, |session| {
+            let loaded = session.loaded.as_ref().expect("loaded report");
             session
-                .loaded
+                .kernel
                 .as_ref()
-                .map(|loaded| loaded.source_names())
-                .unwrap_or_default()
-        });
-        Ok(
-            Report::from_parts(entries, shape.expansions.clone(), sources)
+                .expect("checked statements")
+                .finish_entries(loaded, &mut entries);
+            let mut report = Report::from_parts(entries, shape.expansions.clone(), sources)
                 .with_library((*library).clone())
-                .with_source_names(source_names),
-        )
+                .with_loaded(&ctx.entry, loaded);
+            report.warnings = shape.warnings.clone();
+            report
+        }))
     }
 
     /// Runs a query. A file nobody gave the text of is read from disk when a

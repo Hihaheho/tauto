@@ -18,7 +18,7 @@ import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 pub fn ex_main_program(tables: SyntaxTables, classes: UnicodeClasses, size: Nat, library: List(SurfaceStmt), imports: List(SurfaceStmt), stmts: List(SurfaceStmt)): ExResult(Text) ! {div} {
   match elab_prelude_stmts(tables) {
@@ -142,7 +142,7 @@ pub fn ex_source(k: Nat, lib: Text, path: Text, source: Text): ExResult(Text) ! 
                 ElabRoots::Mk(lib, Nil),
                 elab_dir_of(path),
                 List::append(loaded.library, ex_library_imports(elab_import_paths(stmts))),
-                ElabImports { files: Nil, bindings: derived, classes: Nil, effects: Nil, visible: Nil }
+                ElabImports { source: Nil, files: Nil, bindings: derived, classes: Nil, effects: Nil, visible: Nil }
               ) {
                 Err(e) => ExErr(e)
                 Ok(r) => {

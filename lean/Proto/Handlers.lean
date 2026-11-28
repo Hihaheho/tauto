@@ -264,9 +264,9 @@ write the store (`runStore`).
 
 The two agree when no two names share a cell (`heap_adequate`): `loc` is
 injective, which the ownership checker guarantees for the names live at a
-time (`docs/design/ownership.md`). It is assumed here, not proved; the
-checker's rules are modelled in `Proto/Nib`. Without it the two disagree
-(`alias_disagrees`).
+time (`docs/design/ownership.md`). It is assumed here;
+`Proto/Nib/BorrowHeap.lean` proves it for the `&mut` arguments of a call that
+a checked program reaches. Without it the two disagree (`alias_disagrees`).
 -/
 
 /-- The operations on the lent names: read `x`, write `x`. -/
@@ -292,6 +292,50 @@ def Tree.runStore {N L Val : Type} [DecidableEq L] (unit : Val) (loc : N → L) 
   | σ, .pure v => (v, σ)
   | σ, .op (.get x) _ k => Tree.runStore unit loc σ (k (σ (loc x)))
   | σ, .op (.put x) a k => Tree.runStore unit loc (upd σ (loc x) a) (k unit)
+
+/-- Running a bind threads the final store of the first computation into the second. -/
+theorem Tree.runStore_bind {N L Val : Type} [DecidableEq L] (unit : Val) (loc : N → L)
+    (t : Tree (StOp N) Val) (f : Val → Tree (StOp N) Val) (σ : L → Val) :
+    (t.bind f).runStore unit loc σ =
+      (f (t.runStore unit loc σ).1).runStore unit loc (t.runStore unit loc σ).2 := by
+  induction t generalizing σ with
+  | pure => rfl
+  | op o arg k ih => cases o <;> apply ih
+
+/-- A location outside the image of all lent names keeps its initial value. -/
+theorem Tree.runStore_frame {N L Val : Type} [DecidableEq L] (unit : Val) (loc : N → L)
+    (t : Tree (StOp N) Val) (σ : L → Val) (cell : L) (outside : ∀ x, cell ≠ loc x) :
+    (t.runStore unit loc σ).2 cell = σ cell := by
+  induction t generalizing σ with
+  | pure => rfl
+  | op o arg k ih =>
+    cases o with
+    | get x => exact ih (σ (loc x)) σ
+    | put x => exact (ih unit (upd σ (loc x) arg)).trans (if_neg (outside x))
+
+/-- Stores may use different locations, including aliases. Preserving which names
+alias and their initial contents preserves every observable result of the tree. -/
+theorem Tree.runStore_relocate {N L M Val : Type} [DecidableEq L] [DecidableEq M]
+    (unit : Val) (loc : N → L) (loc' : N → M)
+    (aliases : ∀ x y, loc x = loc y ↔ loc' x = loc' y)
+    (t : Tree (StOp N) Val) (σ : L → Val) (τ : M → Val)
+    (agree : ∀ x, σ (loc x) = τ (loc' x)) :
+    (t.runStore unit loc σ).1 = (t.runStore unit loc' τ).1 ∧
+    ∀ x, (t.runStore unit loc σ).2 (loc x) = (t.runStore unit loc' τ).2 (loc' x) := by
+  induction t generalizing σ τ with
+  | pure => exact ⟨rfl, agree⟩
+  | op o arg k ih =>
+    cases o with
+    | get x =>
+      simp only [Tree.runStore, agree x]
+      exact ih _ σ τ agree
+    | put x =>
+      apply ih unit
+      intro y
+      by_cases h : loc y = loc x
+      · simp [upd, h, (aliases y x).mp h]
+      · have h' : loc' y ≠ loc' x := fun e => h ((aliases y x).mpr e)
+        simp [upd, h, h', agree y]
 
 theorem upd_comp {N L Val : Type} [DecidableEq N] [DecidableEq L] {loc : N → L}
     (h : ∀ x y, loc x = loc y → x = y) (σ : L → Val) (x : N) (a : Val) :

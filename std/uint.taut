@@ -289,7 +289,11 @@ pub fn UInt::of_nat_checked8(n: Nat): Option(UInt(8)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn UInt::add8(a: UInt(8), b: UInt(8), h: Nat::add(UInt::val8(a), UInt::val8(b)) < 256 = true): UInt(8) {
+pub fn UInt::add8(
+  a: UInt(8),
+  b: UInt(8),
+  h: Nat::add(UInt::val8(a), UInt::val8(b)) < 256 = true
+): UInt(8) {
   UInt::mk8(Nat::add(UInt::val8(a), UInt::val8(b)), h)
 }
 
@@ -308,7 +312,11 @@ pub fn UInt::sub8(a: UInt(8), b: UInt(8), h: UInt::val8(b) <= UInt::val8(a) = tr
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn UInt::mul8(a: UInt(8), b: UInt(8), h: Nat::mul(UInt::val8(a), UInt::val8(b)) < 256 = true): UInt(8) {
+pub fn UInt::mul8(
+  a: UInt(8),
+  b: UInt(8),
+  h: Nat::mul(UInt::val8(a), UInt::val8(b)) < 256 = true
+): UInt(8) {
   UInt::mk8(Nat::mul(UInt::val8(a), UInt::val8(b)), h)
 }
 
@@ -527,7 +535,11 @@ pub fn UInt::of_nat_checked32(n: Nat): Option(UInt(32)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn UInt::add32(a: UInt(32), b: UInt(32), h: Nat::add(UInt::val32(a), UInt::val32(b)) < 4294967296 = true): UInt(32) {
+pub fn UInt::add32(
+  a: UInt(32),
+  b: UInt(32),
+  h: Nat::add(UInt::val32(a), UInt::val32(b)) < 4294967296 = true
+): UInt(32) {
   UInt::mk32(Nat::add(UInt::val32(a), UInt::val32(b)), h)
 }
 
@@ -546,7 +558,11 @@ pub fn UInt::sub32(a: UInt(32), b: UInt(32), h: UInt::val32(b) <= UInt::val32(a)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn UInt::mul32(a: UInt(32), b: UInt(32), h: Nat::mul(UInt::val32(a), UInt::val32(b)) < 4294967296 = true): UInt(32) {
+pub fn UInt::mul32(
+  a: UInt(32),
+  b: UInt(32),
+  h: Nat::mul(UInt::val32(a), UInt::val32(b)) < 4294967296 = true
+): UInt(32) {
   UInt::mk32(Nat::mul(UInt::val32(a), UInt::val32(b)), h)
 }
 
@@ -591,7 +607,11 @@ pub fn UInt::of_nat_mod32(n: Nat): UInt(32) {
 // Mapped: `a + b` modulo `2^32`.
 pub fn UInt::wrapping_add32(a: UInt(32), b: UInt(32)): UInt(32) {
   UInt::mk32(
-    Nat::rem_nz(Nat::add(UInt::val32(a), UInt::val32(b)), 4294967296, Nat::ne_zero(4294967296, Refl)),
+    Nat::rem_nz(
+      Nat::add(UInt::val32(a), UInt::val32(b)),
+      4294967296,
+      Nat::ne_zero(4294967296, Refl)
+    ),
     Nat::mod_lt(Nat::add(UInt::val32(a), UInt::val32(b)), 4294967296, Refl)
   )
 }
@@ -611,7 +631,11 @@ pub fn UInt::wrapping_sub32(a: UInt(32), b: UInt(32)): UInt(32) {
 // Mapped: `a * b` modulo `2^32`.
 pub fn UInt::wrapping_mul32(a: UInt(32), b: UInt(32)): UInt(32) {
   UInt::mk32(
-    Nat::rem_nz(Nat::mul(UInt::val32(a), UInt::val32(b)), 4294967296, Nat::ne_zero(4294967296, Refl)),
+    Nat::rem_nz(
+      Nat::mul(UInt::val32(a), UInt::val32(b)),
+      4294967296,
+      Nat::ne_zero(4294967296, Refl)
+    ),
     Nat::mod_lt(Nat::mul(UInt::val32(a), UInt::val32(b)), 4294967296, Refl)
   )
 }
@@ -621,7 +645,11 @@ pub theorem UInt::wrapping_add_val32(
   b: UInt(32)
 ): UInt::val32(
   UInt::wrapping_add32(a, b)
-) = Nat::rem_nz(Nat::add(UInt::val32(a), UInt::val32(b)), 4294967296, Nat::ne_zero(4294967296, Refl)) {
+) = Nat::rem_nz(
+  Nat::add(UInt::val32(a), UInt::val32(b)),
+  4294967296,
+  Nat::ne_zero(4294967296, Refl)
+) {
   Refl
 }
 
@@ -630,7 +658,11 @@ pub theorem UInt::wrapping_mul_val32(
   b: UInt(32)
 ): UInt::val32(
   UInt::wrapping_mul32(a, b)
-) = Nat::rem_nz(Nat::mul(UInt::val32(a), UInt::val32(b)), 4294967296, Nat::ne_zero(4294967296, Refl)) {
+) = Nat::rem_nz(
+  Nat::mul(UInt::val32(a), UInt::val32(b)),
+  4294967296,
+  Nat::ne_zero(4294967296, Refl)
+) {
   Refl
 }
 
@@ -772,7 +804,11 @@ pub fn UInt::of_nat_checked16(n: Nat): Option(UInt(16)) {
 }
 
 // Mapped: `a + b`, which `h` says fits.
-pub fn UInt::add16(a: UInt(16), b: UInt(16), h: Nat::add(UInt::val16(a), UInt::val16(b)) < 65536 = true): UInt(16) {
+pub fn UInt::add16(
+  a: UInt(16),
+  b: UInt(16),
+  h: Nat::add(UInt::val16(a), UInt::val16(b)) < 65536 = true
+): UInt(16) {
   UInt::mk16(Nat::add(UInt::val16(a), UInt::val16(b)), h)
 }
 
@@ -791,7 +827,11 @@ pub fn UInt::sub16(a: UInt(16), b: UInt(16), h: UInt::val16(b) <= UInt::val16(a)
 }
 
 // Mapped: `a * b`, which `h` says fits.
-pub fn UInt::mul16(a: UInt(16), b: UInt(16), h: Nat::mul(UInt::val16(a), UInt::val16(b)) < 65536 = true): UInt(16) {
+pub fn UInt::mul16(
+  a: UInt(16),
+  b: UInt(16),
+  h: Nat::mul(UInt::val16(a), UInt::val16(b)) < 65536 = true
+): UInt(16) {
   UInt::mk16(Nat::mul(UInt::val16(a), UInt::val16(b)), h)
 }
 
@@ -827,10 +867,7 @@ pub fn UInt::eq16(a: UInt(16), b: UInt(16)): Bool {
 }
 
 pub fn UInt::of_nat_mod16(n: Nat): UInt(16) {
-  UInt::mk16(
-    Nat::rem_nz(n, 65536, Nat::ne_zero(65536, Refl)),
-    Nat::mod_lt(n, 65536, Refl)
-  )
+  UInt::mk16(Nat::rem_nz(n, 65536, Nat::ne_zero(65536, Refl)), Nat::mod_lt(n, 65536, Refl))
 }
 
 // Mapped: `a + b` modulo `2^16`.
@@ -844,11 +881,7 @@ pub fn UInt::wrapping_add16(a: UInt(16), b: UInt(16)): UInt(16) {
 // Mapped: `a - b` modulo `2^16`.
 pub fn UInt::wrapping_sub16(a: UInt(16), b: UInt(16)): UInt(16) {
   UInt::mk16(
-    Nat::rem_nz(
-      Nat::add(UInt::val16(a), 65536) - UInt::val16(b),
-      65536,
-      Nat::ne_zero(65536, Refl)
-    ),
+    Nat::rem_nz(Nat::add(UInt::val16(a), 65536) - UInt::val16(b), 65536, Nat::ne_zero(65536, Refl)),
     Nat::mod_lt(Nat::add(UInt::val16(a), 65536) - UInt::val16(b), 65536, Refl)
   )
 }

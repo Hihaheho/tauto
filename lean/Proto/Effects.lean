@@ -114,4 +114,20 @@ theorem tag_order_does_not_change_effect (x : EffectId)
              { x with tags := extra ++ x.tags } := by
   exact ⟨rfl, rfl, rfl, ListSet.append_comm x.tags extra⟩
 
+theorem rowContains_append (a b : EffectRow) (e : EffectId) :
+    RowContains (a ++ b) e ↔ RowContains a e ∨ RowContains b e := by
+  constructor
+  · rintro ⟨member, hm, he⟩
+    rcases List.mem_append.mp hm with hl | hr
+    · exact Or.inl ⟨member, hl, he⟩
+    · exact Or.inr ⟨member, hr, he⟩
+  · rintro (⟨member, hm, he⟩ | ⟨member, hm, he⟩)
+    · exact ⟨member, List.mem_append_left _ hm, he⟩
+    · exact ⟨member, List.mem_append_right _ hm, he⟩
+
+theorem row_union_congr {a a' b b' : EffectRow} (l : RowEq a a') (r : RowEq b b') :
+    RowEq (a ++ b) (a' ++ b') := by
+  intro e
+  rw [rowContains_append, rowContains_append, l e, r e]
+
 end Proto

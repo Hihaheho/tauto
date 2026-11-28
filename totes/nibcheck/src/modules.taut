@@ -76,7 +76,8 @@ pub fn mod_renamed_data(path: List(Text), d: SurfaceData): SurfaceData {
     coerce_field: d.coerce_field,
     visibility: d.visibility,
     unused_generics: d.unused_generics,
-    rows: d.rows
+    rows: d.rows,
+    bounds: d.bounds
   }
 }
 

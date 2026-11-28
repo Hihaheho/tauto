@@ -1,7 +1,7 @@
 //! The reader's programs for this crate's own tests. `tauto` depends on
 //! this crate, so in these tests its checks are another build of the ones
 //! here: the program is read by `tauto` and its rows are checked again here,
-//! without the evidence of extraction, which these tests do not use.
+//! using this crate's row checker on the extracted program.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -114,17 +114,16 @@ fn compile_target(
 }
 
 /// A program given as text is read as the one file it is, as `tauto run`
-/// reads a file: what the file does not import (`std::builtin::par`, …) it
+/// reads a file: what the file does not import (`std::builtin::host`, …) it
 /// does not see, on every backend alike.
 pub(crate) fn load_text(source: &str) -> Result<Read, CompileError> {
     let entry = std::path::Path::new("/main.taut");
-    let loaded = tauto::program::load_with_source(entry, &|path: &std::path::Path| {
+    let loaded = tauto::program::load_extracted_with_source(entry, &|path: &std::path::Path| {
         (path == entry).then(|| Ok(source.to_string()))
     })
-    .map_err(|e| {
-        CompileError::Front(msg!("nir-syntax-error", error = e.to_string()).to_string())
-    })?;
-    if let Some((message, _)) = loaded.program.errors.first() {
+    .map_err(|e| CompileError::Front(msg!("nir-syntax-error", error = e).to_string()))?;
+    let errors = crate::types::unexpanded_errors(&loaded.program).unwrap_or(&loaded.program.errors);
+    if let Some((message, _)) = errors.first() {
         return Err(CompileError::Front(message.to_string()));
     }
     Ok(Read(loaded))

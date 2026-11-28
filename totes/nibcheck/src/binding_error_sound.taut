@@ -85,43 +85,6 @@ pub theorem ck_let_borrow_frame_errors(
   )
 }
 
-pub theorem binding_stored_borrow_frame_errors(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  p: Ty,
-  r#borrow: Bool
-): CkErrorFrame(c, binding_stored_borrow(c, name, t, resolved, value, p, r#borrow)) {
-  match r#borrow {
-    true => (clean_errors => clean_errors)
-    false => (clean_errors => clean_errors)
-  }
-}
-
-pub theorem binding_stored_found_frame_errors(
-  c: Checker,
-  name: Text,
-  t: Ty,
-  resolved: Ty,
-  value: SurfaceTerm,
-  found: Option(Ty)
-): CkErrorFrame(c, binding_stored_found(c, name, t, resolved, value, found)) {
-  match found {
-    None => (clean_errors => clean_errors)
-    Some(p) => binding_stored_borrow_frame_errors(
-      c,
-      name,
-      t,
-      resolved,
-      value,
-      p,
-      term_is_borrow(value)
-    )
-  }
-}
-
 pub theorem binding_stored_frame_errors(
   c: Checker,
   name: Text,
@@ -130,17 +93,7 @@ pub theorem binding_stored_frame_errors(
   value: SurfaceTerm,
   stored: Bool
 ): CkErrorFrame(c, binding_stored(c, name, t, resolved, value, stored)) {
-  match stored {
-    true => binding_stored_found_frame_errors(
-      c,
-      name,
-      t,
-      resolved,
-      value,
-      ck_view_value(c, resolved)
-    )
-    false => (clean_errors => clean_errors)
-  }
+  (clean_errors => clean_errors)
 }
 
 pub theorem ck_let_stored_frame_errors(

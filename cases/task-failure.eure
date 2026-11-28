@@ -1,7 +1,7 @@
 @ cases.a-detached-task-that-fails-leaves-the-others-running
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 fn boom(n: i64): i64 ! {divzero} { div(10, n) }
 
@@ -18,7 +18,7 @@ stdout = ```
 @ cases.joining-a-task-that-failed-fails-there
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 fn boom(n: i64): i64 ! {divzero} { div(10, n) }
 
@@ -31,7 +31,7 @@ run_error = "division by zero"
 @ cases.a-mutex-whose-holder-failed-is-poisoned
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 fn boom(n: i64): i64 ! {divzero} { div(10, n) }
 
@@ -52,7 +52,7 @@ run_error = "poisoned"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
 import std::indexed_map { IndexedMap }
-import std::builtin::par
+import std::builtin::host
 
 fn boom(n: u64): u64 ! {divzero} { div(10, n) }
 

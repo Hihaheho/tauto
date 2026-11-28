@@ -37,6 +37,66 @@ def Width.fits : Width → Int → Bool
   | .i64, n => decide (-9223372036854775808 ≤ n ∧ n ≤ 9223372036854775807)
   | .u64, n => decide (0 ≤ n ∧ n ≤ 18446744073709551615)
 
+/-- How often the values of a type may be used: `copy ⊑ shared ⊑ affine ⊑
+linear` (`Proto/Nib/Kind.lean`). -/
+inductive Kind where
+  | copy | shared | affine | linear
+  deriving DecidableEq, Repr
+
+namespace Kind
+
+def rank : Kind → Nat
+  | copy => 0
+  | shared => 1
+  | affine => 2
+  | linear => 3
+
+def le (a b : Kind) : Prop := a.rank ≤ b.rank
+
+instance : LE Kind := ⟨le⟩
+
+instance (a b : Kind) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.rank ≤ b.rank))
+
+def join (a b : Kind) : Kind := if a.rank ≤ b.rank then b else a
+
+/-- Duplicable: used any number of times. -/
+def dup (k : Kind) : Prop := k.rank ≤ 1
+
+instance (k : Kind) : Decidable k.dup := inferInstanceAs (Decidable (k.rank ≤ 1))
+
+theorem le_refl (a : Kind) : a ≤ a := Nat.le_refl _
+
+theorem le_trans {a b c : Kind} (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := Nat.le_trans h₁ h₂
+
+theorem rank_join (a b : Kind) : (join a b).rank = max a.rank b.rank := by
+  unfold join; split <;> omega
+
+theorem le_join_left (a b : Kind) : a ≤ join a b := by
+  show a.rank ≤ (join a b).rank; rw [rank_join]; omega
+
+theorem le_join_right (a b : Kind) : b ≤ join a b := by
+  show b.rank ≤ (join a b).rank; rw [rank_join]; omega
+
+theorem join_le {a b c : Kind} (h₁ : a ≤ c) (h₂ : b ≤ c) : join a b ≤ c := by
+  show (join a b).rank ≤ c.rank; rw [rank_join]; exact Nat.max_le.mpr ⟨h₁, h₂⟩
+
+theorem join_mono {a b c d : Kind} (h₁ : a ≤ c) (h₂ : b ≤ d) : join a b ≤ join c d :=
+  join_le (le_trans h₁ (le_join_left c d)) (le_trans h₂ (le_join_right c d))
+
+theorem dup_of_le {a b : Kind} (h : a ≤ b) (hb : b.dup) : a.dup := Nat.le_trans h hb
+
+theorem copy_le (a : Kind) : copy ≤ a := Nat.zero_le _
+
+theorem dup_copy : copy.dup := by decide
+
+theorem dup_shared : shared.dup := by decide
+
+theorem not_dup_affine : ¬ affine.dup := by decide
+
+theorem not_dup_linear : ¬ linear.dup := by decide
+
+end Kind
+
 mutual
   inductive Ty where
     /-- `i32`, `i64`, `u64` -/
@@ -53,8 +113,9 @@ mutual
     | float32
     /-- The type of an expression that never gives a value (`Div`'s result). -/
     | never
-    /-- `(ps) -> ret ! row` -/
-    | fn (ps : List Ty) (ret : Ty) (row : List Eff)
+    /-- `(ps) -> ret ! row`, with the kind written on it: a function that
+    owns what it captures is not duplicable. -/
+    | fn (κ : Kind) (ps : List Ty) (ret : Ty) (row : List Eff)
     /-- A union, kept as written. -/
     | union (ts : List Ty)
     /-- The place of a `var` holding an `A`: the type of the `var`'s name, and
@@ -113,7 +174,7 @@ mutual
     | .float => .float
     | .float32 => .float32
     | .never => .never
-    | .fn ps r ρ => .fn (ps.map (·.inst θ)) (r.inst θ) (ρ.flatMap (·.inst θ))
+    | .fn κ ps r ρ => .fn κ (ps.map (·.inst θ)) (r.inst θ) (ρ.flatMap (·.inst θ))
     | .union ts => .union (ts.map (·.inst θ))
     | .place A => .place (A.inst θ)
     | .lfn ps r ρ => .lfn (ps.map (·.inst θ)) (r.inst θ) (ρ.flatMap (·.inst θ))
@@ -181,7 +242,7 @@ mutual
     | .float => by simp [Ty.inst]
     | .float32 => by simp [Ty.inst]
     | .never => by simp [Ty.inst]
-    | .fn ps r ρ => by
+    | .fn κ ps r ρ => by
         simp only [Ty.inst]
         rw [Tys.inst_inst θ θ' ps, Ty.inst_inst θ θ' r, Effs.inst_inst θ θ' ρ]
     | .union ts => by simp only [Ty.inst]; rw [Tys.inst_inst θ θ' ts]

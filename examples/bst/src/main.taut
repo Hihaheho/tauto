@@ -1,5 +1,5 @@
 import "bst.taut"
-import std::builtin::os
+import std::builtin::host
 
 // Builds a tree from a list of numbers, asks for some of them, deletes the root and asks again.
 

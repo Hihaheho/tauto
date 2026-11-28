@@ -31,3 +31,53 @@ theorem slow(): count(50) = 50 budget 10 {
 
 checks_all = "ok"
 checks."input/main.taut::slow" = "error: gave up after"
+
+// The members of a `mutual` block are reduced together, so the steps they may
+// take are the sum of their budgets (a member without one counts the default).
+@ cases.a-mutual-block-past-the-budgets-of-its-members-is-rejected
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+mutual {
+  fn ev(n: Nat): Nat budget 1 {
+    match n {
+      Zero => Zero
+      Succ(k) => od(k)
+    }
+  }
+  fn od(n: Nat): Nat budget 1 {
+    match n {
+      Zero => Succ(Zero)
+      Succ(k) => ev(k)
+    }
+  }
+}
+```
+
+checks_all = "ok"
+checks."input/main.taut::ev" = "error: gave up after"
+checks."input/main.taut::od" = "error: gave up after"
+
+@ cases.a-mutual-block-within-the-budgets-of-its-members-checks
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+mutual {
+  fn ev(n: Nat): Nat budget 1_000_000 {
+    match n {
+      Zero => Zero
+      Succ(k) => od(k)
+    }
+  }
+  fn od(n: Nat): Nat {
+    match n {
+      Zero => Succ(Zero)
+      Succ(k) => ev(k)
+    }
+  }
+}
+theorem t(): ev(40) = Zero {
+  Refl
+}
+```
+
+checks_all = "ok"
+checks."input/main.taut::ev" = "checked"

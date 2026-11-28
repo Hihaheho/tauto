@@ -9,7 +9,7 @@ import "../../parse/src/parse.taut"
 import "../../syntax/src/syntax.taut"
 import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
-import std::builtin::os
+import std::builtin::host
 import std::text
 
 pub fn rustgen_fail(message: Text): Unit ! {exit, stderr} {

@@ -137,7 +137,8 @@ pub struct RustSection {
     /// at run time still wins over it.
     pub stack_mb: Option<u32>,
     /// `rust.main-thread`: the program's `main` runs on the process's main
-    /// thread, whose stack the OS sized, instead of on a thread of its own.
+    /// thread (on a stack of `stack-mb` it switches to) instead of on a
+    /// thread of its own.
     /// For host APIs that only work there (macOS's AppKit).
     pub main_thread: bool,
     /// Whether tauto-build also writes UniFFI exports of the facade.

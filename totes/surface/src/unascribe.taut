@@ -331,12 +331,12 @@ mutual {
 
   pub fn surface_unascribe_surfacedata(value: SurfaceData, path: List(Nat), keep: Bool): SurfaceData {
     match value {
-      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_unascribe_list_surfacedatactor_from(
+      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_unascribe_list_surfacedatactor_from(
           slot_constructors,
           surface_unascribe_child(path, 3),
           keep,
           0
-        ), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows)
+        ), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds)
     }
   }
 

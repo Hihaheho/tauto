@@ -2,7 +2,7 @@
 //! (`rust.executor = "tokio"`, the default for a program that starts tasks).
 //! Each thread is a tokio runtime of its own, with a `LocalSet` that holds
 //! the tasks started on it, and a new task goes to the threads in turn. A
-//! task that waits (`wait`, `std/builtin/os.taut`) gives its thread to the
+//! task that waits (`wait`, `std/builtin/host.taut`) gives its thread to the
 //! others until the signal is raised (`o::Hosted`); what the host answers
 //! after a while is a timer of the runtime (`sleep`), a job of its pool of
 //! threads for blocking work (`offload`), or a wait for a socket on the

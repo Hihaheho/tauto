@@ -1,4 +1,4 @@
-import std::builtin::os
+import std::builtin::host
 import "grammar.taut"
 
 pub fn grammar_parse_files(paths: List(std::prelude::Text)): Unit ! {fs_read, stderr, stdout} {

@@ -418,6 +418,9 @@ fn copy_dir(from: &Path, to: &Path) {
         let p = e.path();
         let t = to.join(e.file_name());
         if p.is_dir() {
+            if matches!(e.file_name().to_str(), Some("target" | ".git" | "node_modules")) {
+                continue;
+            }
             copy_dir(&p, &t);
         } else {
             std::fs::copy(&p, &t).unwrap();
@@ -491,6 +494,7 @@ fn a_rename_keeps_the_proofs_checking() {
         }
     }
     eprintln!("renamed {renamed}, refused {refused}");
+    std::fs::remove_dir_all(&work).unwrap();
     assert!(renamed > 20, "only {renamed} renames were made");
 }
 

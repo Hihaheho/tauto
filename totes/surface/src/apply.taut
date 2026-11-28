@@ -320,9 +320,9 @@ mutual {
 
   pub fn surface_apply_surfacedata(value: SurfaceData, uses: List(SurfaceUse)): SurfaceData {
     match value {
-      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_apply_list_surfacedatactor_from(
+      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_apply_list_surfacedatactor_from(
           slot_constructors,
-          uses), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows)
+          uses), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds)
     }
   }
 

@@ -14,7 +14,7 @@ import "lib/sh.taut" {
   sh_root,
   sh_write
 }
-import std::builtin::os { EnvVars, Process, environ, monotonic_clock, print }
+import std::builtin::host { EnvVars, Process, environ, monotonic_clock, print }
 import std::prelude::collections { Bytes }
 import std::text { Text }
 import std::text_ops { Text }

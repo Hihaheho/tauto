@@ -3,7 +3,7 @@ description = "The entries of a module, `main` and `test`: performing one calls 
 @ cases.a-run-calls-the-one-main-and-no-test
 llvm.unimplemented = "generate: the LLVM backend does not write a closure that may stop yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 perform test("quiet", () => print("a test ran\n"))
 perform main(() => print("main ran\n"))
@@ -12,7 +12,7 @@ stdout = "main ran\n"
 
 @ cases.entries-are-computed-by-the-top-level
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn pick(n: i64): Bool { n == 2 }
 let chosen := pick(2)
@@ -22,7 +22,7 @@ stdout = "second\n"
 
 @ cases.a-test-run-calls-each-test-and-not-main
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 perform main(() => print("main ran\n"))
 perform test("holds", () => expect(1 + 1 == 2, "sum"))
@@ -33,7 +33,7 @@ stdout = "in a test\n"
 
 @ cases.two-mains-are-an-error-before-a-body-is-called
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 perform main(() => print("one\n"))
 perform main(() => print("two\n"))
@@ -42,7 +42,7 @@ run_error = "the module performs `main` 2 times"
 
 @ cases.a-top-level-beside-an-entry-asks-nothing-of-the-host
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 print("before\n")
 perform main(() => print("main\n"))
@@ -51,7 +51,7 @@ rows = "error: the top level performs stdout beside an entry (`main` or `test`);
 
 @ cases.a-loop-at-the-top-level-beside-an-entry-is-allowed
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 var i := 0
 while i < 3 { i := i + 1 }
@@ -75,7 +75,7 @@ stdout = "2\n"
 @ cases.an-import-of-a-script-whose-top-level-asks-the-host-is-an-error
 entry = "main.taut"
 files."lib.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 pub fn two(): Nat { 2 }
 print("from lib\n")
 ```
@@ -104,16 +104,16 @@ files_tote = "app"
 tote_errors = ["the top level of a module performs stdout", "the top level of a module performs stdout", "the top level of a module performs stdout"]
 files."app/Tauto.eure" = 'package { name = "app" }'
 files."app/src/alone.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 print("nobody imports this\n")
 ```
 files."app/src/lib.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 pub fn two(): Nat { 2 }
 print("from lib\n")
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "lib.taut"
 print("the main is a module\n")
 ```
@@ -127,7 +127,7 @@ files."app/src/lib.taut" = ```tauto
 pub fn two(): Nat { 2 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "lib.taut"
 perform main(() => {
   print("the main is a module\n")
@@ -153,7 +153,7 @@ files_tote = "app"
 tote_errors = []
 files."app/Tauto.eure" = 'package { name = "app" version = "0.1.0" }'
 files."app/src/a.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 pub effect rt { wait }
 pub fn reactive<T, !e>(body: &(() -> T ! {rt} ∪ e)): T ! {wait} ∪ e { body() }
 perform test("a", () => { expect(reactive(() => true), "a") })
@@ -165,7 +165,7 @@ files_tote = "app"
 tote_errors = ["the top level performs wait beside an entry"]
 files."app/Tauto.eure" = 'package { name = "app" version = "0.1.0" }'
 files."app/src/a.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 pub effect rt { wait }
 pub fn reactive<T, !e>(body: &(() -> T ! {rt} ∪ e)): T ! {wait} ∪ e { body() }
 let x: Bool := reactive(&(() => true))

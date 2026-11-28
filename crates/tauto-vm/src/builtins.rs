@@ -360,6 +360,7 @@ pub const NAMES: &[&str] = &[
     "U64::wrapping_add",
     "U64::wrapping_sub",
     "U64::wrapping_mul",
+    "Slots::part",
 ];
 
 fn pending(v: &Value) -> R<Rc<Pending>> {
@@ -430,24 +431,49 @@ fn with_slots<T>(v: &Value, f: impl FnOnce(&mut SlotsVal) -> R<T>) -> R<T> {
     })
 }
 
+/// The range a borrow of a `Slots` lends: the first slot and the number of
+/// them, from its last `Step::Part`, else all of them.
+fn lent_range(v: &Value, r: &SlotsVal) -> (usize, usize) {
+    match lent_place(v).path.steps().last() {
+        Some(Step::Part(lo, n)) => (*lo, *n),
+        _ => (0, r.items.len()),
+    }
+}
+
+/// What a read that does not borrow gives: the value, except that a borrow
+/// `Slots::part` made stays that borrow, which carries the range it lends.
+pub(crate) fn bound(v: &Value) -> R<Value> {
+    if matches!(v, Value::Ref(_)) {
+        let p = lent_place(v);
+        if matches!(p.path.steps().last(), Some(Step::Part(..))) {
+            return Ok(Value::Ref(p));
+        }
+    }
+    v.get()
+}
+
+/// The place a borrow of a `Slots` names, through the slots that hold
+/// borrows of it.
+fn lent_place(v: &Value) -> Rc<Place> {
+    let mut p = place(v);
+    loop {
+        let inner = match (&p.root, p.path.steps().is_empty()) {
+            (crate::value::Root::Slot(env, i), true) => env.borrow()[*i as usize].clone(),
+            (crate::value::Root::Cell(c), true) => c.borrow().clone(),
+            _ => return p,
+        };
+        match inner {
+            Value::Ref(q) => p = q,
+            _ => return p,
+        }
+    }
+}
+
 fn slots(v: &Value) -> R<Rc<SlotsVal>> {
     match v.get()? {
         Value::Slots(r) => Ok(r),
         v => fail(format!("internal: expected Slots, got {}", v.kind())),
     }
-}
-
-/// The slot `i` of the argument, whose number the proof arguments (erased
-/// here) put below the capacity; a number outside it ends the run instead of
-/// reaching memory that is not there.
-fn slot_index(r: &SlotsVal, i: &Value) -> R<usize> {
-    index(int(i)?, r.items.len()).ok_or_else(|| {
-        Error::Runtime(format!(
-            "internal: slot {} of {} slots",
-            i.as_int().unwrap_or(-1),
-            r.items.len()
-        ))
-    })
 }
 
 fn shared(v: &Value) -> R<Rc<std::cell::RefCell<Value>>> {
@@ -598,19 +624,38 @@ pub fn call(m: &mut Machine<'_>, name: &str, a: Vec<Value>) -> R<Out> {
             })))
         }
         "Slots::copy" => {
+            // The slots the borrow lends, copied.
             let r = slots(crate::value::arg(&a, 0)?)?;
+            let (lo, n) = lent_range(crate::value::arg(&a, 0)?, &r);
+            let items = r.items[lo..lo + n].to_vec();
             let m0 = crate::value::arg(&a, 2)?.clone();
             v(Value::Slots(Rc::new(SlotsVal {
                 state: crate::value::arg(&a, 1)?.clone(),
-                marks: vec![m0.clone(); r.items.len()],
+                marks: vec![m0.clone(); n],
                 vacant: m0,
-                items: r.items.clone(),
+                items,
             })))
         }
+        "Slots::part" => {
+            // The `n` slots from `lo` of the range the borrow lends: the same
+            // slots, borrowed with the range; nothing is copied.
+            let r = slots(crate::value::arg(&a, 0)?)?;
+            let (at, len) = lent_range(crate::value::arg(&a, 0)?, &r);
+            let lo = index(int(crate::value::arg(&a, 1)?)?, len + 1);
+            let n = index(int(crate::value::arg(&a, 2)?)?, len + 1);
+            let (lo, n) = lo
+                .zip(n)
+                .filter(|(lo, n)| lo + n <= len)
+                .ok_or_else(|| Error::Runtime("internal: a lent range past the slots".into()))?;
+            v(Value::Ref(Rc::new(
+                lent_place(crate::value::arg(&a, 0)?).child(Step::Part(at + lo, n)),
+            )))
+        }
         "Slots::state" => v(slots(crate::value::arg(&a, 0)?)?.state.clone()),
-        "Slots::cap" => v(Value::Int(
-            slots(crate::value::arg(&a, 0)?)?.items.len() as i128
-        )),
+        "Slots::cap" => {
+            let r = slots(crate::value::arg(&a, 0)?)?;
+            v(Value::Int(lent_range(crate::value::arg(&a, 0)?, &r).1 as i128))
+        }
         "Slots::mark" => {
             let r = slots(crate::value::arg(&a, 0)?)?;
             // Total in the model: past the capacity it is the vacant mark.
@@ -621,12 +666,16 @@ pub fn call(m: &mut Machine<'_>, name: &str, a: Vec<Value>) -> R<Out> {
         }
         "Slots::get" | "Slots::get_mut" => {
             let r = slots(crate::value::arg(&a, 0)?)?;
-            let i = slot_index(&r, crate::value::arg(&a, 1)?)?;
+            // Slot `i` of the range the borrow lends.
+            let (lo, n) = lent_range(crate::value::arg(&a, 0)?, &r);
+            let i = index(int(crate::value::arg(&a, 1)?)?, n)
+                .map(|i| lo + i)
+                .ok_or_else(|| Error::Runtime(format!("internal: slot of {n} lent slots")))?;
             if matches!(r.items[i], Value::Moved) {
                 return Err(Error::Runtime(format!("internal: slot {i} holds no value")));
             }
             v(Value::Ref(Rc::new(
-                place(crate::value::arg(&a, 0)?).child(Step::Item(i)),
+                lent_place(crate::value::arg(&a, 0)?).child(Step::Item(i)),
             )))
         }
         "Slots::put" => {
@@ -1312,11 +1361,8 @@ pub fn call(m: &mut Machine<'_>, name: &str, a: Vec<Value>) -> R<Out> {
         }
         "Os::sleep_pending" => {
             let ms = u64::try_from(int(crate::value::arg(&a, 0)?)?).unwrap_or(u64::MAX);
-            let at = std::time::Instant::now()
-                .checked_add(std::time::Duration::from_millis(ms))
-                .unwrap_or_else(|| {
-                    std::time::Instant::now() + std::time::Duration::from_secs(1 << 32)
-                });
+            // u64::MAX ms is far below what a `Duration` holds, so the sum cannot overflow.
+            let at = tauto_rt::clock::Instant::now() + std::time::Duration::from_millis(ms);
             let p = Pending::new(PendingState::Timer(at));
             m.timers.push(p.clone());
             v(Value::Pending(p))

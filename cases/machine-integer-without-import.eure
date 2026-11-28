@@ -1,0 +1,48 @@
+description = "`i64` is `SInt(64)` of `std::sint` in every file: a file that writes it reads the same type whether or not it imports `std::sint`. A `for` over `List(i64)` is accepted in both."
+
+@ cases.for-over-i64-without-import
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub fn last(xs: List(i64)): i64 {
+  var seen: i64 := 0
+  for x in xs { seen := x }
+  seen
+}
+```
+diagnostics = []
+
+@ cases.for-over-i64-with-import
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::sint
+pub fn last(xs: List(i64)): i64 {
+  var seen: i64 := 0
+  for x in xs { seen := x }
+  seen
+}
+```
+diagnostics = []
+
+@ cases.for-sums-i64-in-a-function-whose-row-has-overflow
+description = "A function that sums the `i64` items of a list with `for` and names `overflow` in its row checks: the conversion the compiler writes for `overflow`'s answer `Never` is a `match` with no arm, which covers every value."
+entry = "main.taut"
+files."main.taut" = ```tauto
+fn sum(xs: List(i64)): i64 ! {overflow} {
+  var total: i64 := 0
+  for x in xs { total := total + x }
+  total
+}
+```
+diagnostics = []
+
+@ cases.for-assigns-i64-in-a-function-whose-row-has-overflow
+description = "The same with the body `total := x`, which named the standard library's `iterator.taut` in its diagnostic before."
+entry = "main.taut"
+files."main.taut" = ```tauto
+fn sum(xs: List(i64)): i64 ! {overflow} {
+  var total: i64 := 0
+  for x in xs { total := x }
+  total
+}
+```
+diagnostics = []

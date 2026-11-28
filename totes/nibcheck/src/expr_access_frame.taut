@@ -76,9 +76,9 @@ pub theorem access_info_frame(
   }
 }
 
-pub fn access_borrow(c: Checker, t: Ty, r#borrow: Bool): Mut1(Ty, Checker) {
+pub fn access_borrow(c: Checker, t: Ty, mutable: Bool, r#borrow: Bool): Mut1(Ty, Checker) {
   match r#borrow {
-    true => mut1(TyBorrow(t, false), c)
+    true => mut1(TyBorrow(t, mutable), c)
     false => mut1(t, c)
   }
 }
@@ -86,8 +86,8 @@ pub fn access_borrow(c: Checker, t: Ty, r#borrow: Bool): Mut1(Ty, Checker) {
 pub theorem access_borrow_frame(
   c: Checker,
   t: Ty,
-  r#borrow: Bool
-): CkReadFrame(c, access_borrow(c, t, r#borrow)) {
+  mutable: Bool, r#borrow: Bool
+): CkReadFrame(c, access_borrow(c, t, mutable, r#borrow)) {
   match r#borrow {
     true => Refl
     false => Refl
@@ -99,7 +99,7 @@ pub fn access_found(
   term: SurfaceTerm,
   name: Text,
   d: Text,
-  borrowed: Bool,
+  base: Ty,
   found: Option(Ty)
 ): Mut1(Ty, Checker) {
   match found {
@@ -108,7 +108,7 @@ pub fn access_found(
       (ignored: Unit, c1: Checker) => ck_rewrap1(ck_fresh(c1)),
       ck_error(c, no_field_message(d, name), span_of(term))
     )
-    Some(t) => access_borrow(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow(c, t, ty_is_mut_borrow(base), Bool::and(ty_is_borrow(base), not(kind_dup(ck_kind(c, t)))))
   }
 }
 
@@ -117,9 +117,9 @@ pub theorem access_found_frame(
   term: SurfaceTerm,
   name: Text,
   d: Text,
-  borrowed: Bool,
+  base: Ty,
   found: Option(Ty)
-): CkReadFrame(c, access_found(c, term, name, d, borrowed, found)) {
+): CkReadFrame(c, access_found(c, term, name, d, base, found)) {
   match found {
     None => frame_bind_ok(
       <A: Unit, B: Ty>,
@@ -129,7 +129,7 @@ pub theorem access_found_frame(
       ck_error_frame(c, no_field_message(d, name), span_of(term)),
       ignored => c1 => frame_rewrap(c1, ck_fresh(c1), ck_fresh_frame(c1))
     )
-    Some(t) => access_borrow_frame(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame(c, t, ty_is_mut_borrow(base), Bool::and(ty_is_borrow(base), not(kind_dup(ck_kind(c, t)))))
   }
 }
 
@@ -139,7 +139,7 @@ pub fn access_struct(
   name: Text,
   d: Text,
   args: List(Ty),
-  borrowed: Bool,
+  base: Ty,
   structural: Bool
 ): Mut1(Ty, Checker) {
   match structural {
@@ -148,7 +148,7 @@ pub fn access_struct(
       term,
       name,
       d,
-      borrowed,
+      base,
       ck_field_find(datas_fields(ck_datas_of(c), d, 0, args), name)
     )
     false => ck_rewrap1(ck_field_missing(c, term, TyNamed(NameSpelled(d), args), name))
@@ -164,7 +164,7 @@ pub fn access_product(
   found: Option(Ty)
 ): Mut1(Ty, Checker) {
   match found {
-    Some(t) => access_borrow(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow(c, t, false, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
     None => ck_rewrap1(ck_field_missing(c, term, original, name))
   }
 }
@@ -178,7 +178,7 @@ pub theorem access_product_frame(
   found: Option(Ty)
 ): CkReadFrame(c, access_product(c, term, name, original, borrowed, found)) {
   match found {
-    Some(t) => access_borrow_frame(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame(c, t, false, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
     None => frame_rewrap(
       c,
       ck_field_missing(c, term, original, name),
@@ -193,16 +193,16 @@ pub theorem access_struct_frame(
   name: Text,
   d: Text,
   args: List(Ty),
-  borrowed: Bool,
+  base: Ty,
   structural: Bool
-): CkReadFrame(c, access_struct(c, term, name, d, args, borrowed, structural)) {
+): CkReadFrame(c, access_struct(c, term, name, d, args, base, structural)) {
   match structural {
     true => access_found_frame(
       c,
       term,
       name,
       d,
-      borrowed,
+      base,
       ck_field_find(datas_fields(ck_datas_of(c), d, 0, args), name)
     )
     false => frame_rewrap(
@@ -218,7 +218,7 @@ pub fn access_field(
   term: SurfaceTerm,
   name: Text,
   original: Ty,
-  borrowed: Bool,
+  base: Ty,
   t: Ty
 ): Mut1(Ty, Checker) {
   match t {
@@ -237,7 +237,7 @@ pub fn access_field(
       term,
       name,
       original,
-      borrowed,
+      ty_is_borrow(base),
       product_field_type(pat_members, name)
     )
     TyTagged(^pat_tags, ^pat_inner) => ck_rewrap1(ck_field_missing(c, term, original, name))
@@ -247,7 +247,7 @@ pub fn access_field(
       name,
       surface_name_text(d),
       args,
-      borrowed,
+      base,
       data_is_struct(ck_datas_of(c), surface_name_text(d))
     )
     TyParam(^pat_name, ^pat_bound) => ck_rewrap1(ck_field_missing(c, term, original, name))
@@ -264,9 +264,9 @@ pub theorem access_field_frame(
   term: SurfaceTerm,
   name: Text,
   original: Ty,
-  borrowed: Bool,
+  base: Ty,
   t: Ty
-): CkReadFrame(c, access_field(c, term, name, original, borrowed, t)) {
+): CkReadFrame(c, access_field(c, term, name, original, base, t)) {
   match t {
     TyInt(pat_w) => frame_rewrap(
       c,
@@ -323,7 +323,7 @@ pub theorem access_field_frame(
       term,
       name,
       original,
-      borrowed,
+      ty_is_borrow(base),
       product_field_type(pat_members, name)
     )
     TyTagged(pat_tags, pat_inner) => frame_rewrap(
@@ -337,7 +337,7 @@ pub theorem access_field_frame(
       name,
       surface_name_text(d),
       args,
-      borrowed,
+      base,
       data_is_struct(ck_datas_of(c), surface_name_text(d))
     )
     TyParam(pat_name, pat_bound) => frame_rewrap(
@@ -384,7 +384,7 @@ pub theorem access_field_unf(
   term,
   name,
   ty_unborrowed(ck_resolve(c, b)),
-  ty_is_borrow(ck_resolve(c, b)),
+  ck_resolve(c, b),
   ty_unborrowed(ck_resolve(c, b))
 ) { Refl }
 
@@ -402,7 +402,7 @@ pub theorem ck_field_of_frame(
       term,
       name,
       ty_unborrowed(ck_resolve(c, b)),
-      ty_is_borrow(ck_resolve(c, b)),
+      ck_resolve(c, b),
       ty_unborrowed(ck_resolve(c, b))
     )
   )

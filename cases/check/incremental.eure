@@ -7,6 +7,9 @@ checks_all = "ok"
 @ cases.query-flow-checks
 tote = path`../../totes/query-flow`
 checks_all = "ok"
+// `mod` on an `i64` is read with the effects it may perform (`overflow`, `divzero`), which
+// `same_parity`, a pure comparison, does not write, so the kernel rejects it and it runs as written.
+checks.same_parity = "skipped"
 
 @ cases.whale-tests-whale
 source = path`../../totes/whale/tests/whale.taut`

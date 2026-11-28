@@ -1029,7 +1029,8 @@ fn surface_extern_type_data(c: SurfaceCtx, t: CstNode): SurfaceData {
     coerce_field: 0,
     visibility: VisPrivate,
     unused_generics: surface_nones(surface_extern_type_params(c, t)),
-    rows: Nil
+    rows: Nil,
+    bounds: Nil
   }
   match surface_visible(c, surface_first(t, "Visibility"), StStruct(base)) {
     StStruct(d) => d
@@ -1195,10 +1196,23 @@ pub fn surface_path_parts(c: SurfaceCtx, kids: List(CstNode)): List(Text) {
   }
 }
 
+// The digits of an integer literal: the `_` separators are not part of the
+// value, so the reader keeps the digits only (`0_00` is `000`).
+pub fn surface_strip_separators(k: Nat, t: Text, at: Nat, acc: Text): Text {
+  match k {
+    Zero => acc
+    Succ(j) => if Text::byte_value(t, at) == 95 {
+      surface_strip_separators(j, t, at + 1, acc)
+    } else {
+      surface_strip_separators(j, t, at + 1, Text::concat(acc, Text::slice_or_empty(t, at, at + 1)))
+    }
+  }
+}
+
 pub fn surface_number(c: SurfaceCtx, n: CstNode, span: SurfaceSpan): SurfaceTerm {
   match surface_one(n.flat) {
     Some(only) => ⊢ SurfaceTerm from match surface_is(only, "Integer") {
-      true => surface_term_at(SkNat(surface_text(c, n)), span)
+      true => surface_term_at(SkNat(surface_strip_separators(Text::len(surface_text(c, n)), surface_text(c, n), 0, "")), span)
       false => ⊢ SurfaceTerm from match surface_is(only, "Float") || surface_is(only, "Decimal") {
         true => surface_term_at(SkFloat(surface_text(c, n)), span)
         false => surface_other(c, n)
@@ -3419,7 +3433,10 @@ mutual {
           Some(t) => surface_term_at(SkAscribe(value, surface_term(j, c, t)), surface_span(c, decl))
         }
         let pattern := ⊢ SurfacePattern from match surface_first(decl, "LetPattern") {
-          Some(p) => surface_pattern_alt(j, c, p)
+          Some(p) => ⊢ SurfacePattern from match surface_first(p, "Wild") {
+            Some(^w) => PtWild
+            None => surface_pattern_alt(j, c, p)
+          }
           None => surface_path_pattern(j, c, decl)
         }
         surface_term_at(
@@ -4219,7 +4236,8 @@ mutual {
         coerce_field: surface_coerce_index(c, surface_struct_fields(c, surface_first(decl, "StructBody")), 0),
         visibility: VisPrivate,
         unused_generics: surface_generic_unused_spans(c, decl),
-        rows: surface_generic_rows(c, decl)
+        rows: surface_generic_rows(c, decl),
+        bounds: surface_generic_bounds(c, decl).bounds
       }
     }
   }
@@ -4288,7 +4306,8 @@ mutual {
         coerce_field: 0,
         visibility: VisPrivate,
         unused_generics: surface_generic_unused_spans(c, decl),
-        rows: surface_generic_rows(c, decl)
+        rows: surface_generic_rows(c, decl),
+        bounds: surface_generic_bounds(c, decl).bounds
       }
     }
   }

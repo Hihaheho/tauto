@@ -213,7 +213,7 @@ run_error = "division by zero"
 @ cases.stop-with-a-message
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `stop` yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 fn first(xs: List(i64)): i64 ! {stop} {
   match xs {
     Cons(x, _) => x
@@ -228,7 +228,7 @@ run_error = "the list is empty"
 @ cases.a-handler-answers-stop
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn positive(x: i64): i64 ! {stop} {
   if x > 0 { x } else { perform stop("not positive") }
@@ -243,7 +243,7 @@ stdout = ```
 @ cases.spawn-and-join-under-run-eager
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let r := {
   let a := perform spawn(() => 20)
@@ -257,7 +257,7 @@ stdout = "42\n"
 @ cases.par-pairs-two-results
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let p := par(() => 1 + 1, () => "x")
 show(&p)
@@ -269,7 +269,7 @@ stdout = ```
 @ cases.spawn-all-starts-every-body-before-joining
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let xs := spawn_all([() => 1, () => 2, () => 3])
 show(&xs)
@@ -279,7 +279,7 @@ stdout = "[1, 2, 3]\n"
 @ cases.a-channel-hands-values-over-in-order
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let ch := Channel::new(3)
 let r := {
@@ -306,7 +306,7 @@ stdout = "[Some(1), Some(2), Some(3), Some(4), None, None]\n"
 @ cases.a-semaphore-gives-back-what-is-released
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let s := Semaphore::new(2)
 Semaphore::acquire(s)
@@ -327,7 +327,7 @@ stdout = "2\n"
 @ cases.task-poll-gives-the-result-of-an-ended-task
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let r := {
   let t := perform spawn(() => 7)
@@ -356,7 +356,7 @@ stdout = "100\n"
 @ cases.mutex-take-and-put-round-trips
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(1)
 let a := Mutex::take(m)
@@ -368,7 +368,7 @@ stdout = "2\n"
 @ cases.mutex-take-of-an-empty-mutex-is-a-deadlock
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 let m := perform mutex_new(#())
 let a := Mutex::take(m)
 let b := Mutex::take(m)

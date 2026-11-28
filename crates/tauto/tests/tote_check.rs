@@ -260,7 +260,7 @@ pub fn st_w(s: Style): Nat {
     std::fs::write(
         lib.join("src/use.taut"),
         r#"import "lib.taut"
-import std::builtin::os
+import std::builtin::host
 
 fn width(s: Style): Nat ! {stdout} {
   st_w(s)

@@ -33,7 +33,7 @@ fn an_extracted_parse_finds_its_tables_at_run_time() {
     .unwrap();
     std::fs::write(
         dir.join("src/main.taut"),
-        "import \"syntax/arith.taut\"\nimport std::builtin::os\npub fn shown(t: Text): Unit ! {stdout} {\n  match arith::parse(t) {\n    Ok(_) => print(\"parsed\")\n    Err(d) => print(d.message)\n  }\n}\n\
+        "import \"syntax/arith.taut\"\nimport std::builtin::host\npub fn shown(t: Text): Unit ! {stdout} {\n  match arith::parse(t) {\n    Ok(_) => print(\"parsed\")\n    Err(d) => print(d.message)\n  }\n}\n\
          shown(\"2 + * 3\")\n",
     )
     .unwrap();

@@ -1,0 +1,187 @@
+// `replace fn heal` names the declaration the attribute is before as the file writes it. A
+// declaration of the same name in another file, or in a tote, does not make it name another.
+@ cases.replace-names-its-declaration-though-another-file-has-the-same-name
+files_tote = "single"
+tote_errors = []
+files."single/Tauto.eure" = ```eure
+package {
+  name = "single"
+  version = "0.1.0"
+}
+```
+files."single/src/mk.taut" = ```tauto
+import std::builtin::macro
+
+// Returns the function unchanged and adds `<name>_twice`.
+pub macro fn r#twice(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, concat(f.name.name, "_twice"))
+      Cons(s, quote stmts { pub fn $n(): i64 { 2 } })
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."single/src/lib.taut" = ```tauto
+import "mk.taut" { r#twice }
+
+@twice!() => replace fn heal, fn heal_twice
+pub fn heal(): i64 { 1 }
+```
+files."single/src/other.taut" = ```tauto
+pub fn heal(): i64 { 1 }
+```
+
+@ cases.replace-names-its-declaration-though-a-dependency-has-the-same-name
+files_tote = "app"
+tote_errors = []
+files."dep/Tauto.eure" = ```eure
+package {
+  name = "dep"
+  version = "0.1.0"
+}
+```
+files."dep/src/mk.taut" = ```tauto
+import std::builtin::macro
+
+// Returns the function unchanged and adds `<name>_twice`.
+pub macro fn r#twice(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, concat(f.name.name, "_twice"))
+      Cons(s, quote stmts { pub fn $n(): i64 { 2 } })
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."dep/src/lib.taut" = ```tauto
+import "mk.taut" { r#twice }
+
+@twice!() => replace fn heal, fn heal_twice
+pub fn heal(): i64 { 1 }
+```
+files."app/Tauto.eure" = ```eure
+package {
+  name = "app"
+  version = "0.1.0"
+}
+
+dependencies {
+  dep { path = "../dep" }
+}
+```
+files."app/src/main.taut" = ```tauto
+pub fn heal(): i64 { 1 }
+```
+
+@ cases.a-macro-that-makes-the-same-name-again-replaces-it-though-a-dependency-has-the-same-name
+files_tote = "app"
+tote_errors = []
+files."dep/Tauto.eure" = ```eure
+package {
+  name = "dep"
+  version = "0.1.0"
+}
+```
+files."dep/src/mk.taut" = ```tauto
+import std::builtin::macro
+
+// Makes a function of the same name again.
+pub macro fn r#swap(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let n := Syn::decl_name(f.name, f.name.name)
+      quote stmts { pub fn $n(): i64 { 2 } }
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."dep/src/lib.taut" = ```tauto
+import "mk.taut" { r#swap }
+
+@swap!() => replace fn heal
+pub fn heal(): i64 { 1 }
+```
+files."app/Tauto.eure" = ```eure
+package {
+  name = "app"
+  version = "0.1.0"
+}
+
+dependencies {
+  dep { path = "../dep" }
+}
+```
+files."app/src/main.taut" = ```tauto
+pub fn heal(): i64 { 1 }
+```
+
+@ cases.a-constructor-of-a-module-a-macro-makes-is-not-taken-for-one-of-a-dependent-s-module
+files_tote = "app"
+tote_errors = []
+files."dep/Tauto.eure" = ```eure
+package {
+  name = "dep"
+  version = "0.1.0"
+}
+```
+files."dep/src/mk.taut" = ```tauto
+import std::builtin::macro
+
+// Replaces `fn <name>` by a module `<name>_sealed` that holds `enum Execution { Ret(i64) }`,
+// and a new `fn <name>`.
+pub macro fn r#seal(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
+  match s {
+    StFn(f) => {
+      let model := f.name
+      let at := f.span
+      let mod_name := Syn::decl_name(model, concat(f.name.name, "_sealed"))
+      let en := Syn::decl_name(model, "Execution")
+      let ret := Syn::decl_name(model, "Ret")
+      let data := StEnum(SynData {
+        kind: None,
+        name: en,
+        generics: Nil,
+        ctors: Cons(SynCtor { name: ret, fields: Cons(#(None, ExVar(Syn::decl_name(model, "i64"))), Nil) }, Nil),
+        span: at,
+        unused_generics: Nil,
+      })
+      let m := StModule(mod_name, true, Cons(data, Nil), Cons("pub(open) ", Nil), at)
+      let n := Syn::decl_name(model, f.name.name)
+      Cons(m, quote stmts { pub fn $n(): i64 { 2 } })
+    }
+    _ => Syn::error(Syn::call_span(), "expected a function")
+  }
+}
+```
+files."dep/src/lib.taut" = ```tauto
+import "mk.taut" { r#seal }
+
+@seal!() => replace fn heal, module heal_sealed, enum heal_sealed::Execution
+pub fn heal(): i64 { 1 }
+```
+files."dep/src/user.taut" = ```tauto
+import "lib.taut" { heal_sealed }
+
+pub fn f(): heal_sealed::Execution {
+  heal_sealed::Execution::Ret(1)
+}
+```
+files."app/Tauto.eure" = ```eure
+package {
+  name = "app"
+  version = "0.1.0"
+}
+
+dependencies {
+  dep { path = "../dep" }
+}
+```
+files."app/src/main.taut" = ```tauto
+pub module heal_sealed {
+  pub(open) enum Execution { Ret(i64) }
+}
+```

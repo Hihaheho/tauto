@@ -517,7 +517,12 @@ pub fn Mo::subst_e(e: SynExpr, original: Text, to: SynExpr, at: SynSpan): SynExp
   Syn::replace(e, ExVar(Mo::name(at, original)), to)
 }
 
-pub fn Mo::subst_all(es: List(SynExpr), original: Text, to: SynExpr, at: SynSpan): List(SynExpr) {
+pub fn Mo::subst_all(
+  es: List(SynExpr),
+  original: Text,
+  to: SynExpr,
+  at: SynSpan
+): List(SynExpr) ! {div} {
   Syn::replace_all(es, ExVar(Mo::name(at, original)), to)
 }
 
@@ -1161,7 +1166,11 @@ pub fn Mp::remap(
 pub fn Mp::transport(e: SynExpr, original: SynExpr, to: SynExpr): SynExpr ! {div} {
   if Syn::same(e, original) { to } else {
     match e {
-      ExApp(f, args, at) => ExApp(Mp::transport(f, original, to), Mp::transport_all(args, original, to), at)
+      ExApp(f, args, at) => ExApp(
+        Mp::transport(f, original, to),
+        Mp::transport_all(args, original, to),
+        at
+      )
       ExPi(params, body, effects, at) => ExPi(
         Mp::transport_params(params, original, to),
         Mp::transport(body, original, to),
@@ -1252,7 +1261,11 @@ pub fn Mp::transport_binders(
     }, Mp::transport_binders(rest, original, to))
   }
 }
-pub fn Mp::transport_arms(arms: List(SynArm), original: SynExpr, to: SynExpr): List(SynArm) ! {div} {
+pub fn Mp::transport_arms(
+  arms: List(SynArm),
+  original: SynExpr,
+  to: SynExpr
+): List(SynArm) ! {div} {
   match arms {
     Nil => Nil
     Cons(arm, rest) => Cons(SynArm {

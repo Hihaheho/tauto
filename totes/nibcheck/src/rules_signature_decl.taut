@@ -38,7 +38,7 @@ pub(open) inductive SignatureElaborated(
       signature_source_generics(source),
       signature_source_bounds(source),
       0,
-      SigGenericsMk(Nil, Ordmap::empty(), Nil),
+      SigGenericsMk(Nil, Ordmap::empty(), Nil, fn_no_borrow_generics(signature_source_generics(source), signature_source_bounds(source))),
       generics
     ),
     header: SignatureHeader(generics, scheme),

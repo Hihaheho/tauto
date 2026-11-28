@@ -1,0 +1,12 @@
+import std::text_ops { Text }
+import std::base { List }
+import std::list { List }
+
+// Not in tail position: each step is a frame, and a depth of 200000 is past
+// the 8 MiB the OS gives the main thread.
+fn count(n: i64): List(i64) ! {div, overflow} { if n <= 0 { Nil } else { Cons(n, count(n - 1)) } }
+
+perform main(() => {
+  show(&List::length(count(200000)))
+  show(&List::length(Text::split_on(Text::repeat("abcdefg\n", 16384), 10)))
+})

@@ -226,6 +226,35 @@ pub theorem lowering_safe<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
   }
 }
 
+pub def ArmContract(
+  S: Type,
+  Op: Type,
+  Res: (Op) -> Type,
+  B: Type,
+  invariant: (S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ op: Op. (S) -> (Res(op)) -> (S) -> Prop,
+  arm: ∀ event: Pair(Op, S). ((Reply(S, Op, Res, event)) -> B) -> B,
+  result: (B) -> Prop
+): Prop :=
+∀ event: Pair(
+  Op,
+  S
+), k: (
+  Reply(S, Op, Res, event)
+) -> B. (
+  invariant(second(event))
+) -> (
+  suspend(first(event), second(event))
+) -> (
+  ∀ answer: Reply(
+    S,
+    Op,
+    Res,
+    event
+  ). (allowed(first(event), second(event), first(answer), second(answer))) -> result(k(answer))
+) -> result(arm(event, k))
+
 // The arm contract covers every handler path, including paths with no resume.
 // In particular an abort must establish the handler's postcondition from the
 // state at suspension and perform the required scope cleanup. A property of
@@ -244,23 +273,7 @@ pub theorem handled_safe<S: Type, Op: Type, Res: (Op) -> Type, R: Type, B: Type>
     R,
     S
   ). (invariant(second(out))) -> (post(first(out), second(out))) -> result(ret(out)),
-  arm_ok: ∀ event: Pair(
-    Op,
-    S
-  ), k: (
-    Reply(S, Op, Res, event)
-  ) -> B. (
-    invariant(second(event))
-  ) -> (
-    suspend(first(event), second(event))
-  ) -> (
-    ∀ answer: Reply(
-      S,
-      Op,
-      Res,
-      event
-    ). (allowed(first(event), second(event), first(answer), second(answer))) -> result(k(answer))
-  ) -> result(arm(event, k)),
+  arm_ok: ArmContract(S, Op, Res, B, invariant, suspend, allowed, arm, result),
   h: target_safe(code, invariant, update, suspend, allowed, post)
 ): result(Comp::fold(Pair(Op, S), Reply(S, Op, Res), ret, arm, code)) {
   match code {
@@ -405,4 +418,395 @@ pub theorem lower_agrees<S: Type, Op: Type, Res: (Op) -> Type, R: Type, B: Type>
       (answer, updated) => lower_agrees(next(answer), updated, ret, arm, respects)
     )
   }
+}
+
+theorem interpret_step_safe<S: Type, Op: Type, Res: (Op) -> Type, B: Type>(
+  op: Ops(S, Op),
+  safe: (Answers(S, Op, Res, op), S) -> Prop,
+  next: (Answers(S, Op, Res, op), S) -> B,
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ op: Op. (S) -> (Res(op)) -> (S) -> Prop,
+  arm: ∀ event: Pair(Op, S). ((Reply(S, Op, Res, event)) -> B) -> B,
+  result: (B) -> Prop,
+  arm_ok: ArmContract(S, Op, Res, B, invariant, suspend, allowed, arm, result),
+  ih: ∀ answer: Answers(
+    S,
+    Op,
+    Res,
+    op
+  ), updated: S. (safe(answer, updated)) -> result(next(answer, updated)),
+  h: source_step(op, safe, state, invariant, update, suspend, allowed)
+): result(interpret_step(op, next, state, arm)) {
+  match op {
+    OpHere(local) => match local {
+      Load => ih(state, state, And::right(h))
+      Save(updated) => ih(Star, updated, And::right(And::right(h)))
+    }
+    OpThere(external) => arm_ok(
+      PairOf(external, state),
+      reply => next(first(reply), second(reply)),
+      And::left(h),
+      And::left(And::right(h)),
+      reply => permit => ih(
+        first(reply),
+        second(reply),
+        And::right(And::right(h))(first(reply), second(reply), permit)
+      )
+    )
+  }
+}
+
+pub theorem interpret_safe<S: Type, Op: Type, Res: (Op) -> Type, R: Type, B: Type>(
+  code: Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ op: Op. (S) -> (Res(op)) -> (S) -> Prop,
+  post: (R, S) -> Prop,
+  ret: (Pair(R, S)) -> B,
+  arm: ∀ event: Pair(Op, S). ((Reply(S, Op, Res, event)) -> B) -> B,
+  result: (B) -> Prop,
+  ret_ok: ∀ out: Pair(
+    R,
+    S
+  ). (invariant(second(out))) -> (post(first(out), second(out))) -> result(ret(out)),
+  arm_ok: ArmContract(S, Op, Res, B, invariant, suspend, allowed, arm, result),
+  h: source_safe(code, state, invariant, update, suspend, allowed, post)
+): result(interpret(code, state, ret, arm)) {
+  match code {
+    CompPure(value) => ret_ok(PairOf(value, state), And::left(h), And::right(h))
+    CompOp(op, next) => interpret_step_safe(
+      op,
+      (answer, updated) => source_safe(
+        next(answer),
+        updated,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        post
+      ),
+      (answer, updated) => interpret(next(answer), updated, ret, arm),
+      state,
+      invariant,
+      update,
+      suspend,
+      allowed,
+      arm,
+      result,
+      arm_ok,
+      (answer, updated, safe) => interpret_safe(
+        next(answer),
+        updated,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        post,
+        ret,
+        arm,
+        result,
+        ret_ok,
+        arm_ok,
+        safe
+      ),
+      h
+    )
+  }
+}
+
+// A bind preserves the intermediate invariant, including after an external resumption.
+theorem source_step_weaken<S: Type, Op: Type, Res: (Op) -> Type>(
+  op: Ops(S, Op),
+  from_next: (Answers(S, Op, Res, op), S) -> Prop,
+  to_next: (Answers(S, Op, Res, op), S) -> Prop,
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  weaken: ∀ answer: Answers(
+    S,
+    Op,
+    Res,
+    op
+  ), updated: S. (from_next(answer, updated)) -> to_next(answer, updated),
+  h: source_step(op, from_next, state, invariant, update, suspend, allowed)
+): source_step(op, to_next, state, invariant, update, suspend, allowed) {
+  match op {
+    OpHere(local) => match local {
+      Load => AndIntro(And::left(h), weaken(state, state, And::right(h)))
+      Save(updated) => AndIntro(
+        And::left(h),
+        AndIntro(And::left(And::right(h)), weaken(Star, updated, And::right(And::right(h))))
+      )
+    }
+    OpThere(external) => AndIntro(
+      And::left(h),
+      AndIntro(
+        And::left(And::right(h)),
+        answer => updated => permission => weaken(
+          answer,
+          updated,
+          And::right(And::right(h))(answer, updated, permission)
+        )
+      )
+    )
+  }
+}
+
+pub theorem source_safe_bind<S: Type, Op: Type, Res: (Op) -> Type, A: Type, B: Type>(
+  code: Program(S, Op, Res, A),
+  then_do: (A) -> Program(S, Op, Res, B),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  mid: (A, S) -> Prop,
+  post: (B, S) -> Prop,
+  first_safe: source_safe(code, state, invariant, update, suspend, allowed, mid),
+  rest_safe: ∀ a: A, s: S. (
+    invariant(s)
+  ) -> (mid(a, s)) -> source_safe(then_do(a), s, invariant, update, suspend, allowed, post)
+): source_safe(
+  Comp::bind(Ops(S, Op), Answers(S, Op, Res), code, then_do),
+  state,
+  invariant,
+  update,
+  suspend,
+  allowed,
+  post
+) {
+  match code {
+    CompPure(a) => rest_safe(a, state, And::left(first_safe), And::right(first_safe))
+    CompOp(op, next) => source_step_weaken(
+      op,
+      (answer, updated) => source_safe(
+        next(answer),
+        updated,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        mid
+      ),
+      (answer, updated) => source_safe(
+        Comp::bind(Ops(S, Op), Answers(S, Op, Res), next(answer), then_do),
+        updated,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        post
+      ),
+      state,
+      invariant,
+      update,
+      suspend,
+      allowed,
+      (answer, updated, h) => source_safe_bind(
+        next(answer),
+        then_do,
+        updated,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        mid,
+        post,
+        h,
+        rest_safe
+      ),
+      first_safe
+    )
+  }
+}
+
+// Saving erases the pre-state and the update from the translated tree.
+// This obligation follows only branches reachable through an admitted reply.
+pub def SavesAuthorized<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
+  code: Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop
+): Prop := source_safe(
+  code,
+  state,
+  s => True,
+  (s, t) => invariant(s) ∧ update(s, t),
+  (op, s) => True,
+  allowed,
+  (v, s) => True
+)
+
+theorem safe_state<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
+  code: Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  post: (R, S) -> Prop,
+  safe: source_safe(code, state, invariant, update, suspend, allowed, post)
+): invariant(state) {
+  match code { CompPure(value) => And::left(safe), CompOp(op, next) => And::left(safe) }
+}
+
+theorem visible_step_iff<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
+  op: Ops(S, Op),
+  next: (Answers(S, Op, Res, op)) -> Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  post: (R, S) -> Prop,
+  ih: ∀ a: Answers(
+    S,
+    Op,
+    Res,
+    op
+  ), s: S. (
+    target_safe(lower(next(a), s), invariant, update, suspend, allowed, post)
+  ) -> (
+    source_safe(
+      next(a),
+      s,
+      invariant,
+      update,
+      suspend,
+      allowed,
+      post
+    ) ↔ SavesAuthorized(next(a), s, invariant, update, allowed)
+  ),
+  visible: target_safe(lower(CompOp(op, next), state), invariant, update, suspend, allowed, post)
+): source_safe(CompOp(op, next), state, invariant, update, suspend, allowed, post) ↔
+SavesAuthorized(CompOp(op, next), state, invariant, update, allowed) {
+  match op {
+    OpHere(local) => match local {
+      Load => IffIntro(
+        safe => AndIntro(Trivial, Iff::mp(ih(state, state, visible), And::right(safe))),
+        hidden => {
+          let safe: source_safe(next(state), state, invariant, update, suspend, allowed, post) :=
+            Iff::mpr(ih(state, state, visible), And::right(hidden))
+          AndIntro(safe_state(next(state), state, invariant, update, suspend, allowed, post, safe), safe)
+        }
+      )
+      Save(updated) => IffIntro(
+        safe => AndIntro(
+          Trivial,
+          AndIntro(
+            AndIntro(And::left(safe), And::left(And::right(safe))),
+            Iff::mp(ih(Star, updated, visible), And::right(And::right(safe)))
+          )
+        ),
+        hidden => {
+          let pre: (invariant(state) ∧ update(state, updated)) := And::left(And::right(hidden))
+          AndIntro(
+            And::left(pre),
+            AndIntro(And::right(pre), Iff::mpr(ih(Star, updated, visible), And::right(And::right(hidden))))
+          )
+        }
+      )
+    }
+    OpThere(external) => IffIntro(
+      safe => AndIntro(
+        Trivial,
+        AndIntro(
+          Trivial,
+          answer => updated => permit => Iff::mp(
+            ih(answer, updated, And::right(And::right(visible))(PairOf(answer, updated), permit)),
+            And::right(And::right(safe))(answer, updated, permit)
+          )
+        )
+      ),
+      hidden => AndIntro(
+        And::left(visible),
+        AndIntro(
+          And::left(And::right(visible)),
+          answer => updated => permit => Iff::mpr(
+            ih(answer, updated, And::right(And::right(visible))(PairOf(answer, updated), permit)),
+            And::right(And::right(hidden))(answer, updated, permit)
+          )
+        )
+      )
+    )
+  }
+}
+
+theorem visible_saves_iff<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
+  code: Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  post: (R, S) -> Prop,
+  visible: target_safe(lower(code, state), invariant, update, suspend, allowed, post)
+): source_safe(code, state, invariant, update, suspend, allowed, post) ↔
+SavesAuthorized(code, state, invariant, update, allowed) {
+  match code {
+    CompPure(value) => IffIntro(safe => AndIntro(Trivial, Trivial), hidden => visible)
+    CompOp(op, next) => visible_step_iff(
+      op,
+      next,
+      state,
+      invariant,
+      update,
+      suspend,
+      allowed,
+      post,
+      (answer, s, target) => visible_saves_iff(
+        next(answer),
+        s,
+        invariant,
+        update,
+        suspend,
+        allowed,
+        post,
+        target
+      ),
+      visible
+    )
+  }
+}
+
+pub theorem lowering_safe_iff<S: Type, Op: Type, Res: (Op) -> Type, R: Type>(
+  code: Program(S, Op, Res, R),
+  state: S,
+  invariant: (S) -> Prop,
+  update: (S, S) -> Prop,
+  suspend: (Op, S) -> Prop,
+  allowed: ∀ o: Op. (S) -> (Res(o)) -> (S) -> Prop,
+  post: (R, S) -> Prop
+): source_safe(code, state, invariant, update, suspend, allowed, post) ↔
+(
+  SavesAuthorized(
+    code,
+    state,
+    invariant,
+    update,
+    allowed
+  ) ∧ target_safe(lower(code, state), invariant, update, suspend, allowed, post)
+) {
+  IffIntro(
+    safe => {
+      let visible: target_safe(lower(code, state), invariant, update, suspend, allowed, post) :=
+        lowering_safe(code, state, invariant, update, suspend, allowed, post, safe)
+      AndIntro(
+        Iff::mp(visible_saves_iff(code, state, invariant, update, suspend, allowed, post, visible), safe),
+        visible
+      )
+    },
+    both => Iff::mpr(
+      visible_saves_iff(code, state, invariant, update, suspend, allowed, post, And::right(both)),
+      And::left(both)
+    )
+  )
 }

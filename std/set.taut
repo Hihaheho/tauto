@@ -65,7 +65,12 @@ pub fn Ordset::union<K: Shared>(a: Ordset(K), b: Ordset(K), cmp: (K, K) -> Order
   Ordset::insert_all(a, Ordset::to_list(b), cmp)
 }
 
-pub fn Ordset::keep<K: Shared>(l: List(K), b: Ordset(K), want: Bool, cmp: (K, K) -> Ordering): List(K) {
+pub fn Ordset::keep<K: Shared>(
+  l: List(K),
+  b: Ordset(K),
+  want: Bool,
+  cmp: (K, K) -> Ordering
+): List(K) {
   match l {
     Nil => Nil
     Cons(k, rest) => ⊢ List(K) from match Bool::eq(Ordset::contains(b, k, cmp), want) {
@@ -75,11 +80,19 @@ pub fn Ordset::keep<K: Shared>(l: List(K), b: Ordset(K), want: Bool, cmp: (K, K)
   }
 }
 
-pub fn Ordset::intersection<K: Shared>(a: Ordset(K), b: Ordset(K), cmp: (K, K) -> Ordering): Ordset(K) {
+pub fn Ordset::intersection<K: Shared>(
+  a: Ordset(K),
+  b: Ordset(K),
+  cmp: (K, K) -> Ordering
+): Ordset(K) {
   Ordset::of_list(Ordset::keep(Ordset::to_list(a), b, true, cmp), cmp)
 }
 
-pub fn Ordset::difference<K: Shared>(a: Ordset(K), b: Ordset(K), cmp: (K, K) -> Ordering): Ordset(K) {
+pub fn Ordset::difference<K: Shared>(
+  a: Ordset(K),
+  b: Ordset(K),
+  cmp: (K, K) -> Ordering
+): Ordset(K) {
   Ordset::of_list(Ordset::keep(Ordset::to_list(a), b, false, cmp), cmp)
 }
 
@@ -88,7 +101,9 @@ pub fn Ordset::ordered<K: Shared>(s: Ordset(K), cmp: (K, K) -> Ordering): Prop {
   Ordmap::ordered(Ordset::map(s), cmp)
 }
 
-pub theorem Ordset::empty_ordered<K: Type>(cmp: (K, K) -> Ordering): Ordset::ordered(Ordset::empty(<K: K>), cmp) {
+pub theorem Ordset::empty_ordered<K: Type>(
+  cmp: (K, K) -> Ordering
+): Ordset::ordered(Ordset::empty(<K: K>), cmp) {
   Ordmap::empty_ordered(<K: K, V: Bool>, cmp)
 }
 

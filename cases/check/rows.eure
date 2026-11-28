@@ -43,7 +43,7 @@ rows = "error: an extern can perform only wait; wrap other effects in a tauto fu
 
 @ cases.an-extern-may-wait-on-the-host
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 extern {
   fn host_sleep(ms: u64): Bool ! {wait}
 }
@@ -53,7 +53,7 @@ rows = "ok"
 
 @ cases.a-waiting-extern-shows-in-the-caller-row
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 extern {
   fn host_sleep(ms: u64): Bool ! {wait}
 }
@@ -63,7 +63,7 @@ rows = "error: may perform wait"
 
 @ cases.a-waiting-extern-is-not-called-in-a-direct-arm
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 effect ask(): Bool direct
 extern {
   fn host_sleep(ms: u64): Bool ! {wait}

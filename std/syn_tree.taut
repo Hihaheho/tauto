@@ -49,7 +49,13 @@ mutual {
   }
   pub(open) inductive SynRowEntryI: Type {
     EffNameI(name: Text, unused: Bool): SynRowEntryI
-    EffAppliedI(name: Text, arguments: List(SynExprI), every: Bool, names: List(Text), unused: Bool): SynRowEntryI
+    EffAppliedI(
+      name: Text,
+      arguments: List(SynExprI),
+      every: Bool,
+      names: List(Text),
+      unused: Bool
+    ): SynRowEntryI
   }
   pub(open) inductive SynFieldI: Type {
     FieldI(value: SynExprI, name: Text): SynFieldI

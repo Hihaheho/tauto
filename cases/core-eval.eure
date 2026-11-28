@@ -217,7 +217,7 @@ fn f(): i64 { 1 }
 let a := F()
 ```
 types = "error: F"
-run_error = "`F` is not defined"
+run_error = "F is not defined"
 compile_errors.rust = "front: F is not defined"
 compile_errors.javascript = "front: F is not defined"
 compile_errors.vm = "front: F is not defined"
@@ -233,7 +233,6 @@ compile_errors.javascript = "front: unhandled effect ask at the top level"
 compile_errors.vm = "front: unhandled effect ask at the top level"
 
 @ cases.the-session-limit-interrupts
-llvm.unimplemented = "runtime: runtime safety limit exceeded"
 source = ```tauto
 fn spin(): i64 ! {div} { while true { }
   0 }
@@ -257,8 +256,6 @@ budget = 500
 stdout = "100\n"
 
 @ cases.the-session-limit-counts-calls-not-machine-steps-2
-llvm.unimplemented = 'output: run_error: expected "interrupted: the step limit ran out"'
-niri.unimplemented = "output: interrupted"
 source = ```tauto
 fn deep(n: i64): i64 ! {div, overflow} {
   if n == 0 { 0 } else { let a := { { { { 1 } } } }

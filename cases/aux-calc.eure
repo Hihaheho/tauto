@@ -1,7 +1,7 @@
 @ cases.native_host_arithmetic_contract
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn results(source: Text): Unit ! {budget, stdout, stdout_flush} {
   match calc_read(source, 100000) {
     Ok(original) => match calc_fold_bounded(original, 100000) {
@@ -90,7 +90,7 @@ true
 @ cases.zero_budgets
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn exhausted(steps: u64): Unit ! {budget, stdout, stdout_flush} {
   show(&(match calc_read("1", steps) { Err(CalcBudgetExceeded) => true, _ => false }))
   show(&(match calc_fold_bounded(ELit(1), steps) { Err(CalcBudgetExceeded) => true, _ => false }))

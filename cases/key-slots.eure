@@ -33,7 +33,7 @@ fn Umap::is_with<K: Linear, V: Linear>(same: &((a: &K, b: &K) -> Bool), k: &K, p
 }
 
 fn Umap::value<K: Linear, V: Linear>(p: &(K × V)): &V {
-  match p { #(a, b) => b }
+  match p { #(a, b) => &b }
 }
 
 fn Umap::find_with<K: Linear, V: Linear>(

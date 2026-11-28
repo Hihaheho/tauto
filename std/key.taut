@@ -37,7 +37,11 @@ instance Key(Nat) {
 
 instance Key(UInt(8)) {
   fn eq(a: &UInt(8), b: &UInt(8)): Bool { UInt::eq8(a, b) }
-  fn feed<H>(a: &UInt(8), h: H, step: &((H, UInt(64)) -> H)): H { step(h, UInt::of_nat_mod64(UInt::val8(a))) }
+  fn feed<H>(
+    a: &UInt(8),
+    h: H,
+    step: &((H, UInt(64)) -> H)
+  ): H { step(h, UInt::of_nat_mod64(UInt::val8(a))) }
 
   theorem eq_refl<a: UInt(8)>(): Key::eq(a, a) = true {
     Nat::eq_refl(UInt::val8(a))
@@ -52,7 +56,11 @@ instance Key(UInt(8)) {
 
 instance Key(UInt(32)) {
   fn eq(a: &UInt(32), b: &UInt(32)): Bool { UInt::eq32(a, b) }
-  fn feed<H>(a: &UInt(32), h: H, step: &((H, UInt(64)) -> H)): H { step(h, UInt::of_nat_mod64(UInt::val32(a))) }
+  fn feed<H>(
+    a: &UInt(32),
+    h: H,
+    step: &((H, UInt(64)) -> H)
+  ): H { step(h, UInt::of_nat_mod64(UInt::val32(a))) }
 
   theorem eq_refl<a: UInt(32)>(): Key::eq(a, a) = true {
     Nat::eq_refl(UInt::val32(a))
@@ -67,7 +75,11 @@ instance Key(UInt(32)) {
 
 instance Key(UInt(64)) {
   fn eq(a: &UInt(64), b: &UInt(64)): Bool { UInt::eq64(a, b) }
-  fn feed<H>(a: &UInt(64), h: H, step: &((H, UInt(64)) -> H)): H { step(h, UInt::of_nat_mod64(UInt::val64(a))) }
+  fn feed<H>(
+    a: &UInt(64),
+    h: H,
+    step: &((H, UInt(64)) -> H)
+  ): H { step(h, UInt::of_nat_mod64(UInt::val64(a))) }
 
   theorem eq_refl<a: UInt(64)>(): Key::eq(a, a) = true {
     Nat::eq_refl(UInt::val64(a))
@@ -96,7 +108,11 @@ pub theorem KeyInt::eq_refl(x: Int): Int::eq(x, x) = true {
   }
 }
 
-pub theorem KeyInt::word_eq(x: Int, y: Int, h: Int::eq(x, y) = true): KeyInt::word(x) = KeyInt::word(y) {
+pub theorem KeyInt::word_eq(
+  x: Int,
+  y: Int,
+  h: Int::eq(x, y) = true
+): KeyInt::word(x) = KeyInt::word(y) {
   match x {
     IntOfNat(a) => match y {
       IntOfNat(b) => Eq::congr(⟦UInt::of_nat_mod64(□ + □)⟧, Nat::eq_sound(a, b, h))
@@ -111,7 +127,11 @@ pub theorem KeyInt::word_eq(x: Int, y: Int, h: Int::eq(x, y) = true): KeyInt::wo
 
 instance Key(SInt(64)) {
   fn eq(a: &SInt(64), b: &SInt(64)): Bool { SInt::eq64(a, b) }
-  fn feed<H>(a: &SInt(64), h: H, step: &((H, UInt(64)) -> H)): H { step(h, KeyInt::word(SInt::val64(a))) }
+  fn feed<H>(
+    a: &SInt(64),
+    h: H,
+    step: &((H, UInt(64)) -> H)
+  ): H { step(h, KeyInt::word(SInt::val64(a))) }
 
   theorem eq_refl<a: SInt(64)>(): Key::eq(a, a) = true {
     KeyInt::eq_refl(SInt::val64(a))
@@ -138,17 +158,29 @@ pub fn KeyText::of_ordering(o: Ordering): Bool {
 }
 
 // Texts `Text::eq` calls equal have the same bytes.
-pub theorem KeyText::eq_bytes(a: Text, b: Text, h: Text::eq(a, b) = true): Text::bytes(a) = Text::bytes(b) {
+pub theorem KeyText::eq_bytes(
+  a: Text,
+  b: Text,
+  h: Text::eq(a, b) = true
+): Text::bytes(a) = Text::bytes(b) {
   match Text::ordering(a, b) eqn q {
-    Less => False::elim(false_ne_true(Eq::trans(Eq::sym(Eq::congr(⟦KeyText::of_ordering(□)⟧, q)), h)))
+    Less => False::elim(
+      false_ne_true(Eq::trans(Eq::sym(Eq::congr(⟦KeyText::of_ordering(□)⟧, q)), h))
+    )
     Equal => Bytes::compare_eq(Text::bytes(a), Text::bytes(b), q)
-    Greater => False::elim(false_ne_true(Eq::trans(Eq::sym(Eq::congr(⟦KeyText::of_ordering(□)⟧, q)), h)))
+    Greater => False::elim(
+      false_ne_true(Eq::trans(Eq::sym(Eq::congr(⟦KeyText::of_ordering(□)⟧, q)), h))
+    )
   }
 }
 
 instance Key(Text) {
   fn eq(a: &Text, b: &Text): Bool { Text::eq(a, b) }
-  fn feed<H>(a: &Text, h: H, step: &((H, UInt(64)) -> H)): H { KeyText::feed_bytes(Text::bytes(a), 0, h, step) }
+  fn feed<H>(
+    a: &Text,
+    h: H,
+    step: &((H, UInt(64)) -> H)
+  ): H { KeyText::feed_bytes(Text::bytes(a), 0, h, step) }
 
   theorem eq_refl<a: Text>(): Key::eq(a, a) = true {
     Eq::congr(⟦KeyText::of_ordering(□)⟧, Bytes::compare_same(Text::bytes(a)))

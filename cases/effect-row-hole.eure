@@ -91,11 +91,11 @@ fn f(): i64 ! {ask} { g() }
 @ cases.check-fix-writes-div-for-a-row-hole-that-calls-itself
 entry = "main.taut"
 files."main.taut" = ```tauto
-fn f(n: i64): i64 !? { f(n) }
+fn f(n: Text): Text !? { f(n) }
 ```
 fixes.applied = ["write `! {div}`"]
 fixes.files."main.taut" = ```tauto
-fn f(n: i64): i64 ! {div} { f(n) }
+fn f(n: Text): Text ! {div} { f(n) }
 ```
 
 @ cases.check-fix-writes-the-fixed-point-of-two-row-holes-that-call-each-other

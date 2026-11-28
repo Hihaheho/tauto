@@ -4,7 +4,8 @@
 //! is expected is `SInt::mk64(5, Refl)`, whose proof that it fits is the
 //! width's own comparison with a number; `a + b` is
 //! `SInt::add_or_overflow64(a, b)`, `a < b` is `SInt::lt64(a, b)`, `div(a, b)`
-//! is `SInt::tdiv64(a, b)`. No rule is added to the kernel: each reading is a
+//! is `SInt::tdiv64(a, b)`. An operator whose operands have no written type
+//! takes its width from where its value goes (`x * x` in `n + x * x`). No rule is added to the kernel: each reading is a
 //! call of a function std declares, checked as written.
 
 use super::inductive::app;
@@ -32,8 +33,10 @@ fn division(family: &str, name: &'static str) -> &'static str {
 
 /// The function of the family that an operator with `arity` operands is, and
 /// whether its operands are swapped (`a > b` is `lt(b, a)`), and whether the
-/// result is negated (`a != b` is `not(eq(a, b))`).
-fn operator(op: &Name, arity: usize) -> Option<(&'static str, bool, bool)> {
+/// result is negated (`a != b` is `not(eq(a, b))`). An extraction that finds
+/// such a function recorded where an operator is written reads the operands
+/// and the result by this table.
+pub fn operator(op: &Name, arity: usize) -> Option<(&'static str, bool, bool)> {
     let is = |o: &str| tauto_surface::bindings::is_library_selected(op, o);
     Some(match arity {
         2 if is("+") => ("add_or_overflow", false, false),
@@ -98,8 +101,8 @@ impl Kernel {
     /// Whether this file sees any of the families.
     pub(super) fn machine_visible(&self) -> bool {
         FAMILIES
-                .iter()
-                .any(|f| self.resolver.source_reference(f).is_some())
+            .iter()
+            .any(|f| self.resolver.source_reference(f).is_some())
     }
 
     /// Whether a family is named in `ty`.
@@ -210,20 +213,84 @@ impl Kernel {
             env.extend(found);
         }
         walk::term(&mut body, &mut |t| {
-            if let Some(r) = self.machine_operator(t, &env, results) {
+            if let Some(r) = self.machine_operator(t, &env, results, None) {
                 *t = r;
             }
+            self.machine_operands(t, &env, results);
         });
         let mut g = f.clone();
         g.body = body;
         g
     }
 
+    /// The operators among the arguments of a call of a declared function
+    /// whose parameter there is a family, read at that family: in
+    /// `UInt::add_or_overflow8(n, div(x, 2))` the `div` is `UInt::div8` even
+    /// when nothing written says what `x` is (a `for`'s item). Left as Nib's
+    /// own `div`, the kernel has no such function and the call is tried
+    /// again at each enclosing `Comp::bind`, which grows with the depth of the
+    /// expression.
+    fn machine_operands(
+        &self,
+        t: &mut T,
+        env: &HashMap<Name, Machine>,
+        results: &HashMap<Name, T>,
+    ) {
+        let TermKind::App {
+            function,
+            arguments,
+        } = &*t.kind
+        else {
+            return;
+        };
+        let TermKind::Var(g) = &*function.kind else {
+            return;
+        };
+        let Some(global) = self.globals.get(g) else {
+            return;
+        };
+        let mut params = Vec::new();
+        let mut ty = &global.ty;
+        while let TermKind::Pi {
+            params: ps, result, ..
+        } = &*ty.kind
+        {
+            params.extend(ps.iter().map(|(_, p)| self.machine_family(p)));
+            ty = result;
+        }
+        if params.len() != arguments.len() {
+            return;
+        }
+        let read: Vec<Option<T>> = arguments
+            .iter()
+            .zip(&params)
+            .map(|(a, m)| {
+                m.as_ref()
+                    .and_then(|m| self.machine_operator(a, env, results, Some(m)))
+            })
+            .collect();
+        if read.iter().all(Option::is_none) {
+            return;
+        }
+        let TermKind::App { arguments, .. } = std::sync::Arc::make_mut(&mut t.kind) else {
+            unreachable!("matched as an application above")
+        };
+        for (a, r) in arguments.iter_mut().zip(read) {
+            if let Some(r) = r {
+                *a = r;
+            }
+        }
+    }
+
+    /// The operator `t` as its family's function, the family found from an
+    /// operand or, for an operator whose value is of its operands' type
+    /// (`+`, `div`), from `wanted`, the family the value is wanted at.
     fn machine_operator(
         &self,
         t: &T,
         env: &HashMap<Name, Machine>,
         results: &HashMap<Name, T>,
+        wanted: Option<&Machine>,
     ) -> Option<T> {
         let TermKind::App {
             function,
@@ -240,9 +307,11 @@ impl Kernel {
         if arguments.len() == 1 && matches!(&*arguments[0].kind, TermKind::Nat(_)) {
             return None;
         }
+        let same = name.ends_with("_or_overflow") || name == "div" || name == "mod";
         let family = arguments
             .iter()
-            .find_map(|a| self.machine_of(a, env, results))?;
+            .find_map(|a| self.machine_of(a, env, results))
+            .or_else(|| wanted.filter(|_| same).cloned())?;
         let f = self.machine_function(&family, division(family.0, name))?;
         let sp = t.span;
         let mut arguments = arguments.clone();

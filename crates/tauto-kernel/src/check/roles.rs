@@ -171,6 +171,9 @@ pub struct Checked {
     pub field_sites: Vec<FieldSite>,
     pub ascription_sites: Vec<AscriptionSite>,
     pub application_sites: Vec<ApplicationSite>,
+    /// For each global, the positions of its kernel signature that the reading of
+    /// `&` added (`tauto::read::lend`), which [`Checked::signatures`] leaves out.
+    pub lent_positions: HashMap<Name, Vec<usize>>,
     /// `application_sites` by occurrence, built on first use (see [`Checked::sites_at`]).
     site_index: std::sync::OnceLock<HashMap<crate::surface::TermId, Vec<usize>>>,
     /// Each constructor with the family that lists it, built on first use
@@ -259,6 +262,7 @@ pub fn checked_entries(
 ) -> Checked {
     let mut signatures = HashMap::new();
     let mut row_parameter_slots = HashMap::new();
+    let mut lent_removed: HashMap<Name, Vec<usize>> = HashMap::new();
     let mut families = HashMap::new();
     let mut props = HashSet::new();
     // What a decidable equality generated checked when it was made.
@@ -324,8 +328,16 @@ pub fn checked_entries(
             // The parameters a row variable is read as are not written.
             let row_params = kernel.effects.row_params(&name);
             sig.implicit += row_params;
+            let removed = without_lent(&mut sig);
             if row_params > 0 {
-                row_parameter_slots.insert(name.clone(), implicit..implicit + row_params);
+                // After the generics and the records of a `where`
+                // (`effects.rs`), less the lent ones before them.
+                let at = implicit + super::implicit::dict_count(&ty, implicit);
+                let at = at - removed.iter().filter(|p| **p < at).count();
+                row_parameter_slots.insert(name.clone(), at..at + row_params);
+            }
+            if !removed.is_empty() {
+                lent_removed.insert(name.clone(), removed);
             }
             signatures.insert(name, sig);
         }
@@ -407,7 +419,7 @@ pub fn checked_entries(
                 .globals
                 .get(name)
                 .and_then(|g| g.params)
-                .map(|arity| (name.clone(), arity))
+                .map(|arity| (name.clone(), arity - lent_removed.get(name).map_or(0, Vec::len)))
         })
         .collect();
     let local_types = kernel
@@ -422,10 +434,30 @@ pub fn checked_entries(
                 .map(|ty| (name.clone(), ty))
         })
         .collect();
+    // Each global whose signature the reading of `&` grew: its length then, and the
+    // positions it added.
+    let mut lent_full: HashMap<Name, (usize, Vec<usize>)> = lent_removed
+        .iter()
+        .filter_map(|(n, p)| Some((n.clone(), (signatures.get(n)?.params.len() + p.len(), p.clone()))))
+        .collect();
     let mut class_expansions = std::mem::take(&mut kernel.class_expansions);
+    // The record of a lending class takes its lent type and holds its `lend@K`:
+    // a call of its constructor written out passes both.
+    for (source, expansion) in &class_expansions {
+        for s in std::iter::once(source).chain(expansion.iter()) {
+            lent_record_fields(s, &mut lent_full);
+        }
+    }
     for (source, expansion) in &mut class_expansions {
         kernel.resolve_statements(std::slice::from_mut(source));
         kernel.resolve_statements(expansion);
+        unlent_statements(source, &lent_full);
+        expansion.iter_mut().for_each(|s| unlent_statements(s, &lent_full));
+        // The projection of a `lend@K` the record does not hold.
+        expansion.retain(|s| {
+            !matches!(s, crate::surface::Stmt::Fn(f)
+                if f.name.as_str().rsplit("::").next().is_some_and(|m| m.starts_with("lend@") && m.matches('@').count() == 1))
+        });
     }
     Checked {
         class_expansions,
@@ -464,7 +496,30 @@ pub fn checked_entries(
                 ))
             })
             .collect(),
-        application_sites: std::mem::take(&mut kernel.application_sites),
+        lent_positions: lent_removed.clone(),
+        application_sites: std::mem::take(&mut kernel.application_sites)
+            .into_iter()
+            .map(|mut site| {
+                // The arguments the reading of `&` added are not written in the source.
+                if let Some(removed) = lent_removed.get(&site.callee) {
+                    let before = site.arguments.len();
+                    site.arguments = std::mem::take(&mut site.arguments)
+                        .into_iter()
+                        .enumerate()
+                        .filter(|(i, _)| !removed.contains(i))
+                        .map(|(_, a)| a)
+                        .collect();
+                    site.omitted = site.omitted.saturating_sub(before - site.arguments.len());
+                    // A call the kernel wrote out (a class expansion) wrote them too.
+                    let written = removed
+                        .iter()
+                        .filter(|i| **i >= before && **i < before + site.written)
+                        .count();
+                    site.written -= written;
+                }
+                site
+            })
+            .collect(),
         site_index: std::sync::OnceLock::new(),
         ctor_index: std::sync::OnceLock::new(),
         record_index: std::sync::OnceLock::new(),
@@ -697,5 +752,212 @@ impl Kernel {
             }
             t = (**result).clone();
         }
+    }
+}
+
+/// `sig` without the parameters the kernel's reading of borrows adds
+/// (`tauto::read::lend`): the lent types `A@lent` and the records of `Lent`, which
+/// the source does not write. How many there were.
+fn without_lent(sig: &mut Signature) -> Vec<usize> {
+    let lent = |n: &str| n.ends_with("@lent") || n.starts_with("inst@Lent");
+    let mut removed = Vec::new();
+    let mut implicit = sig.implicit;
+    let mut params = Vec::new();
+    let mut names = Vec::new();
+    for (i, (role, name)) in sig.params.iter().zip(&sig.names).enumerate() {
+        if lent(name) {
+            removed.push(i);
+            if i < sig.implicit {
+                implicit -= 1;
+            }
+            continue;
+        }
+        params.push(*role);
+        names.push(name.clone());
+    }
+    params.extend(sig.params.iter().skip(sig.names.len()).copied());
+    sig.params = params;
+    sig.names = names;
+    sig.implicit = implicit;
+    removed
+}
+
+/// The field of a lending class's record that holds its `lend@K`.
+fn lend_field(n: &str) -> bool {
+    n.rsplit("::").next().is_some_and(|m| m.starts_with("lend@"))
+}
+
+/// Each constructor of a record in `s` with lent parameters or a `lend@K`
+/// field: its full length and those positions.
+fn lent_record_fields(s: &crate::surface::Stmt, out: &mut HashMap<Name, (usize, Vec<usize>)>) {
+    use crate::surface::Stmt;
+    match s {
+        Stmt::Inductive(i) => {
+            let params: Vec<usize> = (0..i.params.len()).filter(|k| lent_added(i.params[*k].0.as_str())).collect();
+            if !params.is_empty() {
+                out.insert(i.name.clone(), (i.params.len(), params.clone()));
+            }
+            for c in &i.constructors {
+                let mut positions = params.clone();
+                positions.extend(
+                    c.params
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, (p, _))| lent_added(p.as_str()) || lend_field(p.as_str()))
+                        .map(|(k, _)| i.params.len() + k),
+                );
+                if positions.iter().any(|p| *p >= i.params.len()) {
+                    out.insert(c.name.clone(), (i.params.len() + c.params.len(), positions));
+                }
+            }
+        }
+        Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => {
+            items.iter().for_each(|s| lent_record_fields(s, out))
+        }
+        _ => {}
+    }
+}
+
+/// Whether `n` is a name the reading of `&` adds (`tauto::read::lend`): a lent
+/// type `G@lent`, or a record of `Lent`.
+fn lent_added(n: &str) -> bool {
+    n.ends_with("@lent") || n.starts_with("inst@Lent")
+}
+
+/// An argument the reading of `&` adds: a lent type, or a record of `Lent`
+/// (a variable, an instance of it, or the identity record built in place).
+fn lent_argument(a: &crate::surface::SurfaceTerm) -> bool {
+    use crate::surface::TermKind;
+    let head = match &*a.kind {
+        TermKind::App { function, .. } => function,
+        _ => a,
+    };
+    match &*head.kind {
+        TermKind::Var(n) => {
+            let s = n.as_str();
+            lent_added(s)
+                || tauto_surface::bindings::is_library(n, "Lent::Mk")
+                || s.starts_with("Lent::inst@")
+                || s.contains("::Lent::inst@")
+        }
+        _ => false,
+    }
+}
+
+/// `s` as written, without what the reading of `&` added: extraction reads the
+/// class expansions the kernel made of the rewritten files.
+fn unlent_statements(s: &mut crate::surface::Stmt, full: &HashMap<Name, (usize, Vec<usize>)>) {
+    use crate::surface::{Stmt, TermKind};
+    fn term(t: &mut crate::surface::SurfaceTerm, full: &HashMap<Name, (usize, Vec<usize>)>) {
+        crate::surface::walk::children(t, &mut |c| term(c, full));
+        // A call written out whole passes them at the positions they were added at.
+        if let TermKind::App { function, arguments } = &*t.kind
+            && let TermKind::Var(f) = &*function.kind
+            && let Some((len, positions)) = full.get(f)
+            && arguments.len() >= *len
+            && let TermKind::App { arguments, .. } = std::sync::Arc::make_mut(&mut t.kind)
+        {
+            let mut i = 0;
+            arguments.retain(|_| { i += 1; !positions.contains(&(i - 1)) });
+        }
+        // `Lent::lend(&e)` is the borrow `&e` as written.
+        if let TermKind::App { function, arguments } = &*t.kind
+            && let TermKind::Var(f) = &*function.kind
+            && tauto_surface::bindings::is_library(f, "Lent::lend")
+            && let [inner] = arguments.as_slice()
+        {
+            *t = inner.clone();
+            return;
+        }
+        if let TermKind::App { arguments, .. } = &*t.kind
+            && arguments.iter().any(lent_argument)
+            && let TermKind::App { arguments, .. } = std::sync::Arc::make_mut(&mut t.kind)
+        {
+            arguments.retain(|a| !lent_argument(a));
+        }
+        // A λ of the kernel's (an instance's record) takes them too.
+        if let TermKind::Lam { params, .. } = &*t.kind
+            && params.iter().any(|p| lent_added(p.as_str()))
+            && let TermKind::Lam { params, unused_params, types, .. } = std::sync::Arc::make_mut(&mut t.kind)
+        {
+            let keep: Vec<bool> = params.iter().map(|p| !lent_added(p.as_str())).collect();
+            let mut i = 0;
+            params.retain(|_| { i += 1; keep[i - 1] });
+            let mut i = 0;
+            unused_params.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+            let mut i = 0;
+            types.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        }
+    }
+    let fn_decl = |f: &mut crate::surface::FnDecl| {
+        let keep: Vec<bool> = f.generics.iter().map(|g| !lent_added(g.as_str())).collect();
+        let mut i = 0;
+        f.generics.retain(|_| { i += 1; keep[i - 1] });
+        for v in [&mut f.rows] {
+            let mut i = 0;
+            v.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        }
+        let mut i = 0;
+        f.bounds.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        let mut i = 0;
+        f.generic_types.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        let mut i = 0;
+        f.unused_generics.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        let mut i = 0;
+        f.bound_spans.retain(|_| { i += 1; keep.get(i - 1).copied().unwrap_or(true) });
+        let keep_p: Vec<bool> = f.params.iter().map(|p| !lent_added(p.as_str())).collect();
+        let mut i = 0;
+        f.params.retain(|_| { i += 1; keep_p[i - 1] });
+        let mut i = 0;
+        f.param_types.retain(|_| { i += 1; keep_p.get(i - 1).copied().unwrap_or(true) });
+        let mut i = 0;
+        f.borrows.retain(|_| { i += 1; keep_p.get(i - 1).copied().unwrap_or(true) });
+        f.where_.retain(|c| !tauto_surface::bindings::is_library(&c.class, "Lent"));
+    };
+    match s {
+        Stmt::Fn(f) => fn_decl(f),
+        Stmt::Inductive(i) => {
+            let owners: HashMap<String, Name> = i.params.iter().map(|(g, _)| (g.as_str().to_string(), g.clone())).collect();
+            for c in &mut i.constructors {
+                for (_, t) in c.params.iter_mut() {
+                    crate::surface::walk::term(t, &mut |t| {
+                        if let TermKind::Var(n) = &*t.kind
+                            && let Some(owner) = n.as_str().strip_suffix("@lent").and_then(|o| owners.get(o))
+                        {
+                            *t = crate::surface::SurfaceTerm::var(owner, t.span);
+                        }
+                    });
+                }
+            }
+            i.params.retain(|(p, _)| !lent_added(p.as_str()));
+            for c in &mut i.constructors {
+                let before = c.params.len();
+                c.params.retain(|(p, _)| !lent_added(p.as_str()) && !lend_field(p.as_str()));
+                c.implicit = c.implicit.saturating_sub(before - c.params.len()).min(c.params.len());
+            }
+        }
+        Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => {
+            items.iter_mut().for_each(|s| unlent_statements(s, full))
+        }
+        _ => {}
+    }
+    crate::surface::walk::roots(s, &mut |t| term(t, full));
+    // `&A` the kernel read as `A@lent`, as written: after the lent arguments
+    // are gone, so that none of them is read as its owner.
+    if let Stmt::Fn(f) = s {
+        let owners: HashMap<String, Name> = f.generics.iter().map(|g| (g.as_str().to_string(), g.clone())).collect();
+        let mut owned = |t: &mut crate::surface::SurfaceTerm| {
+            crate::surface::walk::term(t, &mut |t| {
+                if let TermKind::Var(n) = &*t.kind
+                    && let Some(owner) = n.as_str().strip_suffix("@lent").and_then(|o| owners.get(o))
+                {
+                    *t = crate::surface::SurfaceTerm::var(owner, t.span);
+                }
+            });
+        };
+        for t in f.param_types.iter_mut().flatten().chain(f.result.iter_mut()) {
+            owned(t);
+        }
+        owned(&mut f.body);
     }
 }

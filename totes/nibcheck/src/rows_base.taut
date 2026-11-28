@@ -136,7 +136,8 @@ pub(open) inductive RowLatent: Type {
 }
 
 pub(open) inductive RowLocal: Type {
-  Mk(name: Text, latent: RowLatent): RowLocal
+  // `ty` is the type a parameter is written with, when it is one.
+  Mk(name: Text, latent: RowLatent, ty: Option(SurfaceTerm)): RowLocal
 }
 
 pub(open) inductive RowSpan: Type {
@@ -698,7 +699,11 @@ pub fn rows_local_has(locals: List(RowLocal), name: Text): Bool {
 }
 
 pub fn rows_push(locals: List(RowLocal), name: Text, latent: RowLatent): List(RowLocal) {
-  Cons(RowLocal::Mk(name, latent), locals)
+  Cons(RowLocal::Mk(name, latent, None), locals)
+}
+
+pub fn rows_push_typed(locals: List(RowLocal), name: Text, latent: RowLatent, ty: Option(SurfaceTerm)): List(RowLocal) {
+  Cons(RowLocal::Mk(name, latent, ty), locals)
 }
 
 mutual {
@@ -797,7 +802,7 @@ pub fn rows_params_locals_from(
       Cons(t, more) => rows_params_locals_from(
         rest,
         more,
-        rows_push(locals, p, rows_latent_of_type(t))
+        rows_push_typed(locals, p, rows_latent_of_type(t), t)
       )
     }
   }
@@ -1873,5 +1878,145 @@ pub fn rows_with_operator(env: RowEnv, t: SurfaceTerm, function: SurfaceTerm, lo
       }
     }
     _ => row
+  }
+}
+
+// ---- the parameters of a function value given for a callback ---------------------
+//
+// A function value given for a parameter of a function type, `(k) => …` for
+// `run: (() -> i64 ! e) -> …`, takes `k` at the type the parameter gives it
+// (`value_of` of `rows.rs` reads a `λ` with the type expected of it). A row
+// variable of that type that no parameter's own row and not the callee's row
+// holds is one the callee assumes: nothing supplies it, so a call instantiates
+// it with the empty row and `k` performs what the type writes beside it.
+
+// Whether the callee's own row, or the own row of one of its parameters'
+// function types, holds the row variable `rvar`: an argument supplies it.
+pub fn rows_var_supplied(callee: SurfaceFn, rvar: Text): Bool {
+  match rows_named_any(callee.param_types, rvar) {
+    true => true
+    false => ⊢ Bool from match callee.effects {
+      Some(es) => rows_has_text(row_entries_text(es), Text::concat("|", rvar))
+      None => false
+    }
+  }
+}
+
+pub fn rows_named_any(types: List(Option(SurfaceTerm)), rvar: Text): Bool {
+  match types {
+    Nil => false
+    Cons(ty, rest) => ⊢ Bool from match rows_named(ty, rvar) {
+      Some(_) => true
+      None => rows_named_any(rest, rvar)
+    }
+  }
+}
+
+// Whether every row variable among `names` is one the callee assumes.
+pub fn rows_all_assumed(callee: SurfaceFn, names: List(Text)): Bool {
+  match names {
+    Nil => true
+    Cons(n, rest) => ⊢ Bool from match rows_has_prefix(n, "|") {
+      true => ⊢ Bool from match rows_var_supplied(callee, rows_after_first(n)) {
+        true => false
+        false => rows_all_assumed(callee, rest)
+      }
+      false => rows_all_assumed(callee, rest)
+    }
+  }
+}
+
+// What a call of a parameter of the type `ty` of the callee performs, when
+// the row variables it writes are all assumed.
+pub fn rows_assumed_latent(callee: SurfaceFn, ty: SurfaceTerm): RowLatent {
+  match rows_function_kind(ty) {
+    SkPi(^ps, ^r, effects) => ⊢ RowLatent from match effects {
+      Some(es) => ⊢ RowLatent from match rows_all_assumed(callee, row_entries_text(es)) {
+        true => LatentKnown(rowset_of(rows_not_bars(row_entries_text(es))))
+        false => LatentUnknown
+      }
+      None => LatentKnown(rowset_empty())
+    }
+    _ => LatentUnknown
+  }
+}
+
+pub fn rows_lam_params(
+  callee: SurfaceFn,
+  types: List(SurfaceParam),
+  names: List(Text),
+  locals: List(RowLocal)
+): List(RowLocal) {
+  match names {
+    Nil => locals
+    Cons(n, more) => ⊢ List(RowLocal) from match types {
+      Nil => rows_unknown_all(names, locals)
+      Cons(p, rest) => rows_lam_params(
+        callee,
+        rest,
+        more,
+        rows_push(locals, n, rows_assumed_latent(callee, p.ty))
+      )
+    }
+  }
+}
+
+// The locals of the body of a function value given for a parameter of type
+// `ty` of `callee`.
+pub fn rows_lam_locals(
+  callee: Option(SurfaceFn),
+  ty: Option(SurfaceTerm),
+  names: List(Text),
+  locals: List(RowLocal)
+): List(RowLocal) {
+  match callee {
+    None => rows_unknown_all(names, locals)
+    Some(c) => ⊢ List(RowLocal) from match ty {
+      None => rows_unknown_all(names, locals)
+      Some(t) => ⊢ List(RowLocal) from match rows_function_kind(t) {
+        SkPi(ps, ^r, ^effects) => rows_lam_params(c, ps, names, locals)
+        _ => rows_unknown_all(names, locals)
+      }
+    }
+  }
+}
+
+// The function a call names, when it is one of the environment's.
+pub fn rows_called_fn(env: RowEnv, function: SurfaceTerm, locals: List(RowLocal)): Option(SurfaceFn) {
+  match function.kind {
+    SkVar(n) => ⊢ Option(SurfaceFn) from match rows_local_has(locals, surface_name_text(n)) {
+      true => None
+      false => rows_env_fn(env, surface_name_text(n))
+    }
+    _ => None
+  }
+}
+
+pub fn rows_param_type_at(types: List(Option(SurfaceTerm))): Option(SurfaceTerm) {
+  match types {
+    Nil => None
+    Cons(t, ^rest) => t
+  }
+}
+
+pub fn rows_param_types_rest(types: List(Option(SurfaceTerm))): List(Option(SurfaceTerm)) {
+  match types {
+    Nil => Nil
+    Cons(^t, rest) => rest
+  }
+}
+
+pub fn rows_callee_param_types(callee: Option(SurfaceFn)): List(Option(SurfaceTerm)) {
+  match callee {
+    None => Nil
+    Some(f) => f.param_types
+  }
+}
+
+// The type the parameter `name` is written with, when it is the latest local of the name.
+pub fn rows_local_type(locals: List(RowLocal), name: Text): Option(SurfaceTerm) {
+  match rows_local_find(locals, name) {
+    None => None
+    Some(l) => l.ty
   }
 }

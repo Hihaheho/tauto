@@ -7,7 +7,7 @@ import "../../text/src/text.taut"
 import std::list
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 // What a file sees of the other files of a program (`docs/design/visibility.md`
 // 「Scope」): its own declarations, those of the files it imports directly, and

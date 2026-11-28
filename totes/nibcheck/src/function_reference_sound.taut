@@ -82,9 +82,9 @@ pub theorem ck_record_no_use(
   c: Checker,
   name: Text,
   span: TySpan
-): ck_st(ck_record_use(c, name, Nil, span)) = c {
+): ck_st(ck_record_use(c, name, Nil, span, Nil)) = c {
   match c {
-    CheckerMk(x_classes, x_instances, x_subst, x_next, x_ints, x_fns, x_effects, x_quants, x_datas, x_errors, x_ops, x_literals, x_returns, x_exceeded, x_lets, x_bounds, x_ctor_bounds, x_constructor_position, x_rigids, x_kept, x_assume, x_pending, x_constructor_uses, x_uses, x_locals, x_terms, x_closure_results, x_hint, x_result_hint, x_arm_hint, x_under_borrow, x_type_params, x_widen_products, x_steps, x_table) => Refl
+    CheckerMk(x_classes, x_instances, x_subst, x_next, x_ints, x_fns, x_effects, x_quants, x_datas, x_errors, x_ops, x_literals, x_returns, x_exceeded, x_lets, x_bounds, x_ctor_bounds, x_constructor_position, x_rigids, x_kept, x_assume, x_pending, x_constructor_uses, x_uses, x_locals, x_terms, x_closure_results, x_hint, x_result_hint, x_arm_hint, x_under_borrow, x_type_params, ^x_borrow_frames, x_widen_products, x_steps, x_table) => Refl
   }
 }
 pub theorem ck_instantiate_monomorphic(
@@ -96,14 +96,14 @@ pub theorem ck_instantiate_monomorphic(
 ): ck_instantiate_scheme(
   c,
   name,
-  SchemeMk(Nil, declared, Nil, ctors),
+  SchemeMk(Nil, declared, Nil, ctors, Nil),
   span
 ) = mut1(ty_substitute(declared, Ordmap::empty()), c) {
   Eq::subst(
     (z: Checker) => ck_instantiate_scheme(
       c,
       name,
-      SchemeMk(Nil, declared, Nil, ctors),
+      SchemeMk(Nil, declared, Nil, ctors, Nil),
       span
     ) = mut1(ty_substitute(declared, Ordmap::empty()), z),
     ck_record_no_use(c, name, span),
@@ -123,7 +123,7 @@ pub theorem ck_lookup_monomorphic_value(
     leaf_functions(c),
     name,
     Ordmap::compare_text
-  ) = Some(SchemeMk(Nil, declared, Nil, ctors))
+  ) = Some(SchemeMk(Nil, declared, Nil, ctors, Nil))
 ): ck_lookup(c, name, env, span, occurrence) = mut1(ty_substitute(declared, Ordmap::empty()), c) {
   Eq::trans(
     ck_lookup_function_value(
@@ -132,7 +132,7 @@ pub theorem ck_lookup_monomorphic_value(
       env,
       span,
       occurrence,
-      SchemeMk(Nil, declared, Nil, ctors),
+      SchemeMk(Nil, declared, Nil, ctors, Nil),
       missing,
       found
     ),
@@ -152,7 +152,7 @@ pub theorem ck_lookup_monomorphic_sound(
     leaf_functions(c),
     surface_name_text(name),
     Ordmap::compare_text
-  ) = Some(SchemeMk(Nil, declared, Nil, ctors))
+  ) = Some(SchemeMk(Nil, declared, Nil, ctors, Nil))
 ): MonomorphicFunctionTyping(
   ck_subst_of(c),
   env,

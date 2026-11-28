@@ -1,7 +1,7 @@
 @ cases.a-nullary-def-type-names-runtime-types-0
-imports = [path`../../std/base.taut`]
 entry = "input/main.taut"
 files."input/main.taut" = ```tauto
+import std::base
 pub struct Position { x: i64, y: i64 }
 
 def Nats(): Type := Nat
@@ -17,6 +17,7 @@ fn count(n: Nats): Nat { n }
 
 checks_all = "ok"
 checks."input/main.taut::Nats" = "ok"
+checks."Debug::debug@Position" = "skipped"
 checks."input/main.taut::count" = "ok"
-checks."input/main.taut::first" = "skipped"
-checks."input/main.taut::at" = "skipped"
+checks."input/main.taut::first" = "ok"
+checks."input/main.taut::at" = "ok"

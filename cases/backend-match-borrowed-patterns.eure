@@ -42,3 +42,41 @@ fn pick(c: C): Text {
 show(&pick(D(0, "Named", [D(1, "x", Nil)])))
 ```
 stdout = "\"named\"\n"
+
+// A name bound `&mut` to a shared field (the tail of a list) is unshared
+// first, so that the generated Rust can borrow it mutably.
+@ cases.match-takes-the-head-of-a-mut-list
+source = ```tauto
+struct Item { n: i64 }
+fn take(xs: &mut List(Item)): i64 {
+  match xs {
+    Nil => 0
+    Cons(item, tail) => { let n := item.n; *xs := tail; n }
+  }
+}
+var xs := [Item { n: 7 }, Item { n: 8 }]
+show(&take(&mut xs))
+show(&take(&mut xs))
+show(&take(&mut xs))
+```
+stdout = "7\n8\n0\n"
+
+// A `var` that holds a borrow takes the borrow a `match` binds, so the walk of
+// a borrowed list assigns the rest of the list without cloning it.
+@ cases.var-holding-a-borrow-takes-the-matched-borrow
+source = ```tauto
+fn count(xs: &List(u64)): Nat ! {div} {
+  var rest := xs
+  var n: Nat := 0
+  while match rest { Nil => false, _ => true } {
+    match rest {
+      Nil => {}
+      Cons(_, more) => { n := n + 1; rest := more }
+    }
+  }
+  n
+}
+let xs: List(u64) := [1, 2, 3]
+show(&count(&xs))
+```
+stdout = "3\n"

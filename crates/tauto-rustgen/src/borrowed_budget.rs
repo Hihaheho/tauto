@@ -284,9 +284,8 @@ impl Gen<'_> {
             for (index, a) in c.args.iter().enumerate() {
                 if parameters.contains(&index) {
                     let retained = retained_place(a).is_some();
-                    let inherited = self.borrowed_budget.active.is_some()
-                        && matches!(&a.kind,
-                        ExprKind::Read { local, how: Use::Place } if local.repr == Repr::Ref);
+                    let inherited =
+                        self.borrowed_budget.active.is_some() && inherited_place(a);
                     if !retained && !inherited {
                         return Err(reason(
                             "owner-not-retained",
@@ -341,6 +340,9 @@ impl Gen<'_> {
                 let a = &mut args[index];
                 if let Some(place) = retained_place(a) {
                     a.kind = ExprKind::TempRef(Box::new(place));
+                } else if matches!(a.kind, ExprKind::Field { .. }) {
+                    // A field of a value this copy borrows is borrowed in place.
+                    a.kind = ExprKind::TempRef(Box::new(a.clone()));
                 } else {
                     let ExprKind::Read { local, .. } = &a.kind else {
                         unreachable!()
@@ -458,6 +460,24 @@ impl Gen<'_> {
     }
 }
 
+/// A place under a reference the private copy being written already holds:
+/// a borrowed parameter, or a field of one (`Reads::borrow_place`).
+fn inherited_place(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Read {
+            local,
+            how: Use::Place,
+        } => local.repr == Repr::Ref,
+        ExprKind::Field {
+            base,
+            how: Use::Place,
+            indirect: Indirect::None,
+            ..
+        } => inherited_place(base),
+        _ => false,
+    }
+}
+
 fn retained_place(e: &Expr) -> Option<Expr> {
     fn place(e: &mut Expr) -> bool {
         match &mut e.kind {
@@ -514,6 +534,35 @@ impl Reads<'_, '_, '_> {
                 self.tracked.get(&local.id).copied()
             }
             _ => None,
+        }
+    }
+
+    /// The root of a borrowed local or of a field of one, which a call can
+    /// borrow in place: a field of a borrowed value is borrowed from the same
+    /// root.
+    fn place_origin(&self, e: &Expr) -> Option<u32> {
+        match &e.kind {
+            ExprKind::Field {
+                base,
+                indirect: Indirect::None,
+                ..
+            } => self.place_origin(base),
+            _ => self.origin(e),
+        }
+    }
+
+    /// Turns a place that `place_origin` accepted into a borrow of that place.
+    fn borrow_place(&self, e: &mut Expr) {
+        match &mut e.kind {
+            ExprKind::Read { local, how } => {
+                local.repr = Repr::Ref;
+                *how = Use::Place;
+            }
+            ExprKind::Field { base, how, .. } => {
+                *how = Use::Place;
+                self.borrow_place(base);
+            }
+            _ => unreachable!(),
         }
     }
 
@@ -577,14 +626,10 @@ impl Reads<'_, '_, '_> {
                 }
                 for (index, arg) in c.args.iter_mut().enumerate() {
                     if parameters.contains(&index) {
-                        if self.origin(arg).is_none() {
+                        if self.place_origin(arg).is_none() {
                             return Err(reason("owned-child", msg!("rustgen-borrow-owned-child")));
                         }
-                        let ExprKind::Read { local, how } = &mut arg.kind else {
-                            unreachable!()
-                        };
-                        local.repr = Repr::Ref;
-                        *how = Use::Place;
+                        self.borrow_place(arg);
                     } else {
                         self.expr(arg)?;
                     }

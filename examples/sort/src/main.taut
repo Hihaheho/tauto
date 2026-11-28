@@ -1,5 +1,5 @@
 import "sort.taut"
-import std::builtin::os
+import std::builtin::host
 
 pub fn show_list(l: List(u64)): Unit ! {stdout} {
   match l {

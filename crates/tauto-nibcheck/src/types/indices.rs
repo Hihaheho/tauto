@@ -676,6 +676,25 @@ pub(super) fn index_generics(program: &Program) -> HashMap<Name, HashSet<Name>> 
     out
 }
 
+/// `&A`, `&mut A`, `&orig A`, `&rc A` of the term that writes `A`.
+fn borrow_term(t: &Ty, inner: SurfaceTerm, span: Span) -> Option<SurfaceTerm> {
+    let (mutable, orig, rc) = match t {
+        Ty::Borrow(_, mutable) => (*mutable, false, false),
+        Ty::Orig(_) => (false, true, false),
+        Ty::Rc(_) => (false, false, true),
+        _ => return None,
+    };
+    Some(SurfaceTerm::new(
+        TermKind::Borrow {
+            mutable,
+            orig,
+            rc,
+            term: Box::new(inner),
+        },
+        span,
+    ))
+}
+
 pub(super) fn surface_of(t: &Ty, span: Span) -> Option<SurfaceTerm> {
     match t {
         Ty::Int(_) | Ty::Bool | Ty::Text | Ty::Unit | Ty::Decimal | Ty::Float | Ty::Float32 => {
@@ -691,6 +710,11 @@ pub(super) fn surface_of(t: &Ty, span: Span) -> Option<SurfaceTerm> {
                 .map(|a| surface_of(a, span))
                 .collect::<Option<Vec<_>>>()?;
             Some(SurfaceTerm::app(n, args, span))
+        }
+        // A borrow inside a type argument stays one: `{ c: &Health }` and
+        // `{ c: &Fire }` are two instances, and neither is `{ c: Health }`.
+        Ty::Borrow(inner, _) | Ty::Orig(inner) | Ty::Rc(inner) => {
+            borrow_term(t, surface_of(inner, span)?, span)
         }
         _ => None,
     }
@@ -779,6 +803,22 @@ fn print(t: &SurfaceTerm) -> String {
         TermKind::Row(names) => {
             let names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
             format!("!{{{}}}", names.join(","))
+        }
+        // `&T`, `&mut T`: a borrow is part of the type argument, so two
+        // instances that differ only in what they borrow get two labels.
+        TermKind::Borrow {
+            mutable,
+            orig,
+            rc,
+            term,
+        } => {
+            let kind = match (mutable, orig, rc) {
+                (_, _, true) => "rc ",
+                (_, true, _) => "orig ",
+                (true, _, _) => "mut ",
+                _ => "",
+            };
+            format!("&{kind}{}", print(term))
         }
         _ => "?".into(),
     }
@@ -923,6 +963,7 @@ pub fn expand_indices(
     imported: &[Stmt],
     is_prelude: bool,
 ) {
+    unfold_type_defs(program, per_file, imported);
     every_instance(program, per_file, is_prelude);
     // The top levels of imported files (a dependency's `perform test(...)`)
     // are read with the program, as the class expansion reads them: a call
@@ -1007,6 +1048,170 @@ pub fn expand_indices(
         first = false;
     }
     program.errors.extend(errors);
+}
+
+/// The `def`s that name a type (`def Pos(): Type := { x: i64, y: i64 }`,
+/// `def Pair(A: Type): Type := { a: A, b: A }`): their parameters and body.
+fn type_defs<'s>(
+    stmts: impl IntoIterator<Item = &'s Stmt>,
+) -> HashMap<Name, (Vec<Name>, SurfaceTerm)> {
+    fn walk_defs(s: &Stmt, out: &mut HashMap<Name, (Vec<Name>, SurfaceTerm)>) {
+        match s {
+            Stmt::Def(d)
+                if matches!(&*d.ty.kind, TermKind::Var(n) if n.as_str() == "Type")
+                    && d.params.iter().all(
+                        |(_, t)| matches!(&*t.kind, TermKind::Var(n) if n.as_str() == "Type"),
+                    ) =>
+            {
+                let Some(mut body) = d.body.clone() else {
+                    return;
+                };
+                while let TermKind::Block(stmts) = &*body.kind
+                    && let [Stmt::Expr(e)] = stmts.as_slice()
+                {
+                    body = e.clone();
+                }
+                let params = d.params.iter().map(|(n, _)| n.clone()).collect();
+                out.insert(d.name.clone(), (params, body));
+            }
+            Stmt::Mutual { items, .. } | Stmt::Module { items, .. } => {
+                items.iter().for_each(|s| walk_defs(s, out))
+            }
+            Stmt::Attributed { stmt, .. } => walk_defs(stmt, out),
+            _ => {}
+        }
+    }
+    let mut out = HashMap::new();
+    for s in stmts {
+        walk_defs(s, &mut out);
+    }
+    out
+}
+
+/// `t` with each type a `def` names written as the type it names, as a
+/// parameter's type is read: `Pos()` and `Pos` are `{ x: i64, y: i64 }`.
+fn unfold_defs_in(t: &mut SurfaceTerm, defs: &HashMap<Name, (Vec<Name>, SurfaceTerm)>) {
+    // A `def` that names itself, directly or through others, stops here.
+    let mut budget = 256usize;
+    walk::term(t, &mut |x| {
+        let (name, arguments) = match &*x.kind {
+            TermKind::Var(n) => (n, Vec::new()),
+            TermKind::App {
+                function,
+                arguments,
+            } => match &*function.kind {
+                TermKind::Var(n) => (n, arguments.clone()),
+                _ => return,
+            },
+            _ => return,
+        };
+        let Some((params, body)) = defs.get(name) else {
+            return;
+        };
+        if params.len() != arguments.len() || budget == 0 {
+            return;
+        }
+        budget -= 1;
+        let mut body = body.clone();
+        let map: HashMap<Name, SurfaceTerm> = params.iter().cloned().zip(arguments).collect();
+        replace_vars(&mut body, &map);
+        *x = x.with_kind((*body.kind).clone(), x.span);
+    });
+}
+
+/// A row entry with the types its arguments name through `def`s unfolded.
+fn unfold_defs_in_entry(entry: &mut Name, defs: &HashMap<Name, (Vec<Name>, SurfaceTerm)>) {
+    match entry {
+        Name::Effect(effect) if !effect.arguments().is_empty() => {
+            let mut arguments = effect.arguments().to_vec();
+            arguments.iter_mut().for_each(|a| unfold_defs_in(a, defs));
+            *entry = Name::Effect(std::sync::Arc::new(
+                tauto_surface::identity::EffectUse::new(
+                    effect.effect().clone(),
+                    arguments,
+                    effect.parameters().to_vec(),
+                    effect.is_universal(),
+                    effect.display(),
+                ),
+            ));
+        }
+        Name::Written(written) if !written.arguments().is_empty() => {
+            *entry = Name::Written(std::sync::Arc::new(
+                written.edited(|_| {}, |a| unfold_defs_in(a, defs)),
+            ));
+        }
+        _ => {}
+    }
+}
+
+/// Writes the types that `def`s name out where an effect takes them: in the
+/// type arguments of a row's entries (`! {pick(Pos())}`), of a `perform`
+/// (`perform pick(<T: Pos()>)`) and of an arm. Each is then the type the
+/// `def` names, the same instance as when that type is written out, as the
+/// types of parameters and fields already are.
+pub(super) fn unfold_type_defs(
+    program: &mut Program,
+    per_file: &mut [Vec<Stmt>],
+    imported: &[Stmt],
+) {
+    let defs = type_defs(
+        program
+            .stmts
+            .iter()
+            .chain(per_file.iter().flatten())
+            .chain(imported),
+    );
+    if defs.is_empty() {
+        return;
+    }
+    let in_stmt = |s: &mut Stmt| {
+        rows_mut(s, &mut |row| {
+            row.iter_mut().for_each(|e| unfold_defs_in_entry(e, &defs))
+        });
+        // The entries as written, which the unused-effect lint matches with
+        // the row: the same instance as the row's.
+        written_rows_mut(s, &mut |entries| {
+            for entry in entries {
+                unfold_defs_in_entry(&mut entry.name, &defs);
+                entry
+                    .members
+                    .iter_mut()
+                    .flatten()
+                    .for_each(|m| unfold_defs_in_entry(m, &defs));
+            }
+        });
+        walk::stmt(s, &mut |t| match std::sync::Arc::make_mut(&mut t.kind) {
+            TermKind::Perform { effect, args } => {
+                unfold_defs_in_entry(effect, &defs);
+                if let Some(first) = args.first_mut()
+                    && let TermKind::Record { name, fields, .. } =
+                        std::sync::Arc::make_mut(&mut first.kind)
+                    && name.spelling() == Some(tauto_surface::IMPLICITS)
+                {
+                    fields
+                        .iter_mut()
+                        .for_each(|(_, v)| unfold_defs_in(v, &defs));
+                }
+            }
+            TermKind::Handle { handlers, .. } => {
+                for h in handlers {
+                    if let crate::surface::Handler::Operation {
+                        effect, instance, ..
+                    } = h
+                    {
+                        unfold_defs_in_entry(effect, &defs);
+                        instance
+                            .args
+                            .iter_mut()
+                            .for_each(|a| unfold_defs_in(a, &defs));
+                    }
+                }
+            }
+            _ => {}
+        });
+    };
+    program.stmts.iter_mut().for_each(|s| in_stmt(s));
+    per_file.iter_mut().flatten().for_each(|s| in_stmt(s));
 }
 
 /// Puts each statement after the declaration it was made from, or first when
@@ -1362,6 +1567,10 @@ impl<'a> Expander<'a> {
                     .map(|a| self.term_of_ty(a, span, given))
                     .collect::<Option<Vec<_>>>()?;
                 Some(SurfaceTerm::app(n, args, span))
+            }
+            Ty::Borrow(inner, _) | Ty::Orig(inner) | Ty::Rc(inner) => {
+                let inner = self.term_of_ty(inner, span, given)?;
+                borrow_term(t, inner, span)
             }
             _ => surface_of(t, span),
         }

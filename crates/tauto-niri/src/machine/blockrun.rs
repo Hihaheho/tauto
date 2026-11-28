@@ -503,7 +503,11 @@ impl<'p> M<'p> {
                     ExprKind::Ref(p) | ExprKind::RefMut(p) if p.path.is_empty() => Some(&p.local),
                     _ => None,
                 };
-                let inner = local.filter(|l| l.storage().is_borrow()).and_then(|l| {
+                // A borrow parameter, or a `var` that holds a borrow and is
+                // read as the scrutinee, is matched through the place it
+                // borrows.
+                let holds_borrow = matches!(&e.kind, ExprKind::Read { .. });
+                let inner = local.filter(|l| holds_borrow || l.storage().is_borrow()).and_then(|l| {
                     let (f, k) = self.unalias(fr, Key::Local(l.id)).ok()?;
                     match f.borrow().slots.get(&k) {
                         Some(Slot::Owned { val: Val::Ref(q), .. }) => Some(PlaceRef {
@@ -647,7 +651,32 @@ impl<'p> M<'p> {
                     };
                     self.bind(fr, local, v, at)
                 } else {
-                    let whole = self.peek(&place, at)?;
+                    // An argument of an arm bound whole leaves the slot that
+                    // held it: the slot's copy would keep a `Ref`'s count
+                    // up, so dropping the binding would not drop what the
+                    // `Ref` holds.
+                    let taken = match &place.root {
+                        Root::Slot(sf, k)
+                            if skip == 1 && rest.is_empty() && needs_drop(ty) =>
+                        {
+                            match sf.borrow_mut_uncounted().slots.remove(k) {
+                                Some(Slot::Owned { val, .. }) => {
+                                    sf.wrote_slot(*k);
+                                    Some(val)
+                                }
+                                Some(other) => {
+                                    sf.borrow_mut_uncounted().slots.insert(*k, other);
+                                    None
+                                }
+                                None => None,
+                            }
+                        }
+                        _ => None,
+                    };
+                    let whole = match taken {
+                        Some(v) => v,
+                        None => self.peek(&place, at)?,
+                    };
                     let part = self.val_at(&whole, rest, &steps[skip..], at)?;
                     let v = if needs_drop(ty) {
                         if self.blk_ends(f).contains(&local.id) {
@@ -878,6 +907,12 @@ impl<'p> M<'p> {
                 Val::Bool(true) => {
                     // A `while` that counts its steps takes one off every
                     // budget in place before its body.
+                    if let Some(r) = f.blocks[b].owner
+                        && let Some(Shell::While { tick: Tick::Host, .. }) =
+                            f.regions[r].as_ref().map(|x| &x.shell)
+                    {
+                        self.host_tick()?;
+                    }
                     if let Some(r) = f.blocks[b].owner
                         && let Some(Shell::While { tick: Tick::Budget, span }) =
                             f.regions[r].as_ref().map(|x| &x.shell)

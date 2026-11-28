@@ -29,7 +29,7 @@ pub macro fn on_host(tag: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os { print }
+import std::builtin::host { print }
 import "mac.taut" { on_host }
 
 @on_host!(0) => replace fn hello
@@ -69,7 +69,7 @@ pub macro fn on_out(tag: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os { print, stdout }
+import std::builtin::host { print, stdout }
 import "mac.taut" { on_out }
 
 effect Out { stdout }

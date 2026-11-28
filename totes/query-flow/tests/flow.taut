@@ -1,5 +1,5 @@
 import std::base
-import std::builtin::par
+import std::builtin::host
 import "../src/codec.taut"
 import "../src/flow.taut"
 import "../src/api.taut"

@@ -210,7 +210,7 @@ pub theorem lookup_allocation_k(
   bounded: OptionLocalAllocated(ck_next_of(c), found)
 ): AllocationResult(c, leaf_lookup(c, name, env, span, occurrence, found)) {
   match found {
-    Some(local) => allocation_result_return(c, leaf_local_ty(local), state, bounded)
+    Some(local) => ck_local_instance_allocation(c, name, leaf_local_scheme(local), span, instantiation_scheme_generics(leaf_local_scheme(local)), state, bounded)
     None => lookup_function_allocation(
       c,
       name,

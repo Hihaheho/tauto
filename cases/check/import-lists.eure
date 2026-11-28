@@ -14,8 +14,8 @@ fn size(v: Value): Nat {
 fn one(): Value { Vnum(1) }
 ```
 checks_all = "ok"
-checks."main.nib::size" = "skipped"
-checks."main.nib::one" = "skipped"
+checks."main.nib::size" = "ok"
+checks."main.nib::one" = "ok"
 
 @ cases.a-name-used-and-not-listed-is-an-error
 files."value.taut" = ```tauto
@@ -64,7 +64,7 @@ checks."main.nib::macro" = 'error: `hidden` is in the list of `import "value.tau
 
 @ cases.a-module-import-takes-a-list-too
 files."main.nib" = ```tauto
-import std::builtin::os { Response }
+import std::builtin::host { Response }
 fn wait_for(s: Response): Nat { 1 }
 ```
 checks_all = "ok"

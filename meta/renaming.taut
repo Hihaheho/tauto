@@ -28,3 +28,25 @@ pub theorem upR_pw(
 ): ∀ i: Nat. upR(xi, i) = upR(zeta, i) {
   i => upR_pw_at(xi, zeta, h, i)
 }
+
+pub theorem rr_up_at(
+  xi: (Nat) -> Nat,
+  zeta: (Nat) -> Nat,
+  rho: (Nat) -> Nat,
+  h: ∀ i: Nat. rho(i) = xi(zeta(i)),
+  i: Nat
+): upR(rho, i) = upR(xi, upR(zeta, i)) {
+  match i {
+    Zero => Refl
+    Succ(m) => Eq::congr(Succ, h(m))
+  }
+}
+
+pub theorem rr_up(
+  xi: (Nat) -> Nat,
+  zeta: (Nat) -> Nat,
+  rho: (Nat) -> Nat,
+  h: ∀ i: Nat. rho(i) = xi(zeta(i))
+): ∀ i: Nat. upR(rho, i) = upR(xi, upR(zeta, i)) {
+  i => rr_up_at(xi, zeta, rho, h, i)
+}

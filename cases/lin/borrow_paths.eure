@@ -109,3 +109,176 @@ let a := M { s: S {} }
 get(&a, eat(a.s))
 ```
 lin = "error: a is moved while it is borrowed in the same call"
+
+@ cases.exclusive-alias-and-its-owner-in-one-call
+source = ```nib
+fn slot(xs: &mut Vec(i64)): &mut Vec(i64) borrows(xs) { xs }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var v := Vec::new()
+  let r := &mut v
+  write_both(r, &mut v)
+}
+```
+differential = "lin"
+lin = "error: v is borrowed twice in one call"
+
+@ cases.returned-exclusive-alias-and-its-owner-in-one-call
+source = ```nib
+fn slot(xs: &mut Vec(i64)): &mut Vec(i64) borrows(xs) { xs }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var v := Vec::new()
+  let r := &mut v
+  write_both(slot(r), &mut v)
+}
+```
+differential = "lin"
+lin = "error: v is borrowed twice in one call"
+
+@ cases.exclusive-alias-chain-conflicts-with-its-projected-owner
+source = ```nib
+struct Buckets { left: Vec(i64), right: Vec(i64) }
+fn loan(pair: &mut Buckets): &mut Buckets borrows(pair) { pair }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var p := Buckets { left: Vec::new(), right: Vec::new() }
+  let r := &mut p.left
+  let s := &mut r
+  write_both(s, &mut p.left)
+}
+```
+differential = "lin"
+lin = "error: p is borrowed twice in one call"
+
+@ cases.exclusive-alias-chain-preserves-disjoint-field-paths
+source = ```nib
+struct Buckets { left: Vec(i64), right: Vec(i64) }
+fn loan(pair: &mut Buckets): &mut Buckets borrows(pair) { pair }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var p := Buckets { left: Vec::new(), right: Vec::new() }
+  let r := &mut p.left
+  let s := &mut r
+  write_both(s, &mut p.right)
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-nested-mutation-finishes-before-the-outer-exclusive-call
+source = ```nib
+fn mutate(xs: &mut Vec(i64)): i64 { Vec::push(&mut xs, 1); 2 }
+fn append(dst: &mut Vec(i64), n: i64): Unit { Vec::push(&mut dst, n) }
+fn probe(): Unit {
+  var v := Vec::new()
+  let r := &mut v
+  append(r, mutate(&mut v))
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-shared-alias-conflicts-with-its-exclusive-owner
+source = ```nib
+fn both(input: &Vec(i64), target: &mut Vec(i64)): Unit { Vec::push(&mut target, 1) }
+fn probe(): Unit {
+  var v := Vec::new()
+  let r := &v
+  both(r, &mut v)
+}
+```
+differential = "lin"
+lin = "error: v is borrowed twice in one call"
+
+@ cases.a-shared-alias-remains-held-during-a-later-argument
+source = ```nib
+fn mutate(xs: &mut Vec(i64)): i64 { Vec::push(&mut xs, 1); 2 }
+fn inspect(src: &Vec(i64), n: i64): Unit { #() }
+fn probe(): Unit {
+  var v := Vec::new()
+  let r := &v
+  inspect(r, mutate(&mut v))
+}
+```
+differential = "lin"
+lin = "error: v is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+
+@ cases.product-pattern-members-of-a-borrowed-pair-are-disjoint
+description = "`#(k, v)` of a `&mut` pair borrows `p.fst` and `p.snd`: the two can go to one call (a map's `each_mut`)."
+source = ```nib
+fn each<A: Linear>(t: &mut Vec(A), f: &((p: &mut A) -> Unit)): Unit { #() }
+fn probe<K: Linear, V: Linear + NoBorrow>(t: &mut Vec(K × V), f: &((k: &K, v: &mut V) -> Unit)): Unit {
+  each(&mut t, p => match p { #(k, v) => f(k, v) })
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-product-pattern-member-overlaps-its-own-field
+description = "`k` of `#(k, v)` borrows `p.fst`, so `&mut p.fst` in the same call is a second borrow of it."
+source = ```nib
+fn both(a: &mut i64, b: &mut i64): Unit { #() }
+fn each<A: Linear>(t: &mut Vec(A), f: &((p: &mut A) -> Unit)): Unit { #() }
+fn probe(t: &mut Vec(i64 × i64)): Unit {
+  each(&mut t, p => match p { #(k, v) => both(k, &mut p.fst) })
+}
+```
+differential = "lin"
+lin = "error: p is borrowed twice in one call"
+
+@ cases.one-product-pattern-member-twice-in-one-call
+description = "The same member `v` of a `&mut` pair given twice in one call is still rejected."
+source = ```nib
+fn each<A: Linear>(t: &mut Vec(A), f: &((p: &mut A) -> Unit)): Unit { #() }
+fn probe(t: &mut Vec(i64 × i64), f: &((k: &mut i64, v: &mut i64) -> Unit)): Unit {
+  each(&mut t, p => match p { #(k, v) => f(v, v) })
+}
+```
+differential = "lin"
+lin = "error: v is borrowed twice in one call"
+
+@ cases.tuple-scrutinee-members-borrowing-one-field-still-conflict
+description = "Each member of a tuple built as the scrutinee borrows what that member does: `&s.left` in the first member is still held when the second member borrows `&mut s.left`, so the tuple itself is a shared and a mutable borrow of one field, refused where the second member borrows it."
+source = ```nib
+struct State { left: Vec(i64), right: Vec(i64) }
+fn assign(x: &i64, y: &mut i64): Unit { *y := x }
+fn update(s: &mut State): Unit {
+  match #(Vec::get(&s.left, 0), Vec::get_mut(&mut s.right, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+  match #(Vec::get(&s.left, 0), Vec::get_mut(&mut s.left, 1)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+```
+differential = "lin"
+lin = "error: s is borrowed again inside an argument while an earlier argument of the call around still borrows it"
+
+@ cases.product-pattern-members-of-an-enum-payload-are-disjoint
+description = "`Some(p) => match p { #(k, v) => .. }`: `p` stands for the slot it points at, so `k` and `v` borrow its `fst` and `snd` and can go to one call (an indexed map's mutable traversal)."
+source = ```nib
+fn probe(slot: &mut Option(i64 × i64), f: &((k: &i64, v: &mut i64) -> Unit)): Unit {
+  match slot {
+    Some(p) => match p { #(k, v) => f(k, v) }
+    None => #()
+  }
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.one-member-of-an-enum-payload-pair-twice-in-one-call
+description = "The same member `v` of a pair in an enum payload given twice in one call is still rejected."
+source = ```nib
+fn probe(slot: &mut Option(i64 × i64), f: &((k: &mut i64, v: &mut i64) -> Unit)): Unit {
+  match slot {
+    Some(p) => match p { #(k, v) => f(v, v) }
+    None => #()
+  }
+}
+```
+differential = "lin"
+lin = "error: v is borrowed twice in one call"

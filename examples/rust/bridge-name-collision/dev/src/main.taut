@@ -1,4 +1,4 @@
-import std::builtin::os
+import std::builtin::host
 import "render.taut"
 import other::lib { same }
 

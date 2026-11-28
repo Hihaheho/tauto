@@ -1,4 +1,4 @@
-//! Byte streams of `--allow-net` (`tcp_*` in `std/builtin/os.taut`): TCP,
+//! Byte streams of `--allow-net` (`tcp_*` in `std/builtin/host.taut`): TCP,
 //! and Unix domain sockets where the system has them, over the standard
 //! library. A listener or a stream is a number into a table of this process,
 //! so a task on another thread reaches the same socket.

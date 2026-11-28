@@ -6,7 +6,7 @@ import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
 import "../../unicode/src/unicode.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // `analyzer PRELUDE KERNEL_PRELUDE FILE…` prints the index of the two
 // preludes and of each file, in order (the differential test's input,

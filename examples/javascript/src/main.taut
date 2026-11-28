@@ -1,4 +1,4 @@
-import std::builtin::par
+import std::builtin::host
 extern {
   fn get(url: Text): Text ! {wait}
   fn apply(f: &((n: i64) -> i64)): i64 ! {wait}

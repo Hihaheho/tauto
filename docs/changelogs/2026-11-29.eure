@@ -1,0 +1,578 @@
+$schema: changelog.schema.eure
+
+base = "a6bb593f85e6dcc5ef53ba7a28c43d1f65f410a6"
+summary = ````markdown
+The host effects and the parallel primitives are one module, `std::builtin::host`; `Lend` and `Clone` are `inductive class`es of `std::lend` whose law the kernel checks; fixed-width integers are the kernel's families in every file, with numbers and operators read at their width; the borrow check holds borrows across the operands of one call or tuple and checks `NoBorrow` wherever a type is applied; programs built with the LLVM backend stop at the host's step limit; `struct` fields may be proofs and may name earlier fields; and `let _ := e`.
+````
+
+@ added[]
+area = "language"
+summary = ````markdown
+`let _ := e` computes `e` and binds nothing.
+````
+details = ````markdown
+It is `match e { _ => rest }`, so an owned value is dropped as the `_` arm drops it. `let _: T := e` gives the type.
+````
+
+@ added[]
+area = "language"
+summary = ````markdown
+A field of a `struct` or an `enum` the kernel reads may have a type that names an earlier field, and may be a proof.
+````
+details = ````markdown
+In `struct Box { n: Nat, ok: Small(n) }` the program's value does not hold `ok`, two values that differ only in it are equal by `Refl`, and `b.ok` proves `Small(b.n)`. Code the kernel does not check cannot give a proof field.
+````
+
+@ added[]
+area = "language"
+summary = ````markdown
+A `for` over the standard library's `List(T)` is accepted in code the kernel does not check.
+````
+details = ````markdown
+It runs through the list eliminator `for_list` of `std/iterator.taut` and needs no `Iterator` dictionary. The step is borrowed, so the loop can assign a `var` of the function around it; the step's row resumes at most once, and a body that performs a multi-shot effect is an error. A `for` over a list type the program declares is still refused there.
+````
+
+@ added[]
+area = "classes"
+summary = ````markdown
+An instance on a fixed-width integer (`instance RowKey(u64)`) is an instance on the kernel's family, and the kernel checks its methods when it can read them.
+````
+
+@ added[]
+area = "ownership"
+summary = ````markdown
+A parameter `x: &T` of a type with `struct &T` counts as a borrowed parameter: a function may return a borrow held in one of its fields, and the result freezes what the caller lent.
+````
+details = ````markdown
+Only `&T` parameters count; a tuple or another struct that holds borrows does not, and a borrow of a local still cannot be returned. A `&A` field of a `struct &T` stays a borrow on every backend.
+````
+
+@ added[]
+area = "ownership"
+summary = ````markdown
+The members `#(k, v)` of a pair matched through `&mut`, also inside an enum payload, borrow the pair's two fields separately, so both can go to one call.
+````
+details = ````markdown
+The same member twice, or a member together with `&mut p.fst`, is still rejected.
+````
+
+@ added[]
+area = "ownership"
+summary = ````markdown
+A borrow of a `&rc T`, such as the element `Vec::get` gives from a `Vec(&rc T)`, is read as the box: it can be given where `&T` or `&rc T` is wanted, borrowed again, matched and field-read without copying the box.
+````
+details = ````markdown
+It is still not given where an affine `T` is wanted.
+````
+
+@ added[]
+area = "std"
+summary = ````markdown
+A range of a `Slots` can be lent without copying: `Slots::part(&r, lo, n)` in programs, and `Slots::lend_part` and `Slots::lent_part` with their theorems in `std/slots_store.taut`.
+````
+details = ````markdown
+At run time a `&Slots` is a reference to the owner's slots with the first slot and the count of the range, on every backend; `Slots::cap`, `get`, `get_mut` and `copy` through it see only the lent range, and `Clone::clone` of a narrowed range copies only the lent slots.
+````
+
+@ added[]
+area = "std"
+summary = ````markdown
+`std/uint_ord.taut` and `std/sint_ord.taut` give `Ord` instances for `UInt(w)` and `SInt(w)` at the widths 8, 16, 32 and 64, with laws the kernel checks.
+````
+
+@ added[]
+area = "std"
+summary = ````markdown
+`HashMap`, `UHashMap` and `IndexedMap` have `each_value_mut`, which lends only the value to its callback and accepts values that hold borrows.
+````
+
+@ added[]
+area = "cli"
+summary = ````markdown
+`tauto proof-status` reports its counts per file and has `--strict`, which also fails on axioms used, holes and skipped declarations.
+````
+details = ````markdown
+`--json` has the fields `by_file`, `strict` and `breaches`; each breach is written to stderr.
+````
+
+@ added[]
+area = "tests"
+summary = ````markdown
+The case format has a `proof_status` check, values of `stdout`, `stderr` and `exit` per backend, and `stdout` together with `run_error`; `budget` is the host's step limit on every backend.
+````
+
+@ added[]
+area = "proofs"
+summary = ````markdown
+`meta/` proves more of the kernel's model: weakening, substitution, cumulativity and subject reduction (`kernel_safe.taut`), the rules of bidirectional checking from the successful calls of the running checker (`kernel_bidir.taut`), and that the unfolding of `Nat::eq` and `Nat::lt` by constructors agrees with them (`nat_compare.taut`).
+````
+details = ````markdown
+`meta/identity.taut` holds effect identities and the equivalence of rows; `meta/budget.taut` shows that a shared budget that resumes returns its answers in the order of resumption; the files of the mutable state model add the safety of the state handler's bind and frame, the suspension of a reborrow's parent, and the separation of fields.
+````
+
+@ added[]
+area = "lean"
+summary = ````markdown
+The Lean development models owned values, initialization, uniqueness and the borrow check of Nib, a handler VM that simulates the handler machine, and the kernel's comparison of numerals and its bidirectional checking of β-redexes.
+````
+details = ````markdown
+Obligation T5 of the macro semantics is restated: equal usage labels do not suffice for a replacement, and `Proto/Macro/UseSpot.lean`, `HandlerClause.lean` and `UseSummary.lean` prove that use is preserved in binding and branch contexts, argument lists, handler bodies and operation clauses.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+`std::builtin::os` and `std::builtin::par` are one module, `std::builtin::host`.
+````
+details = ````markdown
+It declares what both declared: the standard effects, `IoError`, `Task`, `spawn`, `Ref`, `Weak`, `Mutex`, `Atomic`, `Cancellation`, `Signal` and the rest. Diagnostics that name the module to import say `std::builtin::host`.
+````
+breaking = true
+migration = ````markdown
+Replace `import std::builtin::os` and `import std::builtin::par`, with or without a list of names, by `import std::builtin::host`. A file that imported both writes one import with the two lists joined.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+The entries `main`, `test` and `check`, with `Diagnostic` and `Entry::run`, are declared in `std::prelude::entry` instead of `std::prelude::std`.
+````
+details = ````markdown
+They are still names of the prelude, so a program that writes `perform main(...)` or `perform test(...)` is unchanged.
+````
+breaking = true
+migration = ````markdown
+A file that imports them by name, as a tote with `package { prelude = false }` does, writes `import std::prelude::entry { main }` in place of `import std::prelude::std { main }`.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+`Lend` and `Clone` are two `inductive class`es of `std::lend`: `Lend(T)` has `lend(owned: &orig T): &T`, and `Clone(T)` has `clone(lent: &T): T` with the law `lend_clone`, which the kernel checks.
+````
+details = ````markdown
+`Lend` was a class of the prelude with the methods `lend` and `owned`. Where a duplicable `T` is wanted and a `&T` is given, the compiler writes `Clone::clone`; the lends and clones it writes need no import. `Lend(Slots)` no longer needs `Fresh(S)` and `Fresh(M)`; `Clone(Slots)` does.
+````
+breaking = true
+migration = ````markdown
+Add `import std::lend { Lend, Clone }` to a file that writes an instance or calls `Lend::lend` or `Clone::clone` by name. Remove `owned` from an instance of `Lend`; for a type that can be copied, write `instance Clone(T)` with `clone` and a proof of `lend_clone`.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+The `uhost` operations `uhost_add`, `uhost_sub`, `uhost_mul` and `uhost_of_u64`, with `host_width` and `Width`, are declared once, in `std/prelude/num.taut`, and the four operations resume at most once instead of being `direct`.
+````
+details = ````markdown
+`std/uhost.taut` imports them instead of declaring its own, so a handler in a proof answers the effect the host answers, and a handler may end the run as the host does. Where every arm answers in the tail form of a direct arm they still run as direct operations. `Width` is an `inductive enum`.
+````
+breaking = true
+migration = ````markdown
+Write `UHost::bound` and `UHost::bound_le` for `Width::bound` and `Width::bound_le`. Import `Width`, `host_width` and the four operations from `std::prelude::num`. Write a handler arm for one of the four operations as an arm that resumes.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+`each_mut` of `HashMap`, `UHashMap` and `IndexedMap` requires the value type to be `NoBorrow`.
+````
+details = ````markdown
+Without the bound, the callback could store a borrow of the key in the value. The key type has no such bound.
+````
+breaking = true
+migration = ````markdown
+Use `each_value_mut` for a map whose values hold borrows, or add `+ NoBorrow` to the value's type parameter in a generic caller.
+````
+
+@ changed[]
+area = "std"
+summary = ````markdown
+The rows of several functions changed: `Vec::sort_by` is `! {overflow}` without `div`, `Elab::call` is `! {elab}` without `div`, and `Syn::abstract_all`, `Syn::replace_all` and `Mo::subst_all` have `div`.
+````
+breaking = true
+migration = ````markdown
+Add `div` to the row of a function that calls `Syn::abstract_all`, `Syn::replace_all` or `Mo::subst_all`.
+````
+
+@ changed[]
+area = "kernel"
+summary = ````markdown
+`i64`, `u64`, the other fixed-width integers and `uhost` are the kernel's `SInt(w)`, `UInt(w)` and `UHost` in every file, whether or not the file imports `std::sint`, `std::uint` or `std::uhost`.
+````
+details = ````markdown
+An `inductive` type may hold `i16` without the import, and functions over these types that were reported as skipped are checked by the kernel.
+````
+
+@ changed[]
+area = "kernel"
+summary = ````markdown
+In code the kernel checks, a number or an operator at a fixed-width type is read as the function of `std::sint` or `std::uint` for the width, so such a function is checked and can be used in proofs.
+````
+details = ````markdown
+`5` at `SInt(64)` is `SInt::mk64(5, Refl)` and `a + b` is `SInt::add_or_overflow64(a, b)`. The width is found from an operand whose type is written or, for an operator whose value has its operands' type, from the parameter the value is passed to.
+````
+
+@ changed[]
+area = "kernel"
+summary = ````markdown
+The argument of a directly applied λ is checked before it is substituted, also when the body does not use it.
+````
+details = ````markdown
+A written parameter type is the expected type of the argument. A parameter without a type needs an argument whose type can be inferred, so `(f => f)(v => v)` is an error and `((f: Nat -> Nat) => f)(v => v)` checks.
+````
+breaking = true
+migration = ````markdown
+Write the type on the λ's parameter.
+````
+
+@ changed[]
+area = "classes"
+summary = ````markdown
+A `class` without `inductive` is a class of the proof language whenever the kernel can read it, so its methods can be used in theorems and it may have laws.
+````
+details = ````markdown
+Where the kernel cannot read it (a method with an effect or a `&mut` parameter, an instance at a type only programs have) it stays a class of programs, without an error. `inductive class` states the demand: it is an error where the kernel cannot read the class. A class without `inductive` that has laws and cannot be read is an error.
+````
+
+@ changed[]
+area = "effects"
+summary = ````markdown
+`tauto check` rejects a `struct`, an `enum` or an effect that reaches itself through the parameter of a function type without `div`.
+````
+details = ````markdown
+`struct W { f: (W) -> i64 }`, `enum V { K((V) -> i64) }` and `effect ask(): (Unit) -> i64 ! {ask}` are errors. Reaching itself in results, fields and lists is accepted as before.
+````
+breaking = true
+migration = ````markdown
+Add `div` to the row of the function type (`f: (W) -> i64 ! {div}`) and to the rows of its callers.
+````
+
+@ changed[]
+area = "effects"
+summary = ````markdown
+A run asks for, and needs, only the permissions of the effects some function of the program performs, also when a row is written `{Host}`.
+````
+details = ````markdown
+A program that only prints starts without being asked about `env`, `net`, `read` or `write`. It holds for `tauto run`, for the permissions `tauto build` fixes in a binary, and for the commands of a tote. A task body given to `spawn` counts as performed by the host.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+A value that holds a borrow keeps it while the remaining members of a tuple, a record literal or a call run, so a `&` and a `&mut`, or two `&mut`, of the same place inside one of them are rejected.
+````
+details = ````markdown
+`#(Vec::get(&v, 0), Vec::get_mut(&mut v, 0))` is an error. Disjoint fields of one owner, and two shared borrows, are accepted.
+````
+breaking = true
+migration = ````markdown
+Bind the first value with `let` and use it for the last time before taking the `&mut`, or borrow disjoint fields.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+Conflicts inside one call are found through other names of a place: a reborrow keeps the field path it was made from, and two arguments reached through different names overlap when their paths reach the same field or one holds the other.
+````
+details = ````markdown
+`let r := &mut v; f(r, &mut v)` and `f(loan(&mut p).left, &mut p.left)` are errors. Sibling fields reached through a chain of reborrows are accepted.
+````
+breaking = true
+migration = ````markdown
+Do not give one call a reborrow together with its owner, or two paths that overlap.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+A write through a local mutable reborrow (`let r := &mut v; Vec::push(&mut r, &a)`) keeps the stored loan on every name up to the owner, each until its own last use.
+````
+details = ````markdown
+When a call returns its mutable receiver, every origin in its `borrows(...)` clause keeps the write. A program that moved the lent value while the owner was still used is rejected.
+````
+breaking = true
+migration = ````markdown
+Use the owner for the last time before moving the lent value, or name only the real origin in `borrows(...)`.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+The names an arm of a `match` binds from a borrowed name, or from a name that holds a borrow, keep the owner frozen until their own last use.
+````
+details = ````markdown
+Writing the owner in an arm while a name the arm bound is still used is an error. A `&` of a field of duplicable values given to a call freezes the owner as one of affine values does.
+````
+breaking = true
+migration = ````markdown
+Read what is needed from the arm's name before writing the owner.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+`NoBorrow` bounds are checked wherever a type is applied or a generic function is named.
+````
+details = ````markdown
+This covers a struct's `NoBorrow` parameter in signatures, bodies and instances, calls through local generic functions and their other names, the generics of effects, and a type parameter without the bound used inside a type argument (`List(T)`). A `NoBorrow` type parameter cannot store a borrow that another argument offers to a callback.
+````
+breaking = true
+migration = ````markdown
+Add `+ NoBorrow` to the type parameters given to a `NoBorrow` parameter, in functions, class methods and their instances, and effects.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+The earlier operands of a call, a tuple, a record literal and an effect operation are held while the later operands run, so a later operand that performs a multi-shot operation is rejected when an earlier one is an owned affine or linear value, a `&mut`, or a value that holds a `&mut`.
+````
+details = ````markdown
+A handler wholly inside the later operand that answers without forwarding is accepted, as is an operand made after the operation.
+````
+breaking = true
+migration = ````markdown
+Bind the result of the multi-shot `perform` with `let` first, or put the handler around the later operand only.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+In code the kernel checks, `&A` of a type variable that is neither `Copy` nor `Shared` is a type of its own, so a proof about a generic borrow computes what a run computes for a type with `struct &T`.
+````
+details = ````markdown
+A `Shared` type variable still reads `&A` as `A`. The theorems of `std/slots.taut` and `std/vec.taut` about reading an element conclude `… = &x`, and `SlotsModel::try_get`, `SlotsModel::slice` and `VecModel::as_slice` give `&A`.
+````
+breaking = true
+migration = ````markdown
+Restate a statement that equated a generic `&A` with `A`, and write `&x` where a proof cites one of these theorems.
+````
+
+@ changed[]
+area = "ownership"
+summary = ````markdown
+The reference-cycle check accepts a part of the storage graph made only of owned storage (`var`, `Vec::new`, `Slots::new`, `Slots::copy`) with no closure or continuation on the way.
+````
+details = ````markdown
+Trees of `&rc Vec` nodes, records of vecs written through `&mut` or kept in enums, and copies of paths are accepted. `Ref`, `Mutex`, host state and closures over a `var` are rejected as before.
+````
+
+@ changed[]
+area = "llvm"
+summary = ````markdown
+A program built with the LLVM backend stops at the host's step limit outside `budget`, as programs of the other backends do.
+````
+details = ````markdown
+A round of a `while` and a call of a function with `div` take one step; the first step past the limit ends the program with exit code 1. The limit is fixed when the program is built: ten million by default, `tauto build --backend llvm --steps N` for another, `--allow-div` for none.
+````
+breaking = true
+migration = ````markdown
+Build a native program that runs long with `--allow-div`, or with `--steps N` for an `N` large enough.
+````
+
+@ changed[]
+area = "rust"
+summary = ````markdown
+With `rust { main-thread = true }`, the main thread switches to a stack of `stack-mb` before it runs the program, so `main` recurses as deep as it does on a thread of its own.
+````
+details = ````markdown
+A program that still runs past the stack writes a diagnostic that names `rust.stack-mb` and `TAUTO_STACK_MB` and exits with 1. The generated runtime depends on `stacker` for the switch.
+````
+
+@ changed[]
+area = "rust"
+summary = ````markdown
+A `--locked` build never rewrites a lock, and `tauto build --update-lock` keeps every version the lock pins and resolves only the packages the lock lacks.
+````
+details = ````markdown
+A locked build that fails reports Cargo's error and leaves the lock as it was. A new lock starts from the runtime's lock that the CLI holds, also for the Wasm bridge. The runtime pins `url` 2.5.9 and `rustix` 1.1.6 and depends on `stacker`.
+````
+
+@ changed[]
+area = "rust"
+summary = ````markdown
+Counting steps outside `budget` costs less, and a binary built with `div` allowed does not count them.
+````
+details = ````markdown
+A thread takes its steps in grants and looks at the limit, and at a request to end the run, when a grant is used up; where a run stops is unchanged.
+````
+
+@ changed[]
+area = "extract"
+summary = ````markdown
+An extracted program that reaches a `match` with no arm stops at once with an internal error on every backend, instead of running until the step limit.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+`tauto --version` prints the commit the binary was built from, and `tauto --version --json` prints the version, the commit, its date and whether the tree was changed.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+`tauto fmt` takes directories, and `fmt`, `lint` and `proof-status` read a directory the same way: every `.taut` file under it in the order of names, after the manifest of a tote directory.
+````
+details = ````markdown
+Hidden directories and `target` are passed over. A manifest that cannot be read is exit code 2 for all three.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+`tauto proof-status` fails when there is no `.taut` file under the path it is given.
+````
+breaking = true
+migration = ````markdown
+Give it a path that holds `.taut` files.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+`tauto test --filter` passes over, without running it, a file whose text names every test it performs when none of them matches the filter.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+`tauto check` lists the `Debug` instances the compiler makes, and the instances of std files, as entries that run as written.
+````
+details = ````markdown
+They count as skipped declarations for `tauto proof-status --strict`.
+````
+
+@ changed[]
+area = "cli"
+summary = ````markdown
+A type error in an imported file is reported at `file:line:col`, and the prompt that asks for approval of a wide `trust` record writes one field per line.
+````
+
+@ changed[]
+area = "macros"
+summary = ````markdown
+Typed macros, proof steps and untyped macros spend VM steps from one budget of the file, shared by sibling calls, generated calls and the declarations that follow.
+````
+details = ````markdown
+Every syntax tree a macro returns is checked for size before it is lowered. A linear value moved on only one branch of a macro's output is rejected.
+````
+
+@ changed[]
+area = "macros"
+summary = ````markdown
+The program a macro runs in is built once, when a macro is first called, holds only the functions the declared macros reach, and is kept for the files read later; a tote reads the files that declare macros, with their imports, before the rest.
+````
+details = ````markdown
+The first compile of a tote that uses attribute macros does not build that program again for each macro, and a proof step declares only the part of the earlier program it needs.
+````
+
+@ changed[]
+area = "modules"
+summary = ````markdown
+A name of the prelude that a file of a dependency tote also declares is the prelude's in a file that does not import that file, and the dependency's in a file that does.
+````
+details = ````markdown
+It was an ambiguity error.
+````
+
+@ fixed[]
+area = "effects"
+summary = ````markdown
+The members of an effect bundle are read in the scope of the file that declares the bundle, so a file that writes only the bundle in a row need not import the file that declares the members.
+````
+
+@ fixed[]
+area = "effects"
+summary = ````markdown
+A `def` that names a type is that type where an effect is given a type (an entry of a row, `perform`, a handler arm) and in a parameter of a function that runs as written.
+````
+
+@ fixed[]
+area = "effects"
+summary = ````markdown
+A proof reads a call of a type-generic effect at a concrete type: the instance of the `perform` is chosen from the row.
+````
+
+@ fixed[]
+area = "kernel"
+summary = ````markdown
+The members of a `mutual` block obey their `budget`s: the block may take the sum of its members' budgets.
+````
+
+@ fixed[]
+area = "kernel"
+summary = ````markdown
+Two enums with a constructor of the same name, or a variant named as a struct, check and run in a function with `if` that a function with effects reaches.
+````
+
+@ fixed[]
+area = "cli"
+summary = ````markdown
+`tauto check` over several files gives the result of checking them in turn when one file runs past its time limit: the files before it check, and the declarations of the files after it are skipped.
+````
+
+@ fixed[]
+area = "macros"
+summary = ````markdown
+`=> replace fn name` names the declaration the attribute stands before as the file writes it, also when another file or a dependency declares the same name, and a declaration a macro makes again under the same name takes the place of the first.
+````
+
+@ fixed[]
+area = "macros"
+summary = ````markdown
+A constructor that `syntax!` or `inductive_syntax!` makes is found under the full name of a renamed type, and does not enter the name resolution of a file that does not import the file declaring it.
+````
+
+@ fixed[]
+area = "macros"
+summary = ````markdown
+A `macro fn`, and a formatter function of `syntax!`, can use the std collections whose models the kernel checks (`IndexedMap`, `Slots`).
+````
+
+@ fixed[]
+area = "ownership"
+summary = ````markdown
+The reference-cycle check does not report a cycle where there is none in generic functions, pairs and struct patterns, and fields of borrowed elements.
+````
+details = ````markdown
+A generic function is read once per list of type arguments, with its type parameters read as the types given; the members of `#(a, b)` and of a struct pattern are kept apart; a `&mut` of a field of a borrowed element is a part of its container.
+````
+
+@ fixed[]
+area = "backends"
+summary = ````markdown
+Borrows behave alike on every backend where they differed or failed.
+````
+details = ````markdown
+A borrow of a borrow that a call returns stays a borrow on JavaScript and LLVM; a `var` captured by a stored closure and lent as `&mut` keeps what the callee wrote; the borrows inside type arguments are kept, and two instances of an indexed effect that differ only in what they borrow are distinct; types of the same name in two files of a tote, one with a borrowed field, are told apart.
+````
+
+@ fixed[]
+area = "rust"
+summary = ````markdown
+The Rust backend builds programs whose generated code did not compile.
+````
+details = ````markdown
+Closures in the tail of a list or in a field given as function values; a shared task body that only borrows what it captured; a shared value that is still lent, which is cloned at its last use and not moved; a borrowed duplicable field put into an owned tuple; a lent closure that may suspend under a multi-shot handler; assignment and `match` on a `var` that holds a borrow.
+````
+
+@ fixed[]
+area = "extract"
+summary = ````markdown
+Extraction accepts more programs and runs them as written.
+````
+details = ````markdown
+Records written as the argument of `perform` or inside `handle`; numbers and operators at `Int`, `SInt(w)` and `UInt(w)` in functions carried in erased values of dependent data; a `def` naming a record type as the parameter type of a function kept at run time; borrows of places with two or more fields (`&s.f.xs`).
+````
+
+@ fixed[]
+area = "llvm"
+summary = ````markdown
+A tote that declares nothing compiles for the LLVM backend, and a construct the backend does not support is reported at its place in the source.
+````
+
+@ fixed[]
+area = "mcp"
+summary = ````markdown
+The MCP server writes JSON-RPC error codes correctly over the whole range of `i64`.
+````

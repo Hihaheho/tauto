@@ -219,10 +219,10 @@ pub theorem access_borrow_allocation(
   ty: Ty,
   state: CheckerAllocation(c),
   bounded: TypeAllocated(ck_next_of(c), ty),
-  r#borrow: Bool
-): AllocationResult(c, access_borrow(c, ty, r#borrow)) {
+  mutable: Bool, r#borrow: Bool
+): AllocationResult(c, access_borrow(c, ty, mutable, r#borrow)) {
   match r#borrow {
-    true => allocation_result_return(c, TyBorrow(ty, false), state, bounded)
+    true => allocation_result_return(c, TyBorrow(ty, mutable), state, bounded)
 
     false => allocation_result_return(c, ty, state, bounded) }
 }
@@ -231,11 +231,11 @@ pub theorem access_found_allocation(
   term: SurfaceTerm,
   name: Text,
   d: Text,
-  borrowed: Bool,
+  base: Ty,
   state: CheckerAllocation(c),
   found: Option(Ty),
   bounded: OptionTypeAllocated(ck_next_of(c), found)
-): AllocationResult(c, access_found(c, term, name, d, borrowed, found)) {
+): AllocationResult(c, access_found(c, term, name, d, base, found)) {
   match found {
     None => allocation_error_fresh(c, no_field_message(d, name), span_of(term), state)
     Some(t) => access_borrow_allocation(
@@ -243,7 +243,7 @@ pub theorem access_found_allocation(
       t,
       state,
       bounded,
-      Bool::and(borrowed, not(kind_dup(ck_kind(c, t))))
+      ty_is_mut_borrow(base), Bool::and(ty_is_borrow(base), not(kind_dup(ck_kind(c, t))))
     ) }
 }
 pub theorem product_field_pick_allocated(
@@ -296,7 +296,7 @@ pub theorem access_product_allocation(
       t,
       state,
       bounded,
-      Bool::and(borrowed, not(kind_dup(ck_kind(c, t))))
+      false, Bool::and(borrowed, not(kind_dup(ck_kind(c, t))))
     )
     None => allocation_result_rewrap(
       c,
@@ -310,22 +310,22 @@ pub theorem access_struct_allocation(
   name: Text,
   d: Text,
   args: List(Ty),
-  borrowed: Bool,
+  base: Ty,
   state: CheckerAllocation(c),
   declarations: DatasAllocated(ck_next_of(c), ck_datas_of(c)),
   bounded: TypeListAllocated(ck_next_of(c), args),
   structural: Bool
-): AllocationResult(c, access_struct(c, term, name, d, args, borrowed, structural)) {
+): AllocationResult(c, access_struct(c, term, name, d, args, base, structural)) {
   ⊢ AllocationResult(
     c,
-    access_struct(c, term, name, d, args, borrowed, structural)
+    access_struct(c, term, name, d, args, base, structural)
   ) from match structural {
     true => access_found_allocation(
       c,
       term,
       name,
       d,
-      borrowed,
+      base,
       state,
       ck_field_find(datas_fields(ck_datas_of(c), d, 0, args), name),
       ck_field_find_allocated(
@@ -347,12 +347,12 @@ pub theorem access_field_allocation(
   term: SurfaceTerm,
   name: Text,
   original: Ty,
-  borrowed: Bool,
+  base: Ty,
   state: CheckerAllocation(c),
   declarations: DatasAllocated(ck_next_of(c), ck_datas_of(c)),
   ty: Ty,
   bounded: TypeAllocated(ck_next_of(c), ty)
-): AllocationResult(c, access_field(c, term, name, original, borrowed, ty)) {
+): AllocationResult(c, access_field(c, term, name, original, base, ty)) {
   match ty {
     TyInt(w) => allocation_result_rewrap(
       c,
@@ -409,7 +409,7 @@ pub theorem access_field_allocation(
       term,
       name,
       original,
-      borrowed,
+      ty_is_borrow(base),
       state,
       product_field_type(ts, name),
       product_field_type_allocated(ts, name, ck_next_of(c), bounded)
@@ -425,7 +425,7 @@ pub theorem access_field_allocation(
       name,
       surface_name_text(d),
       args,
-      borrowed,
+      base,
       state,
       declarations,
       bounded,
@@ -476,7 +476,7 @@ pub theorem ck_field_of_allocation(
       term,
       name,
       ty_unborrowed(ck_resolve(c, b)),
-      ty_is_borrow(ck_resolve(c, b)),
+      ck_resolve(c, b),
       state,
       declarations,
       ty_unborrowed(ck_resolve(c, b)),

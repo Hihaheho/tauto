@@ -174,7 +174,7 @@ types = "ok"
 @ cases.operation-instance-under-the-host-keeps-signatures
 llvm.unimplemented = "generate: the LLVM backend does not write internal: a value of one type where a value of another is read yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect identity<A>(value: A): A
 effect keep<B>(fixed: i64 | Text, value: B): B

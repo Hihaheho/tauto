@@ -50,8 +50,8 @@ pub theorem access_info_frame_errors(
 pub theorem access_borrow_frame_errors(
   c: Checker,
   t: Ty,
-  r#borrow: Bool
-): CkErrorFrame(c, access_borrow(c, t, r#borrow)) {
+  mutable: Bool, r#borrow: Bool
+): CkErrorFrame(c, access_borrow(c, t, mutable, r#borrow)) {
   match r#borrow {
     true => (clean_errors => clean_errors)
     false => (clean_errors => clean_errors)
@@ -63,9 +63,9 @@ pub theorem access_found_frame_errors(
   term: SurfaceTerm,
   name: Text,
   d: Text,
-  borrowed: Bool,
+  base: Ty,
   found: Option(Ty)
-): CkErrorFrame(c, access_found(c, term, name, d, borrowed, found)) {
+): CkErrorFrame(c, access_found(c, term, name, d, base, found)) {
   match found {
     None => error_frame_bind(
       <A: Unit, B: Ty>,
@@ -75,7 +75,7 @@ pub theorem access_found_frame_errors(
       ck_error_frame_errors(c, no_field_message(d, name), span_of(term)),
       ignored => c1 => error_frame_rewrap(c1, ck_fresh(c1), ck_fresh_frame_errors(c1))
     )
-    Some(t) => access_borrow_frame_errors(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame_errors(c, t, ty_is_mut_borrow(base), Bool::and(ty_is_borrow(base), not(kind_dup(ck_kind(c, t)))))
   }
 }
 
@@ -88,7 +88,7 @@ pub theorem access_product_frame_errors(
   found: Option(Ty)
 ): CkErrorFrame(c, access_product(c, term, name, original, borrowed, found)) {
   match found {
-    Some(t) => access_borrow_frame_errors(c, t, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
+    Some(t) => access_borrow_frame_errors(c, t, false, Bool::and(borrowed, not(kind_dup(ck_kind(c, t)))))
     None => error_frame_rewrap(
       c,
       ck_field_missing(c, term, original, name),
@@ -103,16 +103,16 @@ pub theorem access_struct_frame_errors(
   name: Text,
   d: Text,
   args: List(Ty),
-  borrowed: Bool,
+  base: Ty,
   structural: Bool
-): CkErrorFrame(c, access_struct(c, term, name, d, args, borrowed, structural)) {
+): CkErrorFrame(c, access_struct(c, term, name, d, args, base, structural)) {
   match structural {
     true => access_found_frame_errors(
       c,
       term,
       name,
       d,
-      borrowed,
+      base,
       ck_field_find(datas_fields(ck_datas_of(c), d, 0, args), name)
     )
     false => error_frame_rewrap(
@@ -128,9 +128,9 @@ pub theorem access_field_frame_errors(
   term: SurfaceTerm,
   name: Text,
   original: Ty,
-  borrowed: Bool,
+  base: Ty,
   t: Ty
-): CkErrorFrame(c, access_field(c, term, name, original, borrowed, t)) {
+): CkErrorFrame(c, access_field(c, term, name, original, base, t)) {
   match t {
     TyInt(pat_w) => error_frame_rewrap(
       c,
@@ -187,7 +187,7 @@ pub theorem access_field_frame_errors(
       term,
       name,
       original,
-      borrowed,
+      ty_is_borrow(base),
       product_field_type(pat_members, name)
     )
     TyTagged(pat_tags, pat_inner) => error_frame_rewrap(
@@ -201,7 +201,7 @@ pub theorem access_field_frame_errors(
       name,
       surface_name_text(d),
       args,
-      borrowed,
+      base,
       data_is_struct(ck_datas_of(c), surface_name_text(d))
     )
     TyParam(pat_name, pat_bound) => error_frame_rewrap(
@@ -247,7 +247,7 @@ pub theorem ck_field_of_frame_errors(
       term,
       name,
       ty_unborrowed(ck_resolve(c, b)),
-      ty_is_borrow(ck_resolve(c, b)),
+      ck_resolve(c, b),
       ty_unborrowed(ck_resolve(c, b))
     )
   )

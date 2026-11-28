@@ -257,18 +257,25 @@ theorem no_normal_falseCode {t : Tm} (h : Typing [] t FalseCode) (hn : ∀ u, ¬
   · have s := typing_gen h
     exact absurd (Sub.cls_eq s (by simp [cls]) (by simp [cls, FalseCode])) (by simp [cls, FalseCode])
 
+/-- A strongly normalizing typed term has a unique normal reduct of the same type. -/
+theorem typed_normal_form {Γ t A} (hw : WF Γ) (h : Typing Γ t A) (hs : SN t) :
+    ∃ u, Reds t u ∧ NormalT u ∧ Typing Γ u A ∧ ∀ v, Reds t v → NormalT v → v = u := by
+  obtain ⟨u, r, hn⟩ := exists_nf hs
+  refine ⟨u, r, hn, subject_reduction_reds h hw r, ?_⟩
+  intro v rv hv
+  exact (normal_reds hv ((conv_iff_reds_nf r hn).mp (Conv.of_reds rv))).symm
+
 /-- Consistency of the predicative core. -/
 theorem consistent_pred : ¬ ∃ t, TypingP [] t FalseCode := by
   rintro ⟨t, h⟩
   have hs : SN t := typedP_sn WFP.nil h
-  obtain ⟨u, r, hn⟩ := exists_nf hs
-  have hu : Typing [] u FalseCode := subject_reduction_reds h.toTyping WF.nil r
+  obtain ⟨_, _, hn, hu, _⟩ := typed_normal_form WF.nil h.toTyping hs
   exact no_normal_falseCode hu hn
 
 /-- The same, modulo strong normalization of the term: any strongly normalizing closed
 term of `Typing` (the full kernel judgment) is not a proof of `FalseCode`. -/
 theorem consistent_of_sn {t : Tm} (hs : SN t) (h : Typing [] t FalseCode) : False := by
-  obtain ⟨u, r, hn⟩ := exists_nf hs
-  exact no_normal_falseCode (subject_reduction_reds h WF.nil r) hn
+  obtain ⟨_, _, hn, hu, _⟩ := typed_normal_form WF.nil h hs
+  exact no_normal_falseCode hu hn
 
 end Proto.Kernel

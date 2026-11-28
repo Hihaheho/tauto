@@ -207,13 +207,32 @@ Some(#(3, 0))
 @ cases.user-instance-for-a-std-class
 extract = false
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
-source = ```nib
+entry = "main.taut"
+files."main.taut" = ```tauto
 import std::builtin::classes
-import std::builtin::ord
+import std::builtin::ord { Ord, ord_pullback_equal_iff, ord_pullback_swap, ord_pullback_trans }
 
-struct P { x: i64 }
+pub(open) inductive struct P { x: i64 }
+pub fn P::key(p: P): i64 { p.x }
+pub theorem P::key_inj(a: P, b: P, e: P::key(a) = P::key(b)): a = b {
+  match a {
+    P { x: n } => match b {
+      P { x: m } => match e { Refl => Refl }
+    }
+  }
+}
 instance Ord(P) {
-  fn compare(a: &P, b: &P): Ordering { Ord::compare(&a.x, &b.x) }
+  fn compare(a: &P, b: &P): Ordering { Ord::compare(&P::key(a), &P::key(b)) }
+  theorem equal_iff<a: P, b: P>(): Ord::compare(a, b) = Equal ↔ a = b {
+    ord_pullback_equal_iff(P::key, P::key_inj, a, b)
+  }
+  theorem swap<a: P, b: P>(): Ord::compare(a, b) = Less ↔ Ord::compare(b, a) = Greater {
+    ord_pullback_swap(P::key, a, b)
+  }
+  theorem trans<a: P, b: P, c: P>(
+    h1: Ord::compare(a, b) = Less,
+    h2: Ord::compare(b, c) = Less
+  ): Ord::compare(a, c) = Less { ord_pullback_trans(P::key, a, b, c, h1, h2) }
 }
 var v := Vec::new()
 Vec::push(&mut v, P { x: 5 })
@@ -451,7 +470,7 @@ Ok("x")
 
 @ cases.method-row-variable
 source = ```nib
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 class Walk(F: (Shared) -> Shared) {
   fn each<A: Shared, !e>(x: F(A), f: (A) -> Unit ! {div} ∪ e): Unit ! {div} ∪ e
 }
@@ -532,7 +551,7 @@ stdout = "#(1, 0)\n"
 entry = "main.taut"
 files."main.taut" = ```tauto
 import std::builtin::ord
-import std::builtin::os
+import std::builtin::host
 
 fn f(x: i64): Ordering { Ord::compare(&x, &x) }
 fn g(): Unit { Os::print("a") }
@@ -548,7 +567,7 @@ macro_error = "`Os::print` is not `pub` in the standard library"
 @ cases.a-host-primitive-with-an-effect-row-is-rejected-at-the-call
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn g(): u64 ! {random} { Os::random() }
 show(&g())
@@ -558,8 +577,7 @@ macro_error = "`Os::random` is not `pub` in the standard library"
 @ cases.a-function-of-the-host-module-is-rejected-at-the-call
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn g(): Result(List(Text), IoError) ! {wait} { Host::resolve("localhost") }
 show(&g())
@@ -586,10 +604,10 @@ show(&v)
 stdout = "1\n"
 
 // An instance head names a type even where a constructor shares its name:
-// `Cancelled` of `std::builtin::par` is both.
+// `Cancelled` of `std::builtin::host` is both.
 @ cases.instance-head-is-the-type-where-a-constructor-shares-its-name
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 class Describe(A: Type) {
   fn describe(x: &A): Text

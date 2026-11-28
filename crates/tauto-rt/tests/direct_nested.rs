@@ -75,5 +75,5 @@ fn the_inner_arm_reaches_the_outer_handler() {
     for t in ["a", "b"] {
         let () = ev.perform_typed::<(Text,), ()>(OP_LOG, (text(t),), L);
     }
-    assert_eq!(*shown.borrow(), ["\"a\"", "\"b\""]);
+    assert_eq!(*shown.borrow(), ["seen = \"a\"", "seen = \"b\""]);
 }

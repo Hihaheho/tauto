@@ -177,22 +177,13 @@ pub fn ck_stored_borrow(c: &mut Checker, name: Text, resolved: Ty, value: Surfac
   )
 }
 
-// The type a local function is bound at: a generic one is a `TyPoly`, which a
-// call instantiates, so that each use takes its own types for the generics.
-pub fn scheme_local_type(s: Scheme): Ty {
-  match s.generics {
-    Nil => s.ty
-    Cons(g, rest) => TyPoly(Cons(g, rest), s.ty)
-  }
-}
-
 // The newest local is a `var x`.
 pub fn ck_mark_view(env: &mut Scope): Unit {
   match env.items {
     Nil => #()
     Cons(l, rest) => {
       *env := Scope {
-        items: Cons(Local { name: l.name, ty: l.ty, mutable: l.mutable, view: true }, rest)
+        items: Cons(Local { name: l.name, scheme: l.scheme, mutable: l.mutable, view: true }, rest)
       }
     }
   }
@@ -236,8 +227,9 @@ pub fn term_is_borrow(t: SurfaceTerm): Bool {
   }
 }
 
-// A value that holds a borrow, stored by `let`: a duplicable value is copied
-// out (`&A == A`); anything else is received as a borrow is.
+// A value that holds a borrow, stored by `let`, is received as a borrow, even
+// of duplicable values: an unannotated `let` asks for no copy (`&A → A`
+// happens only where an `A` is wanted).
 pub fn ck_let_stored(
   c: &mut Checker,
   name: Text,
@@ -246,14 +238,7 @@ pub fn ck_let_stored(
   value: SurfaceTerm,
   stored: Bool
 ): Ty {
-  if stored {
-    ⊢ Ty from match ck_view_value(&c, resolved) {
-      Some(p) => if term_is_borrow(value) { t } else { p }
-      None => t
-    }
-  } else {
-    t
-  }
+  t
 }
 
 pub fn ck_let(
@@ -330,10 +315,10 @@ pub fn ck_assign(
       if deref {
         ck_error(&mut c, deref_needs_mut_borrow_message(name), span_of(value))
       } else {
-        ck_expect(&mut c, v, l.ty, span_of(value), cat3("`", name, "`"))
+        ck_expect(&mut c, v, l.scheme.ty, span_of(value), cat3("`", name, "`"))
       }
     } else {
-      ⊢ Unit from match ck_resolve(&c, l.ty) {
+      ⊢ Unit from match ck_resolve(&c, l.scheme.ty) {
         TyBorrow(inner, m) => if m {
           if deref {
             ck_expect(&mut c, v, inner, span_of(value), cat3("`", name, "`"))
@@ -518,7 +503,10 @@ pub fn ck_lookup(
   occurrence: Option(TermOccurrence)
 ): Ty {
   match env_find(env, name) {
-    Some(l) => l.ty
+    Some(l) => ⊢ Ty from match l.scheme.generics {
+      Nil => l.scheme.ty
+      Cons(^first, ^rest) => ck_instantiate_scheme(&mut c, name, l.scheme, span)
+    }
     None => ⊢ Ty from match Ordmap::get(c.fns, name, Ordmap::compare_text) {
       Some(s) => ck_instantiate_scheme(&mut c, name, s, span)
       None => if name == "div" || name == "mod" {
@@ -674,12 +662,16 @@ pub fn ck_int_literal(c: &mut Checker, n: Text, span: TySpan): Ty {
   t
 }
 
+pub fn ty_is_mut_borrow(t: Ty): Bool {
+  match t {
+    TyBorrow(^inner, m) => m
+    _ => false
+  }
+}
+
 pub fn ck_local_lends(c: Checker, env: List(Local), n: Text): Bool {
   match env_find(env, n) {
-    Some(l) => l.mutable || (⊢ Bool from match ck_resolve(&c, l.ty) {
-      TyBorrow(^x, m) => m
-      _ => false
-    })
+    Some(l) => l.mutable || ty_is_mut_borrow(ck_resolve(&c, l.scheme.ty))
     None => false
   }
 }
@@ -762,7 +754,7 @@ pub fn ck_field_place_of(t: SurfaceTerm): Option(SurfaceTerm) {
 // Whether the variable a place is written through holds a borrow.
 pub fn ck_root_borrowed(c: &Checker, env: List(Local), name: Text): Bool {
   match env_find(env, name) {
-    Some(l) => ty_is_borrow(ck_resolve(&c, l.ty))
+    Some(l) => ty_is_borrow(ck_resolve(&c, l.scheme.ty))
     None => false
   }
 }
@@ -895,7 +887,7 @@ pub fn ck_field_of(c: &mut Checker, term: SurfaceTerm, b: Ty, name: Text): Ty {
     }
     TyNamed(dn, args) => if data_is_struct(c.datas, surface_name_text(dn)) {
       ⊢ Ty from match ck_field_find(datas_fields(c.datas, surface_name_text(dn), 0, args), name) {
-        Some(t) => if borrowed && not(kind_dup(ck_kind(&c, t))) { TyBorrow(t, false) } else { t }
+        Some(t) => if borrowed && not(kind_dup(ck_kind(&c, t))) { TyBorrow(t, ty_is_mut_borrow(resolved)) } else { t }
         None => {
           ck_error(&mut c, no_field_message(surface_name_text(dn), name), span_of(term))
           ck_fresh(&mut c)
@@ -1041,7 +1033,7 @@ pub fn ck_place_ty(k: Nat, c: &Checker, env: List(Local), p: SurfaceTerm): Optio
     Zero => None
     Succ(j) => ⊢ Option(Ty) from match p.kind {
       SkVar(n) => ⊢ Option(Ty) from match env_find(env, surface_name_text(n)) {
-        Some(l) => Some(l.ty)
+        Some(l) => Some(l.scheme.ty)
         None => None
       }
       SkField(base, f) => ⊢ Option(Ty) from match ck_place_ty(j, &c, env, base) {
@@ -1497,10 +1489,10 @@ pub fn ck_lambda_hint_of(c: &mut Checker, hint: Option(Ty), ps: List(Ty)): Unit 
 }
 
 pub fn ck_capture_kind(c: Checker, l: Local, kind: Kind): Kind {
-  if ty_is_borrow(ck_resolve(&c, l.ty)) || l.mutable {
+  if ty_is_borrow(ck_resolve(&c, l.scheme.ty)) || l.mutable {
     kind
   } else {
-    kind_join(kind, datas_kind(c.datas, ck_resolve(&c, l.ty)))
+    kind_join(kind, datas_kind(c.datas, ck_resolve(&c, l.scheme.ty)))
   }
 }
 
@@ -1524,19 +1516,41 @@ pub fn ck_lambda_capture_list(names: List(Text), env: List(Local)): List(Text ×
       Some(l) => if l.mutable {
         ck_lambda_capture_list(rest, env)
       } else {
-        Cons(#(name, l.ty), ck_lambda_capture_list(rest, env))
+        Cons(#(name, l.scheme.ty), ck_lambda_capture_list(rest, env))
       }
     }
   }
 }
 
-pub fn ck_lambda_captures(lam: SurfaceTerm, c: Checker, env: List(Local)): TyCaptures {
+pub fn ck_captures(names: List(Text), c: Checker, env: List(Local), floor: Kind, start: Nat, end: Nat): TyCaptures {
   TyCaptures {
-    captures: ck_lambda_capture_list(free_vars(lam), env),
-    kind: ck_lambda_kind(free_vars(lam), c, env, KindCopy),
-    start: lam.start,
-    end: lam.end
+    captures: ck_lambda_capture_list(names, env),
+    kind: ck_lambda_kind(names, c, env, floor),
+    start: start,
+    end: end
   }
+}
+
+pub fn ck_lambda_captures(lam: SurfaceTerm, c: Checker, env: List(Local)): TyCaptures {
+  ck_captures(free_vars(lam), c, env, KindCopy, lam.start, lam.end)
+}
+
+pub fn ck_local_function_kind(s: Scheme, kind: Kind): Scheme {
+  match s.ty {
+    TyFn(ps, result, ^declared) => SchemeMk(s.generics, TyFn(ps, result, kind), s.preds, s.ctors, s.plain)
+    _ => s
+  }
+}
+
+pub fn ck_bind_function(c: &mut Checker, env: &mut Scope, f: SurfaceFn, scheme: Scheme): Unit {
+  let names := List::reverse(free_fn(f, Nil, Nil, false).out)
+  let cap := ck_captures(names, c, env.items, KindShared, f.start, f.end)
+  let pending := ⊢ List(TyClosure) from match cap.captures {
+    Nil => c.closure_results
+    Cons(^first, ^rest) => Cons(TyClosure { result: None, start: f.body.start, end: f.body.end, cap: cap }, c.closure_results)
+  }
+  set_to(&mut c.closure_results, pending)
+  ck_bind_scheme(&mut c, &mut env, f.name, ck_local_function_kind(scheme, cap.kind), false, f.body.start)
 }
 
 pub fn captures_kind(cap: TyCaptures): Kind { cap.kind }

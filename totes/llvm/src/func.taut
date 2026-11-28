@@ -60,6 +60,14 @@ pub fn f_zeros(n: Nat): List(llvm::Value::I) {
 }
 
 // The first word of a value.
+// Word `i` of `v`, `0` past its end.
+pub fn f_nth_word(v: List(llvm::Value::I), i: Nat): llvm::Value::I {
+  match v {
+    Nil => ll_word(0)
+    Cons(x, rest) => if i == 0 { x } else { f_nth_word(rest, i - 1) }
+  }
+}
+
 pub fn f_head(v: List(llvm::Value::I)): llvm::Value::I {
   match v {
     Nil => ll_word(0)
@@ -177,6 +185,34 @@ pub fn f_drop(g: &mut FFun, v: List(llvm::Value::I), t: NTy): Unit ! {div} {
 }
 
 // Ends the run with a message.
+// A step against the host's limit (`tick host`): the program stops at the
+// first step past the limit the module holds. A program without a limit
+// counts nothing.
+pub fn f_tick(g: &mut FFun, tick: NTick): Unit {
+  if g.m.counts && f_tick_host(tick) {
+    let left := b_def(&mut g.b, ll!(`load i64, ptr @rt.steps`))
+    let none := b_def(&mut g.b, ll!(`icmp eq i64 $left, 0`))
+    let out := b_label(&mut g.b)
+    let more := b_label(&mut g.b)
+    b_condbr(&mut g.b, none, out, more)
+    b_start(&mut g.b, out)
+    f_fail(&mut g, "interrupted: the step limit ran out")
+    b_start(&mut g.b, more)
+    let rest := b_def(&mut g.b, ll!(`sub i64 $left, 1`))
+    b_ins(&mut g.b, ll!(`store i64 $rest, ptr @rt.steps`))
+  } else {
+    ()
+  }
+}
+
+pub fn f_tick_host(t: NTick): Bool {
+  match t {
+    NTickNone => false
+    NTickHost => true
+    NTickBudget => false
+  }
+}
+
 pub fn f_fail(g: &mut FFun, message: Text): Unit {
   let s := ll_global_value(g_string(&mut g.m, message))
   b_run(&mut g.b, ll!(`call void @rt_fail(ptr $s)`))
@@ -195,7 +231,17 @@ pub fn f_coerce(g: &mut FFun, v: List(llvm::Value::I), was: NTy, to: NTy): List(
     match n_borrowed(was) {
       None => f_coerce_refused(&mut g, v)
       Some(a) => match n_borrowed(to) {
-        Some(b) => if f_same(a, b) { v } else { f_coerce_refused(&mut g, v) }
+        // A `&mut Slots` read as a `&Slots` lends every slot.
+        Some(b) => if f_same(a, b) {
+          if Bool::and(l_lent_slots(to), not(l_lent_slots(was))) { [f_head(v), ll_word(0), ll_minus(1)] } else { v }
+        } else if f_same(a, to) {
+          // A borrow of a borrow, read as that borrow (`&&A ≡ &A`): what it
+          // points at.
+          let p := b_ptr(&mut g.b, f_head(v))
+          let n := f_words(&mut g, to)
+          let read := b_load(&mut g.b, p, 0, n)
+          f_dup(&mut g, read, to)
+        } else { f_coerce_refused(&mut g, v) }
         None => if f_same(a, to) {
           let p := b_ptr(&mut g.b, f_head(v))
           let n := f_words(&mut g, to)
@@ -483,13 +529,26 @@ pub fn f_field(g: &mut FFun, p: llvm::Value::I, t: NTy, f: NFieldRef): FFieldAt 
   }
 }
 
-pub fn f_place_path(g: &mut FFun, at: FPlace, path: List(NFieldRef)): FPlace ! {div} {
+// `ty` is the type of the place the whole path names: a last field typed as
+// a borrow (`fst` of `Pair(&i64, i64)`) is the place of the borrow it holds.
+pub fn f_place_path(g: &mut FFun, at: FPlace, path: List(NFieldRef), ty: NTy): FPlace ! {div} {
   match path {
     Nil => at
     Cons(f, rest) => {
       let found := f_field(&mut g, at.ptr, at.ty, f)
-      let next := f_through(&mut g, found.at.content, found.ty)
-      f_place_path(&mut g, next, rest)
+      let holds := match rest {
+        Nil => match n_borrowed(ty) {
+          Some(_) => f_same(ty, found.ty)
+          None => false
+        }
+        Cons(_, _) => false
+      }
+      if holds {
+        FPlace { ptr: found.at.content, ty: found.ty }
+      } else {
+        let next := f_through(&mut g, found.at.content, found.ty)
+        f_place_path(&mut g, next, rest, ty)
+      }
     }
   }
 }
@@ -497,7 +556,39 @@ pub fn f_place_path(g: &mut FFun, at: FPlace, path: List(NFieldRef)): FPlace ! {
 pub fn f_place_of(g: &mut FFun, p: NPlaceOf): FPlace ! {div} {
   let slot := f_slot(&mut g, p.local)
   let start := f_through(&mut g, slot.ptr, slot.ty)
-  f_place_path(&mut g, start, p.path)
+  f_place_path(&mut g, start, p.path, p.ty)
+}
+
+// A borrow of the place at `ptr`, of the borrow type `t`: a shared borrow of
+// `Slots` lends every slot.
+pub fn f_borrow_val(g: &mut FFun, ptr: llvm::Value::I, t: NTy): List(llvm::Value::I) {
+  let w := b_word(&mut g.b, ptr)
+  if l_lent_slots(t) { [w, ll_word(0), ll_minus(1)] } else { [w] }
+}
+
+// A shared borrow of the place `p`. A shared borrow of `Slots` read again is
+// the borrow the place holds, with the range it lends.
+pub fn f_borrow_of(g: &mut FFun, p: NPlaceOf, t: NTy): List(llvm::Value::I) ! {div} {
+  if l_lent_slots(t) {
+    match p.path {
+      Nil => {
+        let slot := f_slot(&mut g, p.local)
+        if l_lent_slots(slot.ty) {
+          b_load(&mut g.b, slot.ptr, 0, 3)
+        } else {
+          let at := f_place_of(&mut g, p)
+          f_borrow_val(&mut g, at.ptr, t)
+        }
+      }
+      Cons(^f, ^more) => {
+        let at := f_place_of(&mut g, p)
+        if l_lent_slots(at.ty) { b_load(&mut g.b, at.ptr, 0, 3) } else { f_borrow_val(&mut g, at.ptr, t) }
+      }
+    }
+  } else {
+    let at := f_place_of(&mut g, p)
+    [b_word(&mut g.b, at.ptr)]
+  }
 }
 
 // The address of the value `e` names, and its type: a place for a path, a
@@ -832,17 +923,26 @@ pub fn f_expr(g: &mut FFun, e: NExpr): List(llvm::Value::I) ! {div} {
         e.ty
       ) { f_dup(&mut g, v, slot.ty) } else { f_coerce(&mut g, v, slot.ty, e.ty) }
     }
-    NBorrow(p) => {
-      let at := f_place_of(&mut g, p)
-      [b_word(&mut g.b, at.ptr)]
-    }
+    NBorrow(p) => f_borrow_of(&mut g, p, e.ty)
     NBorrowMut(p) => {
       let at := f_place_of(&mut g, p)
       [b_word(&mut g.b, at.ptr)]
     }
-    NTempRef(x) => {
-      let at := f_place(&mut g, x)
-      [b_word(&mut g.b, at.ptr)]
+    // A borrow of a view of `Slots` is the view.
+    NTempRef(x) => if l_lent_slots(x.ty) { f_expr(&mut g, x) } else {
+      match n_borrowed(x.ty) {
+        // A borrow of a borrow points at a slot that holds the borrow: the
+        // place of `x` would be what `x` points at.
+        Some(^a) => {
+          let v := f_expr(&mut g, x)
+          let p := f_temp(&mut g, v)
+          f_borrow_val(&mut g, p, e.ty)
+        }
+        None => {
+          let at := f_place(&mut g, x)
+          f_borrow_val(&mut g, at.ptr, e.ty)
+        }
+      }
     }
     NDeref(value, how) => {
       let at := f_place(&mut g, value)
@@ -922,7 +1022,7 @@ pub fn f_expr(g: &mut FFun, e: NExpr): List(llvm::Value::I) ! {div} {
     NBlockOf(^b) => f_refused_value(&mut g, "internal: control flow in a leaf")
     NCtorOf(ctor, fields) => f_ctor(&mut g, e.ty, ctor, fields)
     NMatchOf(^m) => f_refused_value(&mut g, "internal: control flow in a leaf")
-    NCallOf(c) => f_call(&mut g, e.ty, c.callee, c.args, f_tier_plain(c.tier), n_tick_budget(c.tick))
+    NCallOf(c) => f_call(&mut g, e.ty, c.callee, c.args, f_tier_plain(c.tier), c.tick)
     NShownOf(x) => f_shown(&mut g, x)
     NPerformOf(x) => f_perform(&mut g, e.ty, x.op, x.args, n_quant_direct(x.quant) && not(x.detached))
     NUnreachable(x) => {
@@ -1139,14 +1239,14 @@ pub fn f_call(
   callee: NCallee,
   args: List(NExpr),
   tier_s: Bool,
-  counted: Bool
+  tick: NTick
 ): List(llvm::Value::I) ! {div} {
   match callee {
     NCallInst(id) => match f_nth(g.m.pkg.fns, id) {
       None => f_refused_value(&mut g, "internal: a call of a function the package does not have")
       Some(f) => if not(tier_s) || not(f_tier_plain(f.tier)) {
         f_refused_value(&mut g, "a call that may stop")
-      } else if counted {
+      } else if n_tick_budget(tick) {
         f_refused_value(&mut g, "a `budget`")
       } else if f_is_nat_mod_by_a_non_word(f.source, args) {
         // `extract_nat_mod(a, 2^64)`: a `nat` here is one 64-bit word, so it is already
@@ -1158,6 +1258,7 @@ pub fn f_call(
       } else {
         let words := f_call_args(&mut g, args, f.params)
         let n := f_words(&mut g, f.ret)
+        f_tick(&mut g, tick)
         let of := f_result_type(n)
         let name := ll_fn(id)
         let call := ll!(`call fastcc $of ${name}($words)`)
@@ -1182,7 +1283,7 @@ pub fn f_call(
         None => f_refused_value(&mut g, "internal: a call of a local that is not a function")
         Some(^f) => {
           let w := b_load(&mut g.b, at.ptr, 0, 1)
-          f_call_value(&mut g, ty, args, tier_s, counted, at.ty, f_head(w))
+          f_call_value(&mut g, ty, args, tier_s, tick, at.ty, f_head(w))
         }
       }
     }
@@ -1198,7 +1299,7 @@ pub fn f_call(
         } else {
           f_head(v)
         }
-        let r := f_call_value(&mut g, ty, args, tier_s, counted, f, w)
+        let r := f_call_value(&mut g, ty, args, tier_s, tick, f, w)
         // The call takes a value the expression made, and it ends when the
         // call does.
         if not(lent) && not(place) { f_drop(&mut g, v, x.ty) } else { () }
@@ -1687,7 +1788,7 @@ pub fn f_slots_builtin(g: &mut FFun, ty: NTy, name: Text, args: List(NExpr)): Li
   } else {
     match args {
       Nil => None
-      Cons(first, ^rest) => n_borrowed(first.ty)
+      Cons(first, ^rest) => n_borrowed(f_slots_arg_ty(first.ty))
     }
   }
   match target {
@@ -1703,6 +1804,18 @@ pub fn f_slots_builtin(g: &mut FFun, ty: NTy, name: Text, args: List(NExpr)): Li
       ^other => f_refused_value(&mut g, Text::concat_all(["the builtin `", name, "`"]))
     }
     None => f_refused_value(&mut g, Text::concat_all(["the builtin `", name, "`"]))
+  }
+}
+
+// The borrow the first argument of a `Slots` builtin is, through the borrows
+// that hold it.
+pub fn f_slots_arg_ty(t: NTy): NTy ! {div} {
+  match n_borrowed(t) {
+    Some(inner) => match n_borrowed(inner) {
+      Some(^x) => f_slots_arg_ty(inner)
+      None => t
+    }
+    None => t
   }
 }
 
@@ -1839,16 +1952,43 @@ pub fn f_slots_op(
     f_drop(&mut g, m0, m)
     [b_word(&mut g.b, h)]
   } else {
-    let v := f_slots_value(&mut g, args, 0)
+    let first := match args {
+      Cons(x, ^more) => x.ty
+      Nil => NUnit
+    }
+    let arg_ty := f_slots_arg_ty(first)
+    let v := f_coerce(&mut g, f_slots_value(&mut g, args, 0), first, arg_ty)
     let slot := b_ptr(&mut g.b, f_head(v))
     let hw := b_load(&mut g.b, slot, 0, 1)
     let h := b_ptr(&mut g.b, f_head(hw))
-    if name == "Slots::copy" {
-      // A new `Slots` of the lent range's capacity, made as `new` makes one
-      // from the given state and mark; then each filled element is copied
-      // into it (the elements are `Copy`: a share of each) and its flag set.
-      let capp := b_gep(&mut g.b, h, 1)
-      let cap := b_load_word(&mut g.b, capp)
+    // The slots a shared borrow lends: from `lo`, `count` of them (all of
+    // them when it says `-1`).
+    let capp := b_gep(&mut g.b, h, 1)
+    let whole := b_load_word(&mut g.b, capp)
+    let lo := if l_lent_slots(arg_ty) { f_nth_word(v, 1) } else { ll_word(0) }
+    let count := if l_lent_slots(arg_ty) {
+      let said := f_nth_word(v, 2)
+      let minus := ll_minus(1)
+      let all := b_def(&mut g.b, ll!(`icmp eq i64 $said, $minus`))
+      // `said`, or `whole` where it says every slot.
+      let z := b_def(&mut g.b, ll!(`zext i1 $all to i64`))
+      let d := b_def(&mut g.b, ll!(`sub i64 $whole, $said`))
+      let p := b_def(&mut g.b, ll!(`mul i64 $d, $z`))
+      b_def(&mut g.b, ll!(`add i64 $said, $p`))
+    } else { whole }
+    if name == "Slots::part" {
+      // The `c` slots from `at` of those lent: the same borrow with the
+      // range; nothing is allocated.
+      let at := f_slots_operand(&mut g, args, 1)
+      let c := f_slots_operand(&mut g, args, 2)
+      let start := b_def(&mut g.b, ll!(`add i64 $lo, $at`))
+      [f_head(v), start, c]
+    } else if name == "Slots::copy" {
+      // A new `Slots` of as many slots as are lent, made as `new` makes one
+      // from the given state and mark; then each filled element of the range
+      // is copied into it (the elements are `Copy`: a share of each) and its
+      // flag set.
+      let cap := count
       let s0 := f_slots_value(&mut g, args, 1)
       let m0 := f_slots_value(&mut g, args, 2)
       let sp := f_temp(&mut g, s0)
@@ -1872,12 +2012,13 @@ pub fn f_slots_op(
       let more := b_def(&mut g.b, ll!(`icmp ult i64 $i, $cap`))
       b_condbr(&mut g.b, more, body, done)
       b_start(&mut g.b, body)
-      let fp := b_def(&mut g.b, ll!(`call ptr @rt_slots_flag(ptr $h, i64 $i)`))
+      let j := b_def(&mut g.b, ll!(`add i64 $lo, $i`))
+      let fp := b_def(&mut g.b, ll!(`call ptr @rt_slots_flag(ptr $h, i64 $j)`))
       let f := b_def(&mut g.b, ll!(`load i64, ptr $fp`))
       let filled := b_def(&mut g.b, ll!(`icmp ne i64 $f, 0`))
       b_condbr(&mut g.b, filled, full, next)
       b_start(&mut g.b, full)
-      let src := b_def(&mut g.b, ll!(`call ptr @rt_slots_elem(ptr $h, i64 $i, i64 $n)`))
+      let src := b_def(&mut g.b, ll!(`call ptr @rt_slots_elem(ptr $h, i64 $j, i64 $n)`))
       let to := b_def(&mut g.b, ll!(`call ptr @rt_slots_elem(ptr $r, i64 $i, i64 $n)`))
       let x := b_load(&mut g.b, src, 0, nw)
       b_store(&mut g.b, to, 0, x)
@@ -1892,8 +2033,7 @@ pub fn f_slots_op(
       b_start(&mut g.b, done)
       [b_word(&mut g.b, r)]
     } else if name == "Slots::cap" {
-      let capp := b_gep(&mut g.b, h, 1)
-      b_load(&mut g.b, capp, 0, 1)
+      [count]
     } else if name == "Slots::state" {
       let sp := b_gep(&mut g.b, h, 5)
       let v := b_load(&mut g.b, sp, 0, snw)
@@ -1905,7 +2045,9 @@ pub fn f_slots_op(
       let v := b_load(&mut g.b, p, 0, mnw)
       f_dup(&mut g, v, m)
     } else if name == "Slots::get" || name == "Slots::get_mut" {
-      let i := f_slots_operand(&mut g, args, 1)
+      // Slot `i` of those lent.
+      let i0 := f_slots_operand(&mut g, args, 1)
+      let i := b_def(&mut g.b, ll!(`add i64 $lo, $i0`))
       b_run(&mut g.b, ll!(`call void @rt_slots_require_full(ptr $h, i64 $i)`))
       let p := b_def(&mut g.b, ll!(`call ptr @rt_slots_elem(ptr $h, i64 $i, i64 $n)`))
       [b_word(&mut g.b, p)]
@@ -2380,7 +2522,14 @@ pub fn f_perform(
   // standard effects the host's handler answers, where the program has it
   // around its top level; a program of entries has none, so the host
   // answers them where they are performed.
-  if name == "main" || name == "fs_read" {
+  if name == "extract_internal_error" && not(w_fns_handle(g.m.pkg.fns, op)) {
+    // Extraction wrote a `match` with no arms and the program reached it.
+    f_fail(
+      &mut g,
+      "internal error: the extracted program reached a match with no arm (a bug in extraction)"
+    )
+    f_zeros(f_words(&mut g, ty))
+  } else if name == "main" || name == "fs_read" {
     f_perform_host(&mut g, ty, op, name, args)
   } else if (name == "stdout" || name == "stdout_flush" || name == "stderr" || name == "exit" || name == "argv") && not(w_fns_handle(g.m.pkg.fns, op)) {
     f_host_answer(&mut g, ty, name, args)
@@ -2822,7 +2971,8 @@ pub fn f_erase(t: NTy): NTy {
     NPair(a, b) => NPair(f_erase(a), f_erase(b))
     NSharedVar(c, a) => NSharedVar(c, f_erase(a))
     NStd(n, a) => NStd(n, f_erase_all(a))
-    NRef(a) => NRef(f_erase(a))
+    // A shared borrow of a shared borrow of `Slots` is that borrow.
+    NRef(a) => if l_lent_slots(a) { f_erase(a) } else { NRef(f_erase(a)) }
     NRefMut(a) => NRefMut(f_erase(a))
     NData(n, a) => NData(n, f_erase_all(a))
     NInt(^w) => t
@@ -2961,7 +3111,7 @@ pub fn f_call_value(
   ty: NTy,
   args: List(NExpr),
   tier_s: Bool,
-  counted: Bool,
+  tick: NTick,
   f: NTy,
   w: llvm::Value::I
 ): List(llvm::Value::I) ! {div} {
@@ -2969,7 +3119,7 @@ pub fn f_call_value(
     None => f_refused_value(&mut g, "internal: a call of a value that is not a function")
     Some(parts) => if not(tier_s) || not(parts.tier_s) {
       f_refused_value(&mut g, "a call that may stop")
-    } else if counted {
+    } else if n_tick_budget(tick) {
       f_refused_value(&mut g, "a `budget`")
     } else {
       let o := b_ptr(&mut g.b, w)
@@ -2977,6 +3127,7 @@ pub fn f_call_value(
       match f_signature(&mut g, f) {
         #(n, r) => {
           f_note_call(&mut g, n, r)
+          f_tick(&mut g, tick)
           let of := f_result_type(r)
           let name := ll_call_value(n, r)
           let v := f_result(&mut g, ll!(`call fastcc $of ${name}($words)`), r)
@@ -4839,6 +4990,23 @@ pub fn k_jump(g: &mut FFun, b: Nat, to: Nat, v: NValue, stop: Option(Nat)): Unit
   }
 }
 
+// What the `while` whose test the block `b` ends counts a round as; a block
+// that ends no such test counts nothing.
+pub fn k_round_tick(g: &mut FFun, b: Nat): NTick {
+  match k_block(&mut g, b).owner {
+    None => NTickNone
+    Some(r) => match k_get(g.graph.ix.regions, r) {
+      None => NTickNone
+      Some(reg) => match reg.shell {
+        NShellWhile(tick) => tick
+        NShellNode(^e) => NTickNone
+        NShellBlock(^t) => NTickNone
+        NShellCall(^e) => NTickNone
+      }
+    }
+  }
+}
+
 pub fn k_term(g: &mut FFun, b: Nat, t: NTerm, stop: Option(Nat)): Unit ! {div} {
   match t {
     NTJump(to, v) => k_jump(&mut g, b, to, v, stop)
@@ -4870,7 +5038,17 @@ pub fn k_term(g: &mut FFun, b: Nat, t: NTerm, stop: Option(Nat)): Unit ! {div} {
       match els {
         Some(e) => {
           let no := k_label(&mut g, e)
-          b_condbr(&mut g.b, test, yes, no)
+          // The test of a `while` that counts: a round is a step, taken on
+          // the way into the body.
+          if g.m.counts && f_tick_host(k_round_tick(&mut g, b)) {
+            let round := b_label(&mut g.b)
+            b_condbr(&mut g.b, test, round, no)
+            b_start(&mut g.b, round)
+            f_tick(&mut g, NTickHost)
+            b_br(&mut g.b, yes)
+          } else {
+            b_condbr(&mut g.b, test, yes, no)
+          }
           k_pass_parts(&mut g, b, [then, e])
         }
         None => f_refuse(&mut g, "an operation arm whose pattern may not fit")

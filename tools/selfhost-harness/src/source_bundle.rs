@@ -3,7 +3,7 @@
 //! This module enumerates an explicit source root. It does not parse sources or
 //! resolve imports; those operations belong to `totes/rustgen/src/loader.taut`.
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
     io::{self, Read},
     path::Path,
@@ -150,7 +150,7 @@ impl BundlePlan {
             id: &str,
             entry: bool,
             files: &BTreeMap<String, String>,
-            done: &mut BTreeSet<String>,
+            packages: &mut BTreeMap<String, String>,
             stack: &mut Vec<String>,
             roots: &mut Vec<String>,
             expected: Option<&str>,
@@ -173,9 +173,16 @@ impl BundlePlan {
             if stack.iter().any(|p| p == id) {
                 return Err(io::Error::other("package dependency cycle"));
             }
-            if done.contains(id) {
+            if let Some(previous) = packages.get(&manifest.package.name) {
+                if previous != id {
+                    return Err(io::Error::other(format!(
+                        "package {} names both {previous} and {id}",
+                        manifest.package.name
+                    )));
+                }
                 return Ok(());
             }
+            packages.insert(manifest.package.name.clone(), id.to_owned());
             stack.push(id.into());
             let mut dependencies = manifest.dependencies;
             dependencies.sort();
@@ -197,16 +204,18 @@ impl BundlePlan {
                     &normalize_relative(id, &path)?,
                     false,
                     files,
-                    done,
+                    packages,
                     stack,
                     roots,
                     Some(&name),
                 )?;
             }
             stack.pop();
-            done.insert(id.into());
             let mut selected = Vec::new();
             for source in manifest.package.source_paths() {
+                if !entry && manifest.package.additional_sources.contains(&source) {
+                    continue;
+                }
                 let prefix = normalize_relative(id, &source)?;
                 if files.contains_key(&prefix) {
                     if !matches!(
@@ -237,13 +246,26 @@ impl BundlePlan {
                     }
                 }
             }
+            if manifest.package.name == tauto_surface::surface::qualify::STD_ROOT {
+                let prelude = format!("{id}/prelude/");
+                let builtin = format!("{id}/builtin/");
+                selected.retain(|p| !p.starts_with(&prelude) && !p.starts_with(&builtin));
+            }
             selected.sort();
-            let (mains, others): (Vec<_>, Vec<_>) = selected
-                .into_iter()
-                .partition(|p| Path::new(p).file_stem().is_some_and(|s| s == "main"));
-            roots.extend(others);
-            if entry {
-                roots.extend(mains);
+            let main = match &manifest.package.entry {
+                Some(path) => Some(normalize_relative(id, path)?),
+                None => tauto::manifest::DEFAULT_ENTRIES
+                    .iter()
+                    .map(|path| format!("{id}/{path}"))
+                    .find(|path| files.contains_key(path)),
+            };
+            roots.extend(
+                selected
+                    .into_iter()
+                    .filter(|path| Some(path) != main.as_ref()),
+            );
+            if entry && let Some(path) = main.filter(|path| files.contains_key(path)) {
+                roots.push(path);
             }
             Ok(())
         }
@@ -252,7 +274,7 @@ impl BundlePlan {
             tote,
             true,
             &files,
-            &mut BTreeSet::new(),
+            &mut BTreeMap::new(),
             &mut Vec::new(),
             &mut roots,
             None,

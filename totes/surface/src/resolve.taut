@@ -494,7 +494,7 @@ mutual {
 
   pub fn surface_resolve_data(a: SurfaceResolveAcc, s: SurfaceResolveEnv, d: SurfaceData): SurfaceResolveAcc {
     match d {
-      SurfaceDataMk(^kind, ^name, generics, ctors, ^st, ^en, ^co, ^cf, ^vis, ^slot_unused_generics, ^slot_rows) => surface_resolve_data_ctors(surface_resolve_bind_all(a, generics), s, ctors)
+      SurfaceDataMk(^kind, ^name, generics, ctors, ^st, ^en, ^co, ^cf, ^vis, ^slot_unused_generics, ^slot_rows, ^slot_bounds) => surface_resolve_data_ctors(surface_resolve_bind_all(a, generics), s, ctors)
     }
   }
 

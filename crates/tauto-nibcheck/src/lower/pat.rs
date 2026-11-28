@@ -27,6 +27,17 @@ impl<'a> Lowerer<'a> {
             }
             // A `&mut` scrutinee is matched through the same borrow, so a
             // write through a pattern variable reaches the matched place.
+            // A `var` that holds a shared borrow is matched through the
+            // borrow it holds: reading it copies that borrow, where a
+            // reference to the `var` would borrow the borrow.
+            TermKind::Var(n) if self.holds_shared_borrow(cx, n) => {
+                let mut e = self.expr(cx, scrutinee)?;
+                if let ExprKind::Read { how, .. } = &mut e.kind {
+                    *how = Use::Copy;
+                    e.ty = Ty::Ref(Box::new(e.ty));
+                }
+                e
+            }
             _ if by_ref => match self.place(cx, scrutinee)? {
                 Some(p) => {
                     let ty = p.ty.clone();

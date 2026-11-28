@@ -282,9 +282,17 @@ an internal error.
 
 ## `inductive class`
 
-Only an `inductive class` and its instances reach the kernel; a plain `class`
-is a program class run as written. Its signatures use kernel types only, with
-`&` and `&mut` read as the value type.
+An `inductive class` is a class of the proof language: it and its instances
+reach the kernel, and it is an error where the kernel cannot read it. Its
+signatures use kernel types only, with `&` and `&mut` read as the value type.
+
+A `class` without `inductive` reaches the kernel the same way when it can be
+read, and is a program class run as written, with no error, when it cannot.
+It is read when it has methods or laws, every method is pure and fully typed
+over the kernel's types, none takes `&mut`, returns `&mut`, has its own `where`
+or returns a `Type`, and none of its instances is at a type only the program
+has (`i64`, a `struct`) or at a function type. `inductive` states the demand:
+write it to be told when the class stops being readable.
 
 ## Non-value methods
 
@@ -297,8 +305,8 @@ hidden generic of the constrained declaration.
 ## Laws
 
 - Laws are `theorem`s in a class, using its parameters and methods, with no
-  `&` in propositions. Only an `inductive class` has laws, and its methods have
-  empty rows.
+  `&` in propositions. A class with laws is read by the kernel (a plain `class` with laws that
+  the kernel cannot read is an error), and its methods have empty rows.
 - Each instance proves each law with the head substituted. Missing proofs make
   the instance **incomplete**: it runs, `tauto check` reports it and its users
   incomplete (exit 3), `tauto goals` lists the holes, and lint rejects it in

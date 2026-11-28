@@ -15,7 +15,7 @@ use super::node::Node;
 use super::origin::{EXPANSION_BASE, SpanMap};
 use super::scope::{self, scopes_of, split};
 use super::syn::Lower;
-use crate::macros::runner::{CallError as RunError, Host};
+use crate::macros::runner::{CallError as RunError, CallStats, Host};
 use tauto_message::{Message, msg};
 
 /// The built-in `include_text!`, which the reader replaces by the file's text before
@@ -47,6 +47,11 @@ pub struct Limits {
     /// declare is not given to its macros' kernels, as it would not be there
     /// if the file were checked alone. Empty: every file before is given.
     pub unseen_files: Vec<Vec<usize>>,
+    /// For each file, the files before it that it does not import, even
+    /// through the files it imports. A constructor a macro of such a file
+    /// made (an `enum` of `syntax!`) is not one the file sees written alone.
+    /// Empty: not known, and every file before may have made one the file sees.
+    pub unimported_files: Vec<Vec<usize>>,
 }
 
 impl Default for Limits {
@@ -59,6 +64,7 @@ impl Default for Limits {
             allocations: 10_000_000,
             input_bytes: 1 << 20,
             unseen_files: Vec::new(),
+            unimported_files: Vec::new(),
         }
     }
 }
@@ -256,6 +262,7 @@ pub fn expand_files_resuming_bound(
         done: Vec::new(),
         file: 0,
         lib: None,
+        whole_libraries: false,
         spans: SpanMap::default(),
         expansions: Vec::new(),
         errors: Vec::new(),
@@ -624,6 +631,9 @@ struct Lib {
     extracted: std::cell::Cell<bool>,
     /// The file it was built for: it holds the files before that one.
     built_for: usize,
+    /// Whether it holds every function of those files that checks, or only the ones the
+    /// functions of the macros declared in them name, directly or through others.
+    whole: bool,
 }
 
 impl Lib {
@@ -670,6 +680,9 @@ struct Expander<'o> {
     done: Vec<Stmt>,
     file: usize,
     lib: Option<Rc<Lib>>,
+    /// Whether a library of what the macros' functions name lacked a function it was made
+    /// for: every library is then whole.
+    whole_libraries: bool,
     spans: SpanMap,
     expansions: Vec<Expansion>,
     errors: Vec<(Message, Span)>,
@@ -800,7 +813,7 @@ impl Expander<'_> {
             crate::surface::modules::declared_ctors(&self.done, &mut ctors);
             crate::surface::modules::flatten_in_prelude(stmts, &ctors)
         };
-        crate::surface::effect_sets::collect(&stmts, &mut self.effect_sets);
+        self.collect_sets(&stmts);
         self.errors.extend(errors);
         self.reserve_file_declarations(&mut stmts);
         self.expand_sets(&mut stmts);
@@ -875,12 +888,39 @@ impl Expander<'_> {
         self.typed_pass(stmts)
     }
 
+    /// Records the sets this file declares. A member written with arguments
+    /// (`ui(Kind, Attr)`) names its effect by what the declaring file sees, as
+    /// a member without arguments does by its reference: a file that only
+    /// names the set does not import the file that declares the member.
+    fn collect_sets(&mut self, stmts: &[Stmt]) {
+        let mut own = crate::surface::effect_sets::Sets::new();
+        crate::surface::effect_sets::collect(stmts, &mut own);
+        let visible = self.seeing.get(self.file);
+        for (members, _) in own.values_mut() {
+            for member in members.iter_mut() {
+                if let crate::surface::Name::Written(written) = &*member {
+                    let full = visible.and_then(|v| v.get(written.head())).cloned();
+                    let edited = written.edited(
+                        |head| {
+                            if let Some(full) = full {
+                                *head = full;
+                            }
+                        },
+                        |_| {},
+                    );
+                    *member = crate::surface::Name::Written(std::sync::Arc::new(edited.of_set()));
+                }
+            }
+        }
+        self.effect_sets.extend(own);
+    }
+
     /// Writes the effect sets out in the rows of `stmts`, resolving the
     /// effects a set inserts in the declarations seen here. The rows a macro
     /// writes go through it again after expansion, so `! {Host}` from a
     /// macro means what it means written by hand.
     fn expand_sets(&mut self, stmts: &mut Vec<Stmt>) {
-        let declarations = self.bindings.declarations();
+        let declarations = self.bindings.declarations_ref();
         self.errors
             .extend(crate::surface::effect_sets::expand_resolving(
                 stmts,
@@ -1257,8 +1297,12 @@ impl Expander<'_> {
                 );
                 return vec![decl];
             }
-            if given.first() != Some(&(r.kind.clone(), r.name.to_string())) {
-                let decl_name = given
+            // `given` names a declaration apart from one of another file of the same name with
+            // its file's module before it; `replace` writes the name as the file spells it.
+            let mut written_given = given.clone();
+            self.as_written(&mut written_given);
+            if written_given.first() != Some(&(r.kind.clone(), r.name.to_string())) {
+                let decl_name = written_given
                     .first()
                     .map_or(msg!("macro-the-declaration"), |(k, n)| {
                         Message::text(format!("`{k} {n}`"))
@@ -1397,6 +1441,21 @@ impl Expander<'_> {
         out
     }
 
+    /// Names as the file spells them: a declaration named apart from one of another file of the
+    /// same name has its file's module before it, which a list or `replace` does not write
+    /// (`one::src::lib::player` is `player` there).
+    fn as_written(&self, names: &mut [(String, String)]) {
+        let Some(module) = self.modules.get(self.file) else {
+            return;
+        };
+        let prefix = format!("{module}::");
+        for (_, n) in names.iter_mut() {
+            if let Some(rest) = n.strip_prefix(&prefix) {
+                *n = rest.to_string();
+            }
+        }
+    }
+
     /// What one attribute made, checked against its list: the declaration it was given made
     /// again (when it says `replace`), and the other declarations. `None` when the macro's output
     /// is not what the attribute says, which is an error.
@@ -1422,20 +1481,9 @@ impl Expander<'_> {
         // A list is written as the file spells its names; a declaration named apart from one of
         // another file of the same name has its file's module before it, which the list does not
         // write (`one::src::lib::player` is `player` there).
-        let as_written = |names: &mut Vec<(String, String)>| {
-            let Some(module) = self.modules.get(self.file) else {
-                return;
-            };
-            let prefix = format!("{module}::");
-            for (_, n) in names.iter_mut() {
-                if let Some(rest) = n.strip_prefix(&prefix) {
-                    *n = rest.to_string();
-                }
-            }
-        };
-        as_written(&mut have);
+        self.as_written(&mut have);
         let mut written = given.to_vec();
-        as_written(&mut written);
+        self.as_written(&mut written);
         // The declaration the macro was given is made again exactly when the attribute says `replace`.
         let again = written
             .first()
@@ -1495,7 +1543,8 @@ impl Expander<'_> {
                 .position(|s| {
                     let mut names = Vec::new();
                     declared(s, &mut names);
-                    names.first() == given.first()
+                    self.as_written(&mut names);
+                    names.first() == written.first()
                 })
                 .map(|j| made.remove(j)),
             _ => None,
@@ -1623,10 +1672,17 @@ impl Expander<'_> {
             .collect()
     }
 
+    /// The library, when there is none: of what the macros' functions name, the functions
+    /// no macro's function reaches being most of the files before and nothing a macro runs.
     fn library(&mut self) {
+        self.library_of(false);
+    }
+
+    fn library_of(&mut self, whole: bool) {
         if self.lib.is_some() {
             return;
         }
+        let whole = whole || self.whole_libraries;
         // The files before this one, as a program a macro runs in. A
         // declaration the checker of executable code rejects (a proof's
         // helper in the kernel's language, say) is left out, with whatever
@@ -1652,9 +1708,16 @@ impl Expander<'_> {
         let checker = self.checker.clone();
         checker.outside_file_limit(&mut || {
             let stmts = std::mem::take(&mut stmts);
-            let (_, program, report, left_out) = fit_library(&mut self.bindings, stmts, Vec::new());
+            let roots: Option<Vec<crate::surface::Name>> = (!whole).then(|| {
+                self.registered
+                    .iter()
+                    .map(|(_, reg)| reg.function.clone())
+                    .collect()
+            });
+            let (_, program, report, left_out) =
+                fit_library(&mut self.bindings, stmts, Vec::new(), roots);
             let left_out = explain_left_out(left_out, &self.done, &self.done_files());
-            self.set_library(program, report, left_out, false);
+            self.set_library(program, report, left_out, false, whole);
         });
     }
 
@@ -1677,14 +1740,32 @@ impl Expander<'_> {
             self.lib = None;
             self.library();
         }
+        // A function a macro's function reaches by something other than a name it writes
+        // is not in a library of what the names reach: the whole library says whether the
+        // function checks.
+        if self
+            .lib
+            .as_ref()
+            .is_some_and(|l| !l.whole && l.function(function).is_none())
+        {
+            self.lib = None;
+            // The libraries made after this one are whole too: one of what the names reach
+            // would be made in vain again.
+            self.whole_libraries = true;
+            self.library_of(true);
+        }
     }
 
-    /// The library of every file before this one.
+    /// The library of every file before this one, with every function of them that checks.
     pub(super) fn current_library(&mut self) {
-        if self.lib.as_ref().is_some_and(|l| l.built_for != self.file) {
+        if self
+            .lib
+            .as_ref()
+            .is_some_and(|l| l.built_for != self.file || !l.whole)
+        {
             self.lib = None;
         }
-        self.library();
+        self.library_of(true);
     }
 
     fn library_with_kernel(&mut self) {
@@ -1714,9 +1795,10 @@ impl Expander<'_> {
         let mut given = Some((stmts, extracted));
         checker.outside_file_limit(&mut || {
             let (stmts, extracted) = given.take().expect("built once");
-            let (_, program, report, left_out) = fit_library(&mut self.bindings, stmts, extracted);
+            let (_, program, report, left_out) =
+                fit_library(&mut self.bindings, stmts, extracted, None);
             let left_out = explain_left_out(left_out, &self.done, &self.done_files());
-            self.set_library(program, report, left_out, true);
+            self.set_library(program, report, left_out, true, true);
         });
     }
 
@@ -1726,6 +1808,7 @@ impl Expander<'_> {
         report: TypeReport,
         left_out: Vec<(String, Message)>,
         extracted: bool,
+        whole: bool,
     ) {
         let problem = report
             .errors
@@ -1733,7 +1816,16 @@ impl Expander<'_> {
             .map(|e| e.message.clone())
             .or_else(|| program.errors.first().map(|(m, _)| m.clone()));
         let report = report.with_prelude_for(&program);
-        let rows = check_program_rows(&program);
+        // The rows know no class: a call of a class's method (`Key::feed`, which
+        // `IndexedMap::hash_in` makes) is the call of its instance's once the
+        // classes are expanded, as the program the macro's function runs in is
+        // when it is compiled. The terms the expansion makes are placed above
+        // the written ones, as the expansion of a program places them, so a
+        // row error is still found in the function whose text holds it.
+        let rows = check_program_rows(&crate::types::expand_classes(
+            program.clone(),
+            EXPANSION_BASE,
+        ));
         self.lib = Some(Rc::new(Lib {
             program,
             report,
@@ -1742,6 +1834,7 @@ impl Expander<'_> {
             left_out,
             extracted: std::cell::Cell::new(extracted),
             built_for: self.file,
+            whole,
         }));
     }
 
@@ -2186,19 +2279,7 @@ impl Expander<'_> {
         // expansions it asks for are made while it is not running.
         let mut reserved = false;
         let ran = loop {
-            let lib = self.lib.as_ref().expect("the library is built");
-            // Running the macro is not the file's own kernel work either.
-            let mut ran = None;
-            self.checker.outside_file_limit(&mut || {
-                ran = Some(self.opts.runner.call(
-                    &lib.program,
-                    &lib.report,
-                    &info.function,
-                    &args,
-                    &mut host,
-                ));
-            });
-            let ran = ran.expect("the macro ran");
+            let ran = self.run_macro(&info.function, &args, &mut host, true);
             let Err(RunError::NeedExpand(asked)) = ran else {
                 break ran;
             };
@@ -2285,27 +2366,6 @@ impl Expander<'_> {
                 return None;
             }
         };
-        self.file_steps += stats.steps;
-        if self.file_steps > self.opts.file_steps {
-            self.error(
-                "macro.budget_exceeded",
-                msg!("macro-file-budget", steps = self.opts.file_steps),
-                t.span,
-            );
-            return None;
-        }
-        if out.size() > self.opts.output_nodes {
-            self.error(
-                "macro.output_too_large",
-                msg!(
-                    "macro-output-too-large",
-                    name = &name,
-                    nodes = self.opts.output_nodes
-                ),
-                t.span,
-            );
-            return None;
-        }
         // Lower the output: every node a span of its own, the scope flipped.
         let mut captures = Vec::new();
         let made = {
@@ -2432,6 +2492,27 @@ impl Expander<'_> {
         names.join(" <- ")
     }
 
+    /// Charge every attempt, including work repeated to answer `syn_expand`.
+    fn run_macro(
+        &mut self,
+        function: &crate::surface::Name,
+        args: &[Node],
+        host: &mut Host,
+        outside_file_limit: bool,
+    ) -> Result<(Node, CallStats), RunError> {
+        let lib = self.lib.as_ref().expect("the library is built");
+        host.run_limited(&self.opts.limits, &mut self.file_steps, |host| {
+            let mut run = || self.opts.runner.call(&lib.program, &lib.report, function, args, host);
+            if outside_file_limit {
+                let mut result = None;
+                self.checker.outside_file_limit(&mut || result = Some(run()));
+                result.expect("the macro ran")
+            } else {
+                run()
+            }
+        })
+    }
+
     fn run_error(&mut self, name: &str, e: RunError, at: Span) {
         match e {
             RunError::MacroError(m, pos, code) => {
@@ -2442,6 +2523,16 @@ impl Expander<'_> {
                 };
                 self.errors.push((format!("{code}: {m}").into(), span));
             }
+            RunError::FileBudget => self.error(
+                "macro.budget_exceeded",
+                msg!("macro-file-budget", steps = self.opts.file_steps),
+                at,
+            ),
+            RunError::OutputNodes => self.error(
+                "macro.output_too_large",
+                msg!("macro-output-too-large", name = name, nodes = self.opts.output_nodes),
+                at,
+            ),
             RunError::Interrupted => self.error(
                 "macro.budget_exceeded",
                 msg!("macro-budget", name = name, steps = self.opts.call_steps),
@@ -2597,6 +2688,7 @@ fn fit_library(
     bindings: &mut tauto_surface::resolve::Resolver,
     mut stmts: Vec<Stmt>,
     extracted: Vec<Stmt>,
+    roots: Option<Vec<crate::surface::Name>>,
 ) -> (Vec<Stmt>, Program, TypeReport, Vec<(String, Message)>) {
     // Both are compared by the full names of what they declare (`Nat.max`
     // of `module Nat`).
@@ -2641,6 +2733,21 @@ fn fit_library(
         let from_kernel: HashSet<crate::surface::Name> = extracted.iter().flat_map(names).collect();
         // Every call uses the same representation as the extracted declaration.
         stmts.retain(|s| !names(s).iter().any(|n| from_kernel.contains(n)));
+        // An instance declares no name: the one extraction wrote is the one
+        // written at the same place (`instance Key(u64)`, its head the kernel's
+        // `UInt(64)` as written), and the written one is left out for it as a
+        // declaration of the same name is. Kept, it would be a second instance
+        // of the class for the type, and neither would be the library's.
+        let extracted_instances: HashSet<(u32, u32)> = extracted
+            .iter()
+            .filter_map(|s| match s {
+                Stmt::Instance(i) => Some((i.span.start, i.span.end)),
+                _ => None,
+            })
+            .collect();
+        stmts.retain(|s| {
+            !matches!(s, Stmt::Instance(i) if extracted_instances.contains(&(i.span.start, i.span.end)))
+        });
         let own: HashSet<crate::surface::Name> = stmts.iter().flat_map(names).collect();
         // A function of `std/` that is the length of a builtin of Nib
         // (`Text::len`) is not written by extraction: a call of it is the
@@ -2753,6 +2860,9 @@ fn fit_library(
         errors,
     };
     bindings.statements(&mut program.stmts);
+    if let Some(roots) = roots {
+        program.stmts = crate::rows::named_from(std::mem::take(&mut program.stmts), roots);
+    }
     stmts = program.stmts.clone();
     let mut report = check_program(&program);
     let mut left_out = Vec::new();

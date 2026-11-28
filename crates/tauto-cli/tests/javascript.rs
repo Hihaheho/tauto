@@ -315,7 +315,7 @@ fn browser_builds_a_top_level_that_waits() {
     let output = dir.join("out");
     fs::write(
         &input,
-        r#"import std::builtin::par { wait }
+        r#"import std::builtin::host { wait }
 
 fn start(): Unit ! {div, wait} {
   #()

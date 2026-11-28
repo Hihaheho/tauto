@@ -1,4 +1,4 @@
-import std::builtin::os
+import std::builtin::host
 import std::text
 import std::base
 import surface::surface
@@ -17,11 +17,14 @@ import text::text
 import "modules.taut"
 import "modules_head.taut"
 import "types_run.taut"
+import "ty.taut"
 import "report_borrows.taut"
 import "lin_value.taut"
 import "lin_value_head.taut"
 import "rows.taut"
 import "rows_verify.taut"
+import "rows_sets.taut"
+import "freevars.taut"
 import "rows_base.taut"
 import "messages.taut"
 import "sealed.taut"
@@ -252,7 +255,6 @@ pub fn nibcheck_types_report_of(
     report_extern_sealed(
       report_borrow_checks(
         types_check_with(unicode_lowercase(), indexed, program, resolved.errors),
-        indexed,
         program
       ),
       program
@@ -271,7 +273,6 @@ pub fn nibcheck_types_report_of(
         report_extern_sealed(
           report_borrow_checks(
             types_check_with(unicode_lowercase(), written, own, resolved.errors),
-            written,
             own
           ),
           own
@@ -311,6 +312,21 @@ pub fn nibcheck_shown(t: DeclTable, lines: List(Text)): List(Text) {
   }
 }
 
+// Local rows are ordered by the spelling that the report prints and the numeric site.
+pub fn nibcheck_shown_locals(
+  table: DeclTable,
+  entries: List(LocalKey × Ty),
+  shown: Ordmap(LocalKey, Ty)
+): Ordmap(LocalKey, Ty) {
+  match entries {
+    Nil => shown
+    Cons(entry, rest) => {
+      let key := LocalKey { name: restore_names(table, entry.fst.name), site: entry.fst.site }
+      nibcheck_shown_locals(table, rest, Ordmap::insert(shown, key, entry.snd, local_key_compare))
+    }
+  }
+}
+
 // `types_dump` with the names of the program's declarations shown.
 pub fn nibcheck_types_shown(t: DeclTable, r: TypeReport): Text {
   Text::concat_all(
@@ -319,7 +335,7 @@ pub fn nibcheck_types_shown(t: DeclTable, r: TypeReport): Text {
       List::append(
         nibcheck_shown(t, dump_lets(r.lets)),
         List::append(
-          nibcheck_shown(t, dump_locals(Ordmap::entries(r.locals))),
+          nibcheck_shown(t, dump_locals(Ordmap::entries(nibcheck_shown_locals(t, Ordmap::entries(r.locals), Ordmap::empty())))),
           List::append(
             nibcheck_shown(t, dump_terms(Ordmap::entries(r.terms))),
             List::append(
@@ -364,9 +380,11 @@ pub fn nibcheck_types(
 // type arguments (`place(Tree)`), so the rows and the use check tell the
 // instances apart. A program that does not check is left as it is; its type
 // errors (including replaceable-`extern` validation) are returned beside it
-// so `--rows` can refuse the same blocks as `--types`.
+// so `--rows` can refuse the same blocks as `--types`. `prelude_terms` is
+// `nibcheck_prelude_terms(prelude)`.
 pub fn nibcheck_expand_program(
   prelude: List(SurfaceStmt),
+  prelude_terms: Ordmap(TermAt, Ty),
   program: List(SurfaceStmt),
   errors: List(TypeError)
 ): List(SurfaceStmt) × List(TypeError) {
@@ -379,7 +397,6 @@ pub fn nibcheck_expand_program(
   )
   match List::append(read.snd, report.errors) {
     Nil => {
-      let prelude_terms := types_check(Nil, prelude, Nil).terms
       let made := ix_expand(read.fst, prelude, report.terms, prelude_terms, false)
       #(nibcheck_index_program(made.fst), made.snd)
     }
@@ -398,7 +415,7 @@ pub struct LinTry {
 pub fn nibcheck_lin_try(once: NibcheckShared, resolved: ModResolved): LinTry {
   let indexed := once.indexed
   let own := nibcheck_index_program(resolved.stmts)
-  let made := nibcheck_expand_program(indexed, own, resolved.errors)
+  let made := nibcheck_expand_program(indexed, once.prelude_terms, own, resolved.errors)
   // What the expansion cannot do (`c` indexes an effect by `e`, which is not
   // known here) is not an error of the use check: the program is read as
   // written then, as `check_lin_program` reads it.
@@ -410,7 +427,6 @@ pub fn nibcheck_lin_try(once: NibcheckShared, resolved: ModResolved): LinTry {
   let first := ix_report_determined(
     report_borrow_checks(
       types_check_with(unicode_lowercase(), indexed, program, errors),
-      indexed,
       program
     ),
     indexed,
@@ -443,7 +459,6 @@ pub fn nibcheck_lin(
       ix_report_determined(
         report_borrow_checks(
           types_check_with(unicode_lowercase(), written, own, errors),
-          written,
           own
         ),
         written,
@@ -470,7 +485,7 @@ pub fn nibcheck_type_errors(prelude: List(SurfaceStmt), resolved: ModResolved): 
   let indexed := nibcheck_index_prelude(prelude)
   let errors := types_errors_with_extern(program, resolved.errors)
   ix_report_determined(
-    report_borrow_checks(types_check(indexed, program, errors), indexed, program),
+    report_borrow_checks(types_check(indexed, program, errors), program),
     indexed,
     program
   ).errors
@@ -547,17 +562,58 @@ pub fn nibcheck_names_empty(names: List(Text)): Bool {
 // The structured result of the rows; `nibcheck_rows` is its dump.
 // `prelude` may hold the prelude's sets of effects (`effect Show {…}`): only
 // the rows read them, to tell what a written row that names one holds.
-pub fn nibcheck_rows_report(with_sets: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved): RowReport {
-  nibcheck_rows_report_after(rows_prelude(surface_unascribe_erase(with_sets)), with_sets, source, resolved)
+pub fn nibcheck_rows_report(with_sets: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved, derived: ModResolved): RowReport {
+  nibcheck_rows_report_after(rows_prelude(surface_unascribe_erase(rs_expand(with_sets, with_sets))), with_sets, source, resolved, derived)
 }
 
 // `nibcheck_rows_report` with the rows of the prelude checked before.
-pub fn nibcheck_rows_report_after(pre: RowsPrelude, with_sets: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved): RowReport {
+pub fn nibcheck_rows_report_after(pre: RowsPrelude, with_sets: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved, derived: ModResolved): RowReport {
   let prelude := modules_drop_sets(with_sets)
-  let made := nibcheck_expand_program(nibcheck_index_prelude(prelude), nibcheck_index_program(resolved.stmts), resolved.errors)
-  // The rows read no types: `(e: T)` is `e` to them, as `tauto::rows` reads it.
-  let r := rows_check_after(pre, surface_unascribe_erase(with_sets), surface_unascribe_erase(made.fst))
-  nibcheck_rows_indices(prelude, resolved, nibcheck_rows_found(prelude, source, resolved, r, made.snd))
+  let indexed := nibcheck_index_prelude(prelude)
+  let made := nibcheck_expand_program(indexed, nibcheck_prelude_terms(indexed), nibcheck_index_program(resolved.stmts), resolved.errors)
+  // The rows read no types but the widths of the operators (what each
+  // performs when its result does not exist): `(e: T)` is `e` to them, as
+  // `tauto::rows` reads it.
+  let ops := nibcheck_rows_ops(prelude, source, resolved, derived, made.fst)
+  let r := rows_check_with(
+    pre,
+    ops,
+    surface_unascribe_erase(rs_expand(with_sets, with_sets)),
+    surface_unascribe_erase(rs_expand(with_sets, made.fst))
+  )
+  // A program that uses a class does not check against the expanded prelude,
+  // which has none (see `nibcheck_rows_found`): its type errors are those
+  // against the prelude as written.
+  let checked := if types_uses_classes(source, resolved.stmts) { nibcheck_type_errors(source, resolved) } else { made.snd }
+  nibcheck_rows_indices(prelude, resolved, nibcheck_rows_found(prelude, source, resolved, r, checked))
+}
+
+// The effect each operator of `program` performs when its result does not
+// exist, read off the types of the program (`operator_effect` of `rows.rs`). A
+// program that uses a class is typed with the prelude as written and the
+// instances the compiler writes for its types.
+pub fn nibcheck_rows_ops(
+  prelude: List(SurfaceStmt),
+  source: List(SurfaceStmt),
+  resolved: ModResolved,
+  derived: ModResolved,
+  program: List(SurfaceStmt)
+): Ordmap(RowSpan, Text) {
+  if types_uses_classes(source, resolved.stmts) {
+    let written := nibcheck_index_prelude(source)
+    let own := nibcheck_index_program(derived.stmts)
+    lin_ops_of(
+      types_check_with(unicode_lowercase(), written, own, types_errors_with_extern(own, derived.errors)),
+      subterms_stmts(own, Nil),
+      Ordmap::empty()
+    )
+  } else {
+    lin_ops_of(
+      types_check_with(unicode_lowercase(), nibcheck_index_prelude(prelude), program, types_errors_with_extern(program, resolved.errors)),
+      subterms_stmts(program, Nil),
+      Ordmap::empty()
+    )
+  }
 }
 
 // The declarations of sets of effects among `ss`.
@@ -574,8 +630,8 @@ pub fn nibcheck_sets(ss: List(SurfaceStmt)): List(SurfaceStmt) {
   }
 }
 
-pub fn nibcheck_rows(once: NibcheckShared, prelude: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved): Text {
-  rows_dump(nibcheck_rows_report_after(once.rows, prelude, source, resolved))
+pub fn nibcheck_rows(once: NibcheckShared, prelude: List(SurfaceStmt), source: List(SurfaceStmt), resolved: ModResolved, derived: ModResolved): Text {
+  rows_dump(nibcheck_rows_report_after(once.rows, prelude, source, resolved, derived))
 }
 
 // The work on the prelude that every program of a run shares: `indexed` is
@@ -583,16 +639,27 @@ pub fn nibcheck_rows(once: NibcheckShared, prelude: List(SurfaceStmt), source: L
 // of the rows of the prelude the mode reads, done once (`rows_prelude`).
 pub struct NibcheckShared {
   indexed: List(SurfaceStmt),
+  // The types of the terms of `indexed` (`nibcheck_prelude_terms`), which
+  // the expansion of every program reads.
+  prelude_terms: Ordmap(TermAt, Ty),
   rows: RowsPrelude
+}
+
+// The types of the terms of the prelude, checked as a program of its own:
+// what `ix_expand` reads of the prelude's functions. They do not depend on
+// the program, so a run that checks many programs against one prelude
+// checks it once.
+pub fn nibcheck_prelude_terms(prelude: List(SurfaceStmt)): Ordmap(TermAt, Ty) {
+  types_check(Nil, prelude, Nil).terms
 }
 
 pub fn nibcheck_shared(mode: NibcheckMode, with_sets: List(SurfaceStmt), expanded: List(SurfaceStmt)): NibcheckShared {
   match mode {
-    NibcheckRows => NibcheckShared { indexed: Nil, rows: rows_prelude(surface_unascribe_erase(with_sets)) }
-    NibcheckTypes => NibcheckShared { indexed: Nil, rows: rows_prelude(Nil) }
+    NibcheckRows => NibcheckShared { indexed: Nil, prelude_terms: Ordmap::empty(), rows: rows_prelude(surface_unascribe_erase(rs_expand(with_sets, with_sets))) }
+    NibcheckTypes => NibcheckShared { indexed: Nil, prelude_terms: Ordmap::empty(), rows: rows_prelude(Nil) }
     NibcheckLin => {
       let indexed := nibcheck_index_prelude(expanded)
-      NibcheckShared { indexed: indexed, rows: rows_prelude(indexed) }
+      NibcheckShared { indexed: indexed, prelude_terms: nibcheck_prelude_terms(indexed), rows: rows_prelude(indexed) }
     }
   }
 }
@@ -644,5 +711,5 @@ pub fn nibcheck_prelude_types(p: NibcheckPrelude, resolved: ModResolved, derived
 }
 
 pub fn nibcheck_prelude_rows(p: NibcheckPrelude, resolved: ModResolved): RowReport {
-  nibcheck_rows_report(List::append(p.sets, p.expanded), p.source, resolved)
+  nibcheck_rows_report(List::append(p.sets, p.expanded), p.source, resolved, resolved)
 }

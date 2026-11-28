@@ -16,44 +16,117 @@ use std::collections::HashMap;
 use crate::surface::{FnDecl, Handler, Pattern, Stmt, SurfaceTerm, TermKind};
 
 /// Whether every reference the functions of `group` make to one another (a
-/// function to itself, when the group is one function) is a call whose
-/// argument at one fixed position is a strict part of the parameter at that
-/// position. A part of a value is smaller than it whatever its type, so the
-/// position shrinks along every cycle of mutually recursive functions.
+/// function to itself, when the group is one function) is a call, and each
+/// member has a parameter that shrinks: the argument a call passes at the
+/// callee's position is a strict part of the caller's, or that parameter itself,
+/// and every cycle of the calls has a strict one. A part of a value is smaller
+/// than it whatever its type, so the position shrinks along every cycle of
+/// mutually recursive functions, whatever positions the members take it at.
 pub(super) fn decreases(group: &[&FnDecl]) -> bool {
     if group.is_empty() {
         return false;
     }
-    let members: Vec<&Name> = group.iter().map(|f| &f.name).collect();
     if group.iter().any(|f| f.param_types.len() != f.params.len()) {
         return false;
     }
-    // The members may take different numbers of parameters: the position
-    // that shrinks only has to be one that every member has.
-    let positions = group.iter().map(|f| f.params.len()).min().unwrap_or(0);
-    (0..positions).any(|i| {
-        group.iter().all(|f| {
-            f.param_types[i].is_some()
-                && group.iter().all(|g| {
-                    g.param_types[i].as_ref().is_some_and(unsigned)
-                        == f.param_types[i].as_ref().is_some_and(unsigned)
-                })
-                && {
-                    let mut names = HashMap::new();
-                    for (k, p) in f.params.iter().enumerate() {
-                        names.insert(p.clone(), if k == i { Size::Whole } else { Size::Other });
-                    }
-                    let mut scan = Scan {
-                        members: &members,
-                        at: i,
-                        unsigned: f.param_types[i].as_ref().is_some_and(unsigned),
-                        ok: true,
-                    };
-                    scan.term(&f.body, &mut names);
-                    scan.ok
-                }
+    // The positions of each member that may be the one that shrinks: a typed
+    // parameter. The members need not take the same position (`count(xs)`
+    // calling `one(x, rest)`, which calls `count(rest)`); the choice is tried
+    // for every member, the uniform ones first, up to a bound.
+    let candidates: Vec<Vec<usize>> = group
+        .iter()
+        .map(|f| {
+            (0..f.params.len())
+                .filter(|&i| f.param_types[i].is_some())
+                .collect()
         })
-    })
+        .collect();
+    if candidates.iter().any(Vec::is_empty) {
+        return false;
+    }
+    let mut choice = vec![0usize; group.len()];
+    let mut tried = 0usize;
+    loop {
+        let at: Vec<usize> = choice
+            .iter()
+            .zip(&candidates)
+            .map(|(&c, cs)| cs[c])
+            .collect();
+        if shrinks(group, &at) {
+            return true;
+        }
+        tried += 1;
+        if tried >= MAX_CHOICES {
+            return false;
+        }
+        // The next choice, the first member varying fastest.
+        let mut k = 0;
+        loop {
+            if k == choice.len() {
+                return false;
+            }
+            choice[k] += 1;
+            if choice[k] < candidates[k].len() {
+                break;
+            }
+            choice[k] = 0;
+            k += 1;
+        }
+    }
+}
+
+/// How many choices of the positions `decreases` tries for one group.
+const MAX_CHOICES: usize = 256;
+
+/// Whether, with `at[k]` the position of `group[k]` that shrinks, every call
+/// a member makes to a member passes a part of its own position (strictly
+/// smaller) or that position itself (not larger) at the position of the
+/// callee, and no cycle of the calls passing it unchanged is left: the
+/// position shrinks along every cycle of mutually recursive functions.
+fn shrinks(group: &[&FnDecl], at: &[usize]) -> bool {
+    let members: Vec<&Name> = group.iter().map(|f| &f.name).collect();
+    let unsigned_at = |k: usize| group[k].param_types[at[k]].as_ref().is_some_and(unsigned);
+    if (1..group.len()).any(|k| unsigned_at(k) != unsigned_at(0)) {
+        return false;
+    }
+    // The calls that keep the position as it is: `edges[k]` are the members
+    // `group[k]` calls with its own position.
+    let mut edges: Vec<Vec<usize>> = vec![Vec::new(); group.len()];
+    for (k, f) in group.iter().enumerate() {
+        let mut names = HashMap::new();
+        for (j, p) in f.params.iter().enumerate() {
+            names.insert(
+                p.clone(),
+                if j == at[k] { Size::Whole } else { Size::Other },
+            );
+        }
+        let mut scan = Scan {
+            members: &members,
+            at,
+            unsigned: unsigned_at(k),
+            ok: true,
+            unchanged: Vec::new(),
+        };
+        scan.term(&f.body, &mut names);
+        if !scan.ok {
+            return false;
+        }
+        edges[k] = scan.unchanged;
+    }
+    // A cycle of the unchanged calls is a recursion that does not shrink.
+    let mut state = vec![0u8; group.len()];
+    fn cyclic(k: usize, edges: &[Vec<usize>], state: &mut [u8]) -> bool {
+        match state[k] {
+            1 => return true,
+            2 => return false,
+            _ => {}
+        }
+        state[k] = 1;
+        let found = edges[k].iter().any(|&n| cyclic(n, edges, state));
+        state[k] = 2;
+        found
+    }
+    !(0..group.len()).any(|k| cyclic(k, &edges, &mut state))
 }
 
 /// The unsigned integer types, whose `n - c` stays at or above zero. `nat`,
@@ -79,9 +152,12 @@ type Names = HashMap<Name, Size>;
 
 struct Scan<'a> {
     members: &'a [&'a Name],
-    at: usize,
+    /// The position that shrinks, of each member.
+    at: &'a [usize],
     unsigned: bool,
     ok: bool,
+    /// The members this one calls with its own shrinking position as it is.
+    unchanged: Vec<usize>,
 }
 
 impl Scan<'_> {
@@ -91,10 +167,15 @@ impl Scan<'_> {
             TermKind::Borrow { term, .. } | TermKind::Ascribe { term, .. } => {
                 self.size(term, names)
             }
-            // A field of a strict part is a strict part of the parameter too:
+            // A field of the parameter, or of a strict part of it, is a strict part of
+            // the parameter too:
             // `Placed(T)` holds its `value`, and a coerced field reads as
             // `l.value`.
-            TermKind::Field { base, .. } if self.size(base, names) == Size::Part => Size::Part,
+            TermKind::Field { base, .. }
+                if matches!(self.size(base, names), Size::Whole | Size::Part) =>
+            {
+                Size::Part
+            }
             TermKind::App {
                 function,
                 arguments,
@@ -143,8 +224,16 @@ impl Scan<'_> {
         names.insert(n.clone(), Size::Other);
     }
 
+    /// The member `t` names, when it is one and no local name hides it.
+    fn member(&self, t: &SurfaceTerm, names: &Names) -> Option<usize> {
+        match &*t.kind {
+            TermKind::Var(n) if !names.contains_key(n) => self.members.iter().position(|m| *m == n),
+            _ => None,
+        }
+    }
+
     fn is_self(&self, t: &SurfaceTerm, names: &Names) -> bool {
-        matches!(&*t.kind, TermKind::Var(n) if self.members.contains(&n) && !names.contains_key(n))
+        self.member(t, names).is_some()
     }
 
     fn term(&mut self, t: &SurfaceTerm, names: &mut Names) {
@@ -158,16 +247,16 @@ impl Scan<'_> {
                 function,
                 arguments,
             } => {
-                if self.is_self(function, names) {
-                    let smaller = arguments.get(self.at).is_some_and(|a| {
-                        matches!(
-                            self.size(a, names),
-                            Size::Part | Size::NonZero { part: true }
-                        )
-                    });
-                    if !smaller {
-                        self.ok = false;
-                        return;
+                if let Some(callee) = self.member(function, names) {
+                    match arguments.get(self.at[callee]).map(|a| self.size(a, names)) {
+                        Some(Size::Part | Size::NonZero { part: true }) => {}
+                        Some(Size::Whole | Size::NonZero { part: false }) => {
+                            self.unchanged.push(callee)
+                        }
+                        _ => {
+                            self.ok = false;
+                            return;
+                        }
                     }
                 } else {
                     self.term(function, names);
@@ -275,6 +364,7 @@ impl Scan<'_> {
             | TermKind::Text(_)
             | TermKind::Bool(_)
             | TermKind::Pi { .. }
+            | TermKind::Declaration(_)
             | TermKind::Row(_)
             | TermKind::Exists { .. }
             | TermKind::FnKind { .. } => {}

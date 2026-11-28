@@ -59,6 +59,9 @@ pub struct WrittenEffect {
     arguments: Vec<SurfaceTerm>,
     parameters: Vec<String>,
     universal: bool,
+    /// Whether an effect set wrote the entry: the set's file read the head,
+    /// not the file whose row the entry was written into.
+    from_set: bool,
     display: String,
 }
 
@@ -75,6 +78,7 @@ impl WrittenEffect {
             arguments,
             parameters,
             universal,
+            from_set: false,
             display: String::new(),
         };
         written.display = written.render();
@@ -82,6 +86,14 @@ impl WrittenEffect {
     }
     pub fn head(&self) -> &str {
         &self.head
+    }
+    /// The entry as a member of an effect set, which the set's file reads.
+    pub fn of_set(mut self) -> Self {
+        self.from_set = true;
+        self
+    }
+    pub fn is_from_set(&self) -> bool {
+        self.from_set
     }
     pub fn arguments(&self) -> &[SurfaceTerm] {
         &self.arguments

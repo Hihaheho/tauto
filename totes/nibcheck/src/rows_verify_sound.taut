@@ -9,6 +9,7 @@ import "rows_base.taut"
 import "rows.taut"
 import "rules_rows.taut"
 import "rows_structural.taut"
+import "rows_positive.taut"
 import "rows_verify.taut"
 import "kind_sound.taut"
 import "unify_sound.taut"
@@ -1847,35 +1848,61 @@ pub theorem vs_functions(env: RowEnv, sig: List(Text × List(Text)), ranks: List
 
 // ---- the top level -------------------------------------------------------------------
 
-pub theorem vs_top_effect(e: Text, h: Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || vr_has(rows_host_effects(), e) = true): TopEffect(e) {
+pub theorem vs_top_effect(e: Text, h: Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || Text::eq(e, "overflow") || Text::eq(e, "divzero") || vr_has(rows_host_effects(), e) = true): TopEffect(e) {
   vs_or_split(
-    Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn"),
+    Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || Text::eq(e, "overflow") || Text::eq(e, "divzero"),
     vr_has(rows_host_effects(), e),
     h,
-    l5 => vs_or_split(
-      Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test"),
-      Text::eq(e, "spawn"),
-      l5,
-      l4 => vs_or_split(
-        Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory"),
-        Text::eq(e, "test"),
-        l4,
-        l3 => vs_or_split(
-          Text::eq(e, "div") || Text::eq(e, "budget"),
-          Text::eq(e, "budget_memory"),
-          l3,
-          l2 => vs_or_split(
-            Text::eq(e, "div"),
-            Text::eq(e, "budget"),
-            l2,
-            d => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "div", d)), TopDiv),
-            bu => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "budget", bu)), TopBudget)
+    l7 => (
+      vs_or_split(
+          Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || Text::eq(e, "overflow"),
+          Text::eq(e, "divzero"),
+          l7,
+          l6 => (
+          vs_or_split(
+              Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn"),
+              Text::eq(e, "overflow"),
+              l6,
+              l5 => (
+              vs_or_split(
+                  Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test"),
+                  Text::eq(e, "spawn"),
+                  l5,
+                  l4 => (
+                  vs_or_split(
+                      Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory"),
+                      Text::eq(e, "test"),
+                      l4,
+                      l3 => (
+                      vs_or_split(
+                          Text::eq(e, "div") || Text::eq(e, "budget"),
+                          Text::eq(e, "budget_memory"),
+                          l3,
+                          l2 => (
+                          vs_or_split(
+                              Text::eq(e, "div"),
+                              Text::eq(e, "budget"),
+                              l2,
+                              l1 => (
+                              Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "div", l1)), TopDiv)
+                              ),
+                              h2 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "budget", h2)), TopBudget)
+                          )
+                          ),
+                          h3 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "budget_memory", h3)), TopBudgetMemory)
+                      )
+                      ),
+                      h4 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "test", h4)), TopTest)
+                  )
+                  ),
+                  h5 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "spawn", h5)), TopSpawn)
+              )
+              ),
+              h6 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "overflow", h6)), TopOverflow)
+          )
           ),
-          bm => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "budget_memory", bm)), TopBudgetMemory)
-        ),
-        t => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "test", t)), TopTest)
-      ),
-      sp => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "spawn", sp)), TopSpawn)
+          h7 => Eq::subst((z: Text) => TopEffect(z), Eq::sym(text_eq_sound(e, "divzero", h7)), TopDivzero)
+      )
     ),
     hh => TopHost(e, vs_has_sound(rows_host_effects(), e, hh))
   )
@@ -1885,8 +1912,8 @@ pub theorem vs_top_effects(es: List(Text), h: vr_top_effects(es) = true): ∀ e:
   match es {
     Nil => e => m => Mem::nil(TopEffect(e), m)
     Cons(x, rest) => e => m => ⊢ TopEffect(e) from match m {
-      MemHere(t) => vs_top_effect(x, Bool::and_true_left(Text::eq(x, "div") || Text::eq(x, "budget") || Text::eq(x, "budget_memory") || Text::eq(x, "test") || Text::eq(x, "spawn") || vr_has(rows_host_effects(), x), vr_top_effects(rest), h))
-      MemThere(b, t, m2) => vs_top_effects(rest, Bool::and_true_right(Text::eq(x, "div") || Text::eq(x, "budget") || Text::eq(x, "budget_memory") || Text::eq(x, "test") || Text::eq(x, "spawn") || vr_has(rows_host_effects(), x), vr_top_effects(rest), h), e, m2)
+      MemHere(t) => vs_top_effect(x, Bool::and_true_left(Text::eq(x, "div") || Text::eq(x, "budget") || Text::eq(x, "budget_memory") || Text::eq(x, "test") || Text::eq(x, "spawn") || Text::eq(x, "overflow") || Text::eq(x, "divzero") || vr_has(rows_host_effects(), x), vr_top_effects(rest), h))
+      MemThere(b, t, m2) => vs_top_effects(rest, Bool::and_true_right(Text::eq(x, "div") || Text::eq(x, "budget") || Text::eq(x, "budget_memory") || Text::eq(x, "test") || Text::eq(x, "spawn") || Text::eq(x, "overflow") || Text::eq(x, "divzero") || vr_has(rows_host_effects(), x), vr_top_effects(rest), h), e, m2)
     }
   }
 }
@@ -2200,11 +2227,11 @@ pub theorem vs_verified(prelude: List(SurfaceStmt), env: RowEnv, program: List(S
 // functions are checked once, in the prelude's environment
 // (`rows_prelude`); the program's own, in the program's.
 pub theorem rows_check_sound(prelude: List(SurfaceStmt), program: List(SurfaceStmt), h: vs_errors_of(rows_check(prelude, program)) = Nil): ProgramRows(vr_env_sets(rows_env(prelude, Nil)), vr_own_sets(rows_env(prelude, program), rows_own_fns(program)), vr_env_sets(rows_env(prelude, program)), program) {
-  vs_verified(prelude, rows_env(prelude, program), program, rows_check_env(rows_env(prelude, program), program), h)
+  vs_verified(prelude, rows_env(prelude, program), program, rows_with_positive(rows_env(prelude, program), rows_negative_recursion(prelude, program), rows_check_env(rows_env(prelude, program), program)), h)
 }
 
 // The same for a program whose operators are known, with its prelude checked
 // by `rows_prelude`.
 pub theorem rows_check_with_sound(prelude: List(SurfaceStmt), ops: Ordmap(RowSpan, Text), program: List(SurfaceStmt), h: vs_errors_of(rows_check_with(rows_prelude(prelude), ops, prelude, program)) = Nil): ProgramRows(vr_env_sets(rows_env(prelude, Nil)), vr_own_sets(rows_env_with_ops(rows_env(prelude, program), ops), rows_own_fns(program)), vr_env_sets(rows_env_with_ops(rows_env(prelude, program), ops)), program) {
-  vs_verified(prelude, rows_env_with_ops(rows_env(prelude, program), ops), program, rows_check_env(rows_env_with_ops(rows_env(prelude, program), ops), program), h)
+  vs_verified(prelude, rows_env_with_ops(rows_env(prelude, program), ops), program, rows_with_positive(rows_env_with_ops(rows_env(prelude, program), ops), rows_negative_recursion(prelude, program), rows_check_env(rows_env_with_ops(rows_env(prelude, program), ops), program)), h)
 }

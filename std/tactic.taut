@@ -70,10 +70,7 @@ pub fn Tac::nat_le_goal(at: SynSpan, rel: SynExpr): SynExpr ! {macro_error, div,
     Some(p) => match Syn::name_of((p: SynExpr)) {
       None => Syn::error(at, "nat_le!: the goal is not `l <= r = true` or `l < r = true` on Nat")
       Some(name) => match Tac::two((p: List(SynExpr))) {
-        None => Syn::error(
-          at,
-          "nat_le!: the goal is not `l <= r = true` or `l < r = true` on Nat"
-        )
+        None => Syn::error(at, "nat_le!: the goal is not `l <= r = true` or `l < r = true` on Nat")
         Some(#(@lhs l, @rhs r)) => if name == "Nat::le" || name == "<=" {
           Tac::nat_le_sides(at, false, l, r)
         } else if name == "Nat::lt" || name == "<" {

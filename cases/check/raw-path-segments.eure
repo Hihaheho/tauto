@@ -28,3 +28,4 @@ theorem variant(): kind_rank(Kind::r#type) = 1 { Refl }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@Kind" = "skipped"

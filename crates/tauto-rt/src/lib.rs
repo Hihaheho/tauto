@@ -33,6 +33,7 @@ pub mod float;
 mod float_math;
 pub mod host;
 pub mod int;
+mod large_stack;
 pub mod link;
 pub mod main_thread;
 pub use link::{Owned, Shared, Unlink};
@@ -199,8 +200,17 @@ pub fn error_here(message: impl Into<String>) -> ! {
 pub const DEFAULT_STEP_LIMIT: u64 = 10_000_000;
 
 thread_local! {
+    /// The steps this thread has taken outside any `budget`, with those it
+    /// was granted and has not taken yet ([`LEFT`]) counted in.
     static STEPS: Cell<u64> = const { Cell::new(0) };
+    /// The steps this thread may still take before it asks for more
+    /// ([`host_tick_refill`]).
+    static LEFT: Cell<u64> = const { Cell::new(0) };
 }
+
+/// The most steps a thread is granted at once: a request to end the run is
+/// looked for once in so many steps.
+const STEP_GRANT: u64 = 1 << 16;
 
 /// `--allow-div` ([`permissions::Permissions::div`]): the host's limit is off.
 static DIV_UNBOUNDED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -234,13 +244,13 @@ pub(crate) fn with_config_lock<T>(operation: &str, f: impl FnOnce() -> T) -> T {
 }
 
 fn reset_steps() -> (u64, u64) {
-    let local = STEPS.with(|steps| steps.replace(0));
+    let local = swap_steps(0);
     let budget = budget::STEPS.swap(0, std::sync::atomic::Ordering::Relaxed);
     (local, budget)
 }
 
 fn restore_steps(previous: (u64, u64)) {
-    STEPS.with(|steps| steps.set(previous.0));
+    swap_steps(previous.0);
     budget::STEPS.store(previous.1, std::sync::atomic::Ordering::Relaxed);
 }
 
@@ -328,23 +338,49 @@ pub fn text_is<T: AsRef<str>>(t: &T, lit: &str) -> bool {
 /// Puts `n` as this thread's count of steps outside any `budget` and gives
 /// the count it replaces: a reactor keeps one count for each task it runs.
 pub fn swap_steps(n: u64) -> u64 {
-    STEPS.with(|s| s.replace(n))
+    let taken = STEPS.with(|s| s.replace(n));
+    taken.wrapping_sub(LEFT.with(|l| l.replace(0)))
 }
 
 /// Counts one step of a loop or a call that may not stop, outside any
-/// `budget`. With `--allow-div` it counts nothing.
+/// `budget`. With `--allow-div` it stops nothing.
+///
+/// A step takes one from the steps the thread was granted; only when none is
+/// left does it look at the limit and at a request to end the run.
+///
+/// With the feature `no-step-limit` there is no limit to count against and a
+/// step is nothing: a binary built with `div` allowed loops as fast as the
+/// same loop written by hand. A request to end the run is then looked for
+/// where the program reads a signal ([`signal::signal_is_raised`]).
+#[inline(always)]
 pub fn host_tick(at: Loc) {
-    shutdown::poll();
-    if DIV_UNBOUNDED.load(std::sync::atomic::Ordering::Relaxed) {
+    if cfg!(feature = "no-step-limit") {
         return;
     }
-    let n = STEPS.with(|s| {
-        s.set(s.get() + 1);
-        s.get()
-    });
-    if n > step_limit() {
-        error(messages::step_limit_ran_out(step_limit()), at);
-    }
+    LEFT.with(|left| match left.get() {
+        0 => host_tick_refill(at),
+        n => left.set(n - 1),
+    })
+}
+
+/// The step that finds no step left: it is granted the next ones, up to the
+/// host's limit, or stops the run at the limit.
+#[cold]
+#[inline(never)]
+fn host_tick_refill(at: Loc) {
+    shutdown::poll();
+    let grant = if DIV_UNBOUNDED.load(std::sync::atomic::Ordering::Relaxed) {
+        STEP_GRANT
+    } else {
+        let taken = STEPS.with(|s| s.get());
+        if taken >= step_limit() {
+            error(messages::step_limit_ran_out(step_limit()), at);
+        }
+        STEP_GRANT.min(step_limit() - taken)
+    };
+    STEPS.with(|s| s.set(s.get().wrapping_add(grant)));
+    // This step is the first of the grant.
+    LEFT.with(|left| left.set(grant - 1));
 }
 
 /// A linear value dropped: in a debug build, it is a bug in tauto's use
@@ -387,10 +423,10 @@ static ON_MAIN_THREAD: std::sync::atomic::AtomicBool = std::sync::atomic::Atomic
 /// Makes [`run_main`] run the program on the calling thread (the process's
 /// main thread, from a generated `main`) instead of on a thread of its own:
 /// `rust.main-thread` in `Tauto.eure`. Host APIs that only work on the main
-/// thread (macOS's AppKit) are then called directly. The program's stack is
-/// the one the OS gave the main thread (8 MiB on Linux and macOS by
-/// default), not [`stack_bytes`]; the threads of tasks still get
-/// [`stack_bytes`].
+/// thread (macOS's AppKit) are then called directly. The program still gets
+/// a stack of [`stack_bytes`]: the main thread switches to one that size
+/// before it runs the program, rather than recursing on the one the OS gave
+/// it (8 MiB on Linux and macOS by default).
 pub fn set_run_on_main_thread() {
     ON_MAIN_THREAD.store(true, std::sync::atomic::Ordering::Relaxed);
 }
@@ -417,7 +453,8 @@ pub fn stack_bytes() -> usize {
 /// by default; the memory is only used as it is touched): recursion over a long
 /// list is how tauto walks it, and so is dropping one. A target without
 /// threads (wasm32) runs it on the calling thread, whose stack the linker
-/// sized, and so does a program built with [`set_run_on_main_thread`].
+/// sized. A program built with [`set_run_on_main_thread`] runs on the
+/// calling thread too, on a stack of [`stack_bytes`] it switches to.
 pub fn run_main(main: impl FnOnce() + Send) -> std::process::ExitCode {
     run_main_with(std::env::args().skip(1).collect(), main)
 }
@@ -427,7 +464,11 @@ pub fn run_main(main: impl FnOnce() + Send) -> std::process::ExitCode {
 /// line is the program's. Whoever starts the binary cannot widen what it may
 /// do.
 pub fn run_main_baked(baked: &str, main: impl FnOnce() + Send) -> std::process::ExitCode {
-    let mut args: Vec<String> = baked.lines().filter(|l| !l.is_empty()).map(String::from).collect();
+    let mut args: Vec<String> = baked
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect();
     args.push("--".into());
     args.extend(std::env::args().skip(1));
     run_main_with(args, main)
@@ -583,6 +624,10 @@ fn catch(main: impl FnOnce() + Send, stack: Option<usize>) -> Result<(), String>
             main_thread::serve(jobs);
             program.join().unwrap_or_else(Err)
         }),
+        // `rust.main-thread`: the program stays on the main thread, but on a
+        // stack of `stack_bytes` the thread switches to, so that it recurses
+        // as deep as on a thread of its own.
+        None if THREADS => large_stack::run(stack_bytes(), run),
         _ => run(),
     }));
     std::panic::set_hook(previous);

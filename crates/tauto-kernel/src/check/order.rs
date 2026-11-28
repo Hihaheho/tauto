@@ -500,67 +500,130 @@ fn by_name(s: &Stmt) -> bool {
 }
 
 pub(super) fn needed_positions(decl: &Stmt, prefix: &[Stmt]) -> Vec<usize> {
-    let mut owner = Owners::default();
-    for (i, s) in prefix.iter().enumerate() {
-        for name in defines(s) {
-            owner.names.entry(name).or_insert(i);
-        }
-        if let Some(name) = type_name(s) {
-            owner.types.entry(name).or_insert(i);
-        }
-    }
-    // An operator is a use of the function it is sugar for (`<=` of
-    // `Nat::le`), which the kernel finds by that name and not by the
-    // operator's.
-    let mut operators: HashMap<&str, usize> = HashMap::new();
-    for (i, s) in prefix.iter().enumerate() {
-        for name in defines(s) {
-            let shown = name.to_string();
-            if let Some((o, _, _)) = super::sugar::Sugar::OPERATORS
-                .iter()
-                .find(|(_, f, _)| *f == shown)
-            {
-                operators.entry(o).or_insert(i);
+    let mut needs = Needs::new(prefix, std::slice::from_ref(decl));
+    let own: HashSet<Name> = defines(decl).into_iter().collect();
+    let mut taken = needs.always(prefix, &own);
+    let mentioned = needs.mentions(decl);
+    taken.extend(needs.take(prefix, mentioned, &own));
+    taken.sort_unstable();
+    taken
+}
+
+/// What a check against a part of `prefix` needs of it, found a little at a time: the statements
+/// found otherwise than by name ([`Needs::always`]), then the declarations of the names a check
+/// mentions and of those they mention in turn ([`Needs::take`]). Each statement is given once;
+/// what has been given holds every declaration it uses. [`needed_positions`] is one
+/// declaration's needs taken at once; an elaboration of terms a macro writes one after another
+/// takes them as each term comes ([`super::Elaborator`]).
+/// The statements are always those of the `prefix` it was made with.
+pub(super) struct Needs {
+    owner: Owners,
+    operators: HashMap<&'static str, usize>,
+    ctors: HashSet<Name>,
+    taken: Vec<bool>,
+}
+
+impl Needs {
+    /// `extra` are statements after `prefix` whose constructors bind nothing in a pattern.
+    pub(super) fn new(prefix: &[Stmt], extra: &[Stmt]) -> Self {
+        let mut owner = Owners::default();
+        for (i, s) in prefix.iter().enumerate() {
+            for name in defines(s) {
+                owner.names.entry(name).or_insert(i);
+            }
+            if let Some(name) = type_name(s) {
+                owner.types.entry(name).or_insert(i);
             }
         }
-    }
-    let operator_owner = |name: &Name| -> Option<usize> {
-        super::sugar::Sugar::OPERATORS
-            .iter()
-            .find(|(o, _, _)| tauto_surface::bindings::is_library(name, o))
-            .and_then(|(o, _, _)| operators.get(o).copied())
-    };
-    let mut all = prefix.to_vec();
-    all.push(decl.clone());
-    let ctors = constructors(&all);
-    let own: HashSet<Name> = defines(decl).into_iter().collect();
-    let mut taken = vec![false; prefix.len()];
-    let mut pending = mentions(decl, &ctors);
-    for (i, s) in prefix.iter().enumerate() {
-        if !by_name(s) {
-            taken[i] = true;
-            pending.extend(mentions(s, &ctors));
+        // An operator is a use of the function it is sugar for (`<=` of
+        // `Nat::le`), which the kernel finds by that name and not by the
+        // operator's.
+        let mut operators: HashMap<&'static str, usize> = HashMap::new();
+        for (i, s) in prefix.iter().enumerate() {
+            for name in defines(s) {
+                let shown = name.to_string();
+                if let Some((o, _, _)) = super::sugar::Sugar::OPERATORS
+                    .iter()
+                    .find(|(_, f, _)| *f == shown)
+                {
+                    operators.entry(o).or_insert(i);
+                }
+            }
+        }
+        let mut ctors = constructors(prefix);
+        ctors.extend(constructors(extra));
+        Needs {
+            owner,
+            operators,
+            ctors,
+            taken: vec![false; prefix.len()],
         }
     }
-    while let Some(name) = pending.pop() {
-        let Some(j) = owner.find(&name).or_else(|| operator_owner(&name)) else {
-            continue;
-        };
-        if taken[j] {
-            continue;
-        }
-        let uses = mentions(&prefix[j], &ctors);
-        if uses.iter().any(|n| own.contains(n)) {
-            continue;
-        }
-        taken[j] = true;
-        pending.extend(uses);
+
+    fn owner_of(&self, name: &Name) -> Option<usize> {
+        self.owner.find(name).or_else(|| {
+            super::sugar::Sugar::OPERATORS
+                .iter()
+                .find(|(o, _, _)| tauto_surface::bindings::is_library(name, o))
+                .and_then(|(o, _, _)| self.operators.get(o).copied())
+        })
     }
-    taken
-        .into_iter()
-        .enumerate()
-        .filter_map(|(i, take)| take.then_some(i))
-        .collect()
+
+    /// The statements that are not found by name, with what they use: an instance is found by
+    /// its class, and a statement of another kind is not known to matter only by name.
+    pub(super) fn always(&mut self, prefix: &[Stmt], own: &HashSet<Name>) -> Vec<usize> {
+        let mut pending = Vec::new();
+        let mut out = Vec::new();
+        for (i, s) in prefix.iter().enumerate() {
+            if !by_name(s) && !self.taken[i] {
+                self.taken[i] = true;
+                out.push(i);
+                pending.extend(mentions(s, &self.ctors));
+            }
+        }
+        out.extend(self.take(prefix, pending, own));
+        out
+    }
+
+    /// The positions not given before of the declarations of `names` and of those they use in
+    /// turn, leaving out a declaration that uses one of `own`.
+    pub(super) fn take(
+        &mut self,
+        prefix: &[Stmt],
+        mut pending: Vec<Name>,
+        own: &HashSet<Name>,
+    ) -> Vec<usize> {
+        let mut out = Vec::new();
+        while let Some(name) = pending.pop() {
+            let Some(j) = self.owner_of(&name) else {
+                continue;
+            };
+            if self.taken[j] {
+                continue;
+            }
+            let uses = mentions(&prefix[j], &self.ctors);
+            if uses.iter().any(|n| own.contains(n)) {
+                continue;
+            }
+            self.taken[j] = true;
+            out.push(j);
+            pending.extend(uses);
+        }
+        out
+    }
+
+    /// The names `s` mentions that it does not bind.
+    pub(super) fn mentions(&self, s: &Stmt) -> Vec<Name> {
+        mentions(s, &self.ctors)
+    }
+
+    /// The names `t` mentions that it does not bind, `bound` being the names bound around it.
+    pub(super) fn term_mentions(&self, t: &SurfaceTerm, bound: &[Name]) -> Vec<Name> {
+        let mut out = Vec::new();
+        let mut t = t.clone();
+        scan(&mut t, &mut bound.to_vec(), &self.ctors, &mut out);
+        out
+    }
 }
 
 /// The declarations of `later` (written after `decl`) that `decl` uses, with

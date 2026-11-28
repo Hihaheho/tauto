@@ -151,11 +151,7 @@ pub fn Float::round_at(s: Nat, q: Nat, r: Nat, p: Nat, t: Nat): Nat {
     s,
     q + Float::round_up(
       Nat::div_nz(p, 2, Nat::ne_zero(2, Refl)) < r,
-      r == Nat::div_nz(
-        p,
-        2,
-        Nat::ne_zero(2, Refl)
-      ) && Nat::rem_nz(q, 2, Nat::ne_zero(2, Refl)) == 1
+      r == Nat::div_nz(p, 2, Nat::ne_zero(2, Refl)) && Nat::rem_nz(q, 2, Nat::ne_zero(2, Refl)) == 1
     ),
     t
   )
@@ -223,8 +219,22 @@ pub fn Float::add_raw(a: Nat, b: Nat): Nat {
       false => ⊢ Nat from match Float::inf_of(b) {
         true => b
         false => ⊢ Nat from match Float::e_of(b) <= Float::e_of(a) {
-          true => Float::add_ordered(Float::sign_of(a), Float::m_of(a), Float::e_of(a), Float::sign_of(b), Float::m_of(b), Float::e_of(b))
-          false => Float::add_ordered(Float::sign_of(b), Float::m_of(b), Float::e_of(b), Float::sign_of(a), Float::m_of(a), Float::e_of(a))
+          true => Float::add_ordered(
+            Float::sign_of(a),
+            Float::m_of(a),
+            Float::e_of(a),
+            Float::sign_of(b),
+            Float::m_of(b),
+            Float::e_of(b)
+          )
+          false => Float::add_ordered(
+            Float::sign_of(b),
+            Float::m_of(b),
+            Float::e_of(b),
+            Float::sign_of(a),
+            Float::m_of(a),
+            Float::e_of(a)
+          )
         }
       }
     }
@@ -257,7 +267,11 @@ pub fn Float::mul_raw(a: Nat, b: Nat): Nat {
         true => Float::nan_raw()
         false => Float::inf_raw(Float::xor(a, b))
       }
-      false => Float::pack(Float::xor(a, b), Float::m_of(a) * Float::m_of(b), Float::e_of(a) + Float::e_of(b) - 4000)
+      false => Float::pack(
+        Float::xor(a, b),
+        Float::m_of(a) * Float::m_of(b),
+        Float::e_of(a) + Float::e_of(b) - 4000
+      )
     }
   }
 }
@@ -386,8 +400,16 @@ pub fn Float::whole_raw(how: Nat, a: Nat): Nat {
         true => Float::whole_at(
           how,
           Float::sign_of(a),
-          Nat::div_nz(Float::m_of(a), Nat::pow2(4000 - Float::e_of(a)), Nat::pow2_ne_zero(4000 - Float::e_of(a))),
-          Nat::rem_nz(Float::m_of(a), Nat::pow2(4000 - Float::e_of(a)), Nat::pow2_ne_zero(4000 - Float::e_of(a))),
+          Nat::div_nz(
+            Float::m_of(a),
+            Nat::pow2(4000 - Float::e_of(a)),
+            Nat::pow2_ne_zero(4000 - Float::e_of(a))
+          ),
+          Nat::rem_nz(
+            Float::m_of(a),
+            Nat::pow2(4000 - Float::e_of(a)),
+            Nat::pow2_ne_zero(4000 - Float::e_of(a))
+          ),
           Nat::pow2(4000 - Float::e_of(a))
         )
         // Below 1/2 in magnitude, and not zero unless `m` is.
@@ -554,7 +576,9 @@ pub fn Float::int_part(s: Nat, m: Nat, e: Nat): Option(Int) {
       false => None
     }
     false => ⊢ Option(Int) from match 4000 - e < 54 {
-      true => Some(Float::signed(s, Nat::div_nz(m, Nat::pow2(4000 - e), Nat::pow2_ne_zero(4000 - e))))
+      true => Some(
+        Float::signed(s, Nat::div_nz(m, Nat::pow2(4000 - e), Nat::pow2_ne_zero(4000 - e)))
+      )
       false => Some(IntOfNat(0))
     }
   }
@@ -594,7 +618,9 @@ pub axiom Float::of_text(t: Text): Option(Float)
 pub fn SInt::of_float_checked64(x: Float): Option(SInt(64)) {
   match Float::is_nan(x) || Float::is_infinite(x) {
     true => None
-    false => ⊢ Option(SInt(64)) from match Float::int_part(
+    false => ⊢ Option(
+      SInt(64)
+    ) from match Float::int_part(
       Float::sign_of(Float::raw(x)),
       Float::m_of(Float::raw(x)),
       Float::e_of(Float::raw(x))

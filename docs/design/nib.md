@@ -134,7 +134,7 @@ through the host operation `show`.
 
 ## Concurrency
 
-`std/builtin/par.taut` defines tasks and shared state. The VM defines
+`std/builtin/host.taut` defines tasks and shared state. The VM defines
 the meaning; the Rust backend runs a reactor or a thread per task.
 
 ### Tasks

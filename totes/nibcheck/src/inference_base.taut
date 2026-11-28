@@ -1214,7 +1214,7 @@ pub fn inference_handler_names(p: ArmSig): List(TypeName) { p.bound }
 pub fn inference_record_closure(c: &mut Checker, t: Ty, body: SurfaceTerm, cap: TyCaptures): Unit {
   set_to(
     &mut c.closure_results,
-    Cons(TyClosure { ty: t, start: body.start, end: body.end, cap: cap }, c.closure_results)
+    Cons(TyClosure { result: Some(t), start: body.start, end: body.end, cap: cap }, c.closure_results)
   )
 }
 pub theorem inference_record_closure_frame(

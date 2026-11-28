@@ -1,0 +1,45 @@
+description = "A `class` without `inductive` is a class of the proof language when the kernel can read it; `inductive` asks for that and fails where it cannot be"
+
+@ cases.a-plain-class-is-used-in-a-proof
+imports = [path`../../std/base.taut`]
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+
+class Cmp(A: Type) {
+  fn compare(a: A, b: A): Ordering
+}
+
+instance Cmp(Nat) {
+  fn compare(a: Nat, b: Nat): Ordering { Equal }
+}
+
+theorem plain_class_compare(): Cmp::compare(Zero, Zero) = Equal {
+  Refl
+}
+```
+
+checks_all = "ok"
+
+@ cases.a-plain-class-over-a-builtin-type-stays-a-program-class
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+import std::base
+
+class Width(A: Type) {
+  fn width(a: A): i64
+}
+```
+
+checks_all = "ok"
+
+@ cases.an-inductive-class-over-a-builtin-type-fails
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+import std::base
+
+inductive class Width(A: Type) {
+  fn width(a: A): i64
+}
+```
+
+checks."input/main.taut::Width" = "error: "

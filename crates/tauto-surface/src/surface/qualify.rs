@@ -50,7 +50,7 @@ use super::{Name, SurfaceTerm, TermKind, scoped};
 
 pub const PRELUDE_MODULE: &str = "std::prelude";
 /// The module of the files of `std/builtin/`: the library tauto comes with
-/// that a file sees only by importing it (`import std::builtin::os`).
+/// that a file sees only by importing it (`import std::builtin::host`).
 pub const BUILTIN_MODULE: &str = "std::builtin";
 
 pub const SEPARATOR: &str = "::";
@@ -289,7 +289,7 @@ pub fn prelude_names() -> &'static HashSet<String> {
 }
 
 /// The module a file of the prelude is imported by: `std::prelude::std` for a
-/// core file, which every file sees without the import, and `std::builtin::os`
+/// core file, which every file sees without the import, and `std::builtin::host`
 /// for one a file sees only by importing it.
 pub(crate) fn prelude_file_module(file: &str) -> String {
     let core = crate::nibstd::CORE_PRELUDE_FILES
@@ -1110,36 +1110,21 @@ pub fn files(
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
 ) -> Vec<(Message, Span)> {
-    files_with_totes(files, modules, imports, None)
+    files_seeing(files, modules, imports).0
 }
 
-/// [`files`], with `below[i]` the files of the totes the tote of the file
-/// `i` depends on, directly or through other totes. A prelude name one of
-/// them declares, and the file does not import, is not taken as the
-/// prelude's without a word, as a file of its own tote is not.
-pub fn files_with_totes(
-    files: &mut [Vec<Stmt>],
-    modules: &[String],
-    imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
-) -> Vec<(Message, Span)> {
-    files_seeing(files, modules, imports, below).0
-}
-
-/// [`files_with_totes`], with what each file's short names mean where this
+/// [`files`], with what each file's short names mean where this
 /// pass renamed what they name (`arg` to `narrative::src::story::arg`): a
 /// name a macro of the file writes means that too, wherever it is expanded.
 pub fn files_seeing(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
 ) -> (Vec<(Message, Span)>, Vec<HashMap<String, String>>) {
     let (errors, seeing, _) = qualify(
         files,
         modules,
         imports,
-        below,
         false,
         None,
         None,
@@ -1160,7 +1145,6 @@ pub fn files_before_macros(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
     spell: Option<Spell>,
 ) -> (
     Vec<(Message, Span)>,
@@ -1171,7 +1155,6 @@ pub fn files_before_macros(
         files,
         modules,
         imports,
-        below,
         true,
         spell,
         None,
@@ -1188,7 +1171,6 @@ pub fn files_before_macros_listed(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
     spell: Option<Spell>,
     lists: &[Vec<ImportList>],
     bare: &[bool],
@@ -1206,7 +1188,6 @@ pub fn files_before_macros_listed(
         files,
         modules,
         imports,
-        below,
         true,
         spell,
         Some((lists, bare, quoted)),
@@ -1231,21 +1212,19 @@ pub struct FileScopes {
     pub declarations: Vec<(String, HashMap<String, String>)>,
 }
 
-/// [`files_with_totes`] on macro output. Resolved references retain their
+/// [`files`] on macro output. Resolved references retain their
 /// declaration identities; source spellings obey the imports of this file.
 /// Also gives the names one import would make seen ([`MissingImport`]).
 pub fn files_after_macros(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
     spell: Option<Spell>,
 ) -> (Vec<(Message, Span)>, Vec<MissingImport>) {
     let (errors, _, missing) = qualify(
         files,
         modules,
         imports,
-        below,
         false,
         spell,
         None,
@@ -1353,7 +1332,6 @@ pub fn files_after_macros_listed(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
     spell: Option<Spell>,
     lists: &[Vec<ImportList>],
     bare: &[bool],
@@ -1371,7 +1349,6 @@ pub fn files_after_macros_listed(
         files,
         modules,
         imports,
-        below,
         false,
         spell,
         Some((lists, bare, quoted)),
@@ -1410,7 +1387,7 @@ fn ctor_types_of(stmts: &[Stmt], module: &str, leaf: &str) -> Option<Vec<String>
     (types.len() > 1).then_some(types)
 }
 
-/// Whether `module` is a file of the prelude (`std::builtin::os`) that declares `item`: the
+/// Whether `module` is a file of the prelude (`std::builtin::host`) that declares `item`: the
 /// prelude's names are read as the prelude's, not as that file's, so a list keeps them as written.
 fn prelude_declares(module: &str, item: &str) -> bool {
     let Some(file) = [PRELUDE_MODULE, BUILTIN_MODULE]
@@ -1553,7 +1530,7 @@ fn check_import_lists(
             None => {
                 let Some(o) = owners.get(n.as_str()) else {
                     // A name of the prelude the file sees only through the import of its
-                    // file (`std::builtin::os`) is held to that import.
+                    // file (`std::builtin::host`) is held to that import.
                     let files_of = hidden_prelude()
                         .get(n.as_str())
                         // A core file's name is held to its import as well, where the file
@@ -1849,7 +1826,6 @@ fn qualify(
     files: &mut [Vec<Stmt>],
     modules: &[String],
     imports: Option<&[Vec<usize>]>,
-    below: Option<&[HashSet<usize>]>,
     keep_prelude: bool,
     spell: Option<Spell>,
     lists: Option<(&[Vec<ImportList>], &[bool], &Quoted)>,
@@ -2237,7 +2213,7 @@ fn qualify(
         );
     }
     // A name of a file of the prelude, written in full by the module a file
-    // imports it by (`std::builtin::par::Host`, `std::builtin::os::print`):
+    // imports it by (`std::builtin::host::Host`, `std::builtin::host::print`):
     // the prelude's declaration, as its short name is.
     for map in [hidden_prelude(), core_prelude()] {
         for (n, declaring) in map {
@@ -2561,7 +2537,7 @@ fn qualify(
                     continue;
                 }
                 // A prelude name whose prelude file this file imports, listing it or
-                // listing nothing (`import std::builtin::par`), is the prelude's: the
+                // listing nothing (`import std::builtin::host`), is the prelude's: the
                 // import says which declaration is meant. A file it does not import
                 // directly (imports are not transitive, `docs/design/visibility.md`)
                 // or a file of the tote or of a dependency it does not import says
@@ -2599,11 +2575,14 @@ fn qualify(
                 if imports_prelude_file && reached_prelude.is_empty() {
                     continue;
                 }
-                // A prelude name a file of the same tote or of a tote it
-                // depends on directly declares, and this file does not reach, is not
-                // taken as either one: both are named and the full name is to
-                // be written. A file of `std` is left out: it is the model of
-                // the prelude's builtin.
+                // A prelude name a file of the same tote declares, and this
+                // file does not reach, is not taken as either one: both are
+                // named and the full name is to be written. A file of `std` is
+                // left out: it is the model of the prelude's builtin.
+                // A file of a tote this one depends on is not among them: the
+                // file does not import it, so it does not see it, and what the
+                // file's names mean does not change when a dependency declares
+                // a name the prelude has (`docs/design/visibility.md`).
                 // A file of the tote that a file importing this one reaches is
                 // left out too: it is read because the importer imports it, and
                 // what this file's names mean does not depend on its importers.
@@ -2623,7 +2602,6 @@ fn qualify(
                                     && !is_std(&modules[j])
                                     && !reach.iter().any(|r| r.contains(&i) && r.contains(&j))
                                     && !imports_through(j, i))
-                                    || below.is_some_and(|b| b[i].contains(&j))
                             })
                             .collect()
                     }
@@ -2759,7 +2737,7 @@ fn qualify(
             }
         }
         // A prelude file that is not core is seen through its import only
-        // (`import std::builtin::os`): a name only it declares, written
+        // (`import std::builtin::host`): a name only it declares, written
         // without the import, is not visible; with the import, a file's own
         // or imported declaration of the same name is ambiguous with it.
         if imports.is_some() {
@@ -4233,7 +4211,7 @@ fn has_full_name(files: &[Vec<Stmt>], modules: &[String]) -> bool {
     for stmts in files {
         for s in stmts {
             let mut s = s.clone();
-            // A row's entries are names too (`! {std::builtin::par::Host}`).
+            // A row's entries are names too (`! {std::builtin::host::Host}`).
             super::references::statement(&mut s, &mut |n| {
                 if n.spelling().is_some_and(|n| {
                     [PRELUDE_MODULE, BUILTIN_MODULE].iter().any(|m| {
@@ -4369,7 +4347,7 @@ struct Renamer<'a> {
     /// The full names the file's own declarations take, by their short
     /// names; `None` where this walk renames no declaration.
     declares: Option<&'a HashMap<String, Full>>,
-    /// The prelude file (`std::builtin::par`) the file imports that makes a
+    /// The prelude file (`std::builtin::host`) the file imports that makes a
     /// name ambiguous with the file's own or imported declaration of it.
     prelude_files: Option<&'a HashMap<String, String>>,
     /// Whether a full name of the prelude is kept as written
@@ -4402,7 +4380,7 @@ impl Renamer<'_> {
                 let mut by_target: HashMap<String, Vec<Full>> = HashMap::new();
                 for (full, target) in self.by_full {
                     // The prelude's names written in full by a builtin module
-                    // (`std::builtin::os::print`) are the prelude's, as are
+                    // (`std::builtin::host::print`) are the prelude's, as are
                     // those written under `std::prelude`.
                     if !full.as_str().starts_with(PRELUDE_MODULE)
                         && !bare(full.as_str()).starts_with(BUILTIN_MODULE)
@@ -4666,7 +4644,7 @@ impl Renamer<'_> {
                 self.scoped(|| {
                     self.bind(written.parameters());
                     *edited.borrow_mut() = Some(written.edited(
-                        |head| self.effect(head, span),
+                        |head| self.effect_seen(head, span, !written.is_from_set()),
                         |argument| self.term(argument),
                     ));
                 });
@@ -4679,11 +4657,23 @@ impl Renamer<'_> {
     }
 
     fn effect(&self, n: &mut String, span: Span) {
+        self.effect_seen(n, span, true);
+    }
+
+    /// `effect`, which checks the file sees the effect only when `check`: a
+    /// member of an effect set is read by the file that declares the set.
+    fn effect_seen(&self, n: &mut String, span: Span, check: bool) {
         if self.is_local(n) {
             return;
         }
-        self.see(&format!("{EFFECT}{n}"), span);
         let mut key = format!("{EFFECT}{n}");
+        if check {
+            self.see(&key, span);
+        } else if matches!(self.names.get(key.as_str()), Some(Meaning::NotImported(..))) {
+            // The file that declares the set imports the effect: it means
+            // that declaration here too, by the name it keeps.
+            return;
+        }
         if n.contains(SEPARATOR) {
             self.meaning(&mut key, span);
             self.record(&key, span);

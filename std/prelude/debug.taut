@@ -1,3 +1,5 @@
+import std::builtin::host { stdout, stdout_flush }
+
 // What a value is shown as to whoever develops the program, and `show`, which
 // writes it (`docs/design/debug.md`). A `struct` or `enum` whose file writes
 // no instance gets one from the compiler, unless it is recursive.
@@ -9,7 +11,7 @@ pub fn debug<A: Linear>(a: &A): Text where Debug(A) {
   Debug::debug(&a)
 }
 
-// What `show` performs, for a row to name without importing `std::builtin::os`.
+// What `show` performs, for a row to name without importing `std::builtin::host`.
 pub effect Show {
   stdout,
   stdout_flush
@@ -150,18 +152,10 @@ pub fn Vec::debug_items<A: Linear>(v: &Vec(A), i: u64, n: u64): Text ! {} where 
       Some(x) => Debug::debug(&x)
       None => ""
     }
-    // `n` is not 0 and `i < Vec::len(v)`, so neither overflows.
-    concat(
-      sep,
-      concat(
-        item,
-        Vec::debug_items(
-          &v,
-          handle { i + 1 } with { overflow() => i },
-          handle { n - 1 } with { overflow() => 0 }
-        )
-      )
-    )
+    let next := handle { i + 1 } with { overflow() => i }
+    // In this branch `n - 1` is a strict predecessor.
+    let rest := handle { Vec::debug_items(&v, next, n - 1) } with { overflow() => "" }
+    concat(sep, concat(item, rest))
   }
 }
 
@@ -170,12 +164,4 @@ instance<A: Shared> Debug(Array(A)) where Debug(A) {
   fn debug(a: &Array(A)): Text {
     concat("Array[", concat(List::debug_items(&Array::to_list(a)), "]"))
   }
-}
-
-// How a type with `struct &T` is lent: `lend` makes the `&T` of
-// the original value, and `owned` a value of a `&T`, run only for duplicable
-// `T`. The law `lend(&orig owned(y)) = y` is not checked yet.
-pub(open) class Lend(T: Linear) {
-  fn lend(owned: &orig T): &T
-  fn owned(lent: &T): T
 }

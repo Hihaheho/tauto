@@ -70,3 +70,32 @@ checks.top_max = "ok"
 checks.next = "checked"
 checks.half = "checked"
 stdout = "-100\n30000\n65535\n95435\ntrue\ntrue\n30001\n32767\n"
+
+@ cases.checked-add8-at-the-upper-bound
+entry = "input/main.taut"
+files."input/main.taut" = ```tauto
+import std::uint
+
+theorem fits(): UInt::checked_add8(UInt::mk8(254, Refl), UInt::mk8(1, Refl)) = Some(UInt::mk8(255, Refl)) { Refl }
+theorem overflows(): UInt::checked_add8(UInt::mk8(255, Refl), UInt::mk8(1, Refl)) = None { Refl }
+```
+checks."input/main.taut::fits" = "ok"
+checks."input/main.taut::overflows" = "ok"
+differential = "elaborator"
+
+// An operator whose operands have no written type (a `for`'s item) is read at
+// the width the enclosing operator wants: in `n + x * x` with `n: u8`, `x * x`
+// is `UInt::mul_or_overflow8(x, x)`. Left as Nib's own `*`, the kernel would try
+// the call again at each `Comp::bind` around it.
+@ cases.operators-on-a-for-item-are-read-at-the-width
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::uint
+
+fn f(xs: List(u8)): u8 ! {overflow, divzero} {
+  var n: u8 := 0
+  for x in xs { n := n + x * x - x * x + div(x, 2) - mod(x, 2) }
+  n
+}
+```
+diagnostics = []

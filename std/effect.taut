@@ -177,13 +177,7 @@ pub theorem Comp::handle_bind<Op: Type, Res: (Op) -> Type, A: Type, B: Type, C: 
     CompOp(o, k) => ext(
       o,
       (r: Res(o)) => Comp::fold(Op, Res, ret, arm, Comp::bind(Op, Res, k(r), f)),
-      (r: Res(o)) => Comp::fold(
-        Op,
-        Res,
-        (a: A) => Comp::fold(Op, Res, ret, arm, f(a)),
-        arm,
-        k(r)
-      ),
+      (r: Res(o)) => Comp::fold(Op, Res, (a: A) => Comp::fold(Op, Res, ret, arm, f(a)), arm, k(r)),
       (r: Res(o)) => Comp::handle_bind(ret, arm, ext, k(r), f)
     )
   }

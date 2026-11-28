@@ -392,7 +392,10 @@ mutual {
       unused_generics: List(Option(SurfaceSpan)),
       // Whether each generic is a row variable (`<!e>`), aligned with
       // `generics`; empty when none is.
-      rows: List(Bool)
+      rows: List(Bool),
+      // The bound written on each generic (`T: Shared + NoBorrow`), aligned
+      // with `generics`, as a function's `bounds` are.
+      bounds: List(Option(Text))
     ): SurfaceData
   }
 }
@@ -1029,6 +1032,15 @@ mutual {
       )
       SkUnion(parts) => row_paren_if(outer > 0, surface_join(row_union_members(parts), " | "))
       SkTagged(tag, value) => Text::concat_all(Cons("@", Cons(tag, Cons(" ", Cons(row_arg_at(value, 7), Nil)))))
+      SkBorrow(mutable, original, value) => Text::concat_all(
+        Cons(
+          "&",
+          Cons(
+            if mutable { "mut " } else { "" },
+            Cons(if original { "orig " } else { "" }, Cons(row_arg_at(value, 7), Nil))
+          )
+        )
+      )
       _ => "?"
     }
   }
@@ -1559,11 +1571,11 @@ pub fn surface_visible_from(at: SurfaceSpan, word: Text, stmt: SurfaceStmt): Sur
     StInductive(SurfaceInductiveMk(name, params, Sort, constructors, start, end, ^visibility)) => StInductive(
       SurfaceInductiveMk(name, params, Sort, constructors, Nat::min(at.start, start), end, if word == "pub(open) " { VisOpen } else { VisPub })
     )
-    StStruct(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows)) => StStruct(
-      SurfaceDataMk(kind, name, generics, constructors, Nat::min(at.start, start), end, coerce_level, coerce_field, if word == "pub(open) " { VisOpen } else { VisPub }, unused_generics, rows)
+    StStruct(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows, bounds)) => StStruct(
+      SurfaceDataMk(kind, name, generics, constructors, Nat::min(at.start, start), end, coerce_level, coerce_field, if word == "pub(open) " { VisOpen } else { VisPub }, unused_generics, rows, bounds)
     )
-    StEnum(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows)) => StEnum(
-      SurfaceDataMk(kind, name, generics, constructors, Nat::min(at.start, start), end, coerce_level, coerce_field, if word == "pub(open) " { VisOpen } else { VisPub }, unused_generics, rows)
+    StEnum(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows, bounds)) => StEnum(
+      SurfaceDataMk(kind, name, generics, constructors, Nat::min(at.start, start), end, coerce_level, coerce_field, if word == "pub(open) " { VisOpen } else { VisPub }, unused_generics, rows, bounds)
     )
     StEffect(SurfaceEffectMk(name, generics, params, result, r#resume, start, end, set, unused_generics, bounds, ^e_vis, rows)) => StEffect(
       SurfaceEffectMk(name, generics, params, result, r#resume, Nat::min(at.start, start), end, set, unused_generics, bounds, if word == "pub(open) " { VisOpen } else { VisPub }, rows)
@@ -2172,7 +2184,8 @@ pub fn surface_out_data(): SurfaceData {
     coerce_field: 0,
     visibility: VisPrivate,
     unused_generics: Nil,
-    rows: Nil
+    rows: Nil,
+    bounds: Nil
   }
 }
 
@@ -3175,12 +3188,12 @@ mutual {
 
   pub fn surface_lower_surfacedata(value: SurfaceData, path: List(Nat), keep: Bool): SurfaceData {
     match value {
-      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_lower_list_surfacedatactor_from(
+      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds) => SurfaceDataMk(slot_kind, slot_name, slot_generics, surface_lower_list_surfacedatactor_from(
           slot_constructors,
           surface_lower_child(path, 3),
           keep,
           0
-        ), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows)
+        ), slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds)
     }
   }
 

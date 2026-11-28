@@ -1,5 +1,4 @@
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 import std::prelude::collections
 
 // An accept waits in a task while the main task connects and writes; the

@@ -5,7 +5,7 @@
 
 @ cases.a-row-index-is-read-from-the-types-the-row-around-and-the-arguments
 source = ```nib
-import std::builtin::par { Ref, ref_new, ref_get, ref_set }
+import std::builtin::host { Ref, ref_new, ref_get, ref_set }
 struct Tree(!e) { handlers: Ref(List(() -> Unit ! e)), add: (h: () -> Unit ! e) -> Unit ! {ref_get, ref_set} }
 effect cur_ui<!e>(): Tree(e) direct
 effect ctx<A>(): A direct

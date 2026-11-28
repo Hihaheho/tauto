@@ -6,6 +6,7 @@ The checkers of `crates/tauto-nibcheck/src`, written in tauto: the rows of effec
 | File | Port of |
 |---|---|
 | `rows.taut` | `rows.rs`, and `Quant` of `types.rs`, in the proof language (`docs/design/self-host.md`「nibcheck soundness (`totes/nibcheck/src/`)」): the analysis follows calls with a number of steps it shares |
+| `rows_sets.taut` | `effect_sets` of `tauto-surface`: a set of effects (`effect Show {stdout, stdout_flush}`) written in a row is written out as the effects in it, before the rows read the functions |
 | `ty.taut` | `Width`, `Kind`, `Ty`: their order, their text, unions and tagged types, in the proof language |
 | `datas.taut` | `Data`, `Datas`: kinds, `clone`, record patterns, fields, in the proof language: kinds and reachability take a number of steps from the size of the program |
 | `checker.taut` | the state of `types.rs`: fresh variables, unification, `fits`, `join`, in the proof language: written with `&mut c: Checker` as in Nib (`docs/design/self-host.md`「`&mut` and `var` (`crates/tauto-kernel/src/check/mutable.rs`)」); resolving, unifying and `fits` take a number of steps from the size of the program |

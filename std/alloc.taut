@@ -208,7 +208,10 @@ pub fn BumpPolicy::at(s: BumpPolicy, l: Layout): Nat {
 }
 
 pub fn BumpPolicy::fits(s: BumpPolicy, l: Layout): Bool {
-  BumpPolicy::next(s) <= BumpPolicy::at(s, l) && BumpPolicy::at(s, l) + Layout::size(l) <= BumpPolicy::size(s)
+  BumpPolicy::next(s) <= BumpPolicy::at(
+    s,
+    l
+  ) && BumpPolicy::at(s, l) + Layout::size(l) <= BumpPolicy::size(s)
 }
 
 // The size of the chunk to grow by.
@@ -218,9 +221,17 @@ pub fn BumpPolicy::grown(s: BumpPolicy, l: Layout): Nat {
 
 pub fn BumpPolicy::pick(s: BumpPolicy, l: Layout, b: Bool): Step(BumpPolicy) {
   match b {
-    false => Grow(BumpPolicy::Mk(Succ(BumpPolicy::cur(s)), BumpPolicy::grown(s, l), 0, BumpPolicy::step(s)), BumpPolicy::grown(s, l))
+    false => Grow(
+      BumpPolicy::Mk(Succ(BumpPolicy::cur(s)), BumpPolicy::grown(s, l), 0, BumpPolicy::step(s)),
+      BumpPolicy::grown(s, l)
+    )
     true => Fit(
-      BumpPolicy::Mk(BumpPolicy::cur(s), BumpPolicy::size(s), BumpPolicy::at(s, l) + Layout::size(l), BumpPolicy::step(s)),
+      BumpPolicy::Mk(
+        BumpPolicy::cur(s),
+        BumpPolicy::size(s),
+        BumpPolicy::at(s, l) + Layout::size(l),
+        BumpPolicy::step(s)
+      ),
       BumpPolicy::cur(s),
       BumpPolicy::at(s, l)
     )
@@ -233,28 +244,48 @@ pub fn BumpPolicy::alloc(s: BumpPolicy, l: Layout): Step(BumpPolicy) {
 
 // Lemmas.
 
-pub theorem BumpPolicy::sel_true(b: Bool, x: Nat, y: Nat, h: b = true): BumpPolicy::sel(b, x, y) = x {
+pub theorem BumpPolicy::sel_true(
+  b: Bool,
+  x: Nat,
+  y: Nat,
+  h: b = true
+): BumpPolicy::sel(b, x, y) = x {
   match b {
     false => False::elim(false_ne_true(h))
     true => Refl
   }
 }
 
-pub theorem BumpPolicy::sel_false(b: Bool, x: Nat, y: Nat, h: b = false): BumpPolicy::sel(b, x, y) = y {
+pub theorem BumpPolicy::sel_false(
+  b: Bool,
+  x: Nat,
+  y: Nat,
+  h: b = false
+): BumpPolicy::sel(b, x, y) = y {
   match b {
     false => Refl
     true => False::elim(true_ne_false(h))
   }
 }
 
-pub theorem BumpPolicy::selb_true(b: Bool, x: Bool, y: Bool, h: b = true): BumpPolicy::selb(b, x, y) = x {
+pub theorem BumpPolicy::selb_true(
+  b: Bool,
+  x: Bool,
+  y: Bool,
+  h: b = true
+): BumpPolicy::selb(b, x, y) = x {
   match b {
     false => False::elim(false_ne_true(h))
     true => Refl
   }
 }
 
-pub theorem BumpPolicy::selb_false(b: Bool, x: Bool, y: Bool, h: b = false): BumpPolicy::selb(b, x, y) = y {
+pub theorem BumpPolicy::selb_false(
+  b: Bool,
+  x: Bool,
+  y: Bool,
+  h: b = false
+): BumpPolicy::selb(b, x, y) = y {
   match b {
     false => Refl
     true => False::elim(true_ne_false(h))
@@ -293,7 +324,13 @@ pub theorem BumpPolicy::not_lt_le(a: Nat, b: Nat, h: a < b = false): b <= a = tr
   }
 }
 
-pub theorem BumpPolicy::lt_le_lt(a: Nat, b: Nat, c: Nat, h1: a < b = true, h2: b <= c = true): a < c = true {
+pub theorem BumpPolicy::lt_le_lt(
+  a: Nat,
+  b: Nat,
+  c: Nat,
+  h1: a < b = true,
+  h2: b <= c = true
+): a < c = true {
   Nat::le_trans(Succ(a), b, c, Eq::trans(Eq::sym(Nat::lt_le_succ(a, b)), h1), h2)
 }
 
@@ -315,7 +352,11 @@ pub theorem BumpPolicy::start_aligned(n: Nat, g: Nat): ∃ q: Nat. BumpPolicy::s
 }
 
 // `c2` is not the chunk after `k` when it is at most `k`.
-pub theorem BumpPolicy::ne_top(c2: Nat, k: Nat, old: c2 < Succ(k) = true): Nat::eq(c2, Succ(k)) = false {
+pub theorem BumpPolicy::ne_top(
+  c2: Nat,
+  k: Nat,
+  old: c2 < Succ(k) = true
+): Nat::eq(c2, Succ(k)) = false {
   match Nat::eq(c2, Succ(k)) eqn e {
     false => ⊢ false = false from Refl
     true => ⊢ true = false from False::elim(
@@ -338,7 +379,12 @@ pub theorem BumpPolicy::ne_top(c2: Nat, k: Nat, old: c2 < Succ(k) = true): Nat::
 
 // The state after placing a block, and after growing.
 pub fn BumpPolicy::bumped(s: BumpPolicy, l: Layout): BumpPolicy {
-  BumpPolicy::Mk(BumpPolicy::cur(s), BumpPolicy::size(s), BumpPolicy::at(s, l) + Layout::size(l), BumpPolicy::step(s))
+  BumpPolicy::Mk(
+    BumpPolicy::cur(s),
+    BumpPolicy::size(s),
+    BumpPolicy::at(s, l) + Layout::size(l),
+    BumpPolicy::step(s)
+  )
 }
 
 pub fn BumpPolicy::fresh(s: BumpPolicy, l: Layout): BumpPolicy {
@@ -354,7 +400,11 @@ pub theorem BumpPolicy::on_placed(
   at2: Nat,
   G: Prop,
   h: BumpPolicy::pick(s, l, BumpPolicy::fits(s, l)) = Fit(s2, c, at2),
-  k: (e: BumpPolicy::fits(s, l) = true) -> (h2: Fit(BumpPolicy::bumped(s, l), BumpPolicy::cur(s), BumpPolicy::at(s, l)) = Fit(s2, c, at2)) -> G
+  k: (
+    e: BumpPolicy::fits(s, l) = true
+  ) -> (
+    h2: Fit(BumpPolicy::bumped(s, l), BumpPolicy::cur(s), BumpPolicy::at(s, l)) = Fit(s2, c, at2)
+  ) -> G
 ): G {
   match BumpPolicy::fits(s, l) eqn e {
     false => ⊢ G from False::elim(
@@ -372,7 +422,9 @@ pub theorem BumpPolicy::on_grow(
   n: Nat,
   G: Prop,
   h: BumpPolicy::pick(s, l, BumpPolicy::fits(s, l)) = Grow(s2, n),
-  k: (e: BumpPolicy::fits(s, l) = false) -> (h2: Grow(BumpPolicy::fresh(s, l), BumpPolicy::grown(s, l)) = Grow(s2, n)) -> G
+  k: (
+    e: BumpPolicy::fits(s, l) = false
+  ) -> (h2: Grow(BumpPolicy::fresh(s, l), BumpPolicy::grown(s, l)) = Grow(s2, n)) -> G
 ): G {
   match BumpPolicy::fits(s, l) eqn e {
     false => ⊢ G from k(Refl, h)
@@ -395,7 +447,12 @@ pub(open) inductive PoolPolicy: Type {
 
 // `n` free slots of `slot` bytes.
 pub fn PoolPolicy::new(slot: Nat, n: Nat): PoolPolicy {
-  PoolPolicy::Mk(slot, Array::of_list(PoolPolicy::falses(n)), Array::of_list(PoolPolicy::ups(0, n)), 0)
+  PoolPolicy::Mk(
+    slot,
+    Array::of_list(PoolPolicy::falses(n)),
+    Array::of_list(PoolPolicy::ups(0, n)),
+    0
+  )
 }
 
 pub fn PoolPolicy::falses(n: Nat): List(Bool) {
@@ -464,7 +521,9 @@ pub fn PoolPolicy::used(s: PoolPolicy, c: Nat, a: Nat): Bool {
 }
 
 pub fn PoolPolicy::ok(s: PoolPolicy, l: Layout): Bool {
-  Layout::size(l) <= PoolPolicy::slot(s) && not(PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s)))
+  Layout::size(l) <= PoolPolicy::slot(s) && not(
+    PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s))
+  )
 }
 
 pub fn PoolPolicy::took(s: PoolPolicy): PoolPolicy {
@@ -488,7 +547,12 @@ pub fn PoolPolicy::alloc(s: PoolPolicy, l: Layout): Step(PoolPolicy) {
 }
 
 pub fn PoolPolicy::freed(s: PoolPolicy, c: Nat): PoolPolicy {
-  PoolPolicy::Mk(PoolPolicy::slot(s), Array::set(PoolPolicy::taken(s), c, false), Array::set(PoolPolicy::next(s), c, PoolPolicy::head(s)), c)
+  PoolPolicy::Mk(
+    PoolPolicy::slot(s),
+    Array::set(PoolPolicy::taken(s), c, false),
+    Array::set(PoolPolicy::next(s), c, PoolPolicy::head(s)),
+    c
+  )
 }
 
 pub fn PoolPolicy::fpick(s: PoolPolicy, c: Nat, b: Bool): PoolPolicy {
@@ -519,7 +583,11 @@ pub theorem PoolPolicy::bit_false_lt(
   }
 }
 
-pub theorem PoolPolicy::eq_flip_false(a: Nat, b: Nat, h: Nat::eq(a, b) = false): Nat::eq(b, a) = false {
+pub theorem PoolPolicy::eq_flip_false(
+  a: Nat,
+  b: Nat,
+  h: Nat::eq(a, b) = false
+): Nat::eq(b, a) = false {
   match Nat::eq(b, a) eqn e {
     false => ⊢ false = false from Refl
     true => ⊢ true = false from False::elim(
@@ -572,7 +640,11 @@ pub theorem PoolPolicy::head_free(
 ): PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s)) = false {
   Bool::not_true(
     PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s)),
-    Bool::and_true_right(Layout::size(l) <= PoolPolicy::slot(s), not(PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s))), e)
+    Bool::and_true_right(
+      Layout::size(l) <= PoolPolicy::slot(s),
+      not(PoolPolicy::bit(PoolPolicy::taken(s), PoolPolicy::head(s))),
+      e
+    )
   )
 }
 
@@ -581,7 +653,11 @@ pub theorem PoolPolicy::head_lt(
   l: Layout,
   e: PoolPolicy::ok(s, l) = true
 ): PoolPolicy::head(s) < Array::len(PoolPolicy::taken(s)) = true {
-  PoolPolicy::bit_false_lt(Array::to_list(PoolPolicy::taken(s)), PoolPolicy::head(s), PoolPolicy::head_free(s, l, e))
+  PoolPolicy::bit_false_lt(
+    Array::to_list(PoolPolicy::taken(s)),
+    PoolPolicy::head(s),
+    PoolPolicy::head_free(s, l, e)
+  )
 }
 
 pub theorem PoolPolicy::on_placed(
@@ -592,7 +668,9 @@ pub theorem PoolPolicy::on_placed(
   at2: Nat,
   G: Prop,
   h: PoolPolicy::pick(s, l, PoolPolicy::ok(s, l)) = Fit(s2, c, at2),
-  k: (e: PoolPolicy::ok(s, l) = true) -> (h2: Fit(PoolPolicy::took(s), PoolPolicy::head(s), 0) = Fit(s2, c, at2)) -> G
+  k: (
+    e: PoolPolicy::ok(s, l) = true
+  ) -> (h2: Fit(PoolPolicy::took(s), PoolPolicy::head(s), 0) = Fit(s2, c, at2)) -> G
 ): G {
   match PoolPolicy::ok(s, l) eqn e {
     false => ⊢ G from False::elim(

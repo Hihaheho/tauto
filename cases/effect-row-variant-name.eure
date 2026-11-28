@@ -11,7 +11,7 @@ pub enum ArithOp { Div, Add }
 ```
 files."main.taut" = ```tauto
 import "lib.taut"
-import std::builtin::os
+import std::builtin::host
 fn half(n: u64): u64 ! {div, stdout} { div(n, 2) }
 show(&half(6))
 ```
@@ -19,7 +19,7 @@ stdout = "3\n"
 
 @ cases.a-variant-of-the-same-file-does-not-hide-an-effect-in-a-row
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 enum ArithOp { Div, Add }
 fn half(n: u64): u64 ! {div, stdout} { div(n, 2) }
 show(&half(6))

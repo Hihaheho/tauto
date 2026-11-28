@@ -314,7 +314,7 @@ pub fn stmt_is_declaration(s: SurfaceStmt): Bool {
 pub fn ck_top_let(c: &mut Checker, s: SurfaceStmt, env: Scope): Unit {
   match s {
     StLet(name, ^ty, ^value, ^r#borrow, ^bm, ^unused, ^st_stack) => ⊢ Unit from match env.items {
-      Cons(l, ^older) => set_to(&mut c.lets, Cons(TyLet { name: name, ty: l.ty }, c.lets))
+      Cons(l, ^older) => set_to(&mut c.lets, Cons(TyLet { name: name, ty: l.scheme.ty }, c.lets))
       Nil => #()
     }
     _ => #()
@@ -626,8 +626,13 @@ pub fn ck_no_view_value(c: Checker, t: Ty): Bool {
 // value that holds a borrow may be returned: the use check gives the result
 // the borrows of the borrowed arguments and of what the closure captured.
 pub fn ck_closure_returns_borrow(c: Checker, r: TyClosure): Bool {
-  let t := ck_resolve(c, r.ty)
-  Bool::and(ty_is_borrow(t), Bool::and(ck_is_view(c, t), Bool::or(ck_has_vars(c, t), ck_no_view_value(c, t))))
+  match r.result {
+    None => false
+    Some(result) => {
+      let t := ck_resolve(c, result)
+      Bool::and(ty_is_borrow(t), Bool::and(ck_is_view(c, t), Bool::or(ck_has_vars(c, t), ck_no_view_value(c, t))))
+    }
+  }
 }
 
 // The first capture that inference made stronger than the function kind fixed
@@ -907,6 +912,8 @@ pub fn ck_resolved_uses(us: List(TyUse), c: Checker): List(TyUse) {
       TyUse {
         name: u.name,
         generics: ck_resolved_generics(u.generics, c),
+        borrow_bounds: u.borrow_bounds,
+        plain: u.plain,
         start: u.start,
         end: u.end
       },

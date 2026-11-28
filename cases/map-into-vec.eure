@@ -3,7 +3,7 @@ description = "`into_vec` for `HashMap`, `IndexedMap` and `VecModel`: drain owne
 @ cases.uhashmap-into-vec-len-and-sum
 description = "`HashMap::into_vec` yields every entry once (order is slot order)."
 source = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 import std::hashmap { HashMap }
 
 fn pair_weight(p: &(Nat × Nat)): Nat {

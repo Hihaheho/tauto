@@ -1,0 +1,11 @@
+description = "The `uhost` operations resume at most once, and the host answers each of them with the tail of a direct arm (`k(Os::uhost_add(a, b))`), so a function that only adds and multiplies `uhost`s runs on tier `S`, as one of direct operations does."
+
+@ cases.uhost-arithmetic-runs-on-tier-s
+source = ```tauto
+fn add2(a: uhost, b: uhost): uhost ! {uhost_add, uhost_mul} { a + b * b }
+show(&add2(3, 4))
+```
+stdout = "19\n"
+nir.fns.add2 = ```nir
+fn add2@2(a#8: uhost, b#9: uhost): uhost S = builtin Os::uhost_add(copy a#8, builtin Os::uhost_mul(copy b#9, copy b#9): uhost): uhost
+```

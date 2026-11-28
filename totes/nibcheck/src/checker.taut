@@ -31,7 +31,8 @@ pub(open) inductive Scheme: Type {
     generics: List(Text × Kind),
     ty: Ty,
     preds: List(Text × Text),
-    ctors: List(Text × Kind)
+    ctors: List(Text × Kind),
+    plain: List(Text)
   ): Scheme
 }
 
@@ -52,7 +53,14 @@ pub(open) inductive TyPending: Type {
 // each generic it mentions was given there: checked once the types are known
 // to be determined.
 pub(open) inductive TyUse: Type {
-  TyUseMk(name: Text, generics: List(Text × Ty), start: Nat, end: Nat): TyUse
+  TyUseMk(
+    name: Text,
+    generics: List(Text × Ty),
+    start: Nat,
+    end: Nat,
+    borrow_bounds: List(Text),
+    plain: List(Text)
+  ): TyUse
 }
 
 // A constructor whose owner is determined after the surrounding types are known.
@@ -66,7 +74,7 @@ pub(open) inductive EffectSig: Type {
 
 // `view`: a `var x`, advanced through `&mut x`, never assigned.
 pub(open) inductive Local: Type {
-  LocalMk(name: Text, ty: Ty, mutable: Bool, view: Bool): Local
+  LocalMk(name: Text, scheme: Scheme, mutable: Bool, view: Bool): Local
 }
 
 pub(open) inductive LocalKey: Type {
@@ -86,6 +94,22 @@ pub(open) inductive TermAt: Type {
 
 pub fn term_at_of(t: SurfaceTerm): TermAt {
   TermAt { start: t.start, end: t.end, occurrence: t.occurrence }
+}
+
+pub fn local_param_path(path: List(Nat)): Text {
+  match path {
+    Nil => ""
+    Cons(i, rest) => Text::concat(".", Text::concat(Text::of_nat(i), local_param_path(rest)))
+  }
+}
+
+// The indexed body identifies its binder even when several terms share a span.
+// A source term without occurrence metadata uses its written position.
+pub fn local_param_site(body: SurfaceTerm): Text {
+  match body.occurrence {
+    None => Text::of_nat(body.start)
+    Some(occ) => local_param_path(occ.path)
+  }
 }
 
 pub fn term_at_compare_path(a: List(Nat), b: List(Nat)): Ordering {
@@ -173,7 +197,7 @@ pub(open) inductive TyCaptures: Type {
 }
 
 pub(open) inductive TyClosure: Type {
-  TyClosureMk(ty: Ty, start: Nat, end: Nat, cap: TyCaptures): TyClosure
+  TyClosureMk(result: Option(Ty), start: Nat, end: Nat, cap: TyCaptures): TyClosure
 }
 
 pub fn local_key_compare(a: LocalKey, b: LocalKey): Ordering {
@@ -332,6 +356,8 @@ pub(open) inductive Checker: Type {
     // every instance (`∀ A. res<A>(…)`) gives its type arguments: what a
     // type written in a body reads a name as.
     type_params: List(TypeName),
+    // The current function and its enclosing functions, innermost first.
+    borrow_frames: List(List(Text)),
     // Where a type is expected (`ck_expect`), a product is fitted to a type by the types of its
     // members; in a union and in a function's type it is not.
     widen_products: Bool,
@@ -340,6 +366,10 @@ pub(open) inductive Checker: Type {
     // The names of the declarations, kept apart from the checking, for display only.
     decl_table: DeclTable
   ): Checker
+}
+
+pub fn ck_borrow_bounds(c: Checker): List(Text) {
+  match c.borrow_frames { Nil => Nil, Cons(bounds, ^rest) => bounds }
 }
 
 pub fn checker_new(steps: Nat): Checker {
@@ -376,6 +406,7 @@ pub fn checker_new(steps: Nat): Checker {
     arm_hint: None,
     under_borrow: false,
     type_params: Nil,
+    borrow_frames: Nil,
     widen_products: false,
     steps: steps,
     decl_table: decl_table_empty()

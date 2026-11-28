@@ -274,13 +274,12 @@ inductive Plus {α : Type} (r : α → α → Prop) : α → α → Prop
 /-- The graph on sites: the content of a storage of `s` may hold one of `t`. -/
 def SiteEdge (A : Sets) (s t : Nat) : Prop := A.cont s (.cell t)
 
-/-- The analysis is sound: when the sets solve the program's constraints and
-the graph on sites they give has no cycle, no state a run reaches has a strong
-reference cycle. -/
-theorem analysis_sound {A : Sets} {P : List Instr} (hA : ∀ i ∈ P, Solves A i)
-    (hacyc : ¬ ∃ s, Plus (SiteEdge A) s s) {σ : State} (h : Reach P σ) :
+/-- In any covered heap, every nonempty path of strong references projects
+to a path on sites, so acyclic sites exclude concrete cycles. -/
+theorem covered_heap_acyclic {A : Sets} {σ : State} (hi : Inv A σ)
+    (hacyc : ¬ ∃ s, Plus (SiteEdge A) s s) :
     ¬ ∃ a, Plus (Edge σ.heap) a a := by
-  have hh := (reach_inv hA h).2
+  have hh := hi.2
   have site : ∀ {a b}, Edge σ.heap a b →
       ∃ ca cb, σ.heap a = some ca ∧ σ.heap b = some cb ∧ SiteEdge A ca.site cb.site := by
     intro a b ⟨ca, hca, hb⟩
@@ -304,5 +303,13 @@ theorem analysis_sound {A : Sets} {P : List Instr} (hA : ∀ i ∈ P, Solves A i
   rw [h1] at h2
   cases h2
   exact hacyc ⟨_, hs⟩
+
+/-- The analysis is sound: when the sets solve the program's constraints and
+the graph on sites they give has no cycle, no state a run reaches has a strong
+reference cycle. -/
+theorem analysis_sound {A : Sets} {P : List Instr} (hA : ∀ i ∈ P, Solves A i)
+    (hacyc : ¬ ∃ s, Plus (SiteEdge A) s s) {σ : State} (h : Reach P σ) :
+    ¬ ∃ a, Plus (Edge σ.heap) a a :=
+  covered_heap_acyclic (reach_inv hA h) hacyc
 
 end Analysis

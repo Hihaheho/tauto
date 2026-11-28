@@ -106,7 +106,7 @@ stdout = "42\n"
 @ cases.a-task-runs-a-budget
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 fn spin(): i64 ! {div} { while true { }
  0 }

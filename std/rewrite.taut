@@ -58,7 +58,8 @@ pub macro fn rewrite(s: ProofStep): SynExpr ! {macro_error, elab, div} {
       BName(
         SynIdent { declaration: None, name: "z", ctx: SynCtx { scopes: Nil }, span: s.span },
         None,
-      None)
+        None
+      )
     ],
     body,
     s.span
@@ -149,14 +150,7 @@ fn Tac::abstract_checked(
       None => None
       Some(left) => match Syn::app_parts(b) {
         None => None
-        Some(right) => match Tac::abstract_checked(
-          ctx,
-          (left: SynExpr),
-          (right: SynExpr),
-          l,
-          r,
-          z
-        ) {
+        Some(right) => match Tac::abstract_checked(ctx, (left: SynExpr), (right: SynExpr), l, r, z) {
           None => None
           Some(head) => match Tac::abstract_all_checked(
             ctx,

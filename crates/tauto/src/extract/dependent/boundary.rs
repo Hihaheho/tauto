@@ -358,6 +358,22 @@ impl Eraser<'_> {
                 "TautoErasedGetI64#r0($v)".into(),
             )));
         }
+        // A narrower `SInt(w)` is carried as the same integer: the proof says
+        // it fits its width, so the change of width back never fails.
+        if self.std.of(head) == Some("SInt")
+            && let Some((ty, module)) = match width {
+                Some("8") => Some(("i8", "I8")),
+                Some("16") => Some(("i16", "I16")),
+                Some("32") => Some(("i32", "I32")),
+                _ => None,
+            }
+        {
+            return Ok(Some((
+                ty.into(),
+                format!("TautoErasedI64#r0(I64::of_{ty}($v))"),
+                format!("{module}::of_i64(TautoErasedGetI64#r0($v))"),
+            )));
+        }
         if !self
             .checked
             .families
@@ -420,7 +436,7 @@ impl Eraser<'_> {
             }
             return Ok(Some(("uhost".into(), format!("{from}($v)"), format!("{to}($v)"))));
         }
-        // `UInt(8)` / `UInt(32)` / `UInt(64)` are machine words, not structs: like `UHost`,
+        // `UInt(8)`, `UInt(16)`, `UInt(32)` and `UInt(64)` are machine words, not structs: like `UHost`,
         // each constructor carries the number, and the proof says it fits.
         if let Some((std_name, nib_ty, pack_body, unpack_body)) = match (self.std.of(head), width) {
             (Some("UInt"), Some("8")) => Some((
@@ -428,6 +444,12 @@ impl Eraser<'_> {
                 "u8",
                 "Nat::of_u64(U64::of_u8(value))",
                 "U8::of_u64(U64::of_nat(TautoErasedGetNat#r0(v)))",
+            )),
+            (Some("UInt"), Some("16")) => Some((
+                "U16",
+                "u16",
+                "Nat::of_u64(U64::of_u16(value))",
+                "U16::of_u64(U64::of_nat(TautoErasedGetNat#r0(v)))",
             )),
             (Some("UInt"), Some("32")) => Some((
                 "U32",

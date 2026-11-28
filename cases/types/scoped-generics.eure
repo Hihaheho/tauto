@@ -217,7 +217,7 @@ stdout = "7\n"
 
 @ cases.nested-generic-instantiates-at-each-use
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A: Shared>(value: A): A {
     let local: A := value
@@ -279,7 +279,7 @@ lin = "error: value is a var and cannot be moved out of a closure"
 
 @ cases.nested-generic-where-is-instantiated-per-call
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn same<A: Shared>(left: A, right: A): Bool where DecEq(A) {
     let local: A := left
@@ -354,7 +354,7 @@ types = "error: the result of `inner`: A does not fit A"
 
 @ cases.nested-same-name-capture-multiple-uses
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer<A: Shared>(value: A): A ! {stdout, stdout_flush} {
   fn inner<A: Shared>(other: A): A {
     let seen := value
@@ -417,7 +417,7 @@ stdout = "7\n"
 
 @ cases.named-owned-affine-capture-is-used-once
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   let text := "text"
   let value := Buf::of(&text)
@@ -434,7 +434,7 @@ compile_errors.javascript = "front: consume is used after move"
 
 @ cases.generic-named-owned-affine-capture-is-used-once
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   let text := "text"
   let value := Buf::of(&text)
@@ -490,7 +490,7 @@ stdout = "\"text\"\n"
 @ cases.generic-named-borrowed-affine-capture-can-be-read-repeatedly
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Buf::of` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn outer(value: &Buf): Unit ! {stdout, stdout_flush} {
   fn read<A: Shared>(marker: A): Text {
@@ -546,7 +546,7 @@ stdout = "\"payload\"\n"
 
 @ cases.local-generic-inferred-result-is-instantiated
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A: Shared>(value: A) { value }
   let number: i64 := identity(7)
@@ -723,7 +723,7 @@ stdout = "\"original\"\n"
 
 @ cases.named-shared-capture-keeps-declaration-binding
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Text ! {stdout, stdout_flush} {
   let value := "original"
   fn read(): Text { value }
@@ -752,7 +752,7 @@ stdout = "\"original\"\n"
 
 @ cases.named-mutable-capture-keeps-declaration-cell
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {overflow, stdout, stdout_flush} {
   var value: i64 := 0
   fn next(): i64 ! {overflow} { value := value + 1; value }
@@ -879,7 +879,7 @@ compile_errors.javascript = "front: capture `value` is inferred as affine after 
 
 @ cases.capture-kind-control-late-shared-named
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
   let value := identity(factory())
@@ -899,7 +899,7 @@ stdout = "\"text\"\n\"text\"\n"
 
 @ cases.capture-kind-control-late-shared-lambda
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
   let value := identity(factory())
@@ -955,7 +955,7 @@ compile_errors.javascript = "front: capture `value` is inferred as affine after 
 
 @ cases.capture-kind-control-annotated-affine-twice-named
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
   let value: Buf := identity(factory())
@@ -976,7 +976,7 @@ compile_errors.javascript = "front: consume is used after move"
 
 @ cases.capture-kind-control-annotated-affine-twice-lambda
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
   let value: Buf := identity(factory())
@@ -998,7 +998,7 @@ compile_errors.javascript = "front: consume is used after move"
 @ cases.capture-kind-control-annotated-affine-once-named
 llvm.unimplemented = "generate: the LLVM backend does not write a `Buf` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
@@ -1019,7 +1019,7 @@ stdout = "\"text\"\n"
 @ cases.capture-kind-control-annotated-affine-once-lambda
 llvm.unimplemented = "generate: the LLVM backend does not write a `Buf` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 fn outer(): Unit ! {stdout, stdout_flush} {
   fn identity<A>(item: A): A { item }
@@ -1256,8 +1256,9 @@ types = "ok"
 @ cases.generic-union-results-use-the-callers-representation
 extract = false
 llvm.unimplemented = "generate: the LLVM backend does not write a union yet"
-source = ```tauto
-import std::builtin::os
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::builtin::host
 fn choose<B: Shared, A: Shared>(first: B, second: A, pick: Bool): (B | A) {
   if pick { first } else { second }
 }
@@ -1307,7 +1308,7 @@ stdout = "\"left\"\n\"right\"\n\"known\"\n"
 @ cases.generic-union-abi-keeps-caller-and-callee-parameters-distinct
 llvm.unimplemented = "generate: the LLVM backend does not write a union yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer<A: Shared, B: Shared>(left: A, right: B): (A | B) {
   fn choose<B: Shared, A: Shared>(first: B, second: A): (B | A) {
     if true { first } else { second }
@@ -1328,7 +1329,7 @@ stdout = "\"known\"\n"
 @ cases.captured-generic-union-alias-adapts-arguments-and-results
 llvm.unimplemented = "generate: the LLVM backend does not write a union yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn say(v: i64 | Text): Unit ! {stdout, stdout_flush} {
   match v {
     t: Text => show(&t)
@@ -1355,7 +1356,7 @@ stdout = "7\n\"known\"\n"
 @ cases.generic-union-forwarding-and-catch-keep-inferred-instantiations
 llvm.unimplemented = "generate: the LLVM backend does not write a union yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn say(v: i64 | Text): Unit ! {stdout, stdout_flush} {
   match v {
     t: Text => show(&t)

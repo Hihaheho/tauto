@@ -163,3 +163,44 @@ pub theorem tag_order_does_not_change_effect(
 ) {
   AndIntro(Refl, AndIntro(Refl, AndIntro(Refl, append_comm(tags(x), extra))))
 }
+
+pub theorem row_contains_append(
+  a: List(EffectId),
+  b: List(EffectId),
+  e: EffectId
+): RowContains(append(EffectId, a, b), e) ↔ (RowContains(a, e) ∨ RowContains(b, e)) {
+  IffIntro(
+    h => match h {
+      RcIntro(member, m, q) => Or::elim(
+        Mem::append_inv(EffectId, member, a, b, m),
+        l => OrInl(RcIntro(l, q)),
+        r => OrInr(RcIntro(r, q))
+      )
+    },
+    h => Or::elim(h, l => rc_sub(Sub::append_left(a, b), l), r => rc_sub(Sub::append_right(a, b), r))
+  )
+}
+
+pub theorem row_union_congr<a: List(EffectId), a2: List(EffectId), b: List(EffectId), b2: List(EffectId)>(
+  l: RowEq(a, a2),
+  r: RowEq(b, b2)
+): RowEq(append(EffectId, a, b), append(EffectId, a2, b2)) {
+  e => IffIntro(
+    h => Iff::mpr(
+      row_contains_append(a2, b2, e),
+      Or::elim(
+        Iff::mp(row_contains_append(a, b, e), h),
+        x => OrInl(Iff::mp(l(e), x)),
+        y => OrInr(Iff::mp(r(e), y))
+      )
+    ),
+    h => Iff::mpr(
+      row_contains_append(a, b, e),
+      Or::elim(
+        Iff::mp(row_contains_append(a2, b2, e), h),
+        x => OrInl(Iff::mpr(l(e), x)),
+        y => OrInr(Iff::mpr(r(e), y))
+      )
+    )
+  )
+}

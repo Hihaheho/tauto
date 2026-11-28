@@ -52,7 +52,9 @@ pub(open) struct LModule {
   // first.
   calls: List(Nat × Nat),
   // Whether a `handle` of the program has an arm of `show`.
-  handles_show: Bool
+  handles_show: Bool,
+  // Whether the program counts steps against the host's limit.
+  counts: Bool
 }
 
 pub fn l_set<A>(slot: &mut A, value: A): Unit {
@@ -224,6 +226,19 @@ pub fn l_ctors(d: NData, cs: List(NCtor), args: List(NTy)): List(LCtor) {
 
 // The shape of a type, or `LUnit` with the refusal of a type the backend
 // does not lay out.
+// Whether `t` is a shared borrow of `Slots`, which carries its range. A shared
+// borrow of one is the same borrow.
+pub fn l_lent_slots(t: NTy): Bool {
+  match t {
+    NRef(a) => match a {
+      NStd(kind, ^targs) => kind == "Slots"
+      NRef(^b) => l_lent_slots(a)
+      ^other => false
+    }
+    ^other => false
+  }
+}
+
 pub fn l_shape(m: &mut LModule, t: NTy): LShape {
   match t {
     NInt(w) => match l_int(&mut m, w) {
@@ -232,7 +247,14 @@ pub fn l_shape(m: &mut LModule, t: NTy): LShape {
     NBool => LScalarOf(LBool)
     NUnit => LUnit
     NNever => LUnit
-    NRef(a) => l_borrow_shape(&mut m, a)
+    // A shared borrow of `Slots` is the borrow, the first slot it lends and
+    // their number (`-1`: every slot), so that `Slots::part` narrows it
+    // without allocating.
+    NRef(a) => if l_lent_slots(t) {
+      LPair(l_field(NRef(NUnit)), l_field(NPair(NInt(NU64), NInt(NU64))))
+    } else {
+      l_borrow_shape(&mut m, a)
+    }
     NRefMut(a) => l_borrow_shape(&mut m, a)
     NShown => LScalarOf(LShown)
     NPair(a, b) => LPair(l_field(a), l_field(b))

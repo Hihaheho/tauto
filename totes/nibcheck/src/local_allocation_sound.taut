@@ -1,3 +1,6 @@
+import "types_decl.taut"
+import "instantiation_frame.taut"
+import "expr_leaf_frame.taut"
 import "../../surface/src/surface.taut"
 import "instantiation_allocation_sound.taut"
 import "local_lookup_sound.taut"
@@ -65,6 +68,24 @@ pub theorem env_find_allocated(
 ): TypeAllocated(limit, expr_local_ty(local)) {
   local_binding_allocated(env_find_sound(env, name, local, found), limit, bounded)
 }
+pub theorem ck_local_instance_allocation(
+  c: Checker,
+  name: Text,
+  scheme: Scheme,
+  span: TySpan,
+  gs: List(Text × Kind),
+  state: CheckerAllocation(c),
+  bounded: TypeAllocated(ck_next_of(c), instantiation_scheme_ty(scheme))
+): AllocationResult(c, ck_local_instance(c, name, scheme, span, gs)) {
+  match gs {
+    Nil => allocation_result_return(c, instantiation_scheme_ty(scheme), state, bounded)
+    Cons(^first, ^rest) => allocation_result_rewrap(
+      c,
+      ck_instantiate_scheme(c, name, scheme, span),
+      ck_instantiate_scheme_allocation(c, name, scheme, span, state, bounded)
+    )
+  }
+}
 pub theorem ck_lookup_local_allocation(
   c: Checker,
   name: Text,
@@ -79,9 +100,8 @@ pub theorem ck_lookup_local_allocation(
   Eq::subst(
     (result: Mut1(Ty, Checker)) => AllocationResult(c, result),
     Eq::sym(ck_lookup_local_value(c, name, env, span, occurrence, local, found)),
-    allocation_result_return(
-      c,
-      expr_local_ty(local),
+    ck_local_instance_allocation(
+      c, name, leaf_local_scheme(local), span, instantiation_scheme_generics(leaf_local_scheme(local)),
       state,
       env_find_allocated(env, name, local, ck_next_of(c), bounded, found)
     )

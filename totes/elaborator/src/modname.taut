@@ -10,7 +10,7 @@ import "../../text/src/text.taut"
 import std::list
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 // A declaration whose first name is one of `roots` is told apart by the full
 // name of its file, `module::name`, as the host reads a library file that

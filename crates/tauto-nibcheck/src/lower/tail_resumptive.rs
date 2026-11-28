@@ -25,7 +25,15 @@ use tauto_surface::surface::{Handler, Name, Program, Stmt, SurfaceTerm, TermKind
 /// operations.
 pub(crate) fn promote(program: &Program, rows: &mut RowReport) {
     let mut arms: Vec<(&Name, Option<&Name>, &SurfaceTerm, Option<&SurfaceTerm>)> = Vec::new();
-    for s in &program.stmts {
+    // The host is the outermost handler of every program
+    // (`docs/design/host-effects.md`「Who answers」): its arms, in the
+    // prelude's `Host::run`, answer what no `handle` of the program does,
+    // so they are arms of the operation as the program's own are.
+    let lib = crate::types::prelude_for(program);
+    let host = lib.stmts.iter().filter(
+        |s| matches!(s, Stmt::Fn(f) if tauto_surface::bindings::is_library(&f.name, "Host::run")),
+    );
+    for s in program.stmts.iter().chain(host) {
         stmt(s, &mut |n| {
             let Node::Term(t) = n else { return };
             match &*t.kind {

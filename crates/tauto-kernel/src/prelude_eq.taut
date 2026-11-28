@@ -99,3 +99,12 @@ theorem dec_eq_trans<A>(
 ): DecEq::beq(a, c) = true where DecEq(A) {
   Eq::subst(<A: A, a: b, b: a>, (z: A) => Eq(Bool, DecEq::beq(z, c), true), Eq::sym(DecEq::beq_sound(a, b, h1)), h2)
 }
+
+// How the kernel reads the `&A` of a type variable that may be affine or
+// linear: as a type of its own, `L`, with the `lend` that makes it. A type with
+// a `struct &T` has the instance of its `Lend` (`T` to `&T`); every other type
+// is its own borrow, by the rule of resolution, with no instance written
+// (`check/implicit.rs`). Programs do not read it.
+inductive class Lent(T: Type, L: Type) {
+  fn lend(x: T): L
+}

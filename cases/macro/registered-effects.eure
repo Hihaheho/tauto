@@ -5,8 +5,7 @@
 @ cases.a-registered-fmt-function-that-performs-a-host-effect-is-refused
 files."lib.taut" = ````tauto
 import std::builtin::macro
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 pub fn noisy_fmt(ts: List(SynTok), width: u64): Option(Text) ! {stdout} {
   print("laying out")
@@ -31,7 +30,7 @@ message = "syntax noisy: `noisy_fmt`, the fmt function, performs the host effect
 @ cases.a-registered-fmt-function-may-use-closures-and-collections
 files."lib.taut" = ````tauto
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 import std::indexed_map { IndexedMap }
 
 pub fn texts(ts: List(SynTok)): List(Text) ! {div} {
@@ -75,7 +74,7 @@ fn other(): count::Doc {
 @ cases.a-registered-fmt-function-may-use-a-std-module-beyond-the-prelude
 files."lib.taut" = ````tauto
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 import std::indexed_map { IndexedMap }
 import std::hash { SipSeed }
 
@@ -120,7 +119,7 @@ fn other(): count::Doc {
 @ cases.a-registered-tokens-function-that-performs-an-effect-of-its-own-is-refused
 files."lib.taut" = ````tauto
 import std::builtin::macro
-import std::builtin::par
+import std::builtin::host
 
 effect log(m: Text): Unit
 
@@ -143,3 +142,86 @@ checks."lib.taut::macro" = "error: "
 file = "lib.taut"
 name = "macro"
 message = "syntax noisy_syntax: `noisy`, the tokens function, may perform div, divzero, overflow and macro_error only, and it performs log"
+
+@ cases.native-slot-operations-in-a-formatter
+files."lib.taut" = ````tauto
+import std::builtin::macro
+import std::prelude::collections { Slots }
+
+pub fn result(): Nat {
+  var slots: Slots(Unit, Unit, Nat) := Slots::new(1, #(), #())
+  Slots::put(&mut slots, 0, #(), 7, #())
+  Slots::take(&mut slots, 0, #(), #())
+}
+
+pub fn word_fmt(ts: List(SynTok), width: u64): Option(Text) {
+  if result() == 7 { Some("abc") } else { None }
+}
+
+syntax!(count, ```par
+%start Doc
+%title "count"
+%%
+Doc: Word;
+Word: /[a-z]+/;
+```, with(fmt: word_fmt)) => struct Doc, fn parse
+````
+files."main.taut" = ````tauto
+import "lib.taut"
+
+fn words(): count::Doc {
+  count`  abc   `
+}
+````
+entry = "main.taut"
+format_literals = ````tauto
+import "lib.taut"
+
+fn words(): count::Doc {
+  count`abc`
+}
+````
+
+@ cases.borrowed-parameters-in-a-formatter
+files."lib.taut" = ````tauto
+import std::builtin::macro
+import std::slots { SlotsModel, Prefix }
+import std::vec { VecModel, pf_used }
+import std::uhost { UHost }
+
+pub fn size(v: SlotsModel(Prefix, Unit, Nat, pf_used)): Nat {
+  UHost::val(VecModel::len(v))
+}
+
+pub fn result(): Nat {
+  let v: SlotsModel(Prefix, Unit, Nat, pf_used) := VecModel::new()
+  size(v) + 7
+}
+
+pub fn word_fmt(ts: List(SynTok), width: u64): Option(Text) {
+  if result() == 7 { Some("abc") } else { None }
+}
+
+syntax!(count, ```par
+%start Doc
+%title "count"
+%%
+Doc: Word;
+Word: /[a-z]+/;
+```, with(fmt: word_fmt)) => struct Doc, fn parse
+````
+files."main.taut" = ````tauto
+import "lib.taut"
+
+fn words(): count::Doc {
+  count`  abc   `
+}
+````
+entry = "main.taut"
+format_literals = ````tauto
+import "lib.taut"
+
+fn words(): count::Doc {
+  count`abc`
+}
+````

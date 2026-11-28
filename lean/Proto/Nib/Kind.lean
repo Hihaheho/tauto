@@ -3,10 +3,11 @@ import Proto.Nib.Safety
 /-!
 # Kinds and resume quantities
 
-A type has a kind, `copy ⊑ shared ⊑ affine ⊑ linear`: how often its values
-may be used. `copy` and `shared` are duplicable; an `affine` value is used at
-most once, a `linear` one exactly once. An operation resumes its
-continuation `0`, `<=1`, `1` or `ω` times.
+A type has a kind, `copy ⊑ shared ⊑ affine ⊑ linear` (`Kind`,
+`Proto/Nib/Row.lean`): how often its values may be used. `copy` and `shared`
+are duplicable; an `affine` value is used at most once, a `linear` one
+exactly once. An operation resumes its continuation `0`, `<=1`, `1` or `ω`
+times.
 
 The kinds and quantities are kept apart from `Sig` (`OwnSig`), with the same
 numbering: `dataKind d` is the declared kind of `struct` or `enum` `d`,
@@ -14,12 +15,13 @@ numbering: `dataKind d` is the declared kind of `struct` or `enum` `d`,
 type variable `i`, and `rvarQuant i` the quantities row variable `i` may
 stand for.
 
-* A function type is `shared`: the model's closures capture only
-  duplicable values (`Proto/Nib/Lin.lean`). The one function value that may
+* A function type has the kind written on it, and a function value the same
+  kind: one that is duplicable captures nothing owned
+  (`Proto/Nib/Lin.lean`). A local function is `shared`; the one that may
   hold owned values is the continuation `k` of an operation that resumes at
   most once, and it is only ever called.
-* A place holding an `A` has `A`'s kind; a local function, like a first-class
-  one, is `shared`.
+* The name of a place is `copy`, whatever the place holds: reading the place
+  is what moves (`Proto/Nib/Init.lean`).
 * The continuation `k`, a local function, is only ever called.
 * A borrow is `shared`: it is only passed on, read and written through
   (`Proto/Nib/Lin.lean` keeps it from being kept).
@@ -30,64 +32,6 @@ stand for.
 -/
 
 namespace Proto.Nib
-
-inductive Kind where
-  | copy | shared | affine | linear
-  deriving DecidableEq, Repr
-
-namespace Kind
-
-def rank : Kind → Nat
-  | copy => 0
-  | shared => 1
-  | affine => 2
-  | linear => 3
-
-def le (a b : Kind) : Prop := a.rank ≤ b.rank
-
-instance : LE Kind := ⟨le⟩
-
-instance (a b : Kind) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.rank ≤ b.rank))
-
-def join (a b : Kind) : Kind := if a.rank ≤ b.rank then b else a
-
-/-- Duplicable: used any number of times. -/
-def dup (k : Kind) : Prop := k.rank ≤ 1
-
-instance (k : Kind) : Decidable k.dup := inferInstanceAs (Decidable (k.rank ≤ 1))
-
-theorem le_refl (a : Kind) : a ≤ a := Nat.le_refl _
-
-theorem le_trans {a b c : Kind} (h₁ : a ≤ b) (h₂ : b ≤ c) : a ≤ c := Nat.le_trans h₁ h₂
-
-theorem rank_join (a b : Kind) : (join a b).rank = max a.rank b.rank := by
-  unfold join; split <;> omega
-
-theorem le_join_left (a b : Kind) : a ≤ join a b := by
-  show a.rank ≤ (join a b).rank; rw [rank_join]; omega
-
-theorem le_join_right (a b : Kind) : b ≤ join a b := by
-  show b.rank ≤ (join a b).rank; rw [rank_join]; omega
-
-theorem join_le {a b c : Kind} (h₁ : a ≤ c) (h₂ : b ≤ c) : join a b ≤ c := by
-  show (join a b).rank ≤ c.rank; rw [rank_join]; exact Nat.max_le.mpr ⟨h₁, h₂⟩
-
-theorem join_mono {a b c d : Kind} (h₁ : a ≤ c) (h₂ : b ≤ d) : join a b ≤ join c d :=
-  join_le (le_trans h₁ (le_join_left c d)) (le_trans h₂ (le_join_right c d))
-
-theorem dup_of_le {a b : Kind} (h : a ≤ b) (hb : b.dup) : a.dup := Nat.le_trans h hb
-
-theorem copy_le (a : Kind) : copy ≤ a := Nat.zero_le _
-
-theorem dup_copy : copy.dup := by decide
-
-theorem dup_shared : shared.dup := by decide
-
-theorem not_dup_affine : ¬ affine.dup := by decide
-
-theorem not_dup_linear : ¬ linear.dup := by decide
-
-end Kind
 
 /-- How many times an operation resumes its continuation. -/
 inductive Quant where
@@ -107,6 +51,12 @@ structure OwnSig where
   linearity (a linear value lives across nothing that may not resume once)
   and has no `budget`: what T3 is about. -/
   strict : Bool
+  /-- The declaration is opaque: its values are made outside the program
+  (a file, a buffer), so each is one thing that exists once. A program does
+  not write their constructors; a run starts with them in the term. Those
+  of a declaration that is not duplicable are what a run owns
+  (`Proto/Nib/Lin.lean`, `Item.tok`). -/
+  token : Nat → Prop := fun _ => False
 
 mutual
   /-- The kind of a type. -/
@@ -119,10 +69,10 @@ mutual
     | .float => .copy
     | .float32 => .copy
     | .never => .copy
-    | .fn _ _ _ => .shared
+    | .fn κ _ _ _ => κ
     | .lfn _ _ _ => .shared
     | .union ts => Tys.kind os ts
-    | .place A => A.kind os
+    | .place _ => .copy
     | .hidden => .copy
     | .info _ _ => .affine
     | .tvar i => os.tvarKind i
@@ -194,7 +144,7 @@ mutual
     | .float => False
     | .float32 => False
     | .never => False
-    | .fn _ _ _ => False
+    | .fn _ _ _ _ => False
     | .lfn _ _ _ => False
     | .place _ => False
     | .hidden => False
@@ -256,7 +206,7 @@ mutual
     | .float => by simp [Ty.inst, Ty.Mv]
     | .float32 => by simp [Ty.inst, Ty.Mv]
     | .never => by simp [Ty.inst, Ty.Mv]
-    | .fn _ _ _ => by simp [Ty.inst, Ty.Mv]
+    | .fn _ _ _ _ => by simp [Ty.inst, Ty.Mv]
     | .lfn _ _ _ => by simp [Ty.inst, Ty.Mv]
     | .place _ => by simp [Ty.inst, Ty.Mv]
     | .hidden => by simp [Ty.inst, Ty.Mv]
@@ -285,7 +235,7 @@ mutual
     | .float => False
     | .float32 => False
     | .never => False
-    | .fn _ _ _ => False
+    | .fn _ _ _ _ => False
     | .lfn _ _ _ => False
     | .hidden => False
     | .place A => A.Bv os
@@ -336,7 +286,7 @@ mutual
     | .float, h => by simp [Ty.inst, Ty.Bv] at h
     | .float32, h => by simp [Ty.inst, Ty.Bv] at h
     | .never, h => by simp [Ty.inst, Ty.Bv] at h
-    | .fn _ _ _, h => by simp [Ty.inst, Ty.Bv] at h
+    | .fn _ _ _ _, h => by simp [Ty.inst, Ty.Bv] at h
     | .lfn _ _ _, h => by simp [Ty.inst, Ty.Bv] at h
     | .hidden, h => by simp [Ty.inst, Ty.Bv] at h
     | .info _ _, h => by simp [Ty.inst, Ty.Bv] at h
@@ -347,6 +297,23 @@ mutual
         simp only [List.map_cons, Tys.Bv] at h ⊢
         exact h.imp (Ty.Bv.inst hθ) (Tys.Bv.inst hθ)
 end
+
+/-- Checking each bounded argument is necessary and sufficient to preserve
+borrow freedom for all result types, including nested data and unions. -/
+theorem Inst.noBv_iff {os : OwnSig} {θ : Inst} :
+    θ.NoBv os ↔ ∀ A : Ty, (¬ A.Bv os) → ¬ (A.inst θ).Bv os := by
+  constructor
+  · intro bound A plain borrowed
+    exact plain (Ty.Bv.inst bound borrowed)
+  · intro preserves i bounded
+    simpa only [Ty.inst] using preserves (.tvar i) (fun unbounded => unbounded bounded)
+
+/-- A generic wrapper can forward a bounded argument through any further
+instantiation that satisfies the same bounds. -/
+theorem Inst.NoBv.comp {os : OwnSig} {outer inner : Inst}
+    (caller : outer.NoBv os) (callee : inner.NoBv os) :
+    (outer.comp inner).NoBv os :=
+  fun i bounded => Inst.noBv_iff.mp caller (inner.ty i) (callee i bounded)
 
 /-- What `θ` puts for the type variables fits their bounds, and what it puts
 for the row variables resumes as their bounds allow. -/
@@ -378,9 +345,9 @@ mutual
     | .float => by simp only [Ty.inst]; exact Kind.le_refl _
     | .float32 => by simp only [Ty.inst]; exact Kind.le_refl _
     | .never => by simp only [Ty.inst]; exact Kind.le_refl _
-    | .fn _ _ _ => by simp only [Ty.inst, Ty.kind]; exact Kind.le_refl _
+    | .fn _ _ _ _ => by simp only [Ty.inst, Ty.kind]; exact Kind.le_refl _
     | .union ts => by simp only [Ty.inst, Ty.kind]; exact Tys.kind_inst os hθ ts
-    | .place A => by simp only [Ty.inst, Ty.kind]; exact Ty.kind_inst os hθ A
+    | .place _ => by simp only [Ty.inst, Ty.kind]; exact Kind.le_refl _
     | .lfn _ _ _ => by simp only [Ty.inst, Ty.kind]; exact Kind.le_refl _
     | .hidden => by simp only [Ty.inst]; exact Kind.le_refl _
     | .info _ _ => by simp only [Ty.inst, Ty.kind]; exact Kind.le_refl _

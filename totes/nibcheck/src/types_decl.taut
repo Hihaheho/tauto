@@ -469,7 +469,8 @@ pub(open) inductive SigGenerics: Type {
     generics: List(Text × Kind),
     map: Ordmap(Text, Ty),
     // The type constructors among them, with the kind each takes.
-    ctors: List(Text × Kind)
+    ctors: List(Text × Kind),
+    plain: List(Text)
   ): SigGenerics
 }
 
@@ -500,6 +501,7 @@ pub fn sig_generics(
         SigGenerics {
           generics: Cons(#(g, ak.snd), acc.generics),
           map: Ordmap::insert(acc.map, g, TyParam(g, ak.snd), Ordmap::compare_text),
+          plain: acc.plain,
           ctors: Cons(#(g, ak.fst), acc.ctors)
         }
       )
@@ -512,7 +514,7 @@ pub fn sig_generics(
           SigGenerics {
             generics: Cons(#(g, k), acc.generics),
             map: Ordmap::insert(acc.map, g, TyParam(g, k), Ordmap::compare_text),
-            ctors: acc.ctors
+            plain: acc.plain, ctors: acc.ctors
           }
         )
       }
@@ -949,7 +951,7 @@ pub fn ck_signature(c: &mut Checker, f: SurfaceFn): Scheme {
     f.generics,
     f.bounds,
     0,
-    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil }
+    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil, plain: fn_no_borrow_generics(f.generics, f.bounds) }
   )
   let params := ck_sig_params(f.param_types, &mut c, f.r#borrows, g.map)
   let result := ck_sig_result(&mut c, f, g.map)
@@ -959,6 +961,7 @@ pub fn ck_signature(c: &mut Checker, f: SurfaceFn): Scheme {
     generics: List::reverse(g.generics),
     ty: TyFn(params, result, KindShared),
     preds: List::reverse(preds),
+    plain: g.plain,
     ctors: List::reverse(g.ctors)
   }
 }
@@ -1083,15 +1086,38 @@ pub fn ck_use_generics(gs: List(Text × Kind), t: Ty, map: Ordmap(Text, Ty)): Li
 }
 
 // A use that gives no generic a type is not recorded: it has nothing to determine.
-pub fn ck_uses_after(uses: List(TyUse), name: Text, gs: List(Text × Ty), span: TySpan): List(TyUse) {
+pub fn ck_uses_after(
+  uses: List(TyUse),
+  name: Text,
+  gs: List(Text × Ty),
+  span: TySpan,
+  bounds: List(Text),
+  plain: List(Text)
+): List(TyUse) {
   match gs {
     Nil => uses
-    Cons(^g, ^rest) => Cons(TyUse { name: name, generics: gs, start: span.start, end: span.end }, uses)
+    Cons(^g, ^rest) => Cons(
+      TyUse {
+        name: name,
+        generics: gs,
+        start: span.start,
+        end: span.end,
+        borrow_bounds: bounds,
+        plain: plain
+      },
+      uses
+    )
   }
 }
 
-pub fn ck_record_use(c: &mut Checker, name: Text, gs: List(Text × Ty), span: TySpan): Unit {
-  set_to(&mut c.uses, ck_uses_after(c.uses, name, gs, span))
+pub fn ck_record_use(
+  c: &mut Checker,
+  name: Text,
+  gs: List(Text × Ty),
+  span: TySpan,
+  plain: List(Text)
+): Unit {
+  set_to(&mut c.uses, ck_uses_after(c.uses, name, gs, span, ck_borrow_bounds(c), plain))
 }
 
 // A function's type at a use, its constraints left to be checked once the
@@ -1099,7 +1125,7 @@ pub fn ck_record_use(c: &mut Checker, name: Text, gs: List(Text × Ty), span: Ty
 pub fn ck_instantiate_scheme(c: &mut Checker, name: Text, s: Scheme, span: TySpan): Ty {
   let map := ck_instantiate_map_ctors(s.generics, &mut c, s.ctors, name, span, Ordmap::empty())
   ck_pend_preds(s.preds, &mut c, map, name, span)
-  ck_record_use(&mut c, name, ck_use_generics(s.generics, s.ty, map), span)
+  ck_record_use(&mut c, name, ck_use_generics(s.generics, s.ty, map), span, s.plain)
   ty_substitute(s.ty, map)
 }
 

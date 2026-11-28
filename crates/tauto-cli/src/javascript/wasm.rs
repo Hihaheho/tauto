@@ -52,12 +52,13 @@ pub fn build(
         ids: BTreeMap::new(),
         code: String::new(),
         access: String::new(),
+        erase: String::new(),
+        erased: 0,
     };
     let mut dispatch = String::from("fn dispatch(index:u32,args:&Value)->Value {match index {\n");
     let mut host = String::new();
     for (index, x) in pkg.externs.iter().enumerate() {
-        let mut body =
-            String::from("let frame=Frame::default();let mut roots=Vec::<Value>::new();\n");
+        let mut body = String::from("let mut roots=Vec::<Value>::new();\n");
         let mut args = Vec::new();
         for (i, (_, t, pass)) in x.params.iter().enumerate() {
             if let Ty::Fn(_) = t {
@@ -155,7 +156,9 @@ pub fn build(
             _ => call,
         };
         body.push_str(&format!("let result={call};let value=to{ret}(result,&frame);json!({{\"value\":value,\"roots\":roots}})"));
-        dispatch.push_str(&format!("{index}=>{{{body}}},\n"));
+        dispatch.push_str(&format!(
+            "{index}=>Frame::with(|frame|{{let frame=&frame;{body}}}),\n"
+        ));
         let owned = x
             .params
             .iter()
@@ -199,16 +202,25 @@ pub fn build(
                 );
         }
         if n == "src/lib.rs" {
+            s.insert_str(0, "#![deny(unsafe_code)]\n");
+            s.push_str("#[allow(unsafe_code)]\nmod abi {\n");
             s.push_str(include_str!("wasm_runtime.rs"));
+            s.push_str("}\nuse abi::*;\nuse serde_json::{Value, json};\n#[allow(unsafe_code)]\nmod erase {\nuse super::*;\n");
+            s.push_str(&g.erase);
+            s.push_str("}\n");
             s.push_str(&g.code);
             s.push_str(&dispatch);
-            s.push_str(&format!("fn access_value(codec:u32,action:u32,args:&Value)->Value{{let frame=Frame::default();match codec{{{} _=>panic!(\"unknown wasm codec\")}}}}", g.access));
+            s.push_str(&format!("fn access_value(codec:u32,action:u32,args:&Value)->Value{{Frame::with(|frame|{{let frame=&frame;match codec{{{} _=>panic!(\"unknown wasm codec\")}}}})}}", g.access));
         }
     }
     let root = dir.join("wasm-build");
     let stats = ws.write_with_stats(&root).map_err(|e| e.to_string())?;
     timings.written(stats);
     timings.phase("native_compile");
+    // The bridge's lock starts from the runtime's reviewed lock, as every
+    // generated crate's does, so the publish-age cooldown applies only to
+    // versions it adds.
+    tauto_rustgen::ensure_lock(&root.join("Cargo.toml"), &root.join("target"))?;
     let output = Command::new("cargo")
         .args([
             "build",
@@ -255,8 +267,33 @@ struct Codec<'a> {
     ids: BTreeMap<Ty, usize>,
     code: String,
     access: String,
+    erase: String,
+    erased: usize,
 }
 impl Codec<'_> {
+    /// A view of `arg` (a `&'a` or `&'a mut` of `t`) at `frame`. The view
+    /// methods take `'static` types only; a type with a lifetime goes through
+    /// a function of `mod erase`, the one place it is erased.
+    fn view(&mut self, t: &Ty, arg: &str, mutable: bool, codec: usize) -> String {
+        let opaque = self.opaque(t);
+        let st = self.static_ty(t);
+        let bt = self.borrowed_ty(t);
+        if st == bt {
+            let m = if mutable { "view_mut" } else { "view" };
+            return format!("frame.{m}({arg},{codec},{opaque})");
+        }
+        let n = self.erased;
+        self.erased += 1;
+        let (r, p) = if mutable {
+            ("&'a mut", "*mut")
+        } else {
+            ("&'a", "*const")
+        };
+        self.erase.push_str(&format!(
+            "pub(super) fn view{n}<'a>(x:{r} {bt},frame:&Frame<'a>)->Value{{unsafe{{frame.view_raw(x as {p} {bt} as *mut {st},{mutable},{codec},{opaque})}}}}\n"
+        ));
+        format!("erase::view{n}({arg},frame)")
+    }
     fn ty(&self, t: &Ty) -> String {
         tauto_rustgen::type_name(self.pkg, self.bindings, t)
     }
@@ -360,14 +397,7 @@ impl Codec<'_> {
                 } else {
                     format!("frame.{method}::<{pointee}>(v)")
                 };
-                (
-                    from,
-                    format!(
-                        "unsafe{{view(x as *{} {pointee} as *mut {pointee},{mutable},{sub},{},frame)}}",
-                        if mutable { "mut" } else { "const" },
-                        self.opaque(a)
-                    ),
-                )
+                (from, self.view(a, "x", mutable, sub))
             }
             Ty::Slice(a) => {
                 let _ = self.codec(a)?;
@@ -388,16 +418,20 @@ impl Codec<'_> {
                 for (i, t) in f.params.iter().enumerate() {
                     let sub = self.codec(t)?;
                     params.push(format!("a{i}:{}", self.ty(t)));
-                    values.push(format!("to{sub}(a{i},&frame)"));
+                    values.push(format!("to{sub}(a{i},frame)"));
                     invoke.push(format!("from{sub}(&args[\"args\"][{i}],&frame)"));
                 }
+                let anchors = (0..f.params.len()).fold("Anchor::any()".to_string(), |acc, i| {
+                    format!("{acc}.and(anchor(&a{i}))")
+                });
                 let wrapper = if f.kind.dup() { "Rc::new" } else { "Box::new" };
                 let sep = if params.is_empty() { "" } else { "," };
                 let from = format!(
-                    "{{if v[\"handle\"].is_number(){{return {}::<{}>(v,frame);}}let token=Callback(v[\"callback\"].as_u64().expect(\"callback required\") as u32);{wrapper}(move |_ev:&Ev<'_>{sep}{}|{{let frame=Frame::scoped();let result=token.call(json!([{}]));from{ret}(&result,&frame)}})}}",
+                    "{{if v[\"handle\"].is_number(){{return {}::<{}>(v,frame);}}let token=Callback(v[\"callback\"].as_u64().expect(\"callback required\") as u32);{wrapper}(move |_ev:&Ev<'_>{sep}{}|Frame::with_scoped({},|frame,_|{{let frame=&frame;let result=token.call(json!([{}]));from{ret}(&result,frame)}}))}}",
                     if f.kind.dup() { "shared" } else { "take" },
                     self.static_ty(t),
                     params.join(","),
+                    anchors,
                     values.join(",")
                 );
                 let to = format!(
@@ -417,14 +451,14 @@ impl Codec<'_> {
                     .is_some_and(|d| d.clone);
                 if self.pkg.datas.iter().any(|d| d.name == *n && d.view) {
                     let static_ty = self.static_ty(t);
+                    let bt = self.borrowed_ty(t);
+                    self.erase.push_str(&format!(
+                        "pub(super) fn from{id}<'a>(v:&Value,frame:&Frame<'a>)->{bt}{{unsafe{{std::mem::transmute::<{static_ty},{bt}>(take::<{static_ty}>(v,frame))}}}}\npub(super) fn to{id}<'a>(x:{bt},frame:&Frame<'a>)->Value{{let value:{static_ty}=unsafe{{std::mem::transmute::<{bt},{static_ty}>(x)}};let id=insert(Box::new(value),frame.loans(),true);json!({{\"kind\":\"Opaque\",\"handle\":id,\"name\":{},\"resource\":true}})}}\n",
+                        quote(n)
+                    ));
                     (
-                        format!(
-                            "unsafe{{std::mem::transmute::<{static_ty},{ty}>(take::<{static_ty}>(v,frame))}}"
-                        ),
-                        format!(
-                            "{{let value: {static_ty}=unsafe{{std::mem::transmute(x)}};let id=insert(Box::new(value),frame.loans.borrow().clone(),true);json!({{\"kind\":\"Opaque\",\"handle\":id,\"name\":{},\"resource\":true}})}}",
-                            quote(n)
-                        ),
+                        format!("erase::from{id}(v,frame)"),
+                        format!("erase::to{id}(x,frame)"),
                     )
                 } else {
                     (
@@ -556,7 +590,7 @@ impl Codec<'_> {
             None => from,
         };
         if !matches!(t, Ty::Slice(_)) {
-            self.code.push_str(&format!("fn from{id}<'a>(v:&Value,frame:&'a Frame)->{ty}{{{from}}}\nfn to{id}<'a>(x:{ty},frame:&Frame)->Value{{{to}}}\n"));
+            self.code.push_str(&format!("fn from{id}<'a>(v:&Value,frame:&Frame<'a>)->{ty}{{{from}}}\nfn to{id}<'a>(x:{ty},frame:&Frame<'a>)->Value{{{to}}}\n"));
         }
         self.peek(t, id)?;
         Ok(id)
@@ -596,9 +630,7 @@ impl Codec<'_> {
                     "ctor(\"Pair\",\"Pair\",json!([\"fst\",\"snd\"]),json!([peek{a}(&x.0,frame),peek{b}(&x.1,frame)]),true)"
                 )
             }
-            Ty::Data(_, _) if self.opaque(t) => format!(
-                "unsafe{{view(x as *const {ty} as *mut {static_ty},false,{id},true,frame)}}"
-            ),
+            Ty::Data(_, _) if self.opaque(t) => self.view(t, "x", false, id),
             Ty::Data(n, args) => {
                 let d = self
                     .pkg
@@ -661,12 +693,7 @@ impl Codec<'_> {
             Ty::Fn(_) => return Ok(()),
             Ty::Ref(a) | Ty::RefMut(a) => {
                 let sub = self.codec(a)?;
-                format!(
-                    "unsafe{{view(&**x as *const {} as *mut {},false,{sub},{},frame)}}",
-                    self.ty(a),
-                    self.static_ty(a),
-                    self.opaque(a)
-                )
+                self.view(a, "&**x", false, sub)
             }
             _ => {
                 return Err(crate::i18n::t!(
@@ -676,7 +703,7 @@ impl Codec<'_> {
             }
         };
         self.code.push_str(&format!(
-            "fn peek{id}<'a>(x:&{ty},frame:&Frame)->Value{{{body}}}\n"
+            "fn peek{id}<'a>(x:&'a {ty},frame:&Frame<'a>)->Value{{{body}}}\n"
         ));
         let operations = self.operations(t, id)?;
         if let Ty::Slice(a) = t {
@@ -723,12 +750,16 @@ impl Codec<'_> {
             arms.push(format!(
                 "\"Vec::len\"|\"Slice::len\"=>json!({{\"$int\":{read}.len().to_string()}})"
             ));
-            arms.push(format!("\"Vec::get\"|\"Slice::get\"=>{{let value={read};match value.get({index}){{Some(item)=>{{let view=unsafe{{view(item as *const {elem} as *mut {elem},false,{sub},{opaque},&frame)}};ctor(\"Option\",\"Some\",json!([null]),json!([view]),false)}},None=>ctor(\"Option\",\"None\",json!([]),json!([]),false)}}}}"));
-            arms.push(format!("\"Vec::get_mut\"|\"Vec::last_mut\"=>{{let value={write};let index=if name==\"Vec::last_mut\"{{value.len().checked_sub(1)}}else{{Some({index})}};match index.and_then(|i|value.get_mut(i)){{Some(item)=>ctor(\"Option\",\"Some\",json!([null]),json!([unsafe{{view(item as *mut {elem},true,{sub},{opaque},&frame)}}]),false),None=>ctor(\"Option\",\"None\",json!([]),json!([]),false)}}}}"));
+            arms.push(format!("\"Vec::get\"|\"Slice::get\"=>{{let value={read};match value.get({index}){{Some(item)=>{{let view=frame.view(item,{sub},{opaque});ctor(\"Option\",\"Some\",json!([null]),json!([view]),false)}},None=>ctor(\"Option\",\"None\",json!([]),json!([]),false)}}}}"));
+            arms.push(format!("\"Vec::get_mut\"|\"Vec::last_mut\"=>{{let value={write};let index=if name==\"Vec::last_mut\"{{value.len().checked_sub(1)}}else{{Some({index})}};match index.and_then(|i|value.get_mut(i)){{Some(item)=>ctor(\"Option\",\"Some\",json!([null]),json!([frame.view_mut(item,{sub},{opaque})]),false),None=>ctor(\"Option\",\"None\",json!([]),json!([]),false)}}}}"));
             if matches!(t, Ty::Vec(_)) {
                 let slice = self.codec(&Ty::Slice(a.clone()))?;
-                arms.push(format!("\"Vec::as_slice\"=>unsafe{{view({read}.as_slice() as *const [{elem}] as *mut [{elem}],false,{slice},false,&frame)}}"));
-                arms.push(format!("\"Vec::as_mut_slice\"=>unsafe{{view({write}.as_mut_slice() as *mut [{elem}],true,{slice},false,&frame)}}"));
+                arms.push(format!(
+                    "\"Vec::as_slice\"=>frame.view({read}.as_slice(),{slice},false)"
+                ));
+                arms.push(format!(
+                    "\"Vec::as_mut_slice\"=>frame.view_mut({write}.as_mut_slice(),{slice},false)"
+                ));
                 arms.push(format!("\"Vec::push\"=>{{let item=from{sub}(&args[\"args\"][0],&frame);{write}.push(item);Value::Null}}"));
                 arms.push(format!("\"Vec::pop\"=>match {write}.pop(){{Some(item)=>ctor(\"Option\",\"Some\",json!([null]),json!([to{sub}(item,&frame)]),false),None=>ctor(\"Option\",\"None\",json!([]),json!([]),false)}}"));
                 arms.push(format!("\"Vec::clear\"=>{{{write}.clear();Value::Null}}"));
@@ -811,7 +842,6 @@ impl Codec<'_> {
         let mut arms = String::new();
         for (i, (name, field, t, indirect)) in fields.into_iter().enumerate() {
             let codec = self.codec(&t)?;
-            let field_ty = self.static_ty(&t);
             let read = match indirect {
                 Indirect::None => format!("&x.{field}"),
                 _ => format!("&*x.{field}"),
@@ -821,7 +851,7 @@ impl Codec<'_> {
                 Indirect::Unique => format!("&mut *x.{field}"),
                 Indirect::Shared => format!("Rc::make_mut(&mut x.{field})"),
             };
-            arms.push_str(&format!("key if key=={}||key=={i:?}.to_string()=>{{if action==4{{let x=frame.read::<{ty}>(&args[\"value\"]);unsafe{{view({read} as *const {field_ty} as *mut {field_ty},false,{codec},{},&frame)}}}}else{{let x=frame.write::<{ty}>(&args[\"value\"]);unsafe{{view({write} as *mut {field_ty},true,{codec},{},&frame)}}}}}},",quote(&name),self.opaque(&t),self.opaque(&t)));
+            arms.push_str(&format!("key if key=={}||key=={i:?}.to_string()=>{{if action==4{{let x=frame.read::<{ty}>(&args[\"value\"]);frame.view({read},{codec},{})}}else{{let x=frame.write::<{ty}>(&args[\"value\"]);frame.view_mut({write},{codec},{})}}}},",quote(&name),self.opaque(&t),self.opaque(&t)));
         }
         Ok(format!(
             "4|5=>{{let key=args[\"field\"].as_str().map(str::to_owned).unwrap_or_else(||args[\"field\"].to_string());match key.as_str(){{{arms}_=>panic!(\"unknown wasm field\")}}}},"

@@ -28,7 +28,7 @@ pub fn instance_generics(
   acc: SigGenerics
 ): SigGenerics {
   match gs {
-    Nil => SigGenerics { generics: List::reverse(acc.generics), map: acc.map, ctors: acc.ctors }
+    Nil => SigGenerics { generics: List::reverse(acc.generics), map: acc.map, plain: acc.plain, ctors: acc.ctors }
     Cons(g, rest) => {
       let k: Kind := ⊢ Kind from match list_head_or_none(bounds) {
         Some(b) => ⊢ Kind from match kind_parse(b) {
@@ -43,7 +43,7 @@ pub fn instance_generics(
         SigGenerics {
           generics: Cons(#(g, k), acc.generics),
           map: Ordmap::insert(acc.map, g, TyParam(g, k), Ordmap::compare_text),
-          ctors: acc.ctors
+          plain: acc.plain, ctors: acc.ctors
         }
       )
     }

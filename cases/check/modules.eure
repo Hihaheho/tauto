@@ -172,10 +172,10 @@ pub(open) struct Response { id: Nat }
 ```
 files."main.nib" = ```tauto
 import "signal.taut"
-import std::builtin::os
+import std::builtin::host
 fn id_of(s: Response): Nat { s.id }
 ```
-checks.id_of = "error: `Response` is ambiguous: it is declared as `signal::Response` and `std::prelude::Response`, and this file imports both; write the full name, or list after `import std::builtin::os` only what this file uses from it, as in `import std::builtin::os { … }`"
+checks.id_of = "error: `Response` is ambiguous: it is declared as `signal::Response` and `std::prelude::Response`, and this file imports both; write the full name, or list after `import std::builtin::host` only what this file uses from it, as in `import std::builtin::host { … }`"
 
 @ cases.listing-what-the-file-uses-from-the-prelude-file-leaves-the-imported-file-s-name
 files_tote = "app"
@@ -186,7 +186,7 @@ pub fn signal(n: Nat): Response { Response { id: n } }
 ```
 files."app/src/main.taut" = ```tauto
 import "signal.taut"
-import std::builtin::os { IoError }
+import std::builtin::host { IoError }
 fn id_of(s: Response): Nat { s.id }
 perform main(() => {
   show(&id_of(signal(3)))
@@ -198,11 +198,11 @@ stdout = "3\n"
 files."main.nib" = ```tauto
 fn wait_for(s: Response): Nat { 1 }
 ```
-checks.wait_for = "error: `Response` is declared by `std::builtin::os`, which this file does not import (what another file or a dependency imports does not reach this one); `import std::builtin::os` in this file"
+checks.wait_for = "error: `Response` is declared by `std::builtin::host`, which this file does not import (what another file or a dependency imports does not reach this one); `import std::builtin::host` in this file"
 
 @ cases.a-non-core-prelude-name-is-visible-with-its-import
 files."main.nib" = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn wait_for(s: Response): Nat { 1 }
 ```
 checks_all = "ok"
@@ -210,12 +210,12 @@ checks.wait_for = "skipped"
 types = "ok"
 
 @ cases.the-import-of-a-file-does-not-bring-the-prelude-file-it-imports
-files."a.taut" = `import std::builtin::os`
+files."a.taut" = `import std::builtin::host`
 files."main.nib" = ```tauto
 import "a.taut"
 fn wait_for(s: Response): Nat { 1 }
 ```
-checks.wait_for = "error: `Response` is declared by `std::builtin::os`, which this file does not import (what another file or a dependency imports does not reach this one); `import std::builtin::os` in this file"
+checks.wait_for = "error: `Response` is declared by `std::builtin::host`, which this file does not import (what another file or a dependency imports does not reach this one); `import std::builtin::host` in this file"
 
 @ cases.a-core-prelude-name-needs-no-import
 files."main.nib" = ```tauto
@@ -237,7 +237,35 @@ fn f(a: Unit): Text { a.parts }
 ```
 load_error = "`Unit` is ambiguous: it is declared as `app::src::types::Unit` and `std::prelude::Unit`; write the full name, or import the file that declares the one meant"
 
-@ cases.a-prelude-name-a-dependency-tote-declares-is-ambiguous
+// A file of a dependency tote that the file does not import is not seen: a
+// name it declares that the prelude also has leaves the prelude's as it is.
+@ cases.a-prelude-name-a-dependency-tote-declares-is-the-prelude-s-where-it-is-not-imported
+files_tote = "app"
+files."app/Tauto.eure" = ```eure
+package { name = "app" }
+dependencies { lib { path = "../lib" } }
+```
+files."lib/Tauto.eure" = 'package { name = "lib" }'
+files."lib/src/logic.taut" = ```tauto
+pub(open) struct And(L: Type, R: Type) { left: L, right: R }
+pub(open) struct Placement {}
+```
+files."lib/src/entries.taut" = ```tauto
+import "logic.taut" { Placement }
+pub(open) struct Reg { at: Placement }
+```
+files."app/src/mid.taut" = ```tauto
+import lib::entries { Reg }
+pub fn reg(r: Reg): Reg { r }
+```
+files."app/src/main.taut" = ```tauto
+import "mid.taut" { reg }
+theorem both(p: True): True ∧ True { AndIntro(p, p) }
+```
+tote_errors = []
+
+// Imported, the dependency's declaration is the one meant, as for any name.
+@ cases.a-prelude-name-a-dependency-tote-declares-is-that-file-s-where-it-is-imported
 files_tote = "app"
 files."app/Tauto.eure" = ```eure
 package { name = "app" }
@@ -248,9 +276,10 @@ files."lib/src/stmt.taut" = ```tauto
 pub(open) enum Stmt { StExpr(Nat), StOther }
 ```
 files."app/src/main.taut" = ```tauto
-fn one(n: Nat): Nat { StExpr(n) }
+import lib::stmt { Stmt }
+fn one(n: Nat): Stmt { StExpr(n) }
 ```
-load_error = "`StExpr` is ambiguous: it is declared as `lib::src::stmt::Stmt::StExpr` and `std::prelude::StExpr`; write the full name, or import the file that declares the one meant"
+tote_errors = []
 
 @ cases.a-prelude-name-of-an-imported-file-of-a-dependency-tote-is-that-file-s
 files_tote = "app"
@@ -441,7 +470,7 @@ fn atom(): Atom { Atom::Text(1) }
 theorem len(): Text::len("ab") = 2 { Refl }
 ```
 checks.len = "ok"
-checks.atom = "skipped"
+checks.atom = "ok"
 
 @ cases.a-file-keeps-the-constructor-it-imported
 files."lib/def.taut" = `pub(open) inductive Fault: Type { Cut: Fault }`
@@ -593,6 +622,8 @@ pub enum List { B }
 ```
 entry = "main.taut"
 checks_all = "ok"
+checks."Debug::debug@main::List" = "skipped"
+checks."Debug::debug@main::Nat" = "skipped"
 
 // The same for a function: the library's `not` (`Bool::not_true` of
 // `std/base.taut`) stays the library's.
@@ -846,7 +877,7 @@ checks_all = "ok"
 @ cases.a-local-takes-no-name-of-a-module-of-a-file-it-imports
 imports = [path`../../std/base.taut`]
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 inductive class HasChild(Host: Type) { fn child_type(host: &Host): Type }
 instance HasChild(Nat) { fn child_type(host: &Nat): Type { Nat } }
 fn child_of<Host>(host: &Host): Type where HasChild(Host) { HasChild::child_type(host) }

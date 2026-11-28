@@ -1,0 +1,48 @@
+description = "The helper that erased extraction writes for a match with no arms stops the run at once with an internal error, instead of looping until the step limit."
+
+@ cases.extraction-writes-the-stopping-helper
+imports = [path`../std/nat.taut`]
+source = ```tauto
+fn pred(n: Nat): Nat {
+  ⊢ Nat from match n {
+    Zero => Zero
+    Succ(k) => k
+  }
+}
+show(&pred(Succ(Zero)))
+```
+stdout = "0\n"
+extracted_text = ['fn extract_unreachable<A: Linear>(): A ! {extract_internal_error} {', 'perform extract_internal_error()']
+extracted_lacks = ["extract_unreachable()\n}"]
+
+@ cases.the-helper-reads-back-as-source
+llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
+description = "The helper in the extraction printed as source checks and runs again: the effect it performs is one every program sees."
+imports = [path`../std/nat.taut`]
+source = ```tauto
+fn pred(n: Nat): Nat {
+  ⊢ Nat from match n {
+    Zero => Zero
+    Succ(k) => k
+  }
+}
+show(&pred(Succ(Zero)))
+```
+stdout = "0\n"
+extract_source = true
+extracted_text = ['fn extract_unreachable<A: Linear>(): A ! {extract_internal_error} {']
+
+@ cases.the-helper-stops-the-run-with-an-internal-error
+description = "The helper as extraction writes it (kept equal to it by the case above): reaching it ends the run with the internal error on every backend, at the first step."
+source = ```tauto
+fn extract_unreachable<A: Linear>(): A ! {extract_internal_error} {
+  match perform extract_internal_error() {}
+}
+fn pick(n: i64): i64 {
+  if n > 0 { n } else { extract_unreachable() }
+}
+show(&pick(1))
+show(&pick(0))
+```
+stdout = "1\n"
+run_error = "internal error: the extracted program reached a match with no arm (a bug in extraction)"

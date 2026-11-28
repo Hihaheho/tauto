@@ -191,6 +191,73 @@ mutual {
     }
   }
 
+  // The rows of the arguments of a call of `callee`: a function value is read
+  // with the type the callee expects of it.
+  pub fn rows_args_row(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    callee: Option(SurfaceFn),
+    types: List(Option(SurfaceTerm)),
+    arguments: List(SurfaceTerm),
+    locals: List(RowLocal),
+    row: RowSet
+  ): RowsOut {
+    match k {
+      Zero => rows_out_of_steps(s)
+      Succ(j) => ⊢ RowsOut from match arguments {
+        Nil => RowsOut::Mk(row, s)
+        Cons(a, rest) => {
+          let r := rows_arg_row(j, env, s, callee, rows_param_type_at(types), a, locals)
+          rows_args_row(j, env, r.s, callee, rows_param_types_rest(types), rest, locals, rowset_union(row, r.row))
+        }
+      }
+    }
+  }
+
+  pub fn rows_arg_row(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    callee: Option(SurfaceFn),
+    ty: Option(SurfaceTerm),
+    a: SurfaceTerm,
+    locals: List(RowLocal)
+  ): RowsOut {
+    match k {
+      Zero => rows_out_of_steps(s)
+      Succ(j) => ⊢ RowsOut from match a.kind {
+        SkLam(params, body, _, _) => RowsOut::Mk(
+          rowset_empty(),
+          rows_term_row(j, env, s, body, rows_lam_locals(callee, ty, params, locals)).s
+        )
+        _ => rows_term_row(j, env, s, a, locals)
+      }
+    }
+  }
+
+  // What a call to the argument `a` performs, when it can be told: a function
+  // value is read with the type the callee expects of it.
+  pub fn rows_arg_latent(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    callee: Option(SurfaceFn),
+    ty: Option(SurfaceTerm),
+    a: SurfaceTerm,
+    locals: List(RowLocal)
+  ): LatentOut {
+    match k {
+      Zero => LatentOut::Mk(LatentUnknown, s)
+      Succ(j) => ⊢ LatentOut from match a.kind {
+        SkLam(params, body, _, _) => rows_known(
+          rows_term_row(j, env, s, body, rows_lam_locals(callee, ty, params, locals))
+        )
+        _ => rows_latent_of(j, env, s, a, locals)
+      }
+    }
+  }
+
   pub fn rows_terms_row(
     k: Nat,
     env: RowEnv,
@@ -251,7 +318,8 @@ mutual {
         SkApp(function, arguments) => {
           // The arguments' rows apart, so that `r.row`, recorded for the call,
           // is what the call itself performs.
-          let args := rows_terms_row(j, env, s, rows_checked_args(env, function, arguments, locals), locals, rowset_empty())
+          let callee := rows_called_fn(env, function, locals)
+          let args := rows_args_row(j, env, s, callee, rows_callee_param_types(callee), rows_checked_args(env, function, arguments, locals), locals, rowset_empty())
           let r := rows_callee_row(j, env, args.s, t, function, arguments, locals)
           let own := rows_with_operator(env, t, function, locals, r.row)
           RowsOut::Mk(rowset_union(own, args.row), rows_record_app(r.s, t, function, arguments, own))
@@ -553,7 +621,11 @@ mutual {
         SkVar(n) => ⊢ RowsOut from match rows_local_has(locals, surface_name_text(n)) {
           true => {
             let l := rows_latent_of(j, env, s, function, locals)
-            RowsOut::Mk(rows_callee_known(l.latent, surface_name_text(n)), l.s)
+            // A parameter that is a function takes what its type permits: its
+            // row variables are the caller's own, and a value given for it
+            // may perform only them (`check_value` of `rows.rs`).
+            let c := rows_local_values_checked(j, env, l.s, rows_local_type(locals, surface_name_text(n)), arguments, locals, t)
+            RowsOut::Mk(rows_callee_known(l.latent, surface_name_text(n)), c)
           }
           false => ⊢ RowsOut from match rows_env_fn(env, surface_name_text(n)) {
             None => ⊢ RowsOut from match rows_env_is_data(env, surface_name_text(n)) || rows_pure_builtin(surface_name_text(n), rows_no_terms(arguments)) {
@@ -640,6 +712,87 @@ mutual {
           let l := rows_latent_of(j, env, s, a, locals)
           rows_extern_closures(j, env, rows_extern_latent(l.latent, env, l.s, t), rest, locals, t)
         }
+      }
+    }
+  }
+
+  // The values given to a local that is a function of the type `ty`.
+  pub fn rows_local_values_checked(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    ty: Option(SurfaceTerm),
+    arguments: List(SurfaceTerm),
+    locals: List(RowLocal),
+    t: SurfaceTerm
+  ): RowState {
+    match k {
+      Zero => rows_report(s, msg0("rows-out-of-steps"), t.start, t.end)
+      Succ(j) => ⊢ RowState from match ty {
+        None => s
+        Some(written) => ⊢ RowState from match rows_function_kind(written) {
+          SkPi(ps, ^r, ^effects) => rows_rigid_values_checked(j, env, s, ps, arguments, locals, t)
+          _ => s
+        }
+      }
+    }
+  }
+
+  pub fn rows_rigid_values_checked(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    params: List(SurfaceParam),
+    arguments: List(SurfaceTerm),
+    locals: List(RowLocal),
+    t: SurfaceTerm
+  ): RowState {
+    match k {
+      Zero => rows_report(s, msg0("rows-out-of-steps"), t.start, t.end)
+      Succ(j) => ⊢ RowState from match params {
+        Nil => s
+        Cons(p, more) => ⊢ RowState from match arguments {
+          Nil => s
+          Cons(a, rest) => rows_rigid_values_checked(
+            j,
+            env,
+            rows_rigid_value_checked(j, env, s, Some(p.ty), a, locals, t),
+            more,
+            rest,
+            locals,
+            t
+          )
+        }
+      }
+    }
+  }
+
+  // A function value given for a parameter of a function type, whose row
+  // variables nothing instantiates: it performs only what the row writes,
+  // the variables themselves among it.
+  pub fn rows_rigid_value_checked(
+    k: Nat,
+    env: RowEnv,
+    s: RowState,
+    ty: Option(SurfaceTerm),
+    a: SurfaceTerm,
+    locals: List(RowLocal),
+    t: SurfaceTerm
+  ): RowState {
+    match k {
+      Zero => rows_report(s, msg0("rows-out-of-steps"), t.start, t.end)
+      Succ(j) => ⊢ RowState from match rows_is_lambda(a) {
+        true => ⊢ RowState from match rows_latent_of_type(ty) {
+          LatentKnown(expected) => {
+            let l := rows_latent_of(j, env, s, a, locals)
+            ⊢ RowState from match l.latent {
+              LatentKnown(actual) => rows_value_performs(rowset_list(actual), expected, l.s, a)
+              _ => l.s
+            }
+          }
+          _ => s
+        }
+        false => s
       }
     }
   }
@@ -736,7 +889,8 @@ mutual {
                 arguments,
                 locals,
                 rowset_empty(),
-                false
+                false,
+                callee
               ),
               rows_after_first(eff)
             )
@@ -779,7 +933,8 @@ mutual {
     arguments: List(SurfaceTerm),
     locals: List(RowLocal),
     row: RowSet,
-    found: Bool
+    found: Bool,
+    callee: SurfaceFn
   ): FoundOut {
     match k {
       Zero => FoundOut::Mk(rowset_one(rows_unchecked("steps", "")), true, s)
@@ -788,9 +943,9 @@ mutual {
         Cons(ty, more) => ⊢ FoundOut from match arguments {
           Nil => FoundOut::Mk(row, found, s)
           Cons(arg, others) => ⊢ FoundOut from match rows_named(ty, rvar) {
-            None => rows_instantiate(j, env, s, rvar, more, others, locals, row, found)
+            None => rows_instantiate(j, env, s, rvar, more, others, locals, row, found, callee)
             Some(Named) => {
-              let l := rows_latent_of(j, env, s, arg, locals)
+              let l := rows_arg_latent(j, env, s, Some(callee), ty, arg, locals)
               rows_instantiate(
                 j,
                 env,
@@ -800,7 +955,8 @@ mutual {
                 others,
                 locals,
                 rowset_union(row, rows_passed(l.latent, Named, rvar)),
-                true
+                true,
+                callee
               )
             }
           }
@@ -1021,9 +1177,11 @@ pub fn rows_only_wait(effects: List(Text)): Bool {
 pub fn rows_top_effects(effects: List(Text), t: SurfaceTerm): List(RowDiagnostic) {
   match effects {
     Nil => Nil
-    Cons(eff, rest) => ⊢ List(RowDiagnostic) from match eff == "div" || eff == "budget" || eff == "budget_memory" || eff == "test" || eff == "spawn" || rows_names_has(rows_host_effects(), eff) {
+    Cons(eff, rest) => ⊢ List(RowDiagnostic) from match eff == "div" || eff == "budget" || eff == "budget_memory" || eff == "test" || eff == "spawn" || eff == "overflow" || eff == "divzero" || rows_names_has(rows_host_effects(), eff) {
       // `div` is allowed at the top level, and the host answers `show`,
-      // `test`, `spawn`, `budget`, `budget_memory` and the standard effects.
+      // `test`, `spawn`, `budget`, `budget_memory`, the standard
+      // effects, and `overflow` and `divzero` of the operators, by stopping
+      // the run.
       true => rows_top_effects(rest, t)
       false => ⊢ List(RowDiagnostic) from match rows_has_prefix(eff, "?") {
         true => Cons(

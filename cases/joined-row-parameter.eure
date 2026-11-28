@@ -7,7 +7,7 @@
 
 @ cases.joined-row-parameter-of-arguments
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 struct Answer(!e) { run: () -> i64 ! {div} ∪ e }
 
@@ -34,7 +34,7 @@ loud 3
 // effect and one that performs nothing but `div` share the record's row.
 @ cases.joined-row-parameter-of-record-fields
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 struct Res(B: Type) { key: Text, show: (b: B) -> Text }
 struct Answer(!e) { name: Text, run: (arg: Text) -> Result(Text, Text) ! {div} ∪ e }
@@ -83,7 +83,7 @@ stdout = "reading \"motto 3\"
 // The joined row is still the caller's to handle.
 @ cases.joined-row-parameter-is-still-handled
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 struct Answer(!e) { run: () -> i64 ! {div} ∪ e }
 fn loud(): i64 ! {div, stdout} {
   perform stdout("loud ")

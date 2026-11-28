@@ -223,6 +223,10 @@ pub fn handle_extra(frame: Frame, eff: Text, r#from: Nat): List(Nat) {
   }
 }
 
+pub fn event_live_indexes(frame: Frame, eff: Text, r#from: Nat, count: Nat): List(Nat) {
+  List::append(handle_extra(frame, eff, r#from), range_list(r#from, count))
+}
+
 pub fn lin_event_effect(c: &mut Lin, eff: Text, span: TySpan): Unit {
   let frame := lin_frame(c)
   let quants := lin_quants_of(c, eff, frame.bounded, frame.direct_bounded)
@@ -230,7 +234,7 @@ pub fn lin_event_effect(c: &mut Lin, eff: Text, span: TySpan): Unit {
   let not_one := quants_any_not_one(quants)
   if many || not_one {
     let r#from := handle_start(frame, eff)
-    let live := List::append(handle_extra(frame, eff, r#from), range_list(r#from, c.count))
+    let live := event_live_indexes(frame, eff, r#from, c.count)
     lin_event_live(live, &mut c, r#from, many, not_one, eff, rows_instance_shown(trim_bars(eff)), span)
   }
 }
@@ -316,6 +320,7 @@ pub fn lin_note_owned_at_arms(c: &mut Lin, effects: List(Text)): Unit {
       budgets: f.budgets,
       bounded: f.bounded,
       direct_bounded: f.direct_bounded,
+      borrow_bounds: f.borrow_bounds,
       returns_borrow: f.returns_borrow
     }
   )
@@ -546,6 +551,27 @@ pub fn last_stmt_span(ss: List(SurfaceStmt)): TySpan {
   }
 }
 
+pub fn lin_project_places(places: List(Nat × List(Text)), suffix: List(Text)): List(Nat × List(Text)) {
+  match places {
+    Nil => Nil
+    Cons(p, rest) => Cons(#(p.fst, List::append(p.snd, suffix)), lin_project_places(rest, suffix))
+  }
+}
+
+pub fn lin_access_places(c: Lin, root: Nat, path: List(Text)): List(Nat × List(Text)) {
+  Cons(#(root, path), lin_project_places(lin_get(c, root).alias_places, List::tail(path)))
+}
+
+pub fn lin_join_places(places: List(Nat × List(Text)), more: List(Nat × List(Text))): List(Nat × List(Text)) {
+  match more {
+    Nil => places
+    Cons(p, rest) => {
+      let next := if List::contains((a: Nat × List(Text), b: Nat × List(Text)) => a.fst == b.fst && text_list_eq(a.snd, b.snd), p, places) { places } else { List::append(places, Cons(p, Nil)) }
+      lin_join_places(next, rest)
+    }
+  }
+}
+
 pub fn lin_freeze_all(lent: List(Nat × Bool × List(Text)), c: &mut Lin, r#by: Nat): Unit {
   match lent {
     Nil => #()
@@ -556,6 +582,17 @@ pub fn lin_freeze_all(lent: List(Nat × Bool × List(Text)), c: &mut Lin, r#by: 
         l.fst,
         binding_with_frozen(b, List::append(b.frozen, Cons(#(r#by, l.snd), Nil)))
       )
+      let alias := lin_get(c, r#by)
+      ⊢ Unit from match alias.mode {
+        ModeBorrow(m) => if (m && l.snd.fst) || (not(m) && (⊢ Bool from match alias.ty {
+          Some(ty) => ty_is_borrow(ty)
+          None => false
+        })) {
+          let owners := lin_join_places(alias.alias_places, lin_access_places(c, l.fst, l.snd.snd))
+          lin_put(&mut c, r#by, binding_with_alias_places(alias, owners))
+        }
+        _ => #()
+      }
       lin_freeze_all(rest, &mut c, r#by)
     }
   }
@@ -568,6 +605,7 @@ pub fn frame_with(f: Frame, handles: List(HandleCtx), budgets: Nat): Frame {
     budgets: budgets,
     bounded: f.bounded,
     direct_bounded: f.direct_bounded,
+    borrow_bounds: f.borrow_bounds,
     returns_borrow: f.returns_borrow
   }
 }

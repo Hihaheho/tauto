@@ -157,8 +157,7 @@ stdout = "33\n"
 @ cases.operation-param-called-inside-a-closure-of-the-arm
 llvm.unimplemented = "generate: the LLVM backend does not write a closure that may stop yet"
 source = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 effect job(body: () -> Unit ! {fail(Text), stdout, sleep}): Unit resume <=1
 

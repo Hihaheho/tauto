@@ -21,7 +21,7 @@ import "lib/sh.taut" {
   sh_table,
   sh_write
 }
-import std::builtin::os { eprint, exit, fs_create_dir, fs_list_dir, fs_remove }
+import std::builtin::host { eprint, exit, fs_create_dir, fs_list_dir, fs_remove }
 import std::prelude::collections
 import std::text { Text }
 import std::text_ops { Text }

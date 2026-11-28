@@ -12,6 +12,7 @@ import "rows_base.taut"
 import "rows.taut"
 import "rules_rows.taut"
 import "rows_structural.taut"
+import "rows_positive.taut"
 import "../../identity/src/identity.taut"
 
 // A check of the rows the analysis found (`rows.taut`), against the rules of
@@ -1001,7 +1002,7 @@ pub fn vr_failing(env: RowEnv, sig: List(Text × List(Text)), ranks: List(Text �
 pub fn vr_top_effects(es: List(Text)): Bool {
   match es {
     Nil => true
-    Cons(e, rest) => (Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || vr_has(rows_host_effects(), e)) && vr_top_effects(rest)
+    Cons(e, rest) => (Text::eq(e, "div") || Text::eq(e, "budget") || Text::eq(e, "budget_memory") || Text::eq(e, "test") || Text::eq(e, "spawn") || Text::eq(e, "overflow") || Text::eq(e, "divzero") || vr_has(rows_host_effects(), e)) && vr_top_effects(rest)
   }
 }
 
@@ -1081,7 +1082,9 @@ pub fn vr_callee_of(env: RowEnv, t: SurfaceTerm): List(Text) {
   }
 }
 
-// A rank for each function: 0 with `div`, else one more than the functions
+// A rank for each function: 0 with `div`, and 0 for one whose row is taken
+// as written without a check (`rr_unchecked`: a `Host::` helper or a
+// template), as its callers take that row; else one more than the functions
 // it calls. A function with no `div` that can call itself gets no rank;
 // the check then fails at that call. `steps` bounds the depth.
 // The ranks found, and the functions already met: one met but not ranked
@@ -1140,7 +1143,7 @@ pub fn vr_rank_of(steps: Nat, env: RowEnv, sig: List(Text × List(Text)), groups
       true => st
       false => ⊢ Ordmap(Text, Nat) × Ordmap(Text, Bool) from match Ordmap::get(rr_fns(env), name, Ordmap::compare_text) {
         None => st
-        Some(f) => ⊢ Ordmap(Text, Nat) × Ordmap(Text, Bool) from match vr_has(vr_row_or_nil(vr_lookup(sig, name)), "div") {
+        Some(f) => ⊢ Ordmap(Text, Nat) × Ordmap(Text, Bool) from match vr_has(vr_row_or_nil(vr_lookup(sig, name)), "div") || rr_unchecked(f) {
           true => vr_rank_met(name, #(Ordmap::insert(st.fst, name, 0, Ordmap::compare_text), st.snd))
           false => {
             let callees := vr_rank_callees(groups, env, name, f)
@@ -1317,13 +1320,13 @@ pub fn rows_check(prelude: List(SurfaceStmt), program: List(SurfaceStmt)): RowRe
 // `rows_check` with the prelude checked before (`rows_prelude`).
 pub fn rows_check_after(pre: RowsPrelude, prelude: List(SurfaceStmt), program: List(SurfaceStmt)): RowReport {
   let env := rows_env(prelude, program)
-  rows_verified(pre, env, program, rows_check_env(env, program))
+  rows_verified(pre, env, program, rows_with_positive(env, rows_negative_recursion(prelude, program), rows_check_env(env, program)))
 }
 
 // The rows of a program whose operators are known (`ops` of `RowEnv`).
 pub fn rows_check_with(pre: RowsPrelude, ops: Ordmap(RowSpan, Text), prelude: List(SurfaceStmt), program: List(SurfaceStmt)): RowReport {
   let env := rows_env_with_ops(rows_env(prelude, program), ops)
-  rows_verified(pre, env, program, rows_check_env(env, program))
+  rows_verified(pre, env, program, rows_with_positive(env, rows_negative_recursion(prelude, program), rows_check_env(env, program)))
 }
 
 // ---- the prelude, checked once ------------------------------------------------
@@ -1470,13 +1473,27 @@ pub fn vr_sig_of(env: RowEnv, fs: List(RowFn)): List(Text × List(Text)) {
   }
 }
 
+// The row a call takes for `f`: the written one, else the one the analysis
+// found. A function taken without a check (`rr_unchecked`) is taken at its
+// written row, and one with no row and no `_` written there has the row `{}`,
+// as its callers take it (`rows.rs`).
 pub fn vr_sig_row(g: Option(SurfaceFn), f: RowFn): List(Text) {
   match g {
     None => rowset_list(f.row)
     Some(d) => ⊢ List(Text) from match d.effects {
-      None => rowset_list(f.row)
+      None => ⊢ List(Text) from match rr_unchecked(d) && vr_no_row_hole(d.row_hole) {
+        true => Nil
+        false => rowset_list(f.row)
+      }
       Some(w) => row_entries_text(w)
     }
+  }
+}
+
+pub fn vr_no_row_hole(h: Option(SurfaceSpan)): Bool {
+  match h {
+    None => true
+    Some(^s) => false
   }
 }
 

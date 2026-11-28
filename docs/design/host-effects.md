@@ -1,6 +1,8 @@
 # Host effects and permissions
 
-Everything a program asks of its host is an effect from `std/builtin/os.taut`,
+Everything a program asks of its host is an effect from `std/builtin/host.taut`
+(the word's arithmetic, below, is in `std/prelude/num.taut` with the other
+operators' effects),
 visible in rows. Permissions are denied by default and granted by the user at the start of a
 run, or when the program is built.
 
@@ -10,7 +12,8 @@ run, or when the program is built.
 |---|---|---|
 | `stdout`, `stderr`, `stdout_flush`, `stdin` (a line, `None` at end), `stdin_bytes(max)` | direct | – |
 | `argv`, `wall_clock` (Unix ms), `monotonic_clock` (ns), `random` (not for secrets), `secure_random` | direct | – |
-| `uhost_add`, `uhost_sub`, `uhost_mul`, `uhost_of_u64`, `host_width`, `hash_seed` ([`uhost`](#uhost)) | direct | – |
+| `uhost_add`, `uhost_sub`, `uhost_mul`, `uhost_of_u64` ([`uhost`](#uhost)) | <=1 | – |
+| `host_width`, `hash_seed` ([`uhost`](#uhost)) | direct | – |
 | `exit(code)`, `stop(message)` | 0 | – |
 | `sleep(ms)`, `wait(signal)` | 1 | – |
 | `timer(deadline)`, `shutdown_token()` | direct | – |
@@ -44,10 +47,17 @@ answer them:
 - The host computes in the word of its target: 32 bits on JavaScript, 64 bits
   elsewhere (Rust, LLVM, the virtual machine and niri). A result that
   does not fit, such as `1 - 2`, ends the run, and the effect is not resumed.
+  So these four resume at most once, not `direct`: a handler may also end
+  the run, as the host does. Where every arm answers in the tail form of a
+  direct arm, as the host's do, they still run as direct operations
+  (tail-resumptive lowering in [`rust-backend.md`](rust-backend.md)).
   Where no `handle` answers the effect, a backend writes one checked machine
   operation instead of a perform.
 - `host_width()` answers `W32` or `W64`, so `checked_*` functions can tell
   where the host would stop and answer `None` instead.
+- These effects and `Width` are declared once, in `std/prelude/num.taut`. The
+  proofs read them in `std/uhost.taut`, which imports them and models `uhost`
+  as `UHost`; a handler there answers the same effect the host does.
 - `hash_seed()` answers the seed of the hash maps that leave their order to the
   host: a random seed that is the same for the whole run and new for the next.
   A program that wants one order handles it with a seed of its own.
@@ -188,6 +198,10 @@ Allow? [a] from now on / [y] this time only / [N] do not run:
   start (once, always for the rest of the run, or not). Relative paths are
   taken from the project's folder. It is approved with the rest of `trust`
   (below).
+- **Only what is performed.** A written row such as `{Host}` stands for
+  every effect the host answers, but a run is asked for, and needs, only
+  the effects some function of the program performs (their origins). A
+  program that never reads a variable is not asked about `env`.
 - **Safe defaults.** What is allowed at the start (asked, or `--yes`) is
   narrow: `read` and `write` under the folder the run starts in, and `env`
   and `net` not at all, since a variable or a host is named in `trust.run`.
@@ -345,7 +359,8 @@ have `div` in their rows, so `tauto run` asks for `div` at the start, and
 allowing it removes the limit (a built binary carries what `tauto build`
 was allowed). `tauto dev` and
 tote commands are always unlimited; `TAUTO_STEP_LIMIT` sets the limit for Rust
-binaries. `budget` is unaffected.
+binaries. A program of the LLVM backend is built with its limit
+(`--steps N`, or none with `--allow-div`). `budget` is unaffected.
 
 ## `budget`
 
@@ -359,7 +374,7 @@ every backend has the count built in
 
 ## Cooperative cancellation
 
-In `std::builtin::par`, `Cancellation` is the authority to request and
+In `std::builtin::host`, `Cancellation` is the authority to request and
 `CancelToken` the authority to observe; tokens cannot recover the source.
 `Signal::either` combines readiness and cancellation signals without consuming
 them. A request stops and rolls back nothing: code checks its token where it

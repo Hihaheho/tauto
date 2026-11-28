@@ -369,23 +369,9 @@ entry = "main.taut"
 compile_errors.rust = "unsupported: TautoExpr holes"
 compile_errors.javascript = "unsupported: TautoExpr holes"
 files."main.taut" = ````tauto
-syntax!(math, ```par
-%start Eqn
-%title "math"
-%%
-Eqn: Sum Equals Sum;
-Sum: Term { Plus Term };
-Term: Num | Paren | Embed;
-Paren: LParen Sum RParen;
-Embed: Bang TautoExpr;
-Num: /[0-9]+/;
-Equals: '=';
-Bang: '!';
-Plus: '+';
-LParen: '(';
-RParen: ')';
-```) => struct Eqn, struct Embed, struct Paren, struct Sum, struct Sum_Rep1, enum Term, fn parse
-show(&math::parse("1=1"))
+syntax!(grouped, ```par
+{{par:caller_expression}}```) => struct Root, fn parse
+show(&grouped::parse("(x)"))
 ````
 
 @ cases.runtime-syntax-keyword-literal
@@ -709,4 +695,114 @@ pub fn one(): i64 { 1 }
 files."main.taut" = ```tauto
 import "lib.taut"
 show(&one())
+```
+
+@ cases.tote-local-named-like-a-dependency-beside-a-same-named-private
+description = "A file of the dependency `rects` names a local `rects`: its file sees no module `rects`, so the local is accepted. Another file of the program declaring a private function of the same name (`helper`) does not change that."
+files_tote = "app"
+stdout = "4\n"
+files."rects/Tauto.eure" = 'package { name = "rects" }'
+files."rects/src/rects.taut" = ```tauto
+fn helper(v: u64): u64 { v }
+
+pub fn pick(x: Option(u64)): u64 { match x { Some(rects) => helper(rects), None => 0 } }
+```
+files."app/Tauto.eure" = 'package { name = "app" }
+dependencies { rects { path = "../rects" } }'
+files."app/src/window.taut" = ```tauto
+fn helper(v: u64): u64 { v }
+
+pub fn twice(x: u64): u64 ! {overflow} { helper(x) + helper(x) }
+```
+files."app/src/main.taut" = ```tauto
+import rects::rects { pick }
+import "window.taut" { twice }
+
+perform main(() => {
+  let n := handle { twice(pick(Some(2))) } with { overflow() => 0 }
+  show(&n)
+})
+```
+
+@ cases.tote-local-named-like-a-dependency-alone
+description = "The file of `rects` above, without another file declaring a private `helper`: accepted as well."
+files_tote = "app"
+stdout = "2\n"
+files."rects/Tauto.eure" = 'package { name = "rects" }'
+files."rects/src/rects.taut" = ```tauto
+fn helper(v: u64): u64 { v }
+
+pub fn pick(x: Option(u64)): u64 { match x { Some(rects) => helper(rects), None => 0 } }
+```
+files."app/Tauto.eure" = 'package { name = "app" }
+dependencies { rects { path = "../rects" } }'
+files."app/src/main.taut" = ```tauto
+import rects::rects { pick }
+
+perform main(() => show(&pick(Some(2))))
+```
+
+@ cases.tote-syntax-constructor-of-an-unimported-dependency
+description = "A dependency `gram` declares by `syntax!` an `enum Item` with a constructor `Unit`. A file of the program that declares a `macro fn` and does not import `gram` reads `Unit` as the prelude's type; a file that imports `gram` still matches on the constructor written alone."
+files_tote = "app"
+stdout = ```
+true
+false
+```
+files."gram/Tauto.eure" = 'package { name = "gram" }'
+files."gram/src/grammar.taut" = ````tauto
+import std::builtin::macro
+
+syntax!(gram, ```par
+%start Item
+%title "small"
+%grammar_type 'LALR(1)'
+%%
+Item: Unit | Num;
+Unit: 'u';
+Num: /[0-9]+/;
+```) =>
+  fn parse,
+  enum Item
+````
+files."app/Tauto.eure" = 'package { name = "app" }
+dependencies { gram { path = "../gram" } }'
+files."app/src/lib.taut" = ```tauto
+import std::builtin::macro
+
+pub macro fn keep(e: SynExpr, s: SynStmt): List(SynStmt) {
+  [s]
+}
+
+effect ask(): Unit
+```
+files."app/src/use.taut" = ```tauto
+import std::builtin::macro
+import gram::grammar { gram }
+
+pub macro fn keep_too(e: SynExpr, s: SynStmt): List(SynStmt) {
+  [s]
+}
+
+pub fn is_unit(i: gram::Item): Bool {
+  match i {
+    Unit(_) => true,
+    _ => false,
+  }
+}
+
+pub fn first(text: Text): Bool {
+  match gram::parse(text) {
+    Ok(i) => is_unit(i),
+    Err(_) => false,
+  }
+}
+```
+files."app/src/main.taut" = ```tauto
+import "use.taut" { first }
+
+perform main(() => {
+  show(&first("u"))
+  show(&first("7"))
+})
 ```

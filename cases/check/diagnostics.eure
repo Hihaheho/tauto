@@ -179,7 +179,7 @@ diagnostics = [{ stage => "types", file => "main.taut", message => "" }, { stage
 description = "A function whose result borrows with no borrowed parameter is rejected when the program loads; `tauto check` reports it rather than saying ok."
 entry = "main.taut"
 files."main.taut" = ```tauto
-struct Tok { n: u64 }
+struct Tok { n: Text }
 fn f(): &Tok { f() }
 ```
 check_errors = ["-> &Tok needs a borrowed parameter"]
@@ -189,7 +189,7 @@ description = "An effect may answer with a borrow (`Option(&Tok)`): the handle t
 entry = "main.taut"
 files."main.taut" = ```tauto
 import std::os
-import std::builtin::os
+import std::builtin::host
 
 struct(affine) Tok { n: u64 }
 effect peek(): Option(&Tok) resume 1
@@ -212,7 +212,7 @@ check_errors = []
 @ cases.an-effect-that-answers-with-a-borrow-of-affine-data-runs
 source = ```tauto
 import std::os
-import std::builtin::os
+import std::builtin::host
 
 struct(affine) Tok { n: u64 }
 effect peek(): Option(&Tok) resume 1

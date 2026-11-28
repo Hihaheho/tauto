@@ -57,3 +57,14 @@ fn a_tokens_function_of_the_syntax_says_what_the_literal_is_coloured_as() {
         ]
     );
 }
+
+#[test]
+fn utf16_position_counts_complete_characters() {
+    use tauto_analyzer::editor::position_of;
+    let text = "a\né😀z";
+    let columns = [0, 0, 1, 1, 1, 1, 3, 4];
+    for (byte, col) in columns.into_iter().enumerate() {
+        assert_eq!(position_of(text, 2 + byte), (1, col));
+    }
+    assert_eq!(position_of(text, usize::MAX), (1, 4));
+}

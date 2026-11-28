@@ -2,7 +2,7 @@
 // Needs the wasm32-unknown-unknown target. Usage:
 //   tauto run crates/tauto-analyzer-wasm/build.taut -- OUT_DIR
 import "../../scripts/lib/sh.taut" { sh_die, sh_env, sh_process, sh_root, sh_run }
-import std::builtin::os { argv, eprint, exit, fs_copy, fs_remove, fs_temp_dir, io_message }
+import std::builtin::host { argv, eprint, exit, fs_copy, fs_remove, fs_temp_dir, io_message }
 import std::text { Text }
 
 let root := sh_root()

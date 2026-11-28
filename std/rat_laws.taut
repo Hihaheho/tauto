@@ -15,7 +15,10 @@ import "calc.taut" { calc }
 pub def Rat::equiv(
   x: Rat,
   y: Rat
-): Prop := Int::mul(Rat::num(x), IntOfNat(Rat::den(y))) = Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+): Prop := Int::mul(
+  Rat::num(x),
+  IntOfNat(Rat::den(y))
+) = Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
 
 pub theorem Rat::equiv_refl(x: Rat): Rat::equiv(x, x) {
   Refl
@@ -25,9 +28,24 @@ pub theorem Rat::equiv_symm(x: Rat, y: Rat, h: Rat::equiv(x, y)): Rat::equiv(y, 
   Eq::sym(h)
 }
 
-pub theorem Rat::equiv_trans(x: Rat, y: Rat, z: Rat, h1: Rat::equiv(x, y), h2: Rat::equiv(y, z)): Rat::equiv(x, z) {
+pub theorem Rat::equiv_trans(
+  x: Rat,
+  y: Rat,
+  z: Rat,
+  h1: Rat::equiv(x, y),
+  h2: Rat::equiv(y, z)
+): Rat::equiv(x, z) {
   match y {
-    Mk(b, q) => Rat::equiv_trans_at(Rat::num(x), IntOfNat(Rat::den(x)), b, q, Rat::num(z), IntOfNat(Rat::den(z)), h1, h2)
+    Mk(b, q) => Rat::equiv_trans_at(
+      Rat::num(x),
+      IntOfNat(Rat::den(x)),
+      b,
+      q,
+      Rat::num(z),
+      IntOfNat(Rat::den(z)),
+      h1,
+      h2
+    )
   }
 }
 
@@ -92,7 +110,6 @@ pub theorem Rat::equiv_trans_at(
   )
 }
 
-
 pub theorem Int::eq_sound(x: Int, y: Int, h: Int::eq(x, y) = true): x = y {
   match x {
     IntOfNat(a) => ⊢ IntOfNat(a) = y from match y {
@@ -107,7 +124,11 @@ pub theorem Int::eq_sound(x: Int, y: Int, h: Int::eq(x, y) = true): x = y {
 }
 
 pub theorem Rat::eq_sound(x: Rat, y: Rat, h: Rat::eq(x, y) = true): Rat::equiv(x, y) {
-  Int::eq_sound(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))), h)
+  Int::eq_sound(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x))),
+    h
+  )
 }
 
 pub theorem Rat::div_cross(
@@ -275,7 +296,11 @@ pub theorem Rat::reduce_by_equiv_at(
   Rat::Mk(n, m)
 ) {
   ⊢ Rat::equiv(
-    Rat::pick_by(o, Rat::Mk(n, m), Rat::Mk(Int::div_nat(n, g, hg), Nat::div_nz(Succ(m), g, hg) - 1)),
+    Rat::pick_by(
+      o,
+      Rat::Mk(n, m),
+      Rat::Mk(Int::div_nat(n, g, hg), Nat::div_nz(Succ(m), g, hg) - 1)
+    ),
     Rat::Mk(n, m)
   ) from match o {
     false => Rat::equiv_refl(Rat::Mk(n, m))
@@ -337,7 +362,10 @@ pub fn Rat::mul_raw(x: Rat, y: Rat): Rat {
 
 pub theorem Rat::add_val(x: Rat, y: Rat): Rat::equiv(Rat::add(x, y), Rat::add_raw(x, y)) {
   match x {
-    Mk(a, p) => ⊢ Rat::equiv(Rat::add(Rat::Mk(a, p), y), Rat::add_raw(Rat::Mk(a, p), y)) from match y {
+    Mk(a, p) => ⊢ Rat::equiv(
+      Rat::add(Rat::Mk(a, p), y),
+      Rat::add_raw(Rat::Mk(a, p), y)
+    ) from match y {
       Mk(b, q) => Rat::reduce_equiv(
         Int::add(Int::mul(a, IntOfNat(Succ(q))), Int::mul(b, IntOfNat(Succ(p)))),
         Nat::add(Nat::mul(Succ(p), q), p)
@@ -348,7 +376,10 @@ pub theorem Rat::add_val(x: Rat, y: Rat): Rat::equiv(Rat::add(x, y), Rat::add_ra
 
 pub theorem Rat::mul_val(x: Rat, y: Rat): Rat::equiv(Rat::mul(x, y), Rat::mul_raw(x, y)) {
   match x {
-    Mk(a, p) => ⊢ Rat::equiv(Rat::mul(Rat::Mk(a, p), y), Rat::mul_raw(Rat::Mk(a, p), y)) from match y {
+    Mk(a, p) => ⊢ Rat::equiv(
+      Rat::mul(Rat::Mk(a, p), y),
+      Rat::mul_raw(Rat::Mk(a, p), y)
+    ) from match y {
       Mk(b, q) => Rat::reduce_equiv(Int::mul(a, b), Nat::add(Nat::mul(Succ(p), q), p))
     }
   }
@@ -356,7 +387,10 @@ pub theorem Rat::mul_val(x: Rat, y: Rat): Rat::equiv(Rat::mul(x, y), Rat::mul_ra
 
 pub theorem Rat::add_raw_comm(x: Rat, y: Rat): Rat::equiv(Rat::add_raw(x, y), Rat::add_raw(y, x)) {
   match x {
-    Mk(a, p) => ⊢ Rat::equiv(Rat::add_raw(Rat::Mk(a, p), y), Rat::add_raw(y, Rat::Mk(a, p))) from match y {
+    Mk(a, p) => ⊢ Rat::equiv(
+      Rat::add_raw(Rat::Mk(a, p), y),
+      Rat::add_raw(y, Rat::Mk(a, p))
+    ) from match y {
       Mk(b, q) => {
         let e: Int::mul(
           Int::add(Int::mul(a, IntOfNat(Succ(q))), Int::mul(b, IntOfNat(Succ(p)))),
@@ -438,7 +472,10 @@ pub theorem Rat::add_raw_assoc(
 
 pub theorem Rat::mul_raw_comm(x: Rat, y: Rat): Rat::equiv(Rat::mul_raw(x, y), Rat::mul_raw(y, x)) {
   match x {
-    Mk(a, p) => ⊢ Rat::equiv(Rat::mul_raw(Rat::Mk(a, p), y), Rat::mul_raw(y, Rat::Mk(a, p))) from match y {
+    Mk(a, p) => ⊢ Rat::equiv(
+      Rat::mul_raw(Rat::Mk(a, p), y),
+      Rat::mul_raw(y, Rat::Mk(a, p))
+    ) from match y {
       Mk(b, q) => {
         let e: Int::mul(
           Int::mul(a, b),
@@ -495,7 +532,10 @@ pub theorem Rat::mul_raw_add(
   x: Rat,
   y: Rat,
   z: Rat
-): Rat::equiv(Rat::mul_raw(x, Rat::add_raw(y, z)), Rat::add_raw(Rat::mul_raw(x, y), Rat::mul_raw(x, z))) {
+): Rat::equiv(
+  Rat::mul_raw(x, Rat::add_raw(y, z)),
+  Rat::add_raw(Rat::mul_raw(x, y), Rat::mul_raw(x, z))
+) {
   match x {
     Mk(a, p) => ⊢ Rat::equiv(
       Rat::mul_raw(Rat::Mk(a, p), Rat::add_raw(y, z)),
@@ -600,7 +640,10 @@ pub theorem Rat::add_raw_congl(
 ): Rat::equiv(Rat::add_raw(x, y), Rat::add_raw(x2, y)) {
   match x {
     Mk(a, p) => ⊢ Rat::equiv(Rat::add_raw(Rat::Mk(a, p), y), Rat::add_raw(x2, y)) from match x2 {
-      Mk(a2, p2) => ⊢ Rat::equiv(Rat::add_raw(Rat::Mk(a, p), y), Rat::add_raw(Rat::Mk(a2, p2), y)) from match y {
+      Mk(a2, p2) => ⊢ Rat::equiv(
+        Rat::add_raw(Rat::Mk(a, p), y),
+        Rat::add_raw(Rat::Mk(a2, p2), y)
+      ) from match y {
         Mk(b, q) => {
           let s1: Int::mul(
             Int::add(Int::mul(a, IntOfNat(Succ(q))), Int::mul(b, IntOfNat(Succ(p)))),
@@ -695,7 +738,10 @@ pub theorem Rat::mul_raw_congl(
 ): Rat::equiv(Rat::mul_raw(x, y), Rat::mul_raw(x2, y)) {
   match x {
     Mk(a, p) => ⊢ Rat::equiv(Rat::mul_raw(Rat::Mk(a, p), y), Rat::mul_raw(x2, y)) from match x2 {
-      Mk(a2, p2) => ⊢ Rat::equiv(Rat::mul_raw(Rat::Mk(a, p), y), Rat::mul_raw(Rat::Mk(a2, p2), y)) from match y {
+      Mk(a2, p2) => ⊢ Rat::equiv(
+        Rat::mul_raw(Rat::Mk(a, p), y),
+        Rat::mul_raw(Rat::Mk(a2, p2), y)
+      ) from match y {
         Mk(b, q) => {
           let s1: Int::mul(
             Int::mul(a, b),
@@ -736,7 +782,11 @@ pub theorem Rat::mul_raw_congl(
   }
 }
 
-pub theorem Rat::neg_congr(x: Rat, x2: Rat, h: Rat::equiv(x, x2)): Rat::equiv(Rat::neg(x), Rat::neg(x2)) {
+pub theorem Rat::neg_congr(
+  x: Rat,
+  x2: Rat,
+  h: Rat::equiv(x, x2)
+): Rat::equiv(Rat::neg(x), Rat::neg(x2)) {
   match x {
     Mk(a, p) => ⊢ Rat::equiv(Rat::neg(Rat::Mk(a, p)), Rat::neg(x2)) from match x2 {
       Mk(a2, p2) => {
@@ -792,7 +842,12 @@ pub theorem Rat::add_raw_congr(
   )
 }
 
-pub theorem Rat::add_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::equiv(Rat::add(x, y), Rat::add(x2, y)) {
+pub theorem Rat::add_congl(
+  x: Rat,
+  x2: Rat,
+  y: Rat,
+  h: Rat::equiv(x, x2)
+): Rat::equiv(Rat::add(x, y), Rat::add(x2, y)) {
   Rat::equiv_trans(
     Rat::add(x, y),
     Rat::add_raw(x, y),
@@ -808,7 +863,12 @@ pub theorem Rat::add_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::
   )
 }
 
-pub theorem Rat::add_congr(x: Rat, y: Rat, y2: Rat, h: Rat::equiv(y, y2)): Rat::equiv(Rat::add(x, y), Rat::add(x, y2)) {
+pub theorem Rat::add_congr(
+  x: Rat,
+  y: Rat,
+  y2: Rat,
+  h: Rat::equiv(y, y2)
+): Rat::equiv(Rat::add(x, y), Rat::add(x, y2)) {
   Rat::equiv_trans(
     Rat::add(x, y),
     Rat::add_raw(x, y),
@@ -840,7 +900,11 @@ pub theorem Rat::add_comm(x: Rat, y: Rat): Rat::equiv(Rat::add(x, y), Rat::add(y
   )
 }
 
-pub theorem Rat::add_assoc(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::add(Rat::add(x, y), z), Rat::add(x, Rat::add(y, z))) {
+pub theorem Rat::add_assoc(
+  x: Rat,
+  y: Rat,
+  z: Rat
+): Rat::equiv(Rat::add(Rat::add(x, y), z), Rat::add(x, Rat::add(y, z))) {
   Rat::equiv_trans(
     Rat::add(Rat::add(x, y), z),
     Rat::add_raw(Rat::add(x, y), z),
@@ -866,7 +930,11 @@ pub theorem Rat::add_assoc(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::add(Rat::add
             Rat::add(y, z),
             Rat::equiv_symm(Rat::add(y, z), Rat::add_raw(y, z), Rat::add_val(y, z))
           ),
-          Rat::equiv_symm(Rat::add(x, Rat::add(y, z)), Rat::add_raw(x, Rat::add(y, z)), Rat::add_val(x, Rat::add(y, z)))
+          Rat::equiv_symm(
+            Rat::add(x, Rat::add(y, z)),
+            Rat::add_raw(x, Rat::add(y, z)),
+            Rat::add_val(x, Rat::add(y, z))
+          )
         )
       )
     )
@@ -894,7 +962,12 @@ pub theorem Rat::mul_raw_congr(
   )
 }
 
-pub theorem Rat::mul_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::equiv(Rat::mul(x, y), Rat::mul(x2, y)) {
+pub theorem Rat::mul_congl(
+  x: Rat,
+  x2: Rat,
+  y: Rat,
+  h: Rat::equiv(x, x2)
+): Rat::equiv(Rat::mul(x, y), Rat::mul(x2, y)) {
   Rat::equiv_trans(
     Rat::mul(x, y),
     Rat::mul_raw(x, y),
@@ -910,7 +983,12 @@ pub theorem Rat::mul_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::
   )
 }
 
-pub theorem Rat::mul_congr(x: Rat, y: Rat, y2: Rat, h: Rat::equiv(y, y2)): Rat::equiv(Rat::mul(x, y), Rat::mul(x, y2)) {
+pub theorem Rat::mul_congr(
+  x: Rat,
+  y: Rat,
+  y2: Rat,
+  h: Rat::equiv(y, y2)
+): Rat::equiv(Rat::mul(x, y), Rat::mul(x, y2)) {
   Rat::equiv_trans(
     Rat::mul(x, y),
     Rat::mul_raw(x, y),
@@ -942,7 +1020,11 @@ pub theorem Rat::mul_comm(x: Rat, y: Rat): Rat::equiv(Rat::mul(x, y), Rat::mul(y
   )
 }
 
-pub theorem Rat::mul_assoc(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::mul(Rat::mul(x, y), z), Rat::mul(x, Rat::mul(y, z))) {
+pub theorem Rat::mul_assoc(
+  x: Rat,
+  y: Rat,
+  z: Rat
+): Rat::equiv(Rat::mul(Rat::mul(x, y), z), Rat::mul(x, Rat::mul(y, z))) {
   Rat::equiv_trans(
     Rat::mul(Rat::mul(x, y), z),
     Rat::mul_raw(Rat::mul(x, y), z),
@@ -968,7 +1050,11 @@ pub theorem Rat::mul_assoc(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::mul(Rat::mul
             Rat::mul(y, z),
             Rat::equiv_symm(Rat::mul(y, z), Rat::mul_raw(y, z), Rat::mul_val(y, z))
           ),
-          Rat::equiv_symm(Rat::mul(x, Rat::mul(y, z)), Rat::mul_raw(x, Rat::mul(y, z)), Rat::mul_val(x, Rat::mul(y, z)))
+          Rat::equiv_symm(
+            Rat::mul(x, Rat::mul(y, z)),
+            Rat::mul_raw(x, Rat::mul(y, z)),
+            Rat::mul_val(x, Rat::mul(y, z))
+          )
         )
       )
     )
@@ -976,18 +1062,40 @@ pub theorem Rat::mul_assoc(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::mul(Rat::mul
 }
 
 pub theorem Rat::add_zero(x: Rat): Rat::equiv(Rat::add(x, Rat::zero()), x) {
-  Rat::equiv_trans(Rat::add(x, Rat::zero()), Rat::add_raw(x, Rat::zero()), x, Rat::add_val(x, Rat::zero()), Rat::add_raw_zero(x))
+  Rat::equiv_trans(
+    Rat::add(x, Rat::zero()),
+    Rat::add_raw(x, Rat::zero()),
+    x,
+    Rat::add_val(x, Rat::zero()),
+    Rat::add_raw_zero(x)
+  )
 }
 
 pub theorem Rat::add_neg(x: Rat): Rat::equiv(Rat::add(x, Rat::neg(x)), Rat::zero()) {
-  Rat::equiv_trans(Rat::add(x, Rat::neg(x)), Rat::add_raw(x, Rat::neg(x)), Rat::zero(), Rat::add_val(x, Rat::neg(x)), Rat::add_raw_neg(x))
+  Rat::equiv_trans(
+    Rat::add(x, Rat::neg(x)),
+    Rat::add_raw(x, Rat::neg(x)),
+    Rat::zero(),
+    Rat::add_val(x, Rat::neg(x)),
+    Rat::add_raw_neg(x)
+  )
 }
 
 pub theorem Rat::mul_one(x: Rat): Rat::equiv(Rat::mul(x, Rat::one()), x) {
-  Rat::equiv_trans(Rat::mul(x, Rat::one()), Rat::mul_raw(x, Rat::one()), x, Rat::mul_val(x, Rat::one()), Rat::mul_raw_one(x))
+  Rat::equiv_trans(
+    Rat::mul(x, Rat::one()),
+    Rat::mul_raw(x, Rat::one()),
+    x,
+    Rat::mul_val(x, Rat::one()),
+    Rat::mul_raw_one(x)
+  )
 }
 
-pub theorem Rat::mul_add(x: Rat, y: Rat, z: Rat): Rat::equiv(Rat::mul(x, Rat::add(y, z)), Rat::add(Rat::mul(x, y), Rat::mul(x, z))) {
+pub theorem Rat::mul_add(
+  x: Rat,
+  y: Rat,
+  z: Rat
+): Rat::equiv(Rat::mul(x, Rat::add(y, z)), Rat::add(Rat::mul(x, y), Rat::mul(x, z))) {
   Rat::equiv_trans(
     Rat::mul(x, Rat::add(y, z)),
     Rat::mul_raw(x, Rat::add(y, z)),
@@ -1048,14 +1156,27 @@ pub theorem Rat::le_refl(x: Rat): RatLe(x, x) {
 }
 
 pub theorem Rat::le_antisymm(x: Rat, y: Rat, l1: RatLe(x, y), l2: RatLe(y, x)): Rat::equiv(x, y) {
-  Int::le_antisymm(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))), l1, l2)
+  Int::le_antisymm(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x))),
+    l1,
+    l2
+  )
 }
 
 pub theorem Rat::le_total(x: Rat, y: Rat): RatLe(x, y) ∨ RatLe(y, x) {
-  Int::le_total(Int::mul(Rat::num(x), IntOfNat(Rat::den(y))), Int::mul(Rat::num(y), IntOfNat(Rat::den(x))))
+  Int::le_total(
+    Int::mul(Rat::num(x), IntOfNat(Rat::den(y))),
+    Int::mul(Rat::num(y), IntOfNat(Rat::den(x)))
+  )
 }
 
-pub theorem Rat::add_le(x: Rat, y: Rat, z: Rat, l: RatLe(x, y)): RatLe(Rat::add(x, z), Rat::add(y, z)) {
+pub theorem Rat::add_le(
+  x: Rat,
+  y: Rat,
+  z: Rat,
+  l: RatLe(x, y)
+): RatLe(Rat::add(x, z), Rat::add(y, z)) {
   Rat::le_congr(
     Rat::add(x, z),
     Rat::add_raw(y, z),
@@ -1101,7 +1222,12 @@ pub theorem Bool::eq_of_iff(
   }
 }
 
-pub theorem Rat::le_resp_l(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::le(x, y) = Rat::le(x2, y) {
+pub theorem Rat::le_resp_l(
+  x: Rat,
+  x2: Rat,
+  y: Rat,
+  h: Rat::equiv(x, x2)
+): Rat::le(x, y) = Rat::le(x2, y) {
   Bool::eq_of_iff(
     Rat::le(x, y),
     Rat::le(x2, y),
@@ -1110,7 +1236,12 @@ pub theorem Rat::le_resp_l(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2)): Rat::
   )
 }
 
-pub theorem Rat::le_resp_r(x: Rat, y: Rat, y2: Rat, h: Rat::equiv(y, y2)): Rat::le(x, y) = Rat::le(x, y2) {
+pub theorem Rat::le_resp_r(
+  x: Rat,
+  y: Rat,
+  y2: Rat,
+  h: Rat::equiv(y, y2)
+): Rat::le(x, y) = Rat::le(x, y2) {
   Bool::eq_of_iff(
     Rat::le(x, y),
     Rat::le(x, y2),
@@ -1119,7 +1250,13 @@ pub theorem Rat::le_resp_r(x: Rat, y: Rat, y2: Rat, h: Rat::equiv(y, y2)): Rat::
   )
 }
 
-pub theorem Rat::le_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2), l: RatLe(x, y)): RatLe(x2, y) {
+pub theorem Rat::le_congl(
+  x: Rat,
+  x2: Rat,
+  y: Rat,
+  h: Rat::equiv(x, x2),
+  l: RatLe(x, y)
+): RatLe(x2, y) {
   match x {
     Mk(a, p) => ⊢ RatLe(x2, y) from match x2 {
       Mk(a2, p2) => ⊢ RatLe(Rat::Mk(a2, p2), y) from match y {
@@ -1190,7 +1327,13 @@ pub theorem Rat::le_congl(x: Rat, x2: Rat, y: Rat, h: Rat::equiv(x, x2), l: RatL
   }
 }
 
-pub theorem Rat::le_congr(x: Rat, y: Rat, y2: Rat, h: Rat::equiv(y, y2), l: RatLe(x, y)): RatLe(x, y2) {
+pub theorem Rat::le_congr(
+  x: Rat,
+  y: Rat,
+  y2: Rat,
+  h: Rat::equiv(y, y2),
+  l: RatLe(x, y)
+): RatLe(x, y2) {
   match x {
     Mk(a, p) => ⊢ RatLe(Rat::Mk(a, p), y2) from match y {
       Mk(b, q) => ⊢ RatLe(Rat::Mk(a, p), y2) from match y2 {
@@ -1360,17 +1503,17 @@ pub theorem Rat::le_add_raw(
 ): RatLe(Rat::add_raw(x, z), Rat::add_raw(y, z)) {
   match x {
     Mk(a, p) => ⊢ RatLe(Rat::add_raw(Rat::Mk(a, p), z), Rat::add_raw(y, z)) from match y {
-      Mk(b, q) => ⊢ RatLe(Rat::add_raw(Rat::Mk(a, p), z), Rat::add_raw(Rat::Mk(b, q), z)) from match z {
+      Mk(b, q) => ⊢ RatLe(
+        Rat::add_raw(Rat::Mk(a, p), z),
+        Rat::add_raw(Rat::Mk(b, q), z)
+      ) from match z {
         Mk(c, r) => {
           let l1: IntLe(
             Int::mul(
               Int::mul(a, IntOfNat(Succ(q))),
               Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
             ),
-            Int::mul(
-              Int::mul(b, IntOfNat(Succ(p))),
-              Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
-            )
+            Int::mul(Int::mul(b, IntOfNat(Succ(p))), Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r))))
           ) := Int::le_mul_pos(
             Int::mul(a, IntOfNat(Succ(q))),
             Int::mul(b, IntOfNat(Succ(p))),
@@ -1418,10 +1561,7 @@ pub theorem Rat::le_add_raw(
               Int::mul(a, IntOfNat(Succ(q))),
               Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
             ),
-            Int::mul(
-              Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))),
-              IntOfNat(Succ(r))
-            )
+            Int::mul(Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))), IntOfNat(Succ(r)))
           ) = Int::mul(
             Int::add(Int::mul(a, IntOfNat(Succ(r))), Int::mul(c, IntOfNat(Succ(p)))),
             Int::mul(IntOfNat(Succ(q)), IntOfNat(Succ(r)))
@@ -1430,10 +1570,7 @@ pub theorem Rat::le_add_raw(
               Int::mul(a, IntOfNat(Succ(q))),
               Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
             ),
-            Int::mul(
-              Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))),
-              IntOfNat(Succ(r))
-            )
+            Int::mul(Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))), IntOfNat(Succ(r)))
           ) = Int::mul(
             Int::add(Int::mul(a, IntOfNat(Succ(r))), Int::mul(c, IntOfNat(Succ(p)))),
             Int::mul(IntOfNat(Succ(q)), IntOfNat(Succ(r)))
@@ -1443,10 +1580,7 @@ pub theorem Rat::le_add_raw(
               Int::mul(b, IntOfNat(Succ(p))),
               Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
             ),
-            Int::mul(
-              Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))),
-              IntOfNat(Succ(r))
-            )
+            Int::mul(Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))), IntOfNat(Succ(r)))
           ) = Int::mul(
             Int::add(Int::mul(b, IntOfNat(Succ(r))), Int::mul(c, IntOfNat(Succ(q)))),
             Int::mul(IntOfNat(Succ(p)), IntOfNat(Succ(r)))
@@ -1455,10 +1589,7 @@ pub theorem Rat::le_add_raw(
               Int::mul(b, IntOfNat(Succ(p))),
               Int::mul(IntOfNat(Succ(r)), IntOfNat(Succ(r)))
             ),
-            Int::mul(
-              Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))),
-              IntOfNat(Succ(r))
-            )
+            Int::mul(Int::mul(Int::mul(c, IntOfNat(Succ(p))), IntOfNat(Succ(q))), IntOfNat(Succ(r)))
           ) = Int::mul(
             Int::add(Int::mul(b, IntOfNat(Succ(r))), Int::mul(c, IntOfNat(Succ(q)))),
             Int::mul(IntOfNat(Succ(p)), IntOfNat(Succ(r)))

@@ -368,7 +368,7 @@ rows = "ok"
 // row: what is put in must fit it, and what is taken out performs it.
 @ cases.a-list-of-functions-keeps-their-row
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn hi(): i64 ! {stdout} {
   perform stdout("hi")
@@ -417,7 +417,7 @@ rows = "error: may perform stdout"
 @ cases.a-hashmap-of-functions-keeps-their-row
 source = ```nib
 import std::indexed_map { IndexedMap }
-import std::builtin::os
+import std::builtin::host
 
 fn hi(): i64 ! {stdout} {
   perform stdout("hi")
@@ -461,7 +461,7 @@ stdout = "42\n"
 @ cases.a-callable-field-read-out-of-a-hashmap-keeps-its-row
 source = ```nib
 import std::indexed_map { IndexedMap }
-import std::builtin::os
+import std::builtin::host
 
 fn hi(): i64 ! {stdout} {
   perform stdout("hi")
@@ -493,8 +493,7 @@ stdout = "hi1\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
 import std::indexed_map { IndexedMap }
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn hi(): i64 ! {stdout} {
   perform stdout("hi")
@@ -567,8 +566,7 @@ rows = "error: may perform stderr but its type permits {stdout}"
 @ cases.a-ref-of-a-function-keeps-its-row
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
 source = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn hi(): i64 ! {stdout} {
   perform stdout("hi")

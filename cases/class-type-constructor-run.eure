@@ -2,7 +2,7 @@ description = "A class over a type constructor is the program's class: it runs a
 
 @ cases.type-constructor-class-runs-as-written
 source = ```tauto
-import std::builtin::os { print }
+import std::builtin::host { print }
 pub struct(shared) Box(T: Shared) { v: T }
 pub class Peekable(F: (Shared) -> Shared) {
   fn look<T: Shared>(s: F(T)): T

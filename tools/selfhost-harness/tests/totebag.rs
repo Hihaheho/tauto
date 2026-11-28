@@ -27,10 +27,10 @@ fn entry(source: &str) -> String {
 
 fn main_source() -> &'static str {
     r#"import totebag_io::source
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn each(dirs: List(Text)) {
+fn each(dirs: List(Text)): Unit ! {div, fs_list_dir, fs_read_bytes, fs_read_link, fs_stat, overflow, stdout} {
   match dirs {
     Nil => #()
     Cons(d, rest) => {
@@ -158,10 +158,10 @@ fn source_ids_match_rust() {
 fn lock_main_source() -> &'static str {
     r#"import totebag_io::lock
 import totebag::lock
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn each(paths: List(Text)) {
+fn each(paths: List(Text)): Unit ! {div, fs_read, stdout} {
   match paths {
     Nil => #()
     Cons(p, rest) => {
@@ -277,7 +277,7 @@ fn locks_match_rust() {
 fn cache_main_source() -> &'static str {
     r#"import totebag_io::cache
 import totebag_io::source
-import std::builtin::os
+import std::builtin::host
 import std::text
 
 match perform argv() {
@@ -400,10 +400,10 @@ fn make_writable(dir: &Path) -> std::io::Result<()> {
 fn git_main_source() -> &'static str {
     r#"import totebag_io::git
 import totebag_io::source
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn line(r: Result(Text, Text)): Unit {
+fn line(r: Result(Text, Text)): Unit ! {stdout} {
   match r {
     Ok(t) => print(Text::concat(t, "\n"))
     Err(e) => print(Text::concat("error ", Text::concat(e, "\n")))
@@ -483,6 +483,7 @@ fn git_fetches_match_rust() {
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     };
     git(&["init", "--quiet", "--initial-branch=main"]);
+    git(&["config", "commit.gpgSign", "false"]);
     git(&["config", "uploadpack.allowFilter", "true"]);
     git(&["config", "uploadpack.allowAnySHA1InWant", "true"]);
     git(&["add", "."]);
@@ -533,7 +534,7 @@ fn git_fetches_match_rust() {
 /// document, printing the value or the error's message ID.
 fn strict_main_source() -> &'static str {
     r#"import totebag_io::strict
-import std::builtin::os
+import std::builtin::host
 import std::text
 
 fn show(r: Result(Text, Text)): Text {
@@ -550,7 +551,7 @@ fn show_u64(r: Result(u64, Text)): Text {
   }
 }
 
-fn doc(t: Text): Text {
+fn doc(t: Text): Text ! {div, overflow} {
   match tb_strict_parse(Bytes::of_text(t), 100) {
     Ok(d) => match tb_fields(d) {
       Ok(fs) => match tb_required(fs, "a") {
@@ -743,10 +744,10 @@ fn ledger_main_source() -> &'static str {
     r#"import totebag_io::ledger
 import totebag_io::strict
 import totebag_io::git
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn first_word(e: Text): Text {
+fn first_word(e: Text): Text ! {overflow} {
   match tb_split_once(e, 32) {
     Some(p) => p.fst
     None => e
@@ -870,10 +871,10 @@ fn policy_main_source() -> &'static str {
     r#"import totebag_io::policy
 import totebag_io::ledger
 import totebag_io::git
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn first_word(e: Text): Text {
+fn first_word(e: Text): Text ! {overflow} {
   match tb_split_once(e, 32) {
     Some(p) => p.fst
     None => e
@@ -905,7 +906,7 @@ fn rule(r: TbRule): Text {
   tb_cat(["  observers", names(r.observers), "\n  witnesses", witnesses(r.witnesses), "\n  limits ", Text::of_u64(r.min_age), " ", Text::of_u64(r.max_checkpoint_lifetime), " ", Text::of_u64(r.max_source_check_age), "\n"])
 }
 
-fn policy(p: TbPolicy): Text {
+fn policy(p: TbPolicy): Text ! {div} {
   var out := ""
   var ix := p.indexes
   var going := true
@@ -1105,10 +1106,10 @@ fn state_main_source() -> &'static str {
     r#"import totebag_io::state
 import totebag_io::ledger
 import totebag_io::git
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn first_word(e: Text): Text {
+fn first_word(e: Text): Text ! {overflow} {
   match tb_split_once(e, 32) {
     Some(p) => p.fst
     None => e
@@ -1380,17 +1381,17 @@ fn history_main_source() -> &'static str {
     r#"import totebag_io::checkpoint
 import totebag_io::ledger
 import totebag_io::git
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn first_word(e: Text): Text {
+fn first_word(e: Text): Text ! {overflow} {
   match tb_split_once(e, 32) {
     Some(p) => p.fst
     None => e
   }
 }
 
-fn checkpoints(l: List(TbCheckpoint)): Text {
+fn checkpoints(l: List(TbCheckpoint)): Text ! {div, overflow} {
   match l {
     Nil => ""
     Cons(c, rest) => tb_cat([c.rev, " ", c.digest, "\n", tb_render_batch(c.batch), checkpoints(rest)])
@@ -1471,6 +1472,7 @@ fn index_histories_match_rust() {
         git(&["commit", "--quiet", "--allow-empty", "-m", msg]);
     };
     git(&["init", "--quiet", "--initial-branch=main"]);
+    git(&["config", "commit.gpgSign", "false"]);
     commit(&[("Index.eure", config), ("observations.eure", &batch(0, "events = []\n"))], "root");
     git(&["branch", "nonempty-root-base"]);
     commit(&[("observations.eure", &batch(1, &event))], "one");
@@ -1548,10 +1550,10 @@ import totebag_io::state
 import totebag_io::policy
 import totebag_io::ledger
 import totebag_io::git
-import std::builtin::os
+import std::builtin::host
 import std::text
 
-fn first_word(e: Text): Text {
+fn first_word(e: Text): Text ! {overflow} {
   match tb_split_once(e, 32) {
     Some(p) => p.fst
     None => e
@@ -1677,6 +1679,7 @@ fn index_syncs_and_evaluations_match_rust() {
         git(&["commit", "--quiet", "--allow-empty", "-m", msg]);
     };
     git(&["init", "--quiet", "--initial-branch=main"]);
+    git(&["config", "commit.gpgSign", "false"]);
     commit(&[("Index.eure", config), ("observations.eure", &batch(0, "events = []\n"))], "root");
     let url = format!("file://{}", repo.display());
     let probe = totebag::git::Mirror::open(base.join("probe-mirror"), "sha1").unwrap();
@@ -1800,7 +1803,7 @@ fn index_syncs_and_evaluations_match_rust() {
 /// saves it and lets go.
 fn hold_main_source() -> &'static str {
     r#"import totebag_io::state
-import std::builtin::os
+import std::builtin::host
 import std::text
 
 match perform argv() {

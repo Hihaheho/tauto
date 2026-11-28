@@ -121,6 +121,7 @@ fn struct_family_and_constructor_have_distinct_shared_references() {
         generics: vec![],
         unused_generics: Vec::new(),
         unused_fields: Vec::new(),
+        no_borrow: Vec::new(),
         rows: vec![],
         host: false,
         borrowed: false,

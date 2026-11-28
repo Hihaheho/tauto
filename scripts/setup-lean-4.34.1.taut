@@ -15,7 +15,7 @@
 // creates a file runs under `sh -c 'umask 077 && exec "$@"'`: what it
 // creates is private to you, as with `umask 077` in a shell script.
 import "lib/sh.taut" { sh_capture, sh_dirname, sh_exists, sh_has, sh_ok, sh_output, sh_plain_dir, sh_process, sh_pwd, sh_run, sh_status, sh_text }
-import std::builtin::os { Process, argv, environ, eprint, exit, fs_canonicalize, fs_list_dir, fs_read_link, fs_remove, fs_stat, io_message, print, proc_close, proc_run, proc_spawn, proc_wait, stderr, stdout }
+import std::builtin::host { Process, argv, environ, eprint, exit, fs_canonicalize, fs_list_dir, fs_read_link, fs_remove, fs_stat, io_message, print, proc_close, proc_run, proc_spawn, proc_wait, stderr, stdout }
 import std::text { Text }
 import std::text_ops { Text }
 import std::base { List }

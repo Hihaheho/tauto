@@ -463,7 +463,7 @@ pub fn signature_generics(f: SurfaceFn): SigGenerics {
     f.generics,
     f.bounds,
     0,
-    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil }
+    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil, plain: fn_no_borrow_generics(f.generics, f.bounds) }
   )
 }
 pub fn signature_map(g: SigGenerics): Ordmap(Text, Ty) { g.map }
@@ -482,6 +482,7 @@ pub fn signature_scheme(
     generics: List::reverse(g.generics),
     ty: TyFn(params, result, KindShared),
     preds: List::reverse(preds),
+    plain: g.plain,
     ctors: List::reverse(g.ctors)
   }
 }

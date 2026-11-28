@@ -232,11 +232,6 @@ pub mod generated {
         line: 220,
         col: 19,
     };
-    pub const LM1073741830: Loc = Loc {
-        file: "/<tauto-std>/text.taut",
-        line: 141,
-        col: 1,
-    };
     pub const LM1073741868: Loc = Loc {
         file: "../../totes/fluent/src/syntax.taut",
         line: 174,
@@ -877,140 +872,10 @@ pub mod generated {
         line: 4,
         col: 25,
     };
-    pub const LM68783: Loc = Loc {
-        file: "extracted.taut",
-        line: 8,
-        col: 36,
-    };
-    pub const LM68844: Loc = Loc {
-        file: "extracted.taut",
-        line: 12,
-        col: 3,
-    };
-    pub const LM68970: Loc = Loc {
-        file: "extracted.taut",
-        line: 16,
-        col: 11,
-    };
-    pub const LM69014: Loc = Loc {
-        file: "extracted.taut",
-        line: 16,
-        col: 55,
-    };
-    pub const LM69079: Loc = Loc {
-        file: "extracted.taut",
-        line: 20,
-        col: 3,
-    };
-    pub const LM69090: Loc = Loc {
-        file: "extracted.taut",
-        line: 20,
-        col: 14,
-    };
-    pub const LM69208: Loc = Loc {
-        file: "extracted.taut",
-        line: 24,
-        col: 12,
-    };
-    pub const LM69234: Loc = Loc {
-        file: "extracted.taut",
-        line: 25,
-        col: 11,
-    };
-    pub const LM69293: Loc = Loc {
-        file: "extracted.taut",
-        line: 25,
-        col: 70,
-    };
-    pub const LM69397: Loc = Loc {
-        file: "extracted.taut",
-        line: 29,
-        col: 26,
-    };
     pub const LM69479: Loc = Loc {
         file: "extracted.taut",
         line: 33,
         col: 26,
-    };
-    pub const LM69595: Loc = Loc {
-        file: "extracted.taut",
-        line: 38,
-        col: 10,
-    };
-    pub const LM69619: Loc = Loc {
-        file: "extracted.taut",
-        line: 40,
-        col: 7,
-    };
-    pub const LM69623: Loc = Loc {
-        file: "extracted.taut",
-        line: 40,
-        col: 11,
-    };
-    pub const LM69627: Loc = Loc {
-        file: "extracted.taut",
-        line: 40,
-        col: 15,
-    };
-    pub const LM69638: Loc = Loc {
-        file: "extracted.taut",
-        line: 40,
-        col: 26,
-    };
-    pub const LM69642: Loc = Loc {
-        file: "extracted.taut",
-        line: 40,
-        col: 30,
-    };
-    pub const LM69939: Loc = Loc {
-        file: "extracted.taut",
-        line: 51,
-        col: 9,
-    };
-    pub const LM69954: Loc = Loc {
-        file: "extracted.taut",
-        line: 51,
-        col: 24,
-    };
-    pub const LM69992: Loc = Loc {
-        file: "extracted.taut",
-        line: 52,
-        col: 21,
-    };
-    pub const LM70004: Loc = Loc {
-        file: "extracted.taut",
-        line: 52,
-        col: 33,
-    };
-    pub const LM70260: Loc = Loc {
-        file: "extracted.taut",
-        line: 63,
-        col: 11,
-    };
-    pub const LM70321: Loc = Loc {
-        file: "extracted.taut",
-        line: 65,
-        col: 23,
-    };
-    pub const LM70333: Loc = Loc {
-        file: "extracted.taut",
-        line: 65,
-        col: 35,
-    };
-    pub const LM70388: Loc = Loc {
-        file: "extracted.taut",
-        line: 66,
-        col: 38,
-    };
-    pub const LM70395: Loc = Loc {
-        file: "extracted.taut",
-        line: 66,
-        col: 45,
-    };
-    pub const LM70550: Loc = Loc {
-        file: "extracted.taut",
-        line: 75,
-        col: 35,
     };
     pub const LM70687: Loc = Loc {
         file: "extracted.taut",
@@ -1041,36 +906,6 @@ pub mod generated {
         file: "extracted.taut",
         line: 90,
         col: 30,
-    };
-    pub const LM71053: Loc = Loc {
-        file: "extracted.taut",
-        line: 97,
-        col: 7,
-    };
-    pub const LM71198: Loc = Loc {
-        file: "extracted.taut",
-        line: 104,
-        col: 12,
-    };
-    pub const LM71250: Loc = Loc {
-        file: "extracted.taut",
-        line: 106,
-        col: 3,
-    };
-    pub const LM71467: Loc = Loc {
-        file: "extracted.taut",
-        line: 117,
-        col: 5,
-    };
-    pub const LM71487: Loc = Loc {
-        file: "extracted.taut",
-        line: 117,
-        col: 25,
-    };
-    pub const LM71499: Loc = Loc {
-        file: "extracted.taut",
-        line: 117,
-        col: 37,
     };
     pub const LM72198: Loc = Loc {
         file: "extracted.taut",
@@ -1184,6 +1019,44 @@ pub mod generated {
                 Map { entries: f0 } => format!("Map {{ entries: {} }}", f0.show()),
             }
         }
+    }
+    #[derive(Clone, Copy, PartialEq, Eq, std :: hash :: Hash)]
+    pub enum Width {
+        W32,
+        W64,
+    }
+    impl Show for Width {
+        fn show(&self) -> String {
+            match self {
+                Width::W32 => "W32".to_string(),
+                Width::W64 => "W64".to_string(),
+            }
+        }
+    }
+    #[derive(Clone)]
+    pub struct Cancellation {
+        pub source: tauto_rt::stdlib::CancelSource,
+    }
+    impl Show for Cancellation {
+        fn show(&self) -> String {
+            match self {
+                Cancellation { source: f0 } => format!("Cancellation {{ source: {} }}", f0.show()),
+            }
+        }
+    }
+    #[derive(Clone)]
+    pub struct CancelToken {
+        pub signal: tauto_rt::stdlib::Signal,
+    }
+    impl Show for CancelToken {
+        fn show(&self) -> String {
+            match self {
+                CancelToken { signal: f0 } => format!("CancelToken {{ signal: {} }}", f0.show()),
+            }
+        }
+    }
+    pub struct Pending<A> {
+        pub holds: Rc<dyn Fn(&Ev<'_>) -> A>,
     }
     #[derive(Clone, PartialEq, Eq, std :: hash :: Hash)]
     pub enum IoError {
@@ -1825,19 +1698,6 @@ pub mod generated {
         }
     }
     #[derive(Clone, Copy, PartialEq, Eq, std :: hash :: Hash)]
-    pub enum Width {
-        W32,
-        W64,
-    }
-    impl Show for Width {
-        fn show(&self) -> String {
-            match self {
-                Width::W32 => "W32".to_string(),
-                Width::W64 => "W64".to_string(),
-            }
-        }
-    }
-    #[derive(Clone, Copy, PartialEq, Eq, std :: hash :: Hash)]
     pub struct HashSeed {
         pub k0: u64,
         pub k1: u64,
@@ -1850,47 +1710,6 @@ pub mod generated {
                 }
             }
         }
-    }
-    #[derive(Clone, PartialEq, Eq, std :: hash :: Hash)]
-    pub struct Judgement__Use {
-        pub atom: u64,
-        pub how: Text,
-    }
-    impl Show for Judgement__Use {
-        fn show(&self) -> String {
-            match self {
-                Judgement__Use { atom: f0, how: f1 } => format!(
-                    "Judgement::Use {{ atom: {}, how: {} }}",
-                    f0.show(),
-                    f1.show()
-                ),
-            }
-        }
-    }
-    #[derive(Clone)]
-    pub struct Cancellation {
-        pub source: tauto_rt::stdlib::CancelSource,
-    }
-    impl Show for Cancellation {
-        fn show(&self) -> String {
-            match self {
-                Cancellation { source: f0 } => format!("Cancellation {{ source: {} }}", f0.show()),
-            }
-        }
-    }
-    #[derive(Clone)]
-    pub struct CancelToken {
-        pub signal: tauto_rt::stdlib::Signal,
-    }
-    impl Show for CancelToken {
-        fn show(&self) -> String {
-            match self {
-                CancelToken { signal: f0 } => format!("CancelToken {{ signal: {} }}", f0.show()),
-            }
-        }
-    }
-    pub struct Pending<A> {
-        pub holds: Rc<dyn Fn(&Ev<'_>) -> A>,
     }
     pub struct Task<A> {
         pub result: tauto_rt::stdlib::Pending<A>,
@@ -2008,6 +1827,22 @@ pub mod generated {
                     f0.show(),
                     f1.show(),
                     f2.show()
+                ),
+            }
+        }
+    }
+    #[derive(Clone, PartialEq, Eq, std :: hash :: Hash)]
+    pub struct Judgement__Use {
+        pub atom: u64,
+        pub how: Text,
+    }
+    impl Show for Judgement__Use {
+        fn show(&self) -> String {
+            match self {
+                Judgement__Use { atom: f0, how: f1 } => format!(
+                    "Judgement::Use {{ atom: {}, how: {} }}",
+                    f0.show(),
+                    f1.show()
                 ),
             }
         }
@@ -2404,417 +2239,66 @@ pub mod generated {
     pub fn _top___s(ev: &Ev<'_>) -> () {
         let _ = { () };
     }
-    #[doc = " extract_nat_sub"]
-    pub fn extract_nat_sub__s(
-        ev: &Ev<'_>,
-        mut a_1: tauto_rt::nat::Nat,
-        mut b_2: tauto_rt::nat::Nat,
-    ) -> tauto_rt::nat::Nat {
-        if (a_1.clone() < b_2.clone()) {
-            tauto_rt::nat::Nat::from_u64(0_u64)
-        } else {
-            tauto_rt::int::sub_nat(a_1, b_2, LM68671)
-        }
-    }
-    #[doc = " extract_float_checked_div"]
-    pub fn extract_float_checked_div__s(ev: &Ev<'_>, mut a_3: f64, mut b_4: f64) -> Option<f64> {
-        if (b_4 == 0.0_f64) {
-            None
-        } else {
-            Some(tauto_rt::float::float_div(a_3, b_4, LM68783))
-        }
-    }
-    #[doc = " extract_float_is_infinite"]
-    pub fn extract_float_is_infinite__s(ev: &Ev<'_>, mut x_5: f64) -> bool {
-        (tauto_rt::float::float_abs(x_5) > 1.7976931348623157e308_f64)
-    }
-    #[doc = " extract_float32_checked_div"]
-    pub fn extract_float32_checked_div__s(ev: &Ev<'_>, mut a_6: f32, mut b_7: f32) -> Option<f32> {
-        if (b_7 == tauto_rt::float::float32_of_float(0.0_f64)) {
-            None
-        } else {
-            Some(tauto_rt::float::float32_div(a_6, b_7, LM69014))
-        }
-    }
-    #[doc = " extract_float32_is_infinite"]
-    pub fn extract_float32_is_infinite__s(ev: &Ev<'_>, mut x_8: f32) -> bool {
-        (tauto_rt::float::float_abs(tauto_rt::float::float_of_float32(x_8))
-            > 1.7976931348623157e308_f64)
-    }
-    #[doc = " extract_i64_of_float_checked"]
-    pub fn extract_i64_of_float_checked__s(ev: &Ev<'_>, mut x_9: f64) -> Option<i64> {
-        {
-            let mut t_10: f64 = tauto_rt::float::float_trunc(x_9);
-            if ((t_10 >= (-9.223372036854776e18_f64)) && (t_10 < 9.223372036854776e18_f64)) {
-                Some(tauto_rt::float::i64_of_float(t_10, LM69293))
-            } else {
-                None
-            }
-        }
-    }
-    #[doc = " extract_nat_div"]
-    pub fn extract_nat_div__s(
-        ev: &Ev<'_>,
-        mut a_11: tauto_rt::nat::Nat,
-        mut b_12: tauto_rt::nat::Nat,
-    ) -> tauto_rt::nat::Nat {
-        if (b_12.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
-            tauto_rt::nat::Nat::from_u64(0_u64)
-        } else {
-            tauto_rt::int::div_nat(a_11, b_12, LM69397)
-        }
-    }
-    #[doc = " extract_nat_mod"]
-    pub fn extract_nat_mod__s(
-        ev: &Ev<'_>,
-        mut a_13: tauto_rt::nat::Nat,
-        mut b_14: tauto_rt::nat::Nat,
-    ) -> tauto_rt::nat::Nat {
-        if (b_14.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
-            a_13
-        } else {
-            tauto_rt::int::rem_nat(a_13, b_14, LM69479)
-        }
-    }
-    #[doc = " extract_nat_divmod"]
-    pub fn extract_nat_divmod__s(
-        ev: &Ev<'_>,
-        mut a_15: tauto_rt::nat::Nat,
-        mut b_16: tauto_rt::nat::Nat,
-        mut q_17: tauto_rt::nat::Nat,
-        mut r_18: tauto_rt::nat::Nat,
-    ) -> (tauto_rt::nat::Nat, tauto_rt::nat::Nat) {
-        if ((b_16.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) || (r_18.clone() >= b_16.clone()))
-        {
-            (q_17, tauto_rt::int::add_nat(r_18, a_15, LM69595))
-        } else {
-            (
-                tauto_rt::int::add_nat(
-                    q_17,
-                    tauto_rt::int::div_nat(
-                        tauto_rt::int::add_nat(r_18.clone(), a_15.clone(), LM69627),
-                        b_16.clone(),
-                        LM69623,
-                    ),
-                    LM69619,
-                ),
-                tauto_rt::int::rem_nat(tauto_rt::int::add_nat(r_18, a_15, LM69642), b_16, LM69638),
-            )
-        }
-    }
-    #[doc = " extract_text_byte"]
-    pub fn extract_text_byte__s(
-        ev: &Ev<'_>,
-        mut t_19: Text,
-        mut i_20: tauto_rt::nat::Nat,
-    ) -> Option<tauto_rt::nat::Nat> {
-        match (tauto_rt::stdlib::text_byte(&t_19, tauto_rt::stdlib::u64_of_nat(i_20, LM69954))) {
-            Some(mut b_21) => Some(tauto_rt::stdlib::nat_of_u64(tauto_rt::stdlib::u64_of_u8(
-                b_21, LM70004,
-            ))),
-            None => None,
-        }
-    }
-    #[doc = " extract_text_all_bytes_at"]
-    pub fn extract_text_all_bytes_at__s(
-        ev: &Ev<'_>,
-        mut t_22: Text,
-        mut i_23: u64,
-        mut n_24: u64,
-        mut p_25: Rc<dyn Fn(&Ev<'_>, tauto_rt::nat::Nat) -> bool>,
-    ) -> bool {
-        'tauto_tail: loop {
-            break if (n_24 == 0_u64) {
-                true
-            } else {
-                match (tauto_rt::stdlib::text_byte(&t_22, i_23)) {
-                    None => true,
-                    Some(mut c_26) => {
-                        if p_25(
-                            ev,
-                            tauto_rt::stdlib::nat_of_u64(tauto_rt::stdlib::u64_of_u8(
-                                c_26, LM70333,
-                            )),
-                        ) {
-                            {
-                                let tail1 = tauto_rt::int::add_u64(i_23, 1_u64, LM70388);
-                                let tail2 = tauto_rt::int::sub_u64(n_24, 1_u64, LM70395);
-                                i_23 = tail1;
-                                n_24 = tail2;
-                                continue 'tauto_tail;
-                            }
-                        } else {
-                            false
-                        }
-                    }
-                }
-            };
-        }
-    }
-    #[doc = " extract_text_all_bytes"]
-    pub fn extract_text_all_bytes__s(
-        ev: &Ev<'_>,
-        mut t_27: Text,
-        mut p_28: Rc<dyn Fn(&Ev<'_>, tauto_rt::nat::Nat) -> bool>,
-    ) -> bool {
-        extract_text_all_bytes_at__s(
-            ev,
-            t_27.clone(),
-            0_u64,
-            tauto_rt::stdlib::text_len(&t_27),
-            p_28,
-        )
-    }
-    #[doc = " extract_text_bytes_from"]
-    pub fn extract_text_bytes_from__s(
-        ev: &Ev<'_>,
-        mut t_29: Text,
-        mut i_30: u64,
-        mut acc_31: List<tauto_rt::nat::Nat>,
-    ) -> List<tauto_rt::nat::Nat> {
-        'tauto_tail: loop {
-            break if (i_30 == 0_u64) {
-                acc_31
-            } else {
-                match (tauto_rt::stdlib::text_byte(
-                    &t_29,
-                    tauto_rt::int::sub_u64(i_30, 1_u64, LM70702),
-                )) {
-                    Some(mut b_32) => {
-                        let tail1 = tauto_rt::int::sub_u64(i_30, 1_u64, LM70755);
-                        let tail2 = List::Cons(
-                            tauto_rt::stdlib::nat_of_u64(tauto_rt::stdlib::u64_of_u8(
-                                b_32, LM70779,
-                            )),
-                            Rc::new(acc_31).into(),
-                        );
-                        i_30 = tail1;
-                        acc_31 = tail2;
-                        continue 'tauto_tail;
-                    }
-                    None => acc_31,
-                }
-            };
-        }
-    }
-    #[doc = " extract_text_bytes"]
-    pub fn extract_text_bytes__s(ev: &Ev<'_>, mut t_33: Text) -> List<tauto_rt::nat::Nat> {
-        extract_text_bytes_from__s(
-            ev,
-            t_33.clone(),
-            tauto_rt::stdlib::text_len(&t_33),
-            List::Nil,
-        )
-    }
-    #[doc = " extract_text_push_all"]
-    pub fn extract_text_push_all__s(
-        ev: &Ev<'_>,
-        mut b_34: &mut String,
-        mut parts_35: List<Text>,
-    ) -> () {
-        'tauto_tail: loop {
-            break match (parts_35) {
-                List::Nil => (),
-                List::Cons(mut part_36, b_t1) => {
-                    let mut rest_37 = b_t1;
-                    {
-                        tauto_rt::stdlib::buf_push(&mut (*b_34), &part_36);
-                        {
-                            let tail1 = tauto_rt::unrc(rest_37);
-                            parts_35 = tail1;
-                            continue 'tauto_tail;
-                        }
-                    }
-                }
-            };
-        }
-    }
-    #[doc = " extract_text_concat_all"]
-    pub fn extract_text_concat_all__s(ev: &Ev<'_>, mut parts_38: List<Text>) -> Text {
-        {
-            let mut b_39: String = tauto_rt::stdlib::buf_new();
-            extract_text_push_all__s(ev, &mut b_39, parts_38);
-            tauto_rt::stdlib::text_of(b_39)
-        }
-    }
-    #[doc = " extract_ordering"]
-    pub fn extract_ordering__s(ev: &Ev<'_>, mut c_40: i64) -> Ordering {
-        if (c_40 < 0_i64) {
-            Ordering::Less
-        } else {
-            if (c_40 == 0_i64) {
-                Ordering::Equal
-            } else {
-                Ordering::Greater
-            }
-        }
-    }
-    #[doc = " extract_text_of_code_point"]
-    pub fn extract_text_of_code_point__s(
-        ev: &Ev<'_>,
-        mut c_41: tauto_rt::nat::Nat,
-    ) -> Option<Text> {
-        if (c_41.clone() > tauto_rt::nat::Nat::from_u64(1114111_u64)) {
-            None
-        } else {
-            tauto_rt::stdlib::text_of_code_point(tauto_rt::stdlib::u32_of_u64(
-                tauto_rt::stdlib::u64_of_nat(c_41, LM71499),
-                LM71487,
-            ))
-        }
-    }
-    #[doc = " extract_text_utf8_of_code_point"]
-    pub fn extract_text_utf8_of_code_point__s(ev: &Ev<'_>, mut c_42: tauto_rt::nat::Nat) -> Text {
-        match (extract_text_of_code_point__s(ev, c_42)) {
-            Some(mut t_43) => t_43,
-            None => Text::lit(""),
-        }
-    }
-    #[doc = " extract_bytes_reverse_onto"]
-    pub fn extract_bytes_reverse_onto__s(
-        ev: &Ev<'_>,
-        mut bs_44: List<u8>,
-        mut acc_45: List<u8>,
-    ) -> List<u8> {
-        'tauto_tail: loop {
-            break match (bs_44) {
-                List::Nil => acc_45,
-                List::Cons(mut b_46, b_t2) => {
-                    let mut rest_47 = b_t2;
-                    {
-                        let tail0 = tauto_rt::unrc(rest_47);
-                        let tail1 = List::Cons(b_46, Rc::new(acc_45).into());
-                        bs_44 = tail0;
-                        acc_45 = tail1;
-                        continue 'tauto_tail;
-                    }
-                }
-            };
-        }
-    }
-    #[doc = " extract_bytes_of_onto"]
-    pub fn extract_bytes_of_onto__s(
-        ev: &Ev<'_>,
-        mut bs_48: List<tauto_rt::nat::Nat>,
-        mut acc_49: List<u8>,
-    ) -> Option<List<u8>> {
-        'tauto_tail: loop {
-            break match (bs_48) {
-                List::Nil => Some(extract_bytes_reverse_onto__s(ev, acc_49, List::Nil)),
-                List::Cons(mut b_50, b_t3) => {
-                    let mut rest_51 = b_t3;
-                    if (b_50.clone() > tauto_rt::nat::Nat::from_u64(255_u64)) {
-                        None
-                    } else {
-                        {
-                            let tail0 = tauto_rt::unrc(rest_51);
-                            let tail1 = List::Cons(
-                                tauto_rt::stdlib::u8_of_u64(
-                                    tauto_rt::stdlib::u64_of_nat(b_50, LM72209),
-                                    LM72198,
-                                ),
-                                Rc::new(acc_49).into(),
-                            );
-                            bs_48 = tail0;
-                            acc_49 = tail1;
-                            continue 'tauto_tail;
-                        }
-                    }
-                }
-            };
-        }
-    }
-    #[doc = " extract_bytes_of"]
-    pub fn extract_bytes_of__s(
-        ev: &Ev<'_>,
-        mut bs_52: List<tauto_rt::nat::Nat>,
-    ) -> Option<List<u8>> {
-        extract_bytes_of_onto__s(ev, bs_52, List::Nil)
-    }
-    #[doc = " extract_text_of_utf8"]
-    pub fn extract_text_of_utf8__s(
-        ev: &Ev<'_>,
-        mut bs_53: List<tauto_rt::nat::Nat>,
-    ) -> Option<Text> {
-        match (extract_bytes_of__s(ev, bs_53)) {
-            Some(mut r_54) => text_of_utf8(r_54),
-            None => None,
-        }
-    }
-    #[doc = " extract_text_of_bytes"]
-    pub fn extract_text_of_bytes__s(ev: &Ev<'_>, mut bs_55: List<tauto_rt::nat::Nat>) -> Text {
-        match (extract_text_of_utf8__s(ev, bs_55)) {
-            Some(mut t_56) => t_56,
-            None => tauto_rt::stdlib::text_of_u64(tauto_rt::stdlib::u64_of_u8(
-                tauto_rt::stdlib::u8_of_u64(256_u64, LM72938),
-                LM72927,
-            )),
-        }
-    }
-    #[doc = " std::text::Text::of_nat"]
-    pub fn std__text__Text__of_nat__s(ev: &Ev<'_>, mut n_57: tauto_rt::nat::Nat) -> Text {
-        tauto_rt::stdlib::text_of_nat(n_57)
-    }
     #[doc = " in_range"]
     pub fn in_range__s(
         ev: &Ev<'_>,
-        mut lo_58: tauto_rt::nat::Nat,
-        mut c_59: tauto_rt::nat::Nat,
-        mut hi_60: tauto_rt::nat::Nat,
+        mut lo_1: tauto_rt::nat::Nat,
+        mut c_2: tauto_rt::nat::Nat,
+        mut hi_3: tauto_rt::nat::Nat,
     ) -> bool {
-        ((lo_58 <= c_59.clone()) && (c_59 <= hi_60))
+        ((lo_1 <= c_2.clone()) && (c_2 <= hi_3))
     }
     #[doc = " is_alpha"]
-    pub fn is_alpha__s(ev: &Ev<'_>, mut c_61: tauto_rt::nat::Nat) -> bool {
+    pub fn is_alpha__s(ev: &Ev<'_>, mut c_4: tauto_rt::nat::Nat) -> bool {
         (in_range__s(
             ev,
             tauto_rt::nat::Nat::from_u64(65_u64),
-            c_61.clone(),
+            c_4.clone(),
             tauto_rt::nat::Nat::from_u64(90_u64),
         ) || in_range__s(
             ev,
             tauto_rt::nat::Nat::from_u64(97_u64),
-            c_61,
+            c_4,
             tauto_rt::nat::Nat::from_u64(122_u64),
         ))
     }
     #[doc = " is_digit"]
-    pub fn is_digit__s(ev: &Ev<'_>, mut c_62: tauto_rt::nat::Nat) -> bool {
+    pub fn is_digit__s(ev: &Ev<'_>, mut c_5: tauto_rt::nat::Nat) -> bool {
         in_range__s(
             ev,
             tauto_rt::nat::Nat::from_u64(48_u64),
-            c_62,
+            c_5,
             tauto_rt::nat::Nat::from_u64(57_u64),
         )
     }
     #[doc = " is_id_char"]
-    pub fn is_id_char__s(ev: &Ev<'_>, mut c_63: tauto_rt::nat::Nat) -> bool {
-        ((is_alpha__s(ev, c_63.clone()) || is_digit__s(ev, c_63.clone()))
-            || ((c_63.clone() == tauto_rt::nat::Nat::from_u64(95_u64))
-                || (c_63 == tauto_rt::nat::Nat::from_u64(45_u64))))
+    pub fn is_id_char__s(ev: &Ev<'_>, mut c_6: tauto_rt::nat::Nat) -> bool {
+        ((is_alpha__s(ev, c_6.clone()) || is_digit__s(ev, c_6.clone()))
+            || ((c_6.clone() == tauto_rt::nat::Nat::from_u64(95_u64))
+                || (c_6 == tauto_rt::nat::Nat::from_u64(45_u64))))
     }
     #[doc = " byte_list_eq"]
     pub fn byte_list_eq__s(
         ev: &Ev<'_>,
-        mut a_64: List<tauto_rt::nat::Nat>,
-        mut b_65: List<tauto_rt::nat::Nat>,
+        mut a_7: List<tauto_rt::nat::Nat>,
+        mut b_8: List<tauto_rt::nat::Nat>,
     ) -> bool {
-        match (a_64) {
-            List::Nil => match (b_65) {
+        match (a_7) {
+            List::Nil => match (b_8) {
                 List::Nil => true,
-                List::Cons(mut d_66, b_t4) => {
-                    let mut u_67 = b_t4;
+                List::Cons(mut d_9, b_t1) => {
+                    let mut u_10 = b_t1;
                     false
                 }
             },
-            List::Cons(mut c_68, b_t5) => {
-                let mut t_69 = b_t5;
-                match (b_65) {
+            List::Cons(mut c_11, b_t2) => {
+                let mut t_12 = b_t2;
+                match (b_8) {
                     List::Nil => false,
-                    List::Cons(mut d_70, b_t6) => {
-                        let mut u_71 = b_t6;
-                        ((c_68 == d_70)
-                            && byte_list_eq__s(ev, tauto_rt::unrc(t_69), tauto_rt::unrc(u_71)))
+                    List::Cons(mut d_13, b_t3) => {
+                        let mut u_14 = b_t3;
+                        ((c_11 == d_13)
+                            && byte_list_eq__s(ev, tauto_rt::unrc(t_12), tauto_rt::unrc(u_14)))
                     }
                 }
             }
@@ -2823,20 +2307,20 @@ pub mod generated {
     #[doc = " skip_inline"]
     pub fn skip_inline__s(
         ev: &Ev<'_>,
-        mut s_72: List<tauto_rt::nat::Nat>,
+        mut s_15: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (s_72.clone()) {
+            break match (s_15.clone()) {
                 List::Nil => List::Nil,
-                List::Cons(mut c_73, b_t7) => {
-                    let mut t_74 = b_t7;
-                    match (c_73 == tauto_rt::nat::Nat::from_u64(32_u64)) {
+                List::Cons(mut c_16, b_t4) => {
+                    let mut t_17 = b_t4;
+                    match (c_16 == tauto_rt::nat::Nat::from_u64(32_u64)) {
                         true => {
-                            let tail0 = tauto_rt::unrc(t_74);
-                            s_72 = tail0;
+                            let tail0 = tauto_rt::unrc(t_17);
+                            s_15 = tail0;
                             continue 'tauto_tail;
                         }
-                        false => s_72,
+                        false => s_15,
                         _ => tauto_rt::no_arm(LM20317),
                     }
                 }
@@ -2846,22 +2330,22 @@ pub mod generated {
     #[doc = " skip_blank"]
     pub fn skip_blank__s(
         ev: &Ev<'_>,
-        mut s_75: List<tauto_rt::nat::Nat>,
+        mut s_18: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (s_75.clone()) {
+            break match (s_18.clone()) {
                 List::Nil => List::Nil,
-                List::Cons(mut c_76, b_t8) => {
-                    let mut t_77 = b_t8;
-                    match ((c_76.clone() == tauto_rt::nat::Nat::from_u64(32_u64))
-                        || (c_76 == tauto_rt::nat::Nat::from_u64(10_u64)))
+                List::Cons(mut c_19, b_t5) => {
+                    let mut t_20 = b_t5;
+                    match ((c_19.clone() == tauto_rt::nat::Nat::from_u64(32_u64))
+                        || (c_19 == tauto_rt::nat::Nat::from_u64(10_u64)))
                     {
                         true => {
-                            let tail0 = tauto_rt::unrc(t_77);
-                            s_75 = tail0;
+                            let tail0 = tauto_rt::unrc(t_20);
+                            s_18 = tail0;
                             continue 'tauto_tail;
                         }
-                        false => s_75,
+                        false => s_18,
                         _ => tauto_rt::no_arm(LM20508),
                     }
                 }
@@ -2871,18 +2355,18 @@ pub mod generated {
     #[doc = " skip_line"]
     pub fn skip_line__s(
         ev: &Ev<'_>,
-        mut s_78: List<tauto_rt::nat::Nat>,
+        mut s_21: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (s_78) {
+            break match (s_21) {
                 List::Nil => List::Nil,
-                List::Cons(mut c_79, b_t9) => {
-                    let mut t_80 = b_t9;
-                    match (c_79 == tauto_rt::nat::Nat::from_u64(10_u64)) {
-                        true => tauto_rt::unrc(t_80),
+                List::Cons(mut c_22, b_t6) => {
+                    let mut t_23 = b_t6;
+                    match (c_22 == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                        true => tauto_rt::unrc(t_23),
                         false => {
-                            let tail0 = tauto_rt::unrc(t_80);
-                            s_78 = tail0;
+                            let tail0 = tauto_rt::unrc(t_23);
+                            s_21 = tail0;
                             continue 'tauto_tail;
                         }
                         _ => tauto_rt::no_arm(LM20723),
@@ -2894,37 +2378,37 @@ pub mod generated {
     #[doc = " strip_cr"]
     pub fn strip_cr__s(
         ev: &Ev<'_>,
-        mut s_81: List<tauto_rt::nat::Nat>,
+        mut s_24: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (s_81) {
+            break match (s_24) {
                 List::Nil => List::Nil,
-                List::Cons(mut c_82, b_t10) => {
-                    let mut t_83 = b_t10;
-                    match (c_82.clone() == tauto_rt::nat::Nat::from_u64(13_u64)) {
-                        true => match ((*t_83).clone()) {
-                            List::Nil => List::Cons(c_82, {
+                List::Cons(mut c_25, b_t7) => {
+                    let mut t_26 = b_t7;
+                    match (c_25.clone() == tauto_rt::nat::Nat::from_u64(13_u64)) {
+                        true => match ((*t_26).clone()) {
+                            List::Nil => List::Cons(c_25, {
                                 thread_local! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; }
                                 N.with(Rc::clone).into()
                             }),
-                            List::Cons(mut d_84, b_t11) => {
-                                let mut u_85 = b_t11;
-                                match (d_84 == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                            List::Cons(mut d_27, b_t8) => {
+                                let mut u_28 = b_t8;
+                                match (d_27 == tauto_rt::nat::Nat::from_u64(10_u64)) {
                                     true => {
-                                        let tail0 = tauto_rt::unrc(t_83);
-                                        s_81 = tail0;
+                                        let tail0 = tauto_rt::unrc(t_26);
+                                        s_24 = tail0;
                                         continue 'tauto_tail;
                                     }
                                     false => List::Cons(
-                                        c_82,
-                                        Rc::new(strip_cr__s(ev, tauto_rt::unrc(t_83))).into(),
+                                        c_25,
+                                        Rc::new(strip_cr__s(ev, tauto_rt::unrc(t_26))).into(),
                                     ),
                                     _ => tauto_rt::no_arm(LM21046),
                                 }
                             }
                         },
                         false => {
-                            List::Cons(c_82, Rc::new(strip_cr__s(ev, tauto_rt::unrc(t_83))).into())
+                            List::Cons(c_25, Rc::new(strip_cr__s(ev, tauto_rt::unrc(t_26))).into())
                         }
                         _ => tauto_rt::no_arm(LM20910),
                     }
@@ -2935,12 +2419,12 @@ pub mod generated {
     #[doc = " cons_got"]
     pub fn cons_got__s(
         ev: &Ev<'_>,
-        mut c_86: tauto_rt::nat::Nat,
-        mut g_87: Got<List<tauto_rt::nat::Nat>>,
+        mut c_29: tauto_rt::nat::Nat,
+        mut g_30: Got<List<tauto_rt::nat::Nat>>,
     ) -> Got<List<tauto_rt::nat::Nat>> {
-        match (g_87) {
-            Got::MkGot(mut v_88, mut r_89) => {
-                Got::MkGot(List::Cons(c_86, Rc::new(v_88).into()), r_89)
+        match (g_30) {
+            Got::MkGot(mut v_31, mut r_32) => {
+                Got::MkGot(List::Cons(c_29, Rc::new(v_31).into()), r_32)
             }
             Got::Bad => Got::Bad,
         }
@@ -2948,15 +2432,15 @@ pub mod generated {
     #[doc = " ident_tail"]
     pub fn ident_tail__s(
         ev: &Ev<'_>,
-        mut s_90: List<tauto_rt::nat::Nat>,
+        mut s_33: List<tauto_rt::nat::Nat>,
     ) -> Got<List<tauto_rt::nat::Nat>> {
-        match (s_90.clone()) {
+        match (s_33.clone()) {
             List::Nil => Got::MkGot(List::Nil, List::Nil),
-            List::Cons(mut c_91, b_t12) => {
-                let mut t_92 = b_t12;
-                match (is_id_char__s(ev, c_91.clone())) {
-                    true => cons_got__s(ev, c_91, ident_tail__s(ev, tauto_rt::unrc(t_92))),
-                    false => Got::MkGot(List::Nil, s_90),
+            List::Cons(mut c_34, b_t9) => {
+                let mut t_35 = b_t9;
+                match (is_id_char__s(ev, c_34.clone())) {
+                    true => cons_got__s(ev, c_34, ident_tail__s(ev, tauto_rt::unrc(t_35))),
+                    false => Got::MkGot(List::Nil, s_33),
                     _ => tauto_rt::no_arm(LM21626),
                 }
             }
@@ -2965,14 +2449,14 @@ pub mod generated {
     #[doc = " ident"]
     pub fn ident__s(
         ev: &Ev<'_>,
-        mut s_93: List<tauto_rt::nat::Nat>,
+        mut s_36: List<tauto_rt::nat::Nat>,
     ) -> Got<List<tauto_rt::nat::Nat>> {
-        match (s_93) {
+        match (s_36) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_94, b_t13) => {
-                let mut t_95 = b_t13;
-                match (is_alpha__s(ev, c_94.clone())) {
-                    true => cons_got__s(ev, c_94, ident_tail__s(ev, tauto_rt::unrc(t_95))),
+            List::Cons(mut c_37, b_t10) => {
+                let mut t_38 = b_t10;
+                match (is_alpha__s(ev, c_37.clone())) {
+                    true => cons_got__s(ev, c_37, ident_tail__s(ev, tauto_rt::unrc(t_38))),
                     false => Got::Bad,
                     _ => tauto_rt::no_arm(LM21873),
                 }
@@ -2982,33 +2466,33 @@ pub mod generated {
     #[doc = " number_tail"]
     pub fn number_tail__s(
         ev: &Ev<'_>,
-        mut s_96: List<tauto_rt::nat::Nat>,
-        mut acc_97: tauto_rt::nat::Nat,
+        mut s_39: List<tauto_rt::nat::Nat>,
+        mut acc_40: tauto_rt::nat::Nat,
     ) -> Got<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (s_96.clone()) {
-                List::Nil => Got::MkGot(acc_97, List::Nil),
-                List::Cons(mut c_98, b_t14) => {
-                    let mut t_99 = b_t14;
-                    match (is_digit__s(ev, c_98.clone())) {
+            break match (s_39.clone()) {
+                List::Nil => Got::MkGot(acc_40, List::Nil),
+                List::Cons(mut c_41, b_t11) => {
+                    let mut t_42 = b_t11;
+                    match (is_digit__s(ev, c_41.clone())) {
                         true => {
-                            let tail0 = tauto_rt::unrc(t_99);
+                            let tail0 = tauto_rt::unrc(t_42);
                             let tail1 = tauto_rt::int::add_nat(
                                 tauto_rt::int::mul_nat(
-                                    acc_97,
+                                    acc_40,
                                     tauto_rt::nat::Nat::from_u64(10_u64),
                                     LM1073741868,
                                 ),
-                                extract_nat_sub__s(ev, c_98, tauto_rt::nat::Nat::from_u64(48_u64)),
+                                extract_nat_sub__s(ev, c_41, tauto_rt::nat::Nat::from_u64(48_u64)),
                                 LM1073741872,
                             );
-                            s_96 = tail0;
-                            acc_97 = tail1;
+                            s_39 = tail0;
+                            acc_40 = tail1;
                             continue 'tauto_tail;
                         }
-                        false => match (c_98 == tauto_rt::nat::Nat::from_u64(46_u64)) {
+                        false => match (c_41 == tauto_rt::nat::Nat::from_u64(46_u64)) {
                             true => Got::Bad,
-                            false => Got::MkGot(acc_97, s_96),
+                            false => Got::MkGot(acc_40, s_39),
                             _ => tauto_rt::no_arm(LM22224),
                         },
                         _ => tauto_rt::no_arm(LM22096),
@@ -3018,16 +2502,16 @@ pub mod generated {
         }
     }
     #[doc = " number"]
-    pub fn number__s(ev: &Ev<'_>, mut s_100: List<tauto_rt::nat::Nat>) -> Got<tauto_rt::nat::Nat> {
-        match (s_100) {
+    pub fn number__s(ev: &Ev<'_>, mut s_43: List<tauto_rt::nat::Nat>) -> Got<tauto_rt::nat::Nat> {
+        match (s_43) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_101, b_t15) => {
-                let mut t_102 = b_t15;
-                match (is_digit__s(ev, c_101.clone())) {
+            List::Cons(mut c_44, b_t12) => {
+                let mut t_45 = b_t12;
+                match (is_digit__s(ev, c_44.clone())) {
                     true => number_tail__s(
                         ev,
-                        tauto_rt::unrc(t_102),
-                        extract_nat_sub__s(ev, c_101, tauto_rt::nat::Nat::from_u64(48_u64)),
+                        tauto_rt::unrc(t_45),
+                        extract_nat_sub__s(ev, c_44, tauto_rt::nat::Nat::from_u64(48_u64)),
                     ),
                     false => Got::Bad,
                     _ => tauto_rt::no_arm(LM22505),
@@ -3038,31 +2522,31 @@ pub mod generated {
     #[doc = " string_tail"]
     pub fn string_tail__s(
         ev: &Ev<'_>,
-        mut s_103: List<tauto_rt::nat::Nat>,
+        mut s_46: List<tauto_rt::nat::Nat>,
     ) -> Got<List<tauto_rt::nat::Nat>> {
-        match (s_103) {
+        match (s_46) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_104, b_t16) => {
-                let mut t_105 = b_t16;
-                match (c_104.clone() == tauto_rt::nat::Nat::from_u64(34_u64)) {
-                    true => Got::MkGot(List::Nil, tauto_rt::unrc(t_105)),
-                    false => match (c_104.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
+            List::Cons(mut c_47, b_t13) => {
+                let mut t_48 = b_t13;
+                match (c_47.clone() == tauto_rt::nat::Nat::from_u64(34_u64)) {
+                    true => Got::MkGot(List::Nil, tauto_rt::unrc(t_48)),
+                    false => match (c_47.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
                         true => Got::Bad,
-                        false => match (c_104.clone() == tauto_rt::nat::Nat::from_u64(92_u64)) {
+                        false => match (c_47.clone() == tauto_rt::nat::Nat::from_u64(92_u64)) {
                             false => {
-                                cons_got__s(ev, c_104, string_tail__s(ev, tauto_rt::unrc(t_105)))
+                                cons_got__s(ev, c_47, string_tail__s(ev, tauto_rt::unrc(t_48)))
                             }
-                            true => match (tauto_rt::unrc(t_105)) {
+                            true => match (tauto_rt::unrc(t_48)) {
                                 List::Nil => Got::Bad,
-                                List::Cons(mut d_106, b_t17) => {
-                                    let mut u_107 = b_t17;
-                                    match ((d_106.clone() == tauto_rt::nat::Nat::from_u64(34_u64))
-                                        || (d_106.clone() == tauto_rt::nat::Nat::from_u64(92_u64)))
+                                List::Cons(mut d_49, b_t14) => {
+                                    let mut u_50 = b_t14;
+                                    match ((d_49.clone() == tauto_rt::nat::Nat::from_u64(34_u64))
+                                        || (d_49.clone() == tauto_rt::nat::Nat::from_u64(92_u64)))
                                     {
                                         true => cons_got__s(
                                             ev,
-                                            d_106,
-                                            string_tail__s(ev, tauto_rt::unrc(u_107)),
+                                            d_49,
+                                            string_tail__s(ev, tauto_rt::unrc(u_50)),
                                         ),
                                         false => Got::Bad,
                                         _ => tauto_rt::no_arm(LM23175),
@@ -3081,16 +2565,16 @@ pub mod generated {
     #[doc = " attr_opt"]
     pub fn attr_opt__s(
         ev: &Ev<'_>,
-        mut s_108: List<tauto_rt::nat::Nat>,
+        mut s_51: List<tauto_rt::nat::Nat>,
     ) -> Got<Option<List<tauto_rt::nat::Nat>>> {
-        match (s_108.clone()) {
+        match (s_51.clone()) {
             List::Nil => Got::MkGot(None, List::Nil),
-            List::Cons(mut c_109, b_t18) => {
-                let mut t_110 = b_t18;
-                match (c_109 == tauto_rt::nat::Nat::from_u64(46_u64)) {
-                    false => Got::MkGot(None, s_108),
-                    true => match (ident__s(ev, tauto_rt::unrc(t_110))) {
-                        Got::MkGot(mut a_111, mut r_112) => Got::MkGot(Some(a_111), r_112),
+            List::Cons(mut c_52, b_t15) => {
+                let mut t_53 = b_t15;
+                match (c_52 == tauto_rt::nat::Nat::from_u64(46_u64)) {
+                    false => Got::MkGot(None, s_51),
+                    true => match (ident__s(ev, tauto_rt::unrc(t_53))) {
+                        Got::MkGot(mut a_54, mut r_55) => Got::MkGot(Some(a_54), r_55),
                         Got::Bad => Got::Bad,
                     },
                     _ => tauto_rt::no_arm(LM23504),
@@ -3099,18 +2583,18 @@ pub mod generated {
         }
     }
     #[doc = " literal"]
-    pub fn literal__s(ev: &Ev<'_>, mut s_113: List<tauto_rt::nat::Nat>) -> Got<Lit> {
-        match (s_113.clone()) {
+    pub fn literal__s(ev: &Ev<'_>, mut s_56: List<tauto_rt::nat::Nat>) -> Got<Lit> {
+        match (s_56.clone()) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_114, b_t19) => {
-                let mut t_115 = b_t19;
-                match (c_114 == tauto_rt::nat::Nat::from_u64(34_u64)) {
-                    true => match (string_tail__s(ev, tauto_rt::unrc(t_115))) {
-                        Got::MkGot(mut v_116, mut r_117) => Got::MkGot(Lit::LitStr(v_116), r_117),
+            List::Cons(mut c_57, b_t16) => {
+                let mut t_58 = b_t16;
+                match (c_57 == tauto_rt::nat::Nat::from_u64(34_u64)) {
+                    true => match (string_tail__s(ev, tauto_rt::unrc(t_58))) {
+                        Got::MkGot(mut v_59, mut r_60) => Got::MkGot(Lit::LitStr(v_59), r_60),
                         Got::Bad => Got::Bad,
                     },
-                    false => match (number__s(ev, s_113)) {
-                        Got::MkGot(mut n_118, mut r_119) => Got::MkGot(Lit::LitNum(n_118), r_119),
+                    false => match (number__s(ev, s_56)) {
+                        Got::MkGot(mut n_61, mut r_62) => Got::MkGot(Lit::LitNum(n_61), r_62),
                         Got::Bad => Got::Bad,
                     },
                     _ => tauto_rt::no_arm(LM23805),
@@ -3121,12 +2605,12 @@ pub mod generated {
     #[doc = " cons_arg"]
     pub fn cons_arg__s(
         ev: &Ev<'_>,
-        mut a_120: NamedArg,
-        mut g_121: Got<List<NamedArg>>,
+        mut a_63: NamedArg,
+        mut g_64: Got<List<NamedArg>>,
     ) -> Got<List<NamedArg>> {
-        match (g_121) {
-            Got::MkGot(mut v_122, mut r_123) => {
-                Got::MkGot(List::Cons(a_120, Rc::new(v_122).into()), r_123)
+        match (g_64) {
+            Got::MkGot(mut v_65, mut r_66) => {
+                Got::MkGot(List::Cons(a_63, Rc::new(v_65).into()), r_66)
             }
             Got::Bad => Got::Bad,
         }
@@ -3134,28 +2618,28 @@ pub mod generated {
     #[doc = " args_more"]
     pub fn args_more__s(
         ev: &Ev<'_>,
-        mut fuel_124: tauto_rt::nat::Nat,
-        mut s_125: List<tauto_rt::nat::Nat>,
+        mut fuel_67: tauto_rt::nat::Nat,
+        mut s_68: List<tauto_rt::nat::Nat>,
     ) -> Got<List<NamedArg>> {
         {
-            let mut extract_nat_126: tauto_rt::nat::Nat = fuel_124;
-            if (extract_nat_126.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_69: tauto_rt::nat::Nat = fuel_67;
+            if (extract_nat_69.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_127: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_126,
+                    let mut j_70: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_69,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM24317,
                     );
-                    match (skip_blank__s(ev, s_125)) {
+                    match (skip_blank__s(ev, s_68)) {
                         List::Nil => Got::Bad,
-                        List::Cons(mut c_128, b_t20) => {
-                            let mut t_129 = b_t20;
-                            match (c_128.clone() == tauto_rt::nat::Nat::from_u64(41_u64)) {
-                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_129)),
-                                false => match (c_128 == tauto_rt::nat::Nat::from_u64(44_u64)) {
-                                    true => args_list__s(ev, j_127, tauto_rt::unrc(t_129)),
+                        List::Cons(mut c_71, b_t17) => {
+                            let mut t_72 = b_t17;
+                            match (c_71.clone() == tauto_rt::nat::Nat::from_u64(41_u64)) {
+                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_72)),
+                                false => match (c_71 == tauto_rt::nat::Nat::from_u64(44_u64)) {
+                                    true => args_list__s(ev, j_70, tauto_rt::unrc(t_72)),
                                     false => Got::Bad,
                                     _ => tauto_rt::no_arm(LM24589),
                                 },
@@ -3170,36 +2654,35 @@ pub mod generated {
     #[doc = " args_list"]
     pub fn args_list__s(
         ev: &Ev<'_>,
-        mut fuel_130: tauto_rt::nat::Nat,
-        mut s_131: List<tauto_rt::nat::Nat>,
+        mut fuel_73: tauto_rt::nat::Nat,
+        mut s_74: List<tauto_rt::nat::Nat>,
     ) -> Got<List<NamedArg>> {
         {
-            let mut extract_nat_132: tauto_rt::nat::Nat = fuel_130;
-            if (extract_nat_132.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_75: tauto_rt::nat::Nat = fuel_73;
+            if (extract_nat_75.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_133: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_132,
+                    let mut j_76: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_75,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM24785,
                     );
-                    match (skip_blank__s(ev, s_131)) {
+                    match (skip_blank__s(ev, s_74)) {
                         List::Nil => Got::Bad,
-                        List::Cons(mut c_134, b_t21) => {
-                            let mut t_135 = b_t21;
-                            match (c_134.clone() == tauto_rt::nat::Nat::from_u64(41_u64)) {
-                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_135)),
+                        List::Cons(mut c_77, b_t18) => {
+                            let mut t_78 = b_t18;
+                            match (c_77.clone() == tauto_rt::nat::Nat::from_u64(41_u64)) {
+                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_78)),
                                 false => {
-                                    match (ident__s(ev, List::Cons(c_134, tauto_rt::relink(t_135))))
-                                    {
+                                    match (ident__s(ev, List::Cons(c_77, tauto_rt::relink(t_78)))) {
                                         Got::Bad => Got::Bad,
-                                        Got::MkGot(mut name_136, mut r_137) => {
-                                            match (skip_blank__s(ev, r_137)) {
+                                        Got::MkGot(mut name_79, mut r_80) => {
+                                            match (skip_blank__s(ev, r_80)) {
                                                 List::Nil => Got::Bad,
-                                                List::Cons(mut d_138, b_t22) => {
-                                                    let mut u_139 = b_t22;
-                                                    match (d_138
+                                                List::Cons(mut d_81, b_t19) => {
+                                                    let mut u_82 = b_t19;
+                                                    match (d_81
                                                         == tauto_rt::nat::Nat::from_u64(58_u64))
                                                     {
                                                         false => Got::Bad,
@@ -3208,21 +2691,22 @@ pub mod generated {
                                                                 ev,
                                                                 skip_blank__s(
                                                                     ev,
-                                                                    tauto_rt::unrc(u_139),
+                                                                    tauto_rt::unrc(u_82),
                                                                 ),
                                                             )) {
                                                                 Got::Bad => Got::Bad,
-                                                                Got::MkGot(
-                                                                    mut v_140,
-                                                                    mut r2_141,
-                                                                ) => cons_arg__s(
-                                                                    ev,
-                                                                    NamedArg {
-                                                                        name: name_136,
-                                                                        value: v_140,
-                                                                    },
-                                                                    args_more__s(ev, j_133, r2_141),
-                                                                ),
+                                                                Got::MkGot(mut v_83, mut r2_84) => {
+                                                                    cons_arg__s(
+                                                                        ev,
+                                                                        NamedArg {
+                                                                            name: name_79,
+                                                                            value: v_83,
+                                                                        },
+                                                                        args_more__s(
+                                                                            ev, j_76, r2_84,
+                                                                        ),
+                                                                    )
+                                                                }
                                                             }
                                                         }
                                                         _ => tauto_rt::no_arm(LM25269),
@@ -3241,56 +2725,56 @@ pub mod generated {
         }
     }
     #[doc = " args_opt"]
-    pub fn args_opt__s(ev: &Ev<'_>, mut s_142: List<tauto_rt::nat::Nat>) -> Got<List<NamedArg>> {
-        match (s_142.clone()) {
+    pub fn args_opt__s(ev: &Ev<'_>, mut s_85: List<tauto_rt::nat::Nat>) -> Got<List<NamedArg>> {
+        match (s_85.clone()) {
             List::Nil => Got::MkGot(List::Nil, List::Nil),
-            List::Cons(mut c_143, b_t23) => {
-                let mut t_144 = b_t23;
-                match (c_143 == tauto_rt::nat::Nat::from_u64(40_u64)) {
+            List::Cons(mut c_86, b_t20) => {
+                let mut t_87 = b_t20;
+                match (c_86 == tauto_rt::nat::Nat::from_u64(40_u64)) {
                     true => args_list__s(
                         ev,
                         tauto_rt::int::add_nat(
-                            List__length__s::<tauto_rt::nat::Nat>(ev, &(*t_144)),
+                            List__length__s::<tauto_rt::nat::Nat>(ev, &(*t_87)),
                             tauto_rt::nat::Nat::from_u64(1_u64),
                             LM1073741902,
                         ),
-                        tauto_rt::unrc(t_144),
+                        tauto_rt::unrc(t_87),
                     ),
-                    false => Got::MkGot(List::Nil, s_142),
+                    false => Got::MkGot(List::Nil, s_85),
                     _ => tauto_rt::no_arm(LM25741),
                 }
             }
         }
     }
     #[doc = " term_ref"]
-    pub fn term_ref__s(ev: &Ev<'_>, mut s_145: List<tauto_rt::nat::Nat>) -> Got<Expr> {
-        match (ident__s(ev, s_145)) {
+    pub fn term_ref__s(ev: &Ev<'_>, mut s_88: List<tauto_rt::nat::Nat>) -> Got<Expr> {
+        match (ident__s(ev, s_88)) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut id_146, mut r_147) => match (attr_opt__s(ev, r_147)) {
+            Got::MkGot(mut id_89, mut r_90) => match (attr_opt__s(ev, r_90)) {
                 Got::Bad => Got::Bad,
-                Got::MkGot(mut a_148, mut r2_149) => match (args_opt__s(ev, r2_149)) {
+                Got::MkGot(mut a_91, mut r2_92) => match (args_opt__s(ev, r2_92)) {
                     Got::Bad => Got::Bad,
-                    Got::MkGot(mut args_150, mut r3_151) => {
-                        Got::MkGot(Expr::ExTerm(id_146, a_148, args_150), r3_151)
+                    Got::MkGot(mut args_93, mut r3_94) => {
+                        Got::MkGot(Expr::ExTerm(id_89, a_91, args_93), r3_94)
                     }
                 },
             },
         }
     }
     #[doc = " message_ref"]
-    pub fn message_ref__s(ev: &Ev<'_>, mut s_152: List<tauto_rt::nat::Nat>) -> Got<Expr> {
-        match (ident__s(ev, s_152)) {
+    pub fn message_ref__s(ev: &Ev<'_>, mut s_95: List<tauto_rt::nat::Nat>) -> Got<Expr> {
+        match (ident__s(ev, s_95)) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut id_153, mut r_154) => match (r_154.clone()) {
-                List::Nil => Got::MkGot(Expr::ExMsg(id_153, None), List::Nil),
-                List::Cons(mut c_155, b_t24) => {
-                    let mut t_156 = b_t24;
-                    match (c_155 == tauto_rt::nat::Nat::from_u64(40_u64)) {
+            Got::MkGot(mut id_96, mut r_97) => match (r_97.clone()) {
+                List::Nil => Got::MkGot(Expr::ExMsg(id_96, None), List::Nil),
+                List::Cons(mut c_98, b_t21) => {
+                    let mut t_99 = b_t21;
+                    match (c_98 == tauto_rt::nat::Nat::from_u64(40_u64)) {
                         true => Got::Bad,
-                        false => match (attr_opt__s(ev, r_154)) {
+                        false => match (attr_opt__s(ev, r_97)) {
                             Got::Bad => Got::Bad,
-                            Got::MkGot(mut a_157, mut r2_158) => {
-                                Got::MkGot(Expr::ExMsg(id_153, a_157), r2_158)
+                            Got::MkGot(mut a_100, mut r2_101) => {
+                                Got::MkGot(Expr::ExMsg(id_96, a_100), r2_101)
                             }
                         },
                         _ => tauto_rt::no_arm(LM26379),
@@ -3300,33 +2784,33 @@ pub mod generated {
         }
     }
     #[doc = " inline_expr"]
-    pub fn inline_expr__s(ev: &Ev<'_>, mut s_159: List<tauto_rt::nat::Nat>) -> Got<Expr> {
-        match (s_159.clone()) {
+    pub fn inline_expr__s(ev: &Ev<'_>, mut s_102: List<tauto_rt::nat::Nat>) -> Got<Expr> {
+        match (s_102.clone()) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_160, b_t25) => {
-                let mut t_161 = b_t25;
-                match (c_160.clone() == tauto_rt::nat::Nat::from_u64(34_u64)) {
-                    true => match (string_tail__s(ev, tauto_rt::unrc(t_161))) {
-                        Got::MkGot(mut v_162, mut r_163) => Got::MkGot(Expr::ExStr(v_162), r_163),
+            List::Cons(mut c_103, b_t22) => {
+                let mut t_104 = b_t22;
+                match (c_103.clone() == tauto_rt::nat::Nat::from_u64(34_u64)) {
+                    true => match (string_tail__s(ev, tauto_rt::unrc(t_104))) {
+                        Got::MkGot(mut v_105, mut r_106) => Got::MkGot(Expr::ExStr(v_105), r_106),
                         Got::Bad => Got::Bad,
                     },
-                    false => match (is_digit__s(ev, c_160.clone())) {
-                        true => match (number__s(ev, s_159)) {
-                            Got::MkGot(mut n_164, mut r_165) => {
-                                Got::MkGot(Expr::ExNum(n_164), r_165)
+                    false => match (is_digit__s(ev, c_103.clone())) {
+                        true => match (number__s(ev, s_102)) {
+                            Got::MkGot(mut n_107, mut r_108) => {
+                                Got::MkGot(Expr::ExNum(n_107), r_108)
                             }
                             Got::Bad => Got::Bad,
                         },
-                        false => match (c_160.clone() == tauto_rt::nat::Nat::from_u64(36_u64)) {
-                            true => match (ident__s(ev, tauto_rt::unrc(t_161))) {
-                                Got::MkGot(mut v_166, mut r_167) => {
-                                    Got::MkGot(Expr::ExVar(v_166), r_167)
+                        false => match (c_103.clone() == tauto_rt::nat::Nat::from_u64(36_u64)) {
+                            true => match (ident__s(ev, tauto_rt::unrc(t_104))) {
+                                Got::MkGot(mut v_109, mut r_110) => {
+                                    Got::MkGot(Expr::ExVar(v_109), r_110)
                                 }
                                 Got::Bad => Got::Bad,
                             },
-                            false => match (c_160 == tauto_rt::nat::Nat::from_u64(45_u64)) {
-                                true => term_ref__s(ev, tauto_rt::unrc(t_161)),
-                                false => message_ref__s(ev, s_159),
+                            false => match (c_103 == tauto_rt::nat::Nat::from_u64(45_u64)) {
+                                true => term_ref__s(ev, tauto_rt::unrc(t_104)),
+                                false => message_ref__s(ev, s_102),
                                 _ => tauto_rt::no_arm(LM27362),
                             },
                             _ => tauto_rt::no_arm(LM27166),
@@ -3339,18 +2823,18 @@ pub mod generated {
         }
     }
     #[doc = " key"]
-    pub fn key__s(ev: &Ev<'_>, mut s_168: List<tauto_rt::nat::Nat>) -> Got<Key> {
-        match (s_168.clone()) {
+    pub fn key__s(ev: &Ev<'_>, mut s_111: List<tauto_rt::nat::Nat>) -> Got<Key> {
+        match (s_111.clone()) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_169, b_t26) => {
-                let mut t_170 = b_t26;
-                match (is_digit__s(ev, c_169)) {
-                    true => match (number__s(ev, s_168)) {
-                        Got::MkGot(mut n_171, mut r_172) => Got::MkGot(Key::KeyNum(n_171), r_172),
+            List::Cons(mut c_112, b_t23) => {
+                let mut t_113 = b_t23;
+                match (is_digit__s(ev, c_112)) {
+                    true => match (number__s(ev, s_111)) {
+                        Got::MkGot(mut n_114, mut r_115) => Got::MkGot(Key::KeyNum(n_114), r_115),
                         Got::Bad => Got::Bad,
                     },
-                    false => match (ident__s(ev, s_168)) {
-                        Got::MkGot(mut v_173, mut r_174) => Got::MkGot(Key::KeyId(v_173), r_174),
+                    false => match (ident__s(ev, s_111)) {
+                        Got::MkGot(mut v_116, mut r_117) => Got::MkGot(Key::KeyId(v_116), r_117),
                         Got::Bad => Got::Bad,
                     },
                     _ => tauto_rt::no_arm(LM27597),
@@ -3361,15 +2845,15 @@ pub mod generated {
     #[doc = " push_char"]
     pub fn push_char__s(
         ev: &Ev<'_>,
-        mut c_175: tauto_rt::nat::Nat,
-        mut g_176: Got<List<Elem>>,
+        mut c_118: tauto_rt::nat::Nat,
+        mut g_119: Got<List<Elem>>,
     ) -> Got<List<Elem>> {
-        match (g_176) {
+        match (g_119) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut es_177, mut r_178) => match (es_177.clone()) {
+            Got::MkGot(mut es_120, mut r_121) => match (es_120.clone()) {
                 List::Nil => Got::MkGot(
                     List::Cons(
-                        Elem::ElText(List::Cons(c_175, {
+                        Elem::ElText(List::Cons(c_118, {
                             thread_local! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; }
                             N.with(Rc::clone).into()
                         })),
@@ -3378,29 +2862,29 @@ pub mod generated {
                             N.with(Rc::clone).into()
                         },
                     ),
-                    r_178,
+                    r_121,
                 ),
-                List::Cons(mut e_179, b_t27) => {
-                    let mut rest_180 = b_t27;
-                    match (e_179) {
-                        Elem::ElText(mut bs_181) => Got::MkGot(
+                List::Cons(mut e_122, b_t24) => {
+                    let mut rest_123 = b_t24;
+                    match (e_122) {
+                        Elem::ElText(mut bs_124) => Got::MkGot(
                             List::Cons(
-                                Elem::ElText(List::Cons(c_175, Rc::new(bs_181).into())),
-                                tauto_rt::relink(rest_180),
+                                Elem::ElText(List::Cons(c_118, Rc::new(bs_124).into())),
+                                tauto_rt::relink(rest_123),
                             ),
-                            r_178,
+                            r_121,
                         ),
-                        Elem::ElPlace(b_t28) => {
-                            let mut x_182 = b_t28;
+                        Elem::ElPlace(b_t25) => {
+                            let mut x_125 = b_t25;
                             Got::MkGot(
                                 List::Cons(
-                                    Elem::ElText(List::Cons(c_175, {
+                                    Elem::ElText(List::Cons(c_118, {
                                         thread_local! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; }
                                         N.with(Rc::clone).into()
                                     })),
-                                    Rc::new(es_177).into(),
+                                    Rc::new(es_120).into(),
                                 ),
-                                r_178,
+                                r_121,
                             )
                         }
                     }
@@ -3411,31 +2895,31 @@ pub mod generated {
     #[doc = " push_elem"]
     pub fn push_elem__s(
         ev: &Ev<'_>,
-        mut e_183: Elem,
-        mut g_184: Got<List<Elem>>,
+        mut e_126: Elem,
+        mut g_127: Got<List<Elem>>,
     ) -> Got<List<Elem>> {
-        match (g_184) {
+        match (g_127) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut es_185, mut r_186) => {
-                Got::MkGot(List::Cons(e_183, Rc::new(es_185).into()), r_186)
+            Got::MkGot(mut es_128, mut r_129) => {
+                Got::MkGot(List::Cons(e_126, Rc::new(es_128).into()), r_129)
             }
         }
     }
     #[doc = " blank_line"]
     pub fn blank_line__s(
         ev: &Ev<'_>,
-        mut started_187: bool,
-        mut g_188: Got<List<Elem>>,
+        mut started_130: bool,
+        mut g_131: Got<List<Elem>>,
     ) -> Got<List<Elem>> {
-        match (g_188.clone()) {
+        match (g_131.clone()) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut es_189, mut r_190) => match (es_189) {
-                List::Nil => g_188,
-                List::Cons(mut e_191, b_t29) => {
-                    let mut rest_192 = b_t29;
-                    match (started_187) {
-                        true => push_char__s(ev, tauto_rt::nat::Nat::from_u64(10_u64), g_188),
-                        false => g_188,
+            Got::MkGot(mut es_132, mut r_133) => match (es_132) {
+                List::Nil => g_131,
+                List::Cons(mut e_134, b_t26) => {
+                    let mut rest_135 = b_t26;
+                    match (started_130) {
+                        true => push_char__s(ev, tauto_rt::nat::Nat::from_u64(10_u64), g_131),
+                        false => g_131,
                         _ => tauto_rt::no_arm(LM28832),
                     }
                 }
@@ -3443,40 +2927,40 @@ pub mod generated {
         }
     }
     #[doc = " ends_pattern"]
-    pub fn ends_pattern__s(ev: &Ev<'_>, mut c_193: tauto_rt::nat::Nat) -> bool {
-        (((c_193.clone() == tauto_rt::nat::Nat::from_u64(46_u64))
-            || (c_193.clone() == tauto_rt::nat::Nat::from_u64(91_u64)))
-            || ((c_193.clone() == tauto_rt::nat::Nat::from_u64(42_u64))
-                || (c_193 == tauto_rt::nat::Nat::from_u64(125_u64))))
+    pub fn ends_pattern__s(ev: &Ev<'_>, mut c_136: tauto_rt::nat::Nat) -> bool {
+        (((c_136.clone() == tauto_rt::nat::Nat::from_u64(46_u64))
+            || (c_136.clone() == tauto_rt::nat::Nat::from_u64(91_u64)))
+            || ((c_136.clone() == tauto_rt::nat::Nat::from_u64(42_u64))
+                || (c_136 == tauto_rt::nat::Nat::from_u64(125_u64))))
     }
     #[doc = " cons_raw"]
     pub fn cons_raw__s(
         ev: &Ev<'_>,
-        mut v_194: RawVariant,
-        mut g_195: Got<List<RawVariant>>,
+        mut v_137: RawVariant,
+        mut g_138: Got<List<RawVariant>>,
     ) -> Got<List<RawVariant>> {
-        match (g_195) {
-            Got::MkGot(mut vs_196, mut r_197) => {
-                Got::MkGot(List::Cons(v_194, Rc::new(vs_196).into()), r_197)
+        match (g_138) {
+            Got::MkGot(mut vs_139, mut r_140) => {
+                Got::MkGot(List::Cons(v_137, Rc::new(vs_139).into()), r_140)
             }
             Got::Bad => Got::Bad,
         }
     }
     #[doc = " valid_selector"]
-    pub fn valid_selector__s(ev: &Ev<'_>, mut e_198: Expr) -> bool {
-        match (e_198) {
-            Expr::ExStr(mut b_199) => true,
-            Expr::ExNum(mut n_200) => true,
-            Expr::ExVar(mut v_201) => true,
-            Expr::ExMsg(mut i_202, mut a_203) => false,
-            Expr::ExTerm(mut i_204, mut a_205, mut args_206) => match (a_205) {
+    pub fn valid_selector__s(ev: &Ev<'_>, mut e_141: Expr) -> bool {
+        match (e_141) {
+            Expr::ExStr(mut b_142) => true,
+            Expr::ExNum(mut n_143) => true,
+            Expr::ExVar(mut v_144) => true,
+            Expr::ExMsg(mut i_145, mut a_146) => false,
+            Expr::ExTerm(mut i_147, mut a_148, mut args_149) => match (a_148) {
                 None => false,
-                Some(mut x_207) => true,
+                Some(mut x_150) => true,
             },
-            Expr::ExSelect(b_t30, b_t31, mut k_210, b_t32) => {
-                let mut s_208 = b_t30;
-                let mut o_209 = b_t31;
-                let mut p_211 = b_t32;
+            Expr::ExSelect(b_t27, b_t28, mut k_153, b_t29) => {
+                let mut s_151 = b_t27;
+                let mut o_152 = b_t28;
+                let mut p_154 = b_t29;
                 false
             }
         }
@@ -3484,31 +2968,31 @@ pub mod generated {
     #[doc = " trim_bytes"]
     pub fn trim_bytes__s(
         ev: &Ev<'_>,
-        mut bs_212: List<tauto_rt::nat::Nat>,
+        mut bs_155: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         List__reverse__s::<tauto_rt::nat::Nat>(
             ev,
-            skip_inline__s(ev, List__reverse__s::<tauto_rt::nat::Nat>(ev, bs_212)),
+            skip_inline__s(ev, List__reverse__s::<tauto_rt::nat::Nat>(ev, bs_155)),
         )
     }
     #[doc = " trim_rev"]
-    pub fn trim_rev__s(ev: &Ev<'_>, mut es_213: List<Elem>) -> List<Elem> {
-        match (es_213.clone()) {
+    pub fn trim_rev__s(ev: &Ev<'_>, mut es_156: List<Elem>) -> List<Elem> {
+        match (es_156.clone()) {
             List::Nil => List::Nil,
-            List::Cons(mut e_214, b_t33) => {
-                let mut rest_215 = b_t33;
-                match (e_214) {
-                    Elem::ElPlace(b_t34) => {
-                        let mut x_216 = b_t34;
-                        es_213
+            List::Cons(mut e_157, b_t30) => {
+                let mut rest_158 = b_t30;
+                match (e_157) {
+                    Elem::ElPlace(b_t31) => {
+                        let mut x_159 = b_t31;
+                        es_156
                     }
-                    Elem::ElText(mut bs_217) => match (trim_bytes__s(ev, bs_217)) {
-                        List::Nil => tauto_rt::unrc(rest_215),
-                        List::Cons(mut c_218, b_t35) => {
-                            let mut t_219 = b_t35;
+                    Elem::ElText(mut bs_160) => match (trim_bytes__s(ev, bs_160)) {
+                        List::Nil => tauto_rt::unrc(rest_158),
+                        List::Cons(mut c_161, b_t32) => {
+                            let mut t_162 = b_t32;
                             List::Cons(
-                                Elem::ElText(List::Cons(c_218, tauto_rt::relink(t_219))),
-                                tauto_rt::relink(rest_215),
+                                Elem::ElText(List::Cons(c_161, tauto_rt::relink(t_162))),
+                                tauto_rt::relink(rest_158),
                             )
                         }
                     },
@@ -3517,31 +3001,31 @@ pub mod generated {
         }
     }
     #[doc = " trim_end"]
-    pub fn trim_end__s(ev: &Ev<'_>, mut es_220: List<Elem>) -> List<Elem> {
-        List__reverse__s::<Elem>(ev, trim_rev__s(ev, List__reverse__s::<Elem>(ev, es_220)))
+    pub fn trim_end__s(ev: &Ev<'_>, mut es_163: List<Elem>) -> List<Elem> {
+        List__reverse__s::<Elem>(ev, trim_rev__s(ev, List__reverse__s::<Elem>(ev, es_163)))
     }
     #[doc = " min_indent"]
     pub fn min_indent__s(
         ev: &Ev<'_>,
-        mut m_221: Option<tauto_rt::nat::Nat>,
-        mut n_222: tauto_rt::nat::Nat,
+        mut m_164: Option<tauto_rt::nat::Nat>,
+        mut n_165: tauto_rt::nat::Nat,
     ) -> Option<tauto_rt::nat::Nat> {
         {
-            let mut extract_nat_223: tauto_rt::nat::Nat = n_222.clone();
-            if (extract_nat_223.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
-                { m_221 }
+            let mut extract_nat_166: tauto_rt::nat::Nat = n_165.clone();
+            if (extract_nat_166.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+                { m_164 }
             } else {
                 {
-                    let mut x_224: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_223,
+                    let mut x_167: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_166,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM30843,
                     );
-                    match (m_221) {
-                        None => Some(n_222),
-                        Some(mut k_225) => match (k_225.clone() <= n_222.clone()) {
-                            true => Some(k_225),
-                            false => Some(n_222),
+                    match (m_164) {
+                        None => Some(n_165),
+                        Some(mut k_168) => match (k_168.clone() <= n_165.clone()) {
+                            true => Some(k_168),
+                            false => Some(n_165),
                             _ => tauto_rt::no_arm(LM30974),
                         },
                     }
@@ -3552,64 +3036,64 @@ pub mod generated {
     #[doc = " indent_bytes"]
     pub fn indent_bytes__s(
         ev: &Ev<'_>,
-        mut bs_226: List<tauto_rt::nat::Nat>,
-        mut lead_227: bool,
-        mut run_228: tauto_rt::nat::Nat,
-        mut m_229: Option<tauto_rt::nat::Nat>,
+        mut bs_169: List<tauto_rt::nat::Nat>,
+        mut lead_170: bool,
+        mut run_171: tauto_rt::nat::Nat,
+        mut m_172: Option<tauto_rt::nat::Nat>,
     ) -> Option<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (bs_226) {
-                List::Nil => match (lead_227) {
-                    true => min_indent__s(ev, m_229, run_228),
-                    false => m_229,
+            break match (bs_169) {
+                List::Nil => match (lead_170) {
+                    true => min_indent__s(ev, m_172, run_171),
+                    false => m_172,
                     _ => tauto_rt::no_arm(LM31344),
                 },
-                List::Cons(mut c_230, b_t36) => {
-                    let mut t_231 = b_t36;
-                    match (c_230.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                List::Cons(mut c_173, b_t33) => {
+                    let mut t_174 = b_t33;
+                    match (c_173.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
                         true => {
-                            let tail0 = tauto_rt::unrc(t_231);
+                            let tail0 = tauto_rt::unrc(t_174);
                             let tail1 = true;
                             let tail2 = tauto_rt::nat::Nat::from_u64(0_u64);
-                            bs_226 = tail0;
-                            lead_227 = tail1;
-                            run_228 = tail2;
+                            bs_169 = tail0;
+                            lead_170 = tail1;
+                            run_171 = tail2;
                             continue 'tauto_tail;
                         }
                         false => {
-                            match (lead_227 && (c_230 == tauto_rt::nat::Nat::from_u64(32_u64))) {
+                            match (lead_170 && (c_173 == tauto_rt::nat::Nat::from_u64(32_u64))) {
                                 true => {
-                                    let tail0 = tauto_rt::unrc(t_231);
+                                    let tail0 = tauto_rt::unrc(t_174);
                                     let tail1 = true;
                                     let tail2 = tauto_rt::int::add_nat(
-                                        run_228,
+                                        run_171,
                                         tauto_rt::nat::Nat::from_u64(1_u64),
                                         LM1073741931,
                                     );
-                                    bs_226 = tail0;
-                                    lead_227 = tail1;
-                                    run_228 = tail2;
+                                    bs_169 = tail0;
+                                    lead_170 = tail1;
+                                    run_171 = tail2;
                                     continue 'tauto_tail;
                                 }
-                                false => match (lead_227) {
+                                false => match (lead_170) {
                                     true => {
-                                        let tail0 = tauto_rt::unrc(t_231);
+                                        let tail0 = tauto_rt::unrc(t_174);
                                         let tail1 = false;
                                         let tail2 = tauto_rt::nat::Nat::from_u64(0_u64);
-                                        let tail3 = min_indent__s(ev, m_229, run_228);
-                                        bs_226 = tail0;
-                                        lead_227 = tail1;
-                                        run_228 = tail2;
-                                        m_229 = tail3;
+                                        let tail3 = min_indent__s(ev, m_172, run_171);
+                                        bs_169 = tail0;
+                                        lead_170 = tail1;
+                                        run_171 = tail2;
+                                        m_172 = tail3;
                                         continue 'tauto_tail;
                                     }
                                     false => {
-                                        let tail0 = tauto_rt::unrc(t_231);
+                                        let tail0 = tauto_rt::unrc(t_174);
                                         let tail1 = false;
                                         let tail2 = tauto_rt::nat::Nat::from_u64(0_u64);
-                                        bs_226 = tail0;
-                                        lead_227 = tail1;
-                                        run_228 = tail2;
+                                        bs_169 = tail0;
+                                        lead_170 = tail1;
+                                        run_171 = tail2;
                                         continue 'tauto_tail;
                                     }
                                     _ => tauto_rt::no_arm(LM31750),
@@ -3626,39 +3110,39 @@ pub mod generated {
     #[doc = " indent_elems"]
     pub fn indent_elems__s(
         ev: &Ev<'_>,
-        mut es_232: List<Elem>,
-        mut first_233: bool,
-        mut m_234: Option<tauto_rt::nat::Nat>,
+        mut es_175: List<Elem>,
+        mut first_176: bool,
+        mut m_177: Option<tauto_rt::nat::Nat>,
     ) -> Option<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (es_232) {
-                List::Nil => m_234,
-                List::Cons(mut e_235, b_t37) => {
-                    let mut rest_236 = b_t37;
-                    match (e_235) {
-                        Elem::ElPlace(b_t38) => {
-                            let mut x_237 = b_t38;
+            break match (es_175) {
+                List::Nil => m_177,
+                List::Cons(mut e_178, b_t34) => {
+                    let mut rest_179 = b_t34;
+                    match (e_178) {
+                        Elem::ElPlace(b_t35) => {
+                            let mut x_180 = b_t35;
                             {
-                                let tail0 = tauto_rt::unrc(rest_236);
+                                let tail0 = tauto_rt::unrc(rest_179);
                                 let tail1 = false;
-                                es_232 = tail0;
-                                first_233 = tail1;
+                                es_175 = tail0;
+                                first_176 = tail1;
                                 continue 'tauto_tail;
                             }
                         }
-                        Elem::ElText(mut bs_238) => {
-                            let tail0 = tauto_rt::unrc(rest_236);
+                        Elem::ElText(mut bs_181) => {
+                            let tail0 = tauto_rt::unrc(rest_179);
                             let tail1 = false;
                             let tail2 = indent_bytes__s(
                                 ev,
-                                bs_238,
-                                first_233,
+                                bs_181,
+                                first_176,
                                 tauto_rt::nat::Nat::from_u64(0_u64),
-                                m_234,
+                                m_177,
                             );
-                            es_232 = tail0;
-                            first_233 = tail1;
-                            m_234 = tail2;
+                            es_175 = tail0;
+                            first_176 = tail1;
+                            m_177 = tail2;
                             continue 'tauto_tail;
                         }
                     }
@@ -3669,54 +3153,54 @@ pub mod generated {
     #[doc = " dedent_bytes"]
     pub fn dedent_bytes__s(
         ev: &Ev<'_>,
-        mut bs_239: List<tauto_rt::nat::Nat>,
-        mut k_240: tauto_rt::nat::Nat,
-        mut lead_241: bool,
-        mut d_242: tauto_rt::nat::Nat,
+        mut bs_182: List<tauto_rt::nat::Nat>,
+        mut k_183: tauto_rt::nat::Nat,
+        mut lead_184: bool,
+        mut d_185: tauto_rt::nat::Nat,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
-            break match (bs_239) {
+            break match (bs_182) {
                 List::Nil => List::Nil,
-                List::Cons(mut c_243, b_t39) => {
-                    let mut t_244 = b_t39;
-                    match (c_243.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                List::Cons(mut c_186, b_t36) => {
+                    let mut t_187 = b_t36;
+                    match (c_186.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
                         true => List::Cons(
-                            c_243,
+                            c_186,
                             Rc::new(dedent_bytes__s(
                                 ev,
-                                tauto_rt::unrc(t_244),
-                                k_240,
+                                tauto_rt::unrc(t_187),
+                                k_183,
                                 true,
                                 tauto_rt::nat::Nat::from_u64(0_u64),
                             ))
                             .into(),
                         ),
                         false => {
-                            match ((lead_241
-                                && (c_243.clone() == tauto_rt::nat::Nat::from_u64(32_u64)))
-                                && (d_242.clone() < k_240.clone()))
+                            match ((lead_184
+                                && (c_186.clone() == tauto_rt::nat::Nat::from_u64(32_u64)))
+                                && (d_185.clone() < k_183.clone()))
                             {
                                 true => {
-                                    let tail0 = tauto_rt::unrc(t_244);
+                                    let tail0 = tauto_rt::unrc(t_187);
                                     let tail2 = true;
                                     let tail3 = tauto_rt::int::add_nat(
-                                        d_242,
+                                        d_185,
                                         tauto_rt::nat::Nat::from_u64(1_u64),
                                         LM1073741940,
                                     );
-                                    bs_239 = tail0;
-                                    lead_241 = tail2;
-                                    d_242 = tail3;
+                                    bs_182 = tail0;
+                                    lead_184 = tail2;
+                                    d_185 = tail3;
                                     continue 'tauto_tail;
                                 }
                                 false => List::Cons(
-                                    c_243,
+                                    c_186,
                                     Rc::new(dedent_bytes__s(
                                         ev,
-                                        tauto_rt::unrc(t_244),
-                                        k_240,
+                                        tauto_rt::unrc(t_187),
+                                        k_183,
                                         false,
-                                        d_242,
+                                        d_185,
                                     ))
                                     .into(),
                                 ),
@@ -3732,52 +3216,52 @@ pub mod generated {
     #[doc = " dedent_elems"]
     pub fn dedent_elems__s(
         ev: &Ev<'_>,
-        mut es_245: List<Elem>,
-        mut k_246: tauto_rt::nat::Nat,
-        mut first_247: bool,
+        mut es_188: List<Elem>,
+        mut k_189: tauto_rt::nat::Nat,
+        mut first_190: bool,
     ) -> List<Elem> {
         'tauto_tail: loop {
-            break match (es_245) {
+            break match (es_188) {
                 List::Nil => List::Nil,
-                List::Cons(mut e_248, b_t40) => {
-                    let mut rest_249 = b_t40;
-                    match (e_248.clone()) {
-                        Elem::ElPlace(b_t41) => {
-                            let mut x_250 = b_t41;
+                List::Cons(mut e_191, b_t37) => {
+                    let mut rest_192 = b_t37;
+                    match (e_191.clone()) {
+                        Elem::ElPlace(b_t38) => {
+                            let mut x_193 = b_t38;
                             List::Cons(
-                                e_248,
+                                e_191,
                                 Rc::new(dedent_elems__s(
                                     ev,
-                                    tauto_rt::unrc(rest_249),
-                                    k_246,
+                                    tauto_rt::unrc(rest_192),
+                                    k_189,
                                     false,
                                 ))
                                 .into(),
                             )
                         }
-                        Elem::ElText(mut bs_251) => {
+                        Elem::ElText(mut bs_194) => {
                             match (dedent_bytes__s(
                                 ev,
-                                bs_251,
-                                k_246.clone(),
-                                first_247,
+                                bs_194,
+                                k_189.clone(),
+                                first_190,
                                 tauto_rt::nat::Nat::from_u64(0_u64),
                             )) {
                                 List::Nil => {
-                                    let tail0 = tauto_rt::unrc(rest_249);
+                                    let tail0 = tauto_rt::unrc(rest_192);
                                     let tail2 = false;
-                                    es_245 = tail0;
-                                    first_247 = tail2;
+                                    es_188 = tail0;
+                                    first_190 = tail2;
                                     continue 'tauto_tail;
                                 }
-                                List::Cons(mut c_252, b_t42) => {
-                                    let mut t_253 = b_t42;
+                                List::Cons(mut c_195, b_t39) => {
+                                    let mut t_196 = b_t39;
                                     List::Cons(
-                                        Elem::ElText(List::Cons(c_252, tauto_rt::relink(t_253))),
+                                        Elem::ElText(List::Cons(c_195, tauto_rt::relink(t_196))),
                                         Rc::new(dedent_elems__s(
                                             ev,
-                                            tauto_rt::unrc(rest_249),
-                                            k_246,
+                                            tauto_rt::unrc(rest_192),
+                                            k_189,
                                             false,
                                         ))
                                         .into(),
@@ -3791,40 +3275,40 @@ pub mod generated {
         }
     }
     #[doc = " dedent"]
-    pub fn dedent__s(ev: &Ev<'_>, mut es_254: List<Elem>) -> List<Elem> {
-        match (indent_elems__s(ev, es_254.clone(), true, None)) {
-            None => es_254,
-            Some(mut k_255) => dedent_elems__s(ev, es_254, k_255, true),
+    pub fn dedent__s(ev: &Ev<'_>, mut es_197: List<Elem>) -> List<Elem> {
+        match (indent_elems__s(ev, es_197.clone(), true, None)) {
+            None => es_197,
+            Some(mut k_198) => dedent_elems__s(ev, es_197, k_198, true),
         }
     }
     #[doc = " finish"]
-    pub fn finish__s(ev: &Ev<'_>, mut es_256: List<Elem>) -> List<Elem> {
-        dedent__s(ev, trim_end__s(ev, es_256))
+    pub fn finish__s(ev: &Ev<'_>, mut es_199: List<Elem>) -> List<Elem> {
+        dedent__s(ev, trim_end__s(ev, es_199))
     }
     #[doc = " plain_variants"]
-    pub fn plain_variants__s(ev: &Ev<'_>, mut vs_257: List<RawVariant>) -> List<Variant> {
+    pub fn plain_variants__s(ev: &Ev<'_>, mut vs_200: List<RawVariant>) -> List<Variant> {
         'tauto_tail: loop {
-            break match (vs_257) {
+            break match (vs_200) {
                 List::Nil => List::Nil,
-                List::Cons(mut v_258, b_t43) => {
-                    let mut rest_259 = b_t43;
-                    match (v_258) {
+                List::Cons(mut v_201, b_t40) => {
+                    let mut rest_202 = b_t40;
+                    match (v_201) {
                         RawVariant {
-                            default: mut d_260,
-                            key: mut k_261,
-                            pat: mut p_262,
-                        } => match (d_260) {
+                            default: mut d_203,
+                            key: mut k_204,
+                            pat: mut p_205,
+                        } => match (d_203) {
                             true => {
-                                let tail0 = tauto_rt::unrc(rest_259);
-                                vs_257 = tail0;
+                                let tail0 = tauto_rt::unrc(rest_202);
+                                vs_200 = tail0;
                                 continue 'tauto_tail;
                             }
                             false => List::Cons(
                                 Variant {
-                                    key: k_261,
-                                    pat: Rc::new(p_262).into(),
+                                    key: k_204,
+                                    pat: Rc::new(p_205).into(),
                                 },
-                                Rc::new(plain_variants__s(ev, tauto_rt::unrc(rest_259))).into(),
+                                Rc::new(plain_variants__s(ev, tauto_rt::unrc(rest_202))).into(),
                             ),
                             _ => tauto_rt::no_arm(LM33759),
                         },
@@ -3834,26 +3318,26 @@ pub mod generated {
         }
     }
     #[doc = " default_count"]
-    pub fn default_count__s(ev: &Ev<'_>, mut vs_263: List<RawVariant>) -> tauto_rt::nat::Nat {
+    pub fn default_count__s(ev: &Ev<'_>, mut vs_206: List<RawVariant>) -> tauto_rt::nat::Nat {
         'tauto_tail: loop {
-            break match (vs_263) {
+            break match (vs_206) {
                 List::Nil => tauto_rt::nat::Nat::from_u64(0_u64),
-                List::Cons(mut v_264, b_t44) => {
-                    let mut rest_265 = b_t44;
-                    match (v_264) {
+                List::Cons(mut v_207, b_t41) => {
+                    let mut rest_208 = b_t41;
+                    match (v_207) {
                         RawVariant {
-                            default: mut d_266,
-                            key: mut k_267,
-                            pat: mut p_268,
-                        } => match (d_266) {
+                            default: mut d_209,
+                            key: mut k_210,
+                            pat: mut p_211,
+                        } => match (d_209) {
                             true => tauto_rt::int::add_nat(
-                                default_count__s(ev, tauto_rt::unrc(rest_265)),
+                                default_count__s(ev, tauto_rt::unrc(rest_208)),
                                 tauto_rt::nat::Nat::from_u64(1_u64),
                                 LM1073741953,
                             ),
                             false => {
-                                let tail0 = tauto_rt::unrc(rest_265);
-                                vs_263 = tail0;
+                                let tail0 = tauto_rt::unrc(rest_208);
+                                vs_206 = tail0;
                                 continue 'tauto_tail;
                             }
                             _ => tauto_rt::no_arm(LM34047),
@@ -3866,30 +3350,30 @@ pub mod generated {
     #[doc = " default_of"]
     pub fn default_of__s(
         ev: &Ev<'_>,
-        mut sel_269: Expr,
-        mut all_270: List<RawVariant>,
-        mut vs_271: List<RawVariant>,
+        mut sel_212: Expr,
+        mut all_213: List<RawVariant>,
+        mut vs_214: List<RawVariant>,
     ) -> Option<Expr> {
         'tauto_tail: loop {
-            break match (vs_271) {
+            break match (vs_214) {
                 List::Nil => None,
-                List::Cons(mut v_272, b_t45) => {
-                    let mut rest_273 = b_t45;
-                    match (v_272) {
+                List::Cons(mut v_215, b_t42) => {
+                    let mut rest_216 = b_t42;
+                    match (v_215) {
                         RawVariant {
-                            default: mut d_274,
-                            key: mut k_275,
-                            pat: mut p_276,
-                        } => match (d_274) {
+                            default: mut d_217,
+                            key: mut k_218,
+                            pat: mut p_219,
+                        } => match (d_217) {
                             true => Some(Expr::ExSelect(
-                                Rc::new(sel_269).into(),
-                                Rc::new(plain_variants__s(ev, all_270)).into(),
-                                k_275,
-                                Rc::new(p_276).into(),
+                                Rc::new(sel_212).into(),
+                                Rc::new(plain_variants__s(ev, all_213)).into(),
+                                k_218,
+                                Rc::new(p_219).into(),
                             )),
                             false => {
-                                let tail2 = tauto_rt::unrc(rest_273);
-                                vs_271 = tail2;
+                                let tail2 = tauto_rt::unrc(rest_216);
+                                vs_214 = tail2;
                                 continue 'tauto_tail;
                             }
                             _ => tauto_rt::no_arm(LM34373),
@@ -3902,46 +3386,46 @@ pub mod generated {
     #[doc = " make_select"]
     pub fn make_select__s(
         ev: &Ev<'_>,
-        mut sel_277: Expr,
-        mut vs_278: List<RawVariant>,
+        mut sel_220: Expr,
+        mut vs_221: List<RawVariant>,
     ) -> Option<Expr> {
-        match (valid_selector__s(ev, sel_277.clone())
-            && (default_count__s(ev, vs_278.clone()) == tauto_rt::nat::Nat::from_u64(1_u64)))
+        match (valid_selector__s(ev, sel_220.clone())
+            && (default_count__s(ev, vs_221.clone()) == tauto_rt::nat::Nat::from_u64(1_u64)))
         {
             false => None,
-            true => default_of__s(ev, sel_277, vs_278.clone(), vs_278),
+            true => default_of__s(ev, sel_220, vs_221.clone(), vs_221),
             _ => tauto_rt::no_arm(LM34674),
         }
     }
     #[doc = " select_got"]
     pub fn select_got__s(
         ev: &Ev<'_>,
-        mut sel_279: Expr,
-        mut g_280: Got<List<RawVariant>>,
+        mut sel_222: Expr,
+        mut g_223: Got<List<RawVariant>>,
     ) -> Got<Expr> {
-        match (g_280) {
+        match (g_223) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut vs_281, mut r_282) => match (make_select__s(ev, sel_279, vs_281)) {
+            Got::MkGot(mut vs_224, mut r_225) => match (make_select__s(ev, sel_222, vs_224)) {
                 None => Got::Bad,
-                Some(mut e_283) => Got::MkGot(e_283, r_282),
+                Some(mut e_226) => Got::MkGot(e_226, r_225),
             },
         }
     }
     #[doc = " placeable_ok"]
-    pub fn placeable_ok__s(ev: &Ev<'_>, mut e_284: Expr) -> bool {
-        match (e_284) {
-            Expr::ExTerm(mut i_285, mut a_286, mut args_287) => match (a_286) {
+    pub fn placeable_ok__s(ev: &Ev<'_>, mut e_227: Expr) -> bool {
+        match (e_227) {
+            Expr::ExTerm(mut i_228, mut a_229, mut args_230) => match (a_229) {
                 None => true,
-                Some(mut x_288) => false,
+                Some(mut x_231) => false,
             },
-            Expr::ExStr(mut b_289) => true,
-            Expr::ExNum(mut n_290) => true,
-            Expr::ExVar(mut v_291) => true,
-            Expr::ExMsg(mut i_292, mut a_293) => true,
-            Expr::ExSelect(b_t46, b_t47, mut k_296, b_t48) => {
-                let mut s_294 = b_t46;
-                let mut o_295 = b_t47;
-                let mut p_297 = b_t48;
+            Expr::ExStr(mut b_232) => true,
+            Expr::ExNum(mut n_233) => true,
+            Expr::ExVar(mut v_234) => true,
+            Expr::ExMsg(mut i_235, mut a_236) => true,
+            Expr::ExSelect(b_t43, b_t44, mut k_239, b_t45) => {
+                let mut s_237 = b_t43;
+                let mut o_238 = b_t44;
+                let mut p_240 = b_t45;
                 true
             }
         }
@@ -3949,55 +3433,55 @@ pub mod generated {
     #[doc = " p_text"]
     pub fn p_text__s(
         ev: &Ev<'_>,
-        mut fuel_298: tauto_rt::nat::Nat,
-        mut s_299: List<tauto_rt::nat::Nat>,
-        mut started_300: bool,
+        mut fuel_241: tauto_rt::nat::Nat,
+        mut s_242: List<tauto_rt::nat::Nat>,
+        mut started_243: bool,
     ) -> Got<List<Elem>> {
         {
-            let mut extract_nat_301: tauto_rt::nat::Nat = fuel_298;
-            if (extract_nat_301.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_244: tauto_rt::nat::Nat = fuel_241;
+            if (extract_nat_244.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_302: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_301,
+                    let mut j_245: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_244,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM35646,
                     );
-                    match (s_299.clone()) {
+                    match (s_242.clone()) {
                         List::Nil => Got::MkGot(List::Nil, List::Nil),
-                        List::Cons(mut c_303, b_t49) => {
-                            let mut t_304 = b_t49;
-                            match (c_303.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
-                                true => p_line__s(ev, j_302, tauto_rt::unrc(t_304), started_300),
+                        List::Cons(mut c_246, b_t46) => {
+                            let mut t_247 = b_t46;
+                            match (c_246.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                                true => p_line__s(ev, j_245, tauto_rt::unrc(t_247), started_243),
                                 false => {
-                                    match (c_303.clone() == tauto_rt::nat::Nat::from_u64(123_u64)) {
+                                    match (c_246.clone() == tauto_rt::nat::Nat::from_u64(123_u64)) {
                                         true => {
                                             match (p_place__s(
                                                 ev,
-                                                j_302.clone(),
-                                                tauto_rt::unrc(t_304),
+                                                j_245.clone(),
+                                                tauto_rt::unrc(t_247),
                                             )) {
                                                 Got::Bad => Got::Bad,
-                                                Got::MkGot(mut e_305, mut r_306) => push_elem__s(
+                                                Got::MkGot(mut e_248, mut r_249) => push_elem__s(
                                                     ev,
-                                                    Elem::ElPlace(Rc::new(e_305).into()),
-                                                    p_text__s(ev, j_302, r_306, true),
+                                                    Elem::ElPlace(Rc::new(e_248).into()),
+                                                    p_text__s(ev, j_245, r_249, true),
                                                 ),
                                             }
                                         }
                                         false => {
-                                            match (c_303.clone()
+                                            match (c_246.clone()
                                                 == tauto_rt::nat::Nat::from_u64(125_u64))
                                             {
-                                                true => Got::MkGot(List::Nil, s_299),
+                                                true => Got::MkGot(List::Nil, s_242),
                                                 false => push_char__s(
                                                     ev,
-                                                    c_303,
+                                                    c_246,
                                                     p_text__s(
                                                         ev,
-                                                        j_302,
-                                                        tauto_rt::unrc(t_304),
+                                                        j_245,
+                                                        tauto_rt::unrc(t_247),
                                                         true,
                                                     ),
                                                 ),
@@ -4018,46 +3502,46 @@ pub mod generated {
     #[doc = " p_line"]
     pub fn p_line__s(
         ev: &Ev<'_>,
-        mut fuel_307: tauto_rt::nat::Nat,
-        mut s_308: List<tauto_rt::nat::Nat>,
-        mut started_309: bool,
+        mut fuel_250: tauto_rt::nat::Nat,
+        mut s_251: List<tauto_rt::nat::Nat>,
+        mut started_252: bool,
     ) -> Got<List<Elem>> {
         {
-            let mut extract_nat_310: tauto_rt::nat::Nat = fuel_307;
-            if (extract_nat_310.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_253: tauto_rt::nat::Nat = fuel_250;
+            if (extract_nat_253.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_311: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_310,
+                    let mut j_254: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_253,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM36677,
                     );
-                    match (skip_inline__s(ev, s_308.clone())) {
+                    match (skip_inline__s(ev, s_251.clone())) {
                         List::Nil => Got::MkGot(List::Nil, List::Nil),
-                        List::Cons(mut c_312, b_t50) => {
-                            let mut t_313 = b_t50;
-                            match (c_312.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
+                        List::Cons(mut c_255, b_t47) => {
+                            let mut t_256 = b_t47;
+                            match (c_255.clone() == tauto_rt::nat::Nat::from_u64(10_u64)) {
                                 true => blank_line__s(
                                     ev,
-                                    started_309,
-                                    p_line__s(ev, j_311, tauto_rt::unrc(t_313), started_309),
+                                    started_252,
+                                    p_line__s(ev, j_254, tauto_rt::unrc(t_256), started_252),
                                 ),
-                                false => match (s_308.clone()) {
+                                false => match (s_251.clone()) {
                                     List::Nil => Got::MkGot(List::Nil, List::Nil),
-                                    List::Cons(mut c0_314, b_t51) => {
-                                        let mut t0_315 = b_t51;
-                                        match ((c0_314 == tauto_rt::nat::Nat::from_u64(32_u64))
-                                            && not__s(ev, ends_pattern__s(ev, c_312)))
+                                    List::Cons(mut c0_257, b_t48) => {
+                                        let mut t0_258 = b_t48;
+                                        match ((c0_257 == tauto_rt::nat::Nat::from_u64(32_u64))
+                                            && not__s(ev, ends_pattern__s(ev, c_255)))
                                         {
-                                            false => Got::MkGot(List::Nil, s_308),
-                                            true => match (started_309) {
+                                            false => Got::MkGot(List::Nil, s_251),
+                                            true => match (started_252) {
                                                 true => push_char__s(
                                                     ev,
                                                     tauto_rt::nat::Nat::from_u64(10_u64),
-                                                    p_text__s(ev, j_311, s_308, true),
+                                                    p_text__s(ev, j_254, s_251, true),
                                                 ),
-                                                false => p_text__s(ev, j_311, s_308, true),
+                                                false => p_text__s(ev, j_254, s_251, true),
                                                 _ => tauto_rt::no_arm(LM37261),
                                             },
                                             _ => tauto_rt::no_arm(LM37078),
@@ -4075,50 +3559,50 @@ pub mod generated {
     #[doc = " p_place"]
     pub fn p_place__s(
         ev: &Ev<'_>,
-        mut fuel_316: tauto_rt::nat::Nat,
-        mut s_317: List<tauto_rt::nat::Nat>,
+        mut fuel_259: tauto_rt::nat::Nat,
+        mut s_260: List<tauto_rt::nat::Nat>,
     ) -> Got<Expr> {
         {
-            let mut extract_nat_318: tauto_rt::nat::Nat = fuel_316;
-            if (extract_nat_318.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_261: tauto_rt::nat::Nat = fuel_259;
+            if (extract_nat_261.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_319: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_318,
+                    let mut j_262: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_261,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM37509,
                     );
-                    match (inline_expr__s(ev, skip_blank__s(ev, s_317))) {
+                    match (inline_expr__s(ev, skip_blank__s(ev, s_260))) {
                         Got::Bad => Got::Bad,
-                        Got::MkGot(mut e_320, mut r_321) => match (skip_blank__s(ev, r_321)) {
+                        Got::MkGot(mut e_263, mut r_264) => match (skip_blank__s(ev, r_264)) {
                             List::Nil => Got::Bad,
-                            List::Cons(mut c_322, b_t52) => {
-                                let mut t_323 = b_t52;
-                                match (c_322.clone() == tauto_rt::nat::Nat::from_u64(125_u64)) {
-                                    true => match (placeable_ok__s(ev, e_320.clone())) {
-                                        true => Got::MkGot(e_320, tauto_rt::unrc(t_323)),
+                            List::Cons(mut c_265, b_t49) => {
+                                let mut t_266 = b_t49;
+                                match (c_265.clone() == tauto_rt::nat::Nat::from_u64(125_u64)) {
+                                    true => match (placeable_ok__s(ev, e_263.clone())) {
+                                        true => Got::MkGot(e_263, tauto_rt::unrc(t_266)),
                                         false => Got::Bad,
                                         _ => tauto_rt::no_arm(LM37821),
                                     },
                                     false => {
-                                        match (c_322 == tauto_rt::nat::Nat::from_u64(45_u64)) {
+                                        match (c_265 == tauto_rt::nat::Nat::from_u64(45_u64)) {
                                             false => Got::Bad,
-                                            true => match (tauto_rt::unrc(t_323)) {
+                                            true => match (tauto_rt::unrc(t_266)) {
                                                 List::Nil => Got::Bad,
-                                                List::Cons(mut d_324, b_t53) => {
-                                                    let mut u_325 = b_t53;
-                                                    match (d_324
+                                                List::Cons(mut d_267, b_t50) => {
+                                                    let mut u_268 = b_t50;
+                                                    match (d_267
                                                         == tauto_rt::nat::Nat::from_u64(62_u64))
                                                     {
                                                         false => Got::Bad,
                                                         true => select_got__s(
                                                             ev,
-                                                            e_320,
+                                                            e_263,
                                                             p_variants__s(
                                                                 ev,
-                                                                j_319,
-                                                                tauto_rt::unrc(u_325),
+                                                                j_262,
+                                                                tauto_rt::unrc(u_268),
                                                             ),
                                                         ),
                                                         _ => tauto_rt::no_arm(LM38137),
@@ -4140,45 +3624,45 @@ pub mod generated {
     #[doc = " p_variants"]
     pub fn p_variants__s(
         ev: &Ev<'_>,
-        mut fuel_326: tauto_rt::nat::Nat,
-        mut s_327: List<tauto_rt::nat::Nat>,
+        mut fuel_269: tauto_rt::nat::Nat,
+        mut s_270: List<tauto_rt::nat::Nat>,
     ) -> Got<List<RawVariant>> {
         {
-            let mut extract_nat_328: tauto_rt::nat::Nat = fuel_326;
-            if (extract_nat_328.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_271: tauto_rt::nat::Nat = fuel_269;
+            if (extract_nat_271.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_329: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_328,
+                    let mut j_272: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_271,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM38412,
                     );
-                    match (skip_blank__s(ev, s_327)) {
+                    match (skip_blank__s(ev, s_270)) {
                         List::Nil => Got::Bad,
-                        List::Cons(mut c_330, b_t54) => {
-                            let mut t_331 = b_t54;
-                            match (c_330.clone() == tauto_rt::nat::Nat::from_u64(125_u64)) {
-                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_331)),
+                        List::Cons(mut c_273, b_t51) => {
+                            let mut t_274 = b_t51;
+                            match (c_273.clone() == tauto_rt::nat::Nat::from_u64(125_u64)) {
+                                true => Got::MkGot(List::Nil, tauto_rt::unrc(t_274)),
                                 false => {
-                                    match (c_330.clone() == tauto_rt::nat::Nat::from_u64(91_u64)) {
+                                    match (c_273.clone() == tauto_rt::nat::Nat::from_u64(91_u64)) {
                                         true => {
-                                            p_variant__s(ev, j_329, tauto_rt::unrc(t_331), false)
+                                            p_variant__s(ev, j_272, tauto_rt::unrc(t_274), false)
                                         }
                                         false => {
-                                            match (c_330 == tauto_rt::nat::Nat::from_u64(42_u64)) {
+                                            match (c_273 == tauto_rt::nat::Nat::from_u64(42_u64)) {
                                                 false => Got::Bad,
-                                                true => match (tauto_rt::unrc(t_331)) {
+                                                true => match (tauto_rt::unrc(t_274)) {
                                                     List::Nil => Got::Bad,
-                                                    List::Cons(mut d_332, b_t55) => {
-                                                        let mut u_333 = b_t55;
-                                                        match (d_332
+                                                    List::Cons(mut d_275, b_t52) => {
+                                                        let mut u_276 = b_t52;
+                                                        match (d_275
                                                             == tauto_rt::nat::Nat::from_u64(91_u64))
                                                         {
                                                             true => p_variant__s(
                                                                 ev,
-                                                                j_329,
-                                                                tauto_rt::unrc(u_333),
+                                                                j_272,
+                                                                tauto_rt::unrc(u_276),
                                                                 true,
                                                             ),
                                                             false => Got::Bad,
@@ -4203,45 +3687,45 @@ pub mod generated {
     #[doc = " p_variant"]
     pub fn p_variant__s(
         ev: &Ev<'_>,
-        mut fuel_334: tauto_rt::nat::Nat,
-        mut s_335: List<tauto_rt::nat::Nat>,
-        mut d_336: bool,
+        mut fuel_277: tauto_rt::nat::Nat,
+        mut s_278: List<tauto_rt::nat::Nat>,
+        mut d_279: bool,
     ) -> Got<List<RawVariant>> {
         {
-            let mut extract_nat_337: tauto_rt::nat::Nat = fuel_334;
-            if (extract_nat_337.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_280: tauto_rt::nat::Nat = fuel_277;
+            if (extract_nat_280.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_338: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_337,
+                    let mut j_281: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_280,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM39283,
                     );
-                    match (key__s(ev, skip_blank__s(ev, s_335))) {
+                    match (key__s(ev, skip_blank__s(ev, s_278))) {
                         Got::Bad => Got::Bad,
-                        Got::MkGot(mut k_339, mut r_340) => match (skip_blank__s(ev, r_340)) {
+                        Got::MkGot(mut k_282, mut r_283) => match (skip_blank__s(ev, r_283)) {
                             List::Nil => Got::Bad,
-                            List::Cons(mut c_341, b_t56) => {
-                                let mut t_342 = b_t56;
-                                match (c_341 == tauto_rt::nat::Nat::from_u64(93_u64)) {
+                            List::Cons(mut c_284, b_t53) => {
+                                let mut t_285 = b_t53;
+                                match (c_284 == tauto_rt::nat::Nat::from_u64(93_u64)) {
                                     false => Got::Bad,
                                     true => {
                                         match (p_text__s(
                                             ev,
-                                            j_338.clone(),
-                                            skip_inline__s(ev, tauto_rt::unrc(t_342)),
+                                            j_281.clone(),
+                                            skip_inline__s(ev, tauto_rt::unrc(t_285)),
                                             false,
                                         )) {
                                             Got::Bad => Got::Bad,
-                                            Got::MkGot(mut p_343, mut r2_344) => cons_raw__s(
+                                            Got::MkGot(mut p_286, mut r2_287) => cons_raw__s(
                                                 ev,
                                                 RawVariant {
-                                                    default: d_336,
-                                                    key: k_339,
-                                                    pat: finish__s(ev, p_343),
+                                                    default: d_279,
+                                                    key: k_282,
+                                                    pat: finish__s(ev, p_286),
                                                 },
-                                                p_variants__s(ev, j_338, r2_344),
+                                                p_variants__s(ev, j_281, r2_287),
                                             ),
                                         }
                                     }
@@ -4255,11 +3739,11 @@ pub mod generated {
         }
     }
     #[doc = " fuel_of"]
-    pub fn fuel_of__s(ev: &Ev<'_>, mut s_345: List<tauto_rt::nat::Nat>) -> tauto_rt::nat::Nat {
+    pub fn fuel_of__s(ev: &Ev<'_>, mut s_288: List<tauto_rt::nat::Nat>) -> tauto_rt::nat::Nat {
         tauto_rt::int::add_nat(
             tauto_rt::int::mul_nat(
                 tauto_rt::nat::Nat::from_u64(2_u64),
-                List__length__s::<tauto_rt::nat::Nat>(ev, &s_345),
+                List__length__s::<tauto_rt::nat::Nat>(ev, &s_288),
                 LM1073741990,
             ),
             tauto_rt::nat::Nat::from_u64(1_u64),
@@ -4267,34 +3751,34 @@ pub mod generated {
         )
     }
     #[doc = " pattern"]
-    pub fn pattern__s(ev: &Ev<'_>, mut s_346: List<tauto_rt::nat::Nat>) -> Got<Option<List<Elem>>> {
+    pub fn pattern__s(ev: &Ev<'_>, mut s_289: List<tauto_rt::nat::Nat>) -> Got<Option<List<Elem>>> {
         match (p_text__s(
             ev,
-            fuel_of__s(ev, s_346.clone()),
-            skip_inline__s(ev, s_346),
+            fuel_of__s(ev, s_289.clone()),
+            skip_inline__s(ev, s_289),
             false,
         )) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut p_347, mut r_348) => match (r_348.clone()) {
-                List::Cons(mut c_349, b_t57) => {
-                    let mut t_350 = b_t57;
-                    match (c_349 == tauto_rt::nat::Nat::from_u64(125_u64)) {
+            Got::MkGot(mut p_290, mut r_291) => match (r_291.clone()) {
+                List::Cons(mut c_292, b_t54) => {
+                    let mut t_293 = b_t54;
+                    match (c_292 == tauto_rt::nat::Nat::from_u64(125_u64)) {
                         true => Got::Bad,
-                        false => match (finish__s(ev, p_347)) {
-                            List::Nil => Got::MkGot(None, r_348),
-                            List::Cons(mut e_351, b_t58) => {
-                                let mut es_352 = b_t58;
-                                Got::MkGot(Some(List::Cons(e_351, tauto_rt::relink(es_352))), r_348)
+                        false => match (finish__s(ev, p_290)) {
+                            List::Nil => Got::MkGot(None, r_291),
+                            List::Cons(mut e_294, b_t55) => {
+                                let mut es_295 = b_t55;
+                                Got::MkGot(Some(List::Cons(e_294, tauto_rt::relink(es_295))), r_291)
                             }
                         },
                         _ => tauto_rt::no_arm(LM40263),
                     }
                 }
-                List::Nil => match (finish__s(ev, p_347)) {
-                    List::Nil => Got::MkGot(None, r_348),
-                    List::Cons(mut e_353, b_t59) => {
-                        let mut es_354 = b_t59;
-                        Got::MkGot(Some(List::Cons(e_353, tauto_rt::relink(es_354))), r_348)
+                List::Nil => match (finish__s(ev, p_290)) {
+                    List::Nil => Got::MkGot(None, r_291),
+                    List::Cons(mut e_296, b_t56) => {
+                        let mut es_297 = b_t56;
+                        Got::MkGot(Some(List::Cons(e_296, tauto_rt::relink(es_297))), r_291)
                     }
                 },
             },
@@ -4303,14 +3787,14 @@ pub mod generated {
     #[doc = " equals_pattern"]
     pub fn equals_pattern__s(
         ev: &Ev<'_>,
-        mut s_355: List<tauto_rt::nat::Nat>,
+        mut s_298: List<tauto_rt::nat::Nat>,
     ) -> Got<Option<List<Elem>>> {
-        match (skip_inline__s(ev, s_355)) {
+        match (skip_inline__s(ev, s_298)) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_356, b_t60) => {
-                let mut t_357 = b_t60;
-                match (c_356 == tauto_rt::nat::Nat::from_u64(61_u64)) {
-                    true => pattern__s(ev, tauto_rt::unrc(t_357)),
+            List::Cons(mut c_299, b_t57) => {
+                let mut t_300 = b_t57;
+                match (c_299 == tauto_rt::nat::Nat::from_u64(61_u64)) {
+                    true => pattern__s(ev, tauto_rt::unrc(t_300)),
                     false => Got::Bad,
                     _ => tauto_rt::no_arm(LM40798),
                 }
@@ -4320,12 +3804,12 @@ pub mod generated {
     #[doc = " cons_attr"]
     pub fn cons_attr__s(
         ev: &Ev<'_>,
-        mut a_358: Attr,
-        mut g_359: Got<List<Attr>>,
+        mut a_301: Attr,
+        mut g_302: Got<List<Attr>>,
     ) -> Got<List<Attr>> {
-        match (g_359) {
-            Got::MkGot(mut v_360, mut r_361) => {
-                Got::MkGot(List::Cons(a_358, Rc::new(v_360).into()), r_361)
+        match (g_302) {
+            Got::MkGot(mut v_303, mut r_304) => {
+                Got::MkGot(List::Cons(a_301, Rc::new(v_303).into()), r_304)
             }
             Got::Bad => Got::Bad,
         }
@@ -4333,47 +3817,47 @@ pub mod generated {
     #[doc = " attrs"]
     pub fn attrs__s(
         ev: &Ev<'_>,
-        mut fuel_362: tauto_rt::nat::Nat,
-        mut s_363: List<tauto_rt::nat::Nat>,
+        mut fuel_305: tauto_rt::nat::Nat,
+        mut s_306: List<tauto_rt::nat::Nat>,
     ) -> Got<List<Attr>> {
         {
-            let mut extract_nat_364: tauto_rt::nat::Nat = fuel_362;
-            if (extract_nat_364.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_307: tauto_rt::nat::Nat = fuel_305;
+            if (extract_nat_307.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { Got::Bad }
             } else {
                 {
-                    let mut j_365: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_364,
+                    let mut j_308: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_307,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM41076,
                     );
-                    match (s_363.clone()) {
+                    match (s_306.clone()) {
                         List::Nil => Got::MkGot(List::Nil, List::Nil),
-                        List::Cons(mut c0_366, b_t61) => {
-                            let mut t0_367 = b_t61;
-                            match (c0_366 == tauto_rt::nat::Nat::from_u64(32_u64)) {
-                                false => Got::MkGot(List::Nil, s_363),
-                                true => match (skip_inline__s(ev, s_363.clone())) {
+                        List::Cons(mut c0_309, b_t58) => {
+                            let mut t0_310 = b_t58;
+                            match (c0_309 == tauto_rt::nat::Nat::from_u64(32_u64)) {
+                                false => Got::MkGot(List::Nil, s_306),
+                                true => match (skip_inline__s(ev, s_306.clone())) {
                                     List::Nil => Got::MkGot(List::Nil, List::Nil),
-                                    List::Cons(mut c_368, b_t62) => {
-                                        let mut t_369 = b_t62;
-                                        match (c_368 == tauto_rt::nat::Nat::from_u64(46_u64)) {
-                                            false => Got::MkGot(List::Nil, s_363),
-                                            true => match (ident__s(ev, tauto_rt::unrc(t_369))) {
+                                    List::Cons(mut c_311, b_t59) => {
+                                        let mut t_312 = b_t59;
+                                        match (c_311 == tauto_rt::nat::Nat::from_u64(46_u64)) {
+                                            false => Got::MkGot(List::Nil, s_306),
+                                            true => match (ident__s(ev, tauto_rt::unrc(t_312))) {
                                                 Got::Bad => Got::Bad,
-                                                Got::MkGot(mut id_370, mut r_371) => {
-                                                    match (equals_pattern__s(ev, r_371)) {
+                                                Got::MkGot(mut id_313, mut r_314) => {
+                                                    match (equals_pattern__s(ev, r_314)) {
                                                         Got::Bad => Got::Bad,
-                                                        Got::MkGot(mut p_372, mut r2_373) => {
-                                                            match (p_372) {
+                                                        Got::MkGot(mut p_315, mut r2_316) => {
+                                                            match (p_315) {
                                                                 None => Got::Bad,
-                                                                Some(mut pat_374) => cons_attr__s(
+                                                                Some(mut pat_317) => cons_attr__s(
                                                                     ev,
                                                                     Attr {
-                                                                        id: id_370,
-                                                                        pat: pat_374,
+                                                                        id: id_313,
+                                                                        pat: pat_317,
                                                                     },
-                                                                    attrs__s(ev, j_365, r2_373),
+                                                                    attrs__s(ev, j_308, r2_316),
                                                                 ),
                                                             }
                                                         }
@@ -4395,23 +3879,23 @@ pub mod generated {
     #[doc = " make_entry"]
     pub fn make_entry__s(
         ev: &Ev<'_>,
-        mut is_term_375: bool,
-        mut id_376: List<tauto_rt::nat::Nat>,
-        mut v_377: Option<List<Elem>>,
-        mut a_378: List<Attr>,
+        mut is_term_318: bool,
+        mut id_319: List<tauto_rt::nat::Nat>,
+        mut v_320: Option<List<Elem>>,
+        mut a_321: List<Attr>,
     ) -> Option<Entry> {
-        match (is_term_375) {
-            true => match (v_377) {
+        match (is_term_318) {
+            true => match (v_320) {
                 None => None,
-                Some(mut p_379) => Some(Entry::Term(id_376, p_379, a_378)),
+                Some(mut p_322) => Some(Entry::Term(id_319, p_322, a_321)),
             },
-            false => match (v_377.clone()) {
-                Some(mut p_380) => Some(Entry::Message(id_376, v_377, a_378)),
-                None => match (a_378.clone()) {
+            false => match (v_320.clone()) {
+                Some(mut p_323) => Some(Entry::Message(id_319, v_320, a_321)),
+                None => match (a_321.clone()) {
                     List::Nil => None,
-                    List::Cons(mut x_381, b_t63) => {
-                        let mut xs_382 = b_t63;
-                        Some(Entry::Message(id_376, None, a_378))
+                    List::Cons(mut x_324, b_t60) => {
+                        let mut xs_325 = b_t60;
+                        Some(Entry::Message(id_319, None, a_321))
                     }
                 },
             },
@@ -4421,20 +3905,20 @@ pub mod generated {
     #[doc = " entry_after_id"]
     pub fn entry_after_id__s(
         ev: &Ev<'_>,
-        mut is_term_383: bool,
-        mut g_384: Got<List<tauto_rt::nat::Nat>>,
+        mut is_term_326: bool,
+        mut g_327: Got<List<tauto_rt::nat::Nat>>,
     ) -> Got<Entry> {
-        match (g_384) {
+        match (g_327) {
             Got::Bad => Got::Bad,
-            Got::MkGot(mut id_385, mut r_386) => match (equals_pattern__s(ev, r_386)) {
+            Got::MkGot(mut id_328, mut r_329) => match (equals_pattern__s(ev, r_329)) {
                 Got::Bad => Got::Bad,
-                Got::MkGot(mut v_387, mut r2_388) => {
-                    match (attrs__s(ev, fuel_of__s(ev, r2_388.clone()), r2_388)) {
+                Got::MkGot(mut v_330, mut r2_331) => {
+                    match (attrs__s(ev, fuel_of__s(ev, r2_331.clone()), r2_331)) {
                         Got::Bad => Got::Bad,
-                        Got::MkGot(mut a_389, mut r3_390) => {
-                            match (make_entry__s(ev, is_term_383, id_385, v_387, a_389)) {
+                        Got::MkGot(mut a_332, mut r3_333) => {
+                            match (make_entry__s(ev, is_term_326, id_328, v_330, a_332)) {
                                 None => Got::Bad,
-                                Some(mut e_391) => Got::MkGot(e_391, r3_390),
+                                Some(mut e_334) => Got::MkGot(e_334, r3_333),
                             }
                         }
                     }
@@ -4443,14 +3927,14 @@ pub mod generated {
         }
     }
     #[doc = " entry"]
-    pub fn entry__s(ev: &Ev<'_>, mut s_392: List<tauto_rt::nat::Nat>) -> Got<Entry> {
-        match (s_392.clone()) {
+    pub fn entry__s(ev: &Ev<'_>, mut s_335: List<tauto_rt::nat::Nat>) -> Got<Entry> {
+        match (s_335.clone()) {
             List::Nil => Got::Bad,
-            List::Cons(mut c_393, b_t64) => {
-                let mut t_394 = b_t64;
-                match (c_393 == tauto_rt::nat::Nat::from_u64(45_u64)) {
-                    true => entry_after_id__s(ev, true, ident__s(ev, tauto_rt::unrc(t_394))),
-                    false => entry_after_id__s(ev, false, ident__s(ev, s_392)),
+            List::Cons(mut c_336, b_t61) => {
+                let mut t_337 = b_t61;
+                match (c_336 == tauto_rt::nat::Nat::from_u64(45_u64)) {
+                    true => entry_after_id__s(ev, true, ident__s(ev, tauto_rt::unrc(t_337))),
+                    false => entry_after_id__s(ev, false, ident__s(ev, s_335)),
                     _ => tauto_rt::no_arm(LM42962),
                 }
             }
@@ -4459,50 +3943,50 @@ pub mod generated {
     #[doc = " junk_lines"]
     pub fn junk_lines__s(
         ev: &Ev<'_>,
-        mut fuel_395: tauto_rt::nat::Nat,
-        mut s_396: List<tauto_rt::nat::Nat>,
+        mut fuel_338: tauto_rt::nat::Nat,
+        mut s_339: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         'tauto_tail: loop {
             break {
-                let mut extract_nat_397: tauto_rt::nat::Nat = fuel_395;
-                if (extract_nat_397.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
-                    { s_396 }
+                let mut extract_nat_340: tauto_rt::nat::Nat = fuel_338;
+                if (extract_nat_340.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+                    { s_339 }
                 } else {
                     {
-                        let mut j_398: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                            extract_nat_397,
+                        let mut j_341: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                            extract_nat_340,
                             tauto_rt::nat::Nat::from_u64(1_u64),
                             LM43239,
                         );
-                        match (s_396.clone()) {
+                        match (s_339.clone()) {
                             List::Nil => List::Nil,
-                            List::Cons(mut c_399, b_t65) => {
-                                let mut t_400 = b_t65;
-                                match ((c_399.clone() == tauto_rt::nat::Nat::from_u64(32_u64))
-                                    || (c_399.clone() == tauto_rt::nat::Nat::from_u64(10_u64)))
+                            List::Cons(mut c_342, b_t62) => {
+                                let mut t_343 = b_t62;
+                                match ((c_342.clone() == tauto_rt::nat::Nat::from_u64(32_u64))
+                                    || (c_342.clone() == tauto_rt::nat::Nat::from_u64(10_u64)))
                                 {
                                     true => {
-                                        let tail0 = j_398;
-                                        let tail1 = skip_line__s(ev, s_396);
-                                        fuel_395 = tail0;
-                                        s_396 = tail1;
+                                        let tail0 = j_341;
+                                        let tail1 = skip_line__s(ev, s_339);
+                                        fuel_338 = tail0;
+                                        s_339 = tail1;
                                         continue 'tauto_tail;
                                     }
                                     false => {
-                                        match ((c_399.clone()
+                                        match ((c_342.clone()
                                             == tauto_rt::nat::Nat::from_u64(125_u64))
-                                            || ((c_399.clone()
+                                            || ((c_342.clone()
                                                 == tauto_rt::nat::Nat::from_u64(91_u64))
-                                                || (c_399 == tauto_rt::nat::Nat::from_u64(42_u64))))
+                                                || (c_342 == tauto_rt::nat::Nat::from_u64(42_u64))))
                                         {
                                             true => {
-                                                let tail0 = j_398;
-                                                let tail1 = skip_line__s(ev, s_396);
-                                                fuel_395 = tail0;
-                                                s_396 = tail1;
+                                                let tail0 = j_341;
+                                                let tail1 = skip_line__s(ev, s_339);
+                                                fuel_338 = tail0;
+                                                s_339 = tail1;
                                                 continue 'tauto_tail;
                                             }
-                                            false => s_396,
+                                            false => s_339,
                                             _ => tauto_rt::no_arm(LM43496),
                                         }
                                     }
@@ -4518,57 +4002,57 @@ pub mod generated {
     #[doc = " bytes_before"]
     pub fn bytes_before__s(
         ev: &Ev<'_>,
-        mut s_401: List<tauto_rt::nat::Nat>,
-        mut r_402: List<tauto_rt::nat::Nat>,
+        mut s_344: List<tauto_rt::nat::Nat>,
+        mut r_345: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         List__take__s::<tauto_rt::nat::Nat>(
             ev,
             extract_nat_sub__s(
                 ev,
-                List__length__s::<tauto_rt::nat::Nat>(ev, &s_401),
-                List__length__s::<tauto_rt::nat::Nat>(ev, &r_402),
+                List__length__s::<tauto_rt::nat::Nat>(ev, &s_344),
+                List__length__s::<tauto_rt::nat::Nat>(ev, &r_345),
             ),
-            s_401,
+            s_344,
         )
     }
     #[doc = " add_entry"]
-    pub fn add_entry__s(ev: &Ev<'_>, mut e_403: Entry, mut r_404: Resource) -> Resource {
-        match (r_404) {
+    pub fn add_entry__s(ev: &Ev<'_>, mut e_346: Entry, mut r_347: Resource) -> Resource {
+        match (r_347) {
             Resource {
-                entries: mut es_405,
-                junk: mut js_406,
+                entries: mut es_348,
+                junk: mut js_349,
             } => Resource {
-                entries: List::Cons(e_403, Rc::new(es_405).into()),
-                junk: js_406,
+                entries: List::Cons(e_346, Rc::new(es_348).into()),
+                junk: js_349,
             },
         }
     }
     #[doc = " add_junk"]
     pub fn add_junk__s(
         ev: &Ev<'_>,
-        mut j_407: List<tauto_rt::nat::Nat>,
-        mut r_408: Resource,
+        mut j_350: List<tauto_rt::nat::Nat>,
+        mut r_351: Resource,
     ) -> Resource {
-        match (r_408) {
+        match (r_351) {
             Resource {
-                entries: mut es_409,
-                junk: mut js_410,
+                entries: mut es_352,
+                junk: mut js_353,
             } => Resource {
-                entries: es_409,
-                junk: List::Cons(j_407, Rc::new(js_410).into()),
+                entries: es_352,
+                junk: List::Cons(j_350, Rc::new(js_353).into()),
             },
         }
     }
     #[doc = " entries"]
     pub fn entries__s(
         ev: &Ev<'_>,
-        mut fuel_411: tauto_rt::nat::Nat,
-        mut s_412: List<tauto_rt::nat::Nat>,
+        mut fuel_354: tauto_rt::nat::Nat,
+        mut s_355: List<tauto_rt::nat::Nat>,
     ) -> Resource {
         'tauto_tail: loop {
             break {
-                let mut extract_nat_413: tauto_rt::nat::Nat = fuel_411;
-                if (extract_nat_413.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+                let mut extract_nat_356: tauto_rt::nat::Nat = fuel_354;
+                if (extract_nat_356.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                     {
                         Resource {
                             entries: List::Nil,
@@ -4577,59 +4061,59 @@ pub mod generated {
                     }
                 } else {
                     {
-                        let mut j_414: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                            extract_nat_413,
+                        let mut j_357: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                            extract_nat_356,
                             tauto_rt::nat::Nat::from_u64(1_u64),
                             LM44132,
                         );
-                        match (s_412.clone()) {
+                        match (s_355.clone()) {
                             List::Nil => Resource {
                                 entries: List::Nil,
                                 junk: List::Nil,
                             },
-                            List::Cons(mut c_415, b_t66) => {
-                                let mut t_416 = b_t66;
-                                match ((c_415.clone() == tauto_rt::nat::Nat::from_u64(10_u64))
-                                    || (c_415.clone() == tauto_rt::nat::Nat::from_u64(35_u64)))
+                            List::Cons(mut c_358, b_t63) => {
+                                let mut t_359 = b_t63;
+                                match ((c_358.clone() == tauto_rt::nat::Nat::from_u64(10_u64))
+                                    || (c_358.clone() == tauto_rt::nat::Nat::from_u64(35_u64)))
                                 {
                                     true => {
-                                        let tail0 = j_414;
-                                        let tail1 = skip_line__s(ev, s_412);
-                                        fuel_411 = tail0;
-                                        s_412 = tail1;
+                                        let tail0 = j_357;
+                                        let tail1 = skip_line__s(ev, s_355);
+                                        fuel_354 = tail0;
+                                        s_355 = tail1;
                                         continue 'tauto_tail;
                                     }
                                     false => {
-                                        match (c_415 == tauto_rt::nat::Nat::from_u64(32_u64)) {
-                                            true => match (skip_inline__s(ev, s_412.clone())) {
+                                        match (c_358 == tauto_rt::nat::Nat::from_u64(32_u64)) {
+                                            true => match (skip_inline__s(ev, s_355.clone())) {
                                                 List::Nil => Resource {
                                                     entries: List::Nil,
                                                     junk: List::Nil,
                                                 },
-                                                List::Cons(mut d_417, b_t67) => {
-                                                    let mut u_418 = b_t67;
-                                                    match (d_417
+                                                List::Cons(mut d_360, b_t64) => {
+                                                    let mut u_361 = b_t64;
+                                                    match (d_360
                                                         == tauto_rt::nat::Nat::from_u64(10_u64))
                                                     {
                                                         true => {
-                                                            let tail0 = j_414;
-                                                            let tail1 = tauto_rt::unrc(u_418);
-                                                            fuel_411 = tail0;
-                                                            s_412 = tail1;
+                                                            let tail0 = j_357;
+                                                            let tail1 = tauto_rt::unrc(u_361);
+                                                            fuel_354 = tail0;
+                                                            s_355 = tail1;
                                                             continue 'tauto_tail;
                                                         }
-                                                        false => junk_at__s(ev, j_414, s_412),
+                                                        false => junk_at__s(ev, j_357, s_355),
                                                         _ => tauto_rt::no_arm(LM44609),
                                                     }
                                                 }
                                             },
-                                            false => match (entry__s(ev, s_412.clone())) {
-                                                Got::MkGot(mut e_419, mut r_420) => add_entry__s(
+                                            false => match (entry__s(ev, s_355.clone())) {
+                                                Got::MkGot(mut e_362, mut r_363) => add_entry__s(
                                                     ev,
-                                                    e_419,
-                                                    entries__s(ev, j_414, r_420),
+                                                    e_362,
+                                                    entries__s(ev, j_357, r_363),
                                                 ),
-                                                Got::Bad => junk_at__s(ev, j_414, s_412),
+                                                Got::Bad => junk_at__s(ev, j_357, s_355),
                                             },
                                             _ => tauto_rt::no_arm(LM44435),
                                         }
@@ -4646,12 +4130,12 @@ pub mod generated {
     #[doc = " junk_at"]
     pub fn junk_at__s(
         ev: &Ev<'_>,
-        mut fuel_421: tauto_rt::nat::Nat,
-        mut s_422: List<tauto_rt::nat::Nat>,
+        mut fuel_364: tauto_rt::nat::Nat,
+        mut s_365: List<tauto_rt::nat::Nat>,
     ) -> Resource {
         {
-            let mut extract_nat_423: tauto_rt::nat::Nat = fuel_421;
-            if (extract_nat_423.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_366: tauto_rt::nat::Nat = fuel_364;
+            if (extract_nat_366.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 {
                     Resource {
                         entries: List::Nil,
@@ -4660,8 +4144,8 @@ pub mod generated {
                 }
             } else {
                 {
-                    let mut j_424: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_423,
+                    let mut j_367: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_366,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM45000,
                     );
@@ -4669,20 +4153,20 @@ pub mod generated {
                         ev,
                         bytes_before__s(
                             ev,
-                            s_422.clone(),
+                            s_365.clone(),
                             junk_lines__s(
                                 ev,
-                                fuel_of__s(ev, s_422.clone()),
-                                skip_line__s(ev, s_422.clone()),
+                                fuel_of__s(ev, s_365.clone()),
+                                skip_line__s(ev, s_365.clone()),
                             ),
                         ),
                         entries__s(
                             ev,
-                            j_424,
+                            j_367,
                             junk_lines__s(
                                 ev,
-                                fuel_of__s(ev, s_422.clone()),
-                                skip_line__s(ev, s_422),
+                                fuel_of__s(ev, s_365.clone()),
+                                skip_line__s(ev, s_365),
                             ),
                         ),
                     )
@@ -4691,62 +4175,62 @@ pub mod generated {
         }
     }
     #[doc = " parse_bytes"]
-    pub fn parse_bytes__s(ev: &Ev<'_>, mut s_425: List<tauto_rt::nat::Nat>) -> Resource {
+    pub fn parse_bytes__s(ev: &Ev<'_>, mut s_368: List<tauto_rt::nat::Nat>) -> Resource {
         entries__s(
             ev,
-            fuel_of__s(ev, strip_cr__s(ev, s_425.clone())),
-            strip_cr__s(ev, s_425),
+            fuel_of__s(ev, strip_cr__s(ev, s_368.clone())),
+            strip_cr__s(ev, s_368),
         )
     }
     #[doc = " category_name"]
-    pub fn category_name__s(ev: &Ev<'_>, mut c_426: Category) -> List<tauto_rt::nat::Nat> {
-        match (c_426) { Category :: CZero => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (122_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (114_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ()) } , Category :: COne => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (110_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CTwo => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (116_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (119_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CFew => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (102_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (119_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CMany => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (109_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (97_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (110_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (121_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ()) } , Category :: COther => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (116_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (104_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (114_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ())) . into ()) } }
+    pub fn category_name__s(ev: &Ev<'_>, mut c_369: Category) -> List<tauto_rt::nat::Nat> {
+        match (c_369) { Category :: CZero => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (122_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (114_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ()) } , Category :: COne => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (110_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CTwo => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (116_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (119_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CFew => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (102_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (119_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()) } , Category :: CMany => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (109_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (97_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (110_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (121_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ()) } , Category :: COther => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (111_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (116_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (104_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (101_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (114_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ())) . into ())) . into ()) } }
     }
     #[doc = " in_two_four"]
-    pub fn in_two_four__s(ev: &Ev<'_>, mut d_427: tauto_rt::nat::Nat) -> bool {
-        ((tauto_rt::nat::Nat::from_u64(2_u64) <= d_427.clone())
-            && (d_427 <= tauto_rt::nat::Nat::from_u64(4_u64)))
+    pub fn in_two_four__s(ev: &Ev<'_>, mut d_370: tauto_rt::nat::Nat) -> bool {
+        ((tauto_rt::nat::Nat::from_u64(2_u64) <= d_370.clone())
+            && (d_370 <= tauto_rt::nat::Nat::from_u64(4_u64)))
     }
     #[doc = " few_slavic"]
-    pub fn few_slavic__s(ev: &Ev<'_>, mut n_428: tauto_rt::nat::Nat) -> bool {
+    pub fn few_slavic__s(ev: &Ev<'_>, mut n_371: tauto_rt::nat::Nat) -> bool {
         (in_two_four__s(
             ev,
-            extract_nat_mod__s(ev, n_428.clone(), tauto_rt::nat::Nat::from_u64(10_u64)),
+            extract_nat_mod__s(ev, n_371.clone(), tauto_rt::nat::Nat::from_u64(10_u64)),
         ) && not__s(
             ev,
             in_two_four__s(
                 ev,
                 extract_nat_sub__s(
                     ev,
-                    extract_nat_mod__s(ev, n_428, tauto_rt::nat::Nat::from_u64(100_u64)),
+                    extract_nat_mod__s(ev, n_371, tauto_rt::nat::Nat::from_u64(100_u64)),
                     tauto_rt::nat::Nat::from_u64(10_u64),
                 ),
             ),
         ))
     }
     #[doc = " ends_in_one"]
-    pub fn ends_in_one__s(ev: &Ev<'_>, mut n_429: tauto_rt::nat::Nat) -> bool {
-        ((extract_nat_mod__s(ev, n_429.clone(), tauto_rt::nat::Nat::from_u64(10_u64))
+    pub fn ends_in_one__s(ev: &Ev<'_>, mut n_372: tauto_rt::nat::Nat) -> bool {
+        ((extract_nat_mod__s(ev, n_372.clone(), tauto_rt::nat::Nat::from_u64(10_u64))
             == tauto_rt::nat::Nat::from_u64(1_u64))
             && not__s(
                 ev,
-                (extract_nat_mod__s(ev, n_429, tauto_rt::nat::Nat::from_u64(100_u64))
+                (extract_nat_mod__s(ev, n_372, tauto_rt::nat::Nat::from_u64(100_u64))
                     == tauto_rt::nat::Nat::from_u64(11_u64)),
             ))
     }
     #[doc = " one_or_other"]
-    pub fn one_or_other__s(ev: &Ev<'_>, mut one_430: bool) -> Category {
-        match (one_430) {
+    pub fn one_or_other__s(ev: &Ev<'_>, mut one_373: bool) -> Category {
+        match (one_373) {
             true => Category::COne,
             false => Category::COther,
             _ => tauto_rt::no_arm(LM47316),
         }
     }
     #[doc = " slavic"]
-    pub fn slavic__s(ev: &Ev<'_>, mut one_431: bool, mut few_432: bool) -> Category {
-        match (one_431) {
+    pub fn slavic__s(ev: &Ev<'_>, mut one_374: bool, mut few_375: bool) -> Category {
+        match (one_374) {
             true => Category::COne,
-            false => match (few_432) {
+            false => match (few_375) {
                 true => Category::CFew,
                 false => Category::CMany,
                 _ => tauto_rt::no_arm(LM47482),
@@ -4755,8 +4239,8 @@ pub mod generated {
         }
     }
     #[doc = " is_other"]
-    pub fn is_other__s(ev: &Ev<'_>, mut c_433: Category) -> bool {
-        match (c_433) {
+    pub fn is_other__s(ev: &Ev<'_>, mut c_376: Category) -> bool {
+        match (c_376) {
             Category::CZero => false,
             Category::COne => false,
             Category::CTwo => false,
@@ -4768,56 +4252,56 @@ pub mod generated {
     #[doc = " rule_category"]
     pub fn rule_category__s(
         ev: &Ev<'_>,
-        mut r_434: Rule,
-        mut n_435: tauto_rt::nat::Nat,
+        mut r_377: Rule,
+        mut n_378: tauto_rt::nat::Nat,
     ) -> Category {
-        match (r_434) {
+        match (r_377) {
             Rule::ROther => Category::COther,
-            Rule::ROne => one_or_other__s(ev, (n_435 == tauto_rt::nat::Nat::from_u64(1_u64))),
-            Rule::RZeroOne => match (n_435 <= tauto_rt::nat::Nat::from_u64(1_u64)) {
+            Rule::ROne => one_or_other__s(ev, (n_378 == tauto_rt::nat::Nat::from_u64(1_u64))),
+            Rule::RZeroOne => match (n_378 <= tauto_rt::nat::Nat::from_u64(1_u64)) {
                 true => Category::COne,
                 false => Category::COther,
                 _ => tauto_rt::no_arm(LM47871),
             },
             Rule::RSlavic => slavic__s(
                 ev,
-                ends_in_one__s(ev, n_435.clone()),
-                few_slavic__s(ev, n_435),
+                ends_in_one__s(ev, n_378.clone()),
+                few_slavic__s(ev, n_378),
             ),
-            Rule::RPolish => match (n_435.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
+            Rule::RPolish => match (n_378.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
                 true => Category::COne,
-                false => match (few_slavic__s(ev, n_435)) {
+                false => match (few_slavic__s(ev, n_378)) {
                     true => Category::CFew,
                     false => Category::CMany,
                     _ => tauto_rt::no_arm(LM48100),
                 },
                 _ => tauto_rt::no_arm(LM48026),
             },
-            Rule::RCzech => match (n_435.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
+            Rule::RCzech => match (n_378.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
                 true => Category::COne,
-                false => match (in_two_four__s(ev, n_435)) {
+                false => match (in_two_four__s(ev, n_378)) {
                     true => Category::CFew,
                     false => Category::COther,
                     _ => tauto_rt::no_arm(LM48286),
                 },
                 _ => tauto_rt::no_arm(LM48212),
             },
-            Rule::RArabic => match (n_435.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            Rule::RArabic => match (n_378.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 true => Category::CZero,
-                false => match (n_435.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
+                false => match (n_378.clone() == tauto_rt::nat::Nat::from_u64(1_u64)) {
                     true => Category::COne,
-                    false => match (n_435.clone() == tauto_rt::nat::Nat::from_u64(2_u64)) {
+                    false => match (n_378.clone() == tauto_rt::nat::Nat::from_u64(2_u64)) {
                         true => Category::CTwo,
                         false => {
                             match ((tauto_rt::nat::Nat::from_u64(3_u64)
                                 <= extract_nat_mod__s(
                                     ev,
-                                    n_435.clone(),
+                                    n_378.clone(),
                                     tauto_rt::nat::Nat::from_u64(100_u64),
                                 ))
                                 && (extract_nat_mod__s(
                                     ev,
-                                    n_435.clone(),
+                                    n_378.clone(),
                                     tauto_rt::nat::Nat::from_u64(100_u64),
                                 ) <= tauto_rt::nat::Nat::from_u64(10_u64)))
                             {
@@ -4826,7 +4310,7 @@ pub mod generated {
                                     match (tauto_rt::nat::Nat::from_u64(11_u64)
                                         <= extract_nat_mod__s(
                                             ev,
-                                            n_435,
+                                            n_378,
                                             tauto_rt::nat::Nat::from_u64(100_u64),
                                         )) {
                                         true => Category::CMany,
@@ -4848,30 +4332,30 @@ pub mod generated {
     #[doc = " language"]
     pub fn language__s(
         ev: &Ev<'_>,
-        mut s_436: List<tauto_rt::nat::Nat>,
+        mut s_379: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
-        match (s_436) {
+        match (s_379) {
             List::Nil => List::Nil,
-            List::Cons(mut c_437, b_t68) => {
-                let mut t_438 = b_t68;
-                match ((tauto_rt::nat::Nat::from_u64(65_u64) <= c_437.clone())
-                    && (c_437.clone() <= tauto_rt::nat::Nat::from_u64(90_u64)))
+            List::Cons(mut c_380, b_t65) => {
+                let mut t_381 = b_t65;
+                match ((tauto_rt::nat::Nat::from_u64(65_u64) <= c_380.clone())
+                    && (c_380.clone() <= tauto_rt::nat::Nat::from_u64(90_u64)))
                 {
                     true => List::Cons(
                         tauto_rt::int::add_nat(
-                            c_437,
+                            c_380,
                             tauto_rt::nat::Nat::from_u64(32_u64),
                             LM1073742089,
                         ),
-                        Rc::new(language__s(ev, tauto_rt::unrc(t_438))).into(),
+                        Rc::new(language__s(ev, tauto_rt::unrc(t_381))).into(),
                     ),
                     false => {
-                        match ((tauto_rt::nat::Nat::from_u64(97_u64) <= c_437.clone())
-                            && (c_437.clone() <= tauto_rt::nat::Nat::from_u64(122_u64)))
+                        match ((tauto_rt::nat::Nat::from_u64(97_u64) <= c_380.clone())
+                            && (c_380.clone() <= tauto_rt::nat::Nat::from_u64(122_u64)))
                         {
                             true => List::Cons(
-                                c_437,
-                                Rc::new(language__s(ev, tauto_rt::unrc(t_438))).into(),
+                                c_380,
+                                Rc::new(language__s(ev, tauto_rt::unrc(t_381))).into(),
                             ),
                             false => List::Nil,
                             _ => tauto_rt::no_arm(LM49367),
@@ -4885,32 +4369,32 @@ pub mod generated {
     #[doc = " two"]
     pub fn two__s(
         ev: &Ev<'_>,
-        mut a_439: tauto_rt::nat::Nat,
-        mut b_440: tauto_rt::nat::Nat,
+        mut a_382: tauto_rt::nat::Nat,
+        mut b_383: tauto_rt::nat::Nat,
     ) -> List<tauto_rt::nat::Nat> {
-        List :: Cons (a_439 , Rc :: new (List :: Cons (b_440 , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())
+        List :: Cons (a_382 , Rc :: new (List :: Cons (b_383 , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())
     }
     #[doc = " lang_is"]
     pub fn lang_is__s(
         ev: &Ev<'_>,
-        mut l_441: List<tauto_rt::nat::Nat>,
-        mut a_442: tauto_rt::nat::Nat,
-        mut b_443: tauto_rt::nat::Nat,
+        mut l_384: List<tauto_rt::nat::Nat>,
+        mut a_385: tauto_rt::nat::Nat,
+        mut b_386: tauto_rt::nat::Nat,
     ) -> bool {
-        match (l_441) {
+        match (l_384) {
             List::Nil => false,
-            List::Cons(mut c_444, b_t69) => {
-                let mut t_445 = b_t69;
-                match (tauto_rt::unrc(t_445)) {
+            List::Cons(mut c_387, b_t66) => {
+                let mut t_388 = b_t66;
+                match (tauto_rt::unrc(t_388)) {
                     List::Nil => false,
-                    List::Cons(mut d_446, b_t70) => {
-                        let mut u_447 = b_t70;
-                        match (tauto_rt::unrc(u_447)) {
-                            List::Cons(mut e_448, b_t71) => {
-                                let mut v_449 = b_t71;
+                    List::Cons(mut d_389, b_t67) => {
+                        let mut u_390 = b_t67;
+                        match (tauto_rt::unrc(u_390)) {
+                            List::Cons(mut e_391, b_t68) => {
+                                let mut v_392 = b_t68;
                                 false
                             }
-                            List::Nil => ((c_444 == a_442) && (d_446 == b_443)),
+                            List::Nil => ((c_387 == a_385) && (d_389 == b_386)),
                         }
                     }
                 }
@@ -4920,32 +4404,32 @@ pub mod generated {
     #[doc = " lang_in"]
     pub fn lang_in__s(
         ev: &Ev<'_>,
-        mut l_450: List<tauto_rt::nat::Nat>,
-        mut codes_451: List<List<tauto_rt::nat::Nat>>,
+        mut l_393: List<tauto_rt::nat::Nat>,
+        mut codes_394: List<List<tauto_rt::nat::Nat>>,
     ) -> bool {
         'tauto_tail: loop {
-            break match (codes_451) {
+            break match (codes_394) {
                 List::Nil => false,
-                List::Cons(mut code_452, b_t72) => {
-                    let mut rest_453 = b_t72;
-                    match (code_452) {
+                List::Cons(mut code_395, b_t69) => {
+                    let mut rest_396 = b_t69;
+                    match (code_395) {
                         List::Nil => {
-                            let tail1 = tauto_rt::unrc(rest_453);
-                            codes_451 = tail1;
+                            let tail1 = tauto_rt::unrc(rest_396);
+                            codes_394 = tail1;
                             continue 'tauto_tail;
                         }
-                        List::Cons(mut a_454, b_t73) => {
-                            let mut t_455 = b_t73;
-                            match (tauto_rt::unrc(t_455)) {
+                        List::Cons(mut a_397, b_t70) => {
+                            let mut t_398 = b_t70;
+                            match (tauto_rt::unrc(t_398)) {
                                 List::Nil => {
-                                    let tail1 = tauto_rt::unrc(rest_453);
-                                    codes_451 = tail1;
+                                    let tail1 = tauto_rt::unrc(rest_396);
+                                    codes_394 = tail1;
                                     continue 'tauto_tail;
                                 }
-                                List::Cons(mut b_456, b_t74) => {
-                                    let mut u_457 = b_t74;
-                                    (lang_is__s(ev, l_450.clone(), a_454, b_456)
-                                        || lang_in__s(ev, l_450, tauto_rt::unrc(rest_453)))
+                                List::Cons(mut b_399, b_t71) => {
+                                    let mut u_400 = b_t71;
+                                    (lang_is__s(ev, l_393.clone(), a_397, b_399)
+                                        || lang_in__s(ev, l_393, tauto_rt::unrc(rest_396)))
                                 }
                             }
                         }
@@ -5015,27 +4499,27 @@ pub mod generated {
         }
     }
     #[doc = " rule_of_language"]
-    pub fn rule_of_language__s(ev: &Ev<'_>, mut l_458: List<tauto_rt::nat::Nat>) -> Rule {
-        match (lang_in__s(ev, l_458.clone(), one_langs__s(ev))) {
+    pub fn rule_of_language__s(ev: &Ev<'_>, mut l_401: List<tauto_rt::nat::Nat>) -> Rule {
+        match (lang_in__s(ev, l_401.clone(), one_langs__s(ev))) {
             true => Rule::ROne,
-            false => match (lang_in__s(ev, l_458.clone(), zero_one_langs__s(ev))) {
+            false => match (lang_in__s(ev, l_401.clone(), zero_one_langs__s(ev))) {
                 true => Rule::RZeroOne,
-                false => match (lang_in__s(ev, l_458.clone(), slavic_langs__s(ev))) {
+                false => match (lang_in__s(ev, l_401.clone(), slavic_langs__s(ev))) {
                     true => Rule::RSlavic,
                     false => {
                         match (lang_is__s(
                             ev,
-                            l_458.clone(),
+                            l_401.clone(),
                             tauto_rt::nat::Nat::from_u64(112_u64),
                             tauto_rt::nat::Nat::from_u64(108_u64),
                         )) {
                             true => Rule::RPolish,
-                            false => match (lang_in__s(ev, l_458.clone(), czech_langs__s(ev))) {
+                            false => match (lang_in__s(ev, l_401.clone(), czech_langs__s(ev))) {
                                 true => Rule::RCzech,
                                 false => {
                                     match (lang_is__s(
                                         ev,
-                                        l_458,
+                                        l_401,
                                         tauto_rt::nat::Nat::from_u64(97_u64),
                                         tauto_rt::nat::Nat::from_u64(114_u64),
                                     )) {
@@ -5059,35 +4543,35 @@ pub mod generated {
     #[doc = " plural"]
     pub fn plural__s(
         ev: &Ev<'_>,
-        mut locale_459: List<tauto_rt::nat::Nat>,
-        mut n_460: tauto_rt::nat::Nat,
+        mut locale_402: List<tauto_rt::nat::Nat>,
+        mut n_403: tauto_rt::nat::Nat,
     ) -> Category {
         rule_category__s(
             ev,
-            rule_of_language__s(ev, language__s(ev, locale_459)),
-            n_460,
+            rule_of_language__s(ev, language__s(ev, locale_402)),
+            n_403,
         )
     }
     #[doc = " find_arg"]
     pub fn find_arg__s(
         ev: &Ev<'_>,
-        mut args_461: List<Arg>,
-        mut name_462: List<tauto_rt::nat::Nat>,
+        mut args_404: List<Arg>,
+        mut name_405: List<tauto_rt::nat::Nat>,
     ) -> Option<Value> {
         'tauto_tail: loop {
-            break match (args_461) {
+            break match (args_404) {
                 List::Nil => None,
-                List::Cons(mut a_463, b_t75) => {
-                    let mut rest_464 = b_t75;
-                    match (a_463) {
+                List::Cons(mut a_406, b_t72) => {
+                    let mut rest_407 = b_t72;
+                    match (a_406) {
                         Arg {
-                            name: mut n_465,
-                            value: mut v_466,
-                        } => match (byte_list_eq__s(ev, n_465, name_462.clone())) {
-                            true => Some(v_466),
+                            name: mut n_408,
+                            value: mut v_409,
+                        } => match (byte_list_eq__s(ev, n_408, name_405.clone())) {
+                            true => Some(v_409),
                             false => {
-                                let tail0 = tauto_rt::unrc(rest_464);
-                                args_461 = tail0;
+                                let tail0 = tauto_rt::unrc(rest_407);
+                                args_404 = tail0;
                                 continue 'tauto_tail;
                             }
                             _ => tauto_rt::no_arm(LM54974),
@@ -5100,29 +4584,29 @@ pub mod generated {
     #[doc = " find_message"]
     pub fn find_message__s(
         ev: &Ev<'_>,
-        mut es_467: List<Entry>,
-        mut id_468: List<tauto_rt::nat::Nat>,
+        mut es_410: List<Entry>,
+        mut id_411: List<tauto_rt::nat::Nat>,
     ) -> Option<Entry> {
         'tauto_tail: loop {
-            break match (es_467) {
+            break match (es_410) {
                 List::Nil => None,
-                List::Cons(mut e_469, b_t76) => {
-                    let mut rest_470 = b_t76;
-                    match (e_469.clone()) {
-                        Entry::Message(mut i_471, mut v_472, mut a_473) => {
-                            match (byte_list_eq__s(ev, i_471, id_468.clone())) {
-                                true => Some(e_469),
+                List::Cons(mut e_412, b_t73) => {
+                    let mut rest_413 = b_t73;
+                    match (e_412.clone()) {
+                        Entry::Message(mut i_414, mut v_415, mut a_416) => {
+                            match (byte_list_eq__s(ev, i_414, id_411.clone())) {
+                                true => Some(e_412),
                                 false => {
-                                    let tail0 = tauto_rt::unrc(rest_470);
-                                    es_467 = tail0;
+                                    let tail0 = tauto_rt::unrc(rest_413);
+                                    es_410 = tail0;
                                     continue 'tauto_tail;
                                 }
                                 _ => tauto_rt::no_arm(LM55290),
                             }
                         }
-                        Entry::Term(mut i_474, mut v_475, mut a_476) => {
-                            let tail0 = tauto_rt::unrc(rest_470);
-                            es_467 = tail0;
+                        Entry::Term(mut i_417, mut v_418, mut a_419) => {
+                            let tail0 = tauto_rt::unrc(rest_413);
+                            es_410 = tail0;
                             continue 'tauto_tail;
                         }
                     }
@@ -5133,26 +4617,26 @@ pub mod generated {
     #[doc = " find_term"]
     pub fn find_term__s(
         ev: &Ev<'_>,
-        mut es_477: List<Entry>,
-        mut id_478: List<tauto_rt::nat::Nat>,
+        mut es_420: List<Entry>,
+        mut id_421: List<tauto_rt::nat::Nat>,
     ) -> Option<Entry> {
         'tauto_tail: loop {
-            break match (es_477) {
+            break match (es_420) {
                 List::Nil => None,
-                List::Cons(mut e_479, b_t77) => {
-                    let mut rest_480 = b_t77;
-                    match (e_479.clone()) {
-                        Entry::Message(mut i_481, mut v_482, mut a_483) => {
-                            let tail0 = tauto_rt::unrc(rest_480);
-                            es_477 = tail0;
+                List::Cons(mut e_422, b_t74) => {
+                    let mut rest_423 = b_t74;
+                    match (e_422.clone()) {
+                        Entry::Message(mut i_424, mut v_425, mut a_426) => {
+                            let tail0 = tauto_rt::unrc(rest_423);
+                            es_420 = tail0;
                             continue 'tauto_tail;
                         }
-                        Entry::Term(mut i_484, mut v_485, mut a_486) => {
-                            match (byte_list_eq__s(ev, i_484, id_478.clone())) {
-                                true => Some(e_479),
+                        Entry::Term(mut i_427, mut v_428, mut a_429) => {
+                            match (byte_list_eq__s(ev, i_427, id_421.clone())) {
+                                true => Some(e_422),
                                 false => {
-                                    let tail0 = tauto_rt::unrc(rest_480);
-                                    es_477 = tail0;
+                                    let tail0 = tauto_rt::unrc(rest_423);
+                                    es_420 = tail0;
                                     continue 'tauto_tail;
                                 }
                                 _ => tauto_rt::no_arm(LM55698),
@@ -5166,23 +4650,23 @@ pub mod generated {
     #[doc = " find_attr"]
     pub fn find_attr__s(
         ev: &Ev<'_>,
-        mut attrs_487: List<Attr>,
-        mut name_488: List<tauto_rt::nat::Nat>,
+        mut attrs_430: List<Attr>,
+        mut name_431: List<tauto_rt::nat::Nat>,
     ) -> Option<List<Elem>> {
         'tauto_tail: loop {
-            break match (attrs_487) {
+            break match (attrs_430) {
                 List::Nil => None,
-                List::Cons(mut a_489, b_t78) => {
-                    let mut rest_490 = b_t78;
-                    match (a_489) {
+                List::Cons(mut a_432, b_t75) => {
+                    let mut rest_433 = b_t75;
+                    match (a_432) {
                         Attr {
-                            id: mut n_491,
-                            pat: mut p_492,
-                        } => match (byte_list_eq__s(ev, n_491, name_488.clone())) {
-                            true => Some(p_492),
+                            id: mut n_434,
+                            pat: mut p_435,
+                        } => match (byte_list_eq__s(ev, n_434, name_431.clone())) {
+                            true => Some(p_435),
                             false => {
-                                let tail0 = tauto_rt::unrc(rest_490);
-                                attrs_487 = tail0;
+                                let tail0 = tauto_rt::unrc(rest_433);
+                                attrs_430 = tail0;
                                 continue 'tauto_tail;
                             }
                             _ => tauto_rt::no_arm(LM56026),
@@ -5193,92 +4677,92 @@ pub mod generated {
         }
     }
     #[doc = " entry_attrs"]
-    pub fn entry_attrs__s(ev: &Ev<'_>, mut e_493: Entry) -> List<Attr> {
-        match (e_493) {
-            Entry::Message(mut i_494, mut v_495, mut a_496) => a_496,
-            Entry::Term(mut i_497, mut v_498, mut a_499) => a_499,
+    pub fn entry_attrs__s(ev: &Ev<'_>, mut e_436: Entry) -> List<Attr> {
+        match (e_436) {
+            Entry::Message(mut i_437, mut v_438, mut a_439) => a_439,
+            Entry::Term(mut i_440, mut v_441, mut a_442) => a_442,
         }
     }
     #[doc = " key_matches"]
     pub fn key_matches__s(
         ev: &Ev<'_>,
-        mut locale_500: List<tauto_rt::nat::Nat>,
-        mut v_501: Value,
-        mut k_502: Key,
+        mut locale_443: List<tauto_rt::nat::Nat>,
+        mut v_444: Value,
+        mut k_445: Key,
     ) -> bool {
-        match (v_501) {
-            Value::VNum(mut n_503) => match (k_502) {
-                Key::KeyNum(mut m_504) => (n_503 == m_504),
-                Key::KeyId(mut name_505) => byte_list_eq__s(
+        match (v_444) {
+            Value::VNum(mut n_446) => match (k_445) {
+                Key::KeyNum(mut m_447) => (n_446 == m_447),
+                Key::KeyId(mut name_448) => byte_list_eq__s(
                     ev,
-                    name_505,
-                    category_name__s(ev, plural__s(ev, locale_500, n_503)),
+                    name_448,
+                    category_name__s(ev, plural__s(ev, locale_443, n_446)),
                 ),
             },
-            Value::VStr(mut s_506) => match (k_502) {
-                Key::KeyNum(mut m_507) => false,
-                Key::KeyId(mut name_508) => byte_list_eq__s(ev, name_508, s_506),
+            Value::VStr(mut s_449) => match (k_445) {
+                Key::KeyNum(mut m_450) => false,
+                Key::KeyId(mut name_451) => byte_list_eq__s(ev, name_451, s_449),
             },
         }
     }
     #[doc = " variant_key"]
-    pub fn variant_key__s(ev: &Ev<'_>, mut x_509: Variant) -> Key {
-        match (x_509) {
+    pub fn variant_key__s(ev: &Ev<'_>, mut x_452: Variant) -> Key {
+        match (x_452) {
             Variant {
-                key: mut k_510,
-                pat: b_t79,
+                key: mut k_453,
+                pat: b_t76,
             } => {
-                let mut p_511 = b_t79;
-                k_510
+                let mut p_454 = b_t76;
+                k_453
             }
         }
     }
     #[doc = " variant_pat"]
-    pub fn variant_pat__s(ev: &Ev<'_>, mut x_512: Variant) -> List<Elem> {
-        match (x_512) {
+    pub fn variant_pat__s(ev: &Ev<'_>, mut x_455: Variant) -> List<Elem> {
+        match (x_455) {
             Variant {
-                key: mut k_513,
-                pat: b_t80,
+                key: mut k_456,
+                pat: b_t77,
             } => {
-                let mut p_514 = b_t80;
-                tauto_rt::unrc(p_514)
+                let mut p_457 = b_t77;
+                tauto_rt::unrc(p_457)
             }
         }
     }
     #[doc = " find_step"]
     pub fn find_step__s(
         ev: &Ev<'_>,
-        mut o_515: bool,
-        mut y_516: Variant,
-        mut later_517: Option<Variant>,
+        mut o_458: bool,
+        mut y_459: Variant,
+        mut later_460: Option<Variant>,
     ) -> Option<Variant> {
-        match (o_515) {
-            true => Some(y_516),
-            false => later_517,
+        match (o_458) {
+            true => Some(y_459),
+            false => later_460,
             _ => tauto_rt::no_arm(LM56980),
         }
     }
     #[doc = " find_variant"]
     pub fn find_variant__s(
         ev: &Ev<'_>,
-        mut locale_518: List<tauto_rt::nat::Nat>,
-        mut v_519: Value,
-        mut vs_520: List<Variant>,
+        mut locale_461: List<tauto_rt::nat::Nat>,
+        mut v_462: Value,
+        mut vs_463: List<Variant>,
     ) -> Option<Variant> {
-        match (vs_520) {
+        match (vs_463) {
             List::Nil => None,
-            List::Cons(mut x_521, b_t81) => {
-                let mut rest_522 = b_t81;
+            List::Cons(mut x_464, b_t78) => {
+                let mut rest_465 = b_t78;
                 find_step__s(
                     ev,
                     key_matches__s(
                         ev,
-                        locale_518.clone(),
-                        v_519.clone(),
-                        variant_key__s(ev, x_521.clone()),
+                        locale_461.clone(),
+                        v_462.clone(),
+                        variant_key__s(ev, x_464.clone()),
                     ),
-                    x_521,
-                    find_variant__s(ev, locale_518, v_519, tauto_rt::unrc(rest_522)),
+                    x_464,
+                    find_variant__s(ev, locale_461, v_462, tauto_rt::unrc(rest_465)),
                 )
             }
         }
@@ -5286,56 +4770,56 @@ pub mod generated {
     #[doc = " pattern_of"]
     pub fn pattern_of__s(
         ev: &Ev<'_>,
-        mut dpat_523: List<Elem>,
-        mut o_524: Option<Variant>,
+        mut dpat_466: List<Elem>,
+        mut o_467: Option<Variant>,
     ) -> List<Elem> {
-        match (o_524) {
-            None => dpat_523,
-            Some(mut x_525) => variant_pat__s(ev, x_525),
+        match (o_467) {
+            None => dpat_466,
+            Some(mut x_468) => variant_pat__s(ev, x_468),
         }
     }
     #[doc = " pick"]
     pub fn pick__s(
         ev: &Ev<'_>,
-        mut locale_526: List<tauto_rt::nat::Nat>,
-        mut v_527: Value,
-        mut vs_528: List<Variant>,
-        mut dpat_529: List<Elem>,
+        mut locale_469: List<tauto_rt::nat::Nat>,
+        mut v_470: Value,
+        mut vs_471: List<Variant>,
+        mut dpat_472: List<Elem>,
     ) -> List<Elem> {
-        pattern_of__s(ev, dpat_529, find_variant__s(ev, locale_526, v_527, vs_528))
+        pattern_of__s(ev, dpat_472, find_variant__s(ev, locale_469, v_470, vs_471))
     }
     #[doc = " value_bytes"]
-    pub fn value_bytes__s(ev: &Ev<'_>, mut v_530: Value) -> List<tauto_rt::nat::Nat> {
-        match (v_530) {
-            Value::VStr(mut b_531) => b_531,
-            Value::VNum(mut n_532) => {
-                extract_text_bytes__s(ev, tauto_rt::stdlib::text_of_nat(n_532))
+    pub fn value_bytes__s(ev: &Ev<'_>, mut v_473: Value) -> List<tauto_rt::nat::Nat> {
+        match (v_473) {
+            Value::VStr(mut b_474) => b_474,
+            Value::VNum(mut n_475) => {
+                extract_text_bytes__s(ev, tauto_rt::stdlib::text_of_nat(n_475))
             }
         }
     }
     #[doc = " lit_value"]
-    pub fn lit_value__s(ev: &Ev<'_>, mut l_533: Lit) -> Value {
-        match (l_533) {
-            Lit::LitStr(mut b_534) => Value::VStr(b_534),
-            Lit::LitNum(mut n_535) => Value::VNum(n_535),
+    pub fn lit_value__s(ev: &Ev<'_>, mut l_476: Lit) -> Value {
+        match (l_476) {
+            Lit::LitStr(mut b_477) => Value::VStr(b_477),
+            Lit::LitNum(mut n_478) => Value::VNum(n_478),
         }
     }
     #[doc = " term_args"]
-    pub fn term_args__s(ev: &Ev<'_>, mut xs_536: List<NamedArg>) -> List<Arg> {
-        match (xs_536) {
+    pub fn term_args__s(ev: &Ev<'_>, mut xs_479: List<NamedArg>) -> List<Arg> {
+        match (xs_479) {
             List::Nil => List::Nil,
-            List::Cons(mut x_537, b_t82) => {
-                let mut rest_538 = b_t82;
-                match (x_537) {
+            List::Cons(mut x_480, b_t79) => {
+                let mut rest_481 = b_t79;
+                match (x_480) {
                     NamedArg {
-                        name: mut n_539,
-                        value: mut l_540,
+                        name: mut n_482,
+                        value: mut l_483,
                     } => List::Cons(
                         Arg {
-                            name: n_539,
-                            value: lit_value__s(ev, l_540),
+                            name: n_482,
+                            value: lit_value__s(ev, l_483),
                         },
-                        Rc::new(term_args__s(ev, tauto_rt::unrc(rest_538))).into(),
+                        Rc::new(term_args__s(ev, tauto_rt::unrc(rest_481))).into(),
                     ),
                 }
             }
@@ -5344,84 +4828,84 @@ pub mod generated {
     #[doc = " braced"]
     pub fn braced__s(
         ev: &Ev<'_>,
-        mut bs_541: List<tauto_rt::nat::Nat>,
+        mut bs_484: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
-        List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (123_u64) , Rc :: new (List__append__s :: < tauto_rt :: nat :: Nat > (ev , bs_541 , List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (125_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () }))) . into ())
+        List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (123_u64) , Rc :: new (List__append__s :: < tauto_rt :: nat :: Nat > (ev , bs_484 , List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (125_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () }))) . into ())
     }
     #[doc = " dotted"]
     pub fn dotted__s(
         ev: &Ev<'_>,
-        mut id_542: List<tauto_rt::nat::Nat>,
-        mut a_543: List<tauto_rt::nat::Nat>,
+        mut id_485: List<tauto_rt::nat::Nat>,
+        mut a_486: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
         List__append__s::<tauto_rt::nat::Nat>(
             ev,
-            id_542,
-            List::Cons(tauto_rt::nat::Nat::from_u64(46_u64), Rc::new(a_543).into()),
+            id_485,
+            List::Cons(tauto_rt::nat::Nat::from_u64(46_u64), Rc::new(a_486).into()),
         )
     }
     #[doc = " failed"]
     pub fn failed__s(
         ev: &Ev<'_>,
-        mut text_544: List<tauto_rt::nat::Nat>,
-        mut e_545: FluentError,
+        mut text_487: List<tauto_rt::nat::Nat>,
+        mut e_488: FluentError,
     ) -> Ev_ {
         Ev_ {
-            value: Value::VStr(braced__s(ev, text_544)),
-            errors: List::Cons(e_545, {
+            value: Value::VStr(braced__s(ev, text_487)),
+            errors: List::Cons(e_488, {
                 thread_local! { static N : Rc < List < FluentError > > = Rc :: new (List :: Nil) ; }
                 N.with(Rc::clone).into()
             }),
         }
     }
     #[doc = " with_errors"]
-    pub fn with_errors__s(ev: &Ev<'_>, mut es_546: List<FluentError>, mut x_547: Ev_) -> Ev_ {
-        match (x_547) {
+    pub fn with_errors__s(ev: &Ev<'_>, mut es_489: List<FluentError>, mut x_490: Ev_) -> Ev_ {
+        match (x_490) {
             Ev_ {
-                value: mut v_548,
-                errors: mut es2_549,
+                value: mut v_491,
+                errors: mut es2_492,
             } => Ev_ {
-                value: v_548,
-                errors: List__append__s::<FluentError>(ev, es_546, es2_549),
+                value: v_491,
+                errors: List__append__s::<FluentError>(ev, es_489, es2_492),
             },
         }
     }
     #[doc = " out_ev"]
-    pub fn out_ev__s(ev: &Ev<'_>, mut o_550: Out) -> Ev_ {
-        match (o_550) {
+    pub fn out_ev__s(ev: &Ev<'_>, mut o_493: Out) -> Ev_ {
+        match (o_493) {
             Out {
-                bytes: mut b_551,
-                errors: mut es_552,
+                bytes: mut b_494,
+                errors: mut es_495,
             } => Ev_ {
-                value: Value::VStr(b_551),
-                errors: es_552,
+                value: Value::VStr(b_494),
+                errors: es_495,
             },
         }
     }
     #[doc = " isolate"]
     pub fn isolate__s(
         ev: &Ev<'_>,
-        mut on_553: bool,
-        mut bs_554: List<tauto_rt::nat::Nat>,
+        mut on_496: bool,
+        mut bs_497: List<tauto_rt::nat::Nat>,
     ) -> List<tauto_rt::nat::Nat> {
-        match (on_553) { false => { bs_554 } , true => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (226_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (129_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (168_u64) , Rc :: new (List__append__s :: < tauto_rt :: nat :: Nat > (ev , bs_554 , List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (226_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (129_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (169_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()))) . into ())) . into ())) . into ()) } , _ => tauto_rt :: no_arm (LM58746) }
+        match (on_496) { false => { bs_497 } , true => { List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (226_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (129_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (168_u64) , Rc :: new (List__append__s :: < tauto_rt :: nat :: Nat > (ev , bs_497 , List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (226_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (129_u64) , Rc :: new (List :: Cons (tauto_rt :: nat :: Nat :: from_u64 (169_u64) , { thread_local ! { static N : Rc < List < tauto_rt :: nat :: Nat > > = Rc :: new (List :: Nil) ; } N . with (Rc :: clone) . into () })) . into ())) . into ()))) . into ())) . into ())) . into ()) } , _ => tauto_rt :: no_arm (LM58746) }
     }
     #[doc = " isolates"]
-    pub fn isolates__s(ev: &Ev<'_>, mut b_555: Bundle, mut p_556: List<Elem>) -> bool {
-        match (b_555) {
+    pub fn isolates__s(ev: &Ev<'_>, mut b_498: Bundle, mut p_499: List<Elem>) -> bool {
+        match (b_498) {
             Bundle {
-                locale: mut l_557,
-                isolating: mut iso_558,
-                entries: mut es_559,
-            } => match (p_556) {
+                locale: mut l_500,
+                isolating: mut iso_501,
+                entries: mut es_502,
+            } => match (p_499) {
                 List::Nil => false,
-                List::Cons(mut x_560, b_t83) => {
-                    let mut rest_561 = b_t83;
-                    match (tauto_rt::unrc(rest_561)) {
+                List::Cons(mut x_503, b_t80) => {
+                    let mut rest_504 = b_t80;
+                    match (tauto_rt::unrc(rest_504)) {
                         List::Nil => false,
-                        List::Cons(mut y_562, b_t84) => {
-                            let mut more_563 = b_t84;
-                            iso_558
+                        List::Cons(mut y_505, b_t81) => {
+                            let mut more_506 = b_t81;
+                            iso_501
                         }
                     }
                 }
@@ -5429,86 +4913,86 @@ pub mod generated {
         }
     }
     #[doc = " bundle_locale"]
-    pub fn bundle_locale__s(ev: &Ev<'_>, mut b_564: Bundle) -> List<tauto_rt::nat::Nat> {
-        match (b_564) {
+    pub fn bundle_locale__s(ev: &Ev<'_>, mut b_507: Bundle) -> List<tauto_rt::nat::Nat> {
+        match (b_507) {
             Bundle {
-                locale: mut l_565,
-                isolating: mut iso_566,
-                entries: mut es_567,
-            } => l_565,
+                locale: mut l_508,
+                isolating: mut iso_509,
+                entries: mut es_510,
+            } => l_508,
         }
     }
     #[doc = " bundle_entries"]
-    pub fn bundle_entries__s(ev: &Ev<'_>, mut b_568: Bundle) -> List<Entry> {
-        match (b_568) {
+    pub fn bundle_entries__s(ev: &Ev<'_>, mut b_511: Bundle) -> List<Entry> {
+        match (b_511) {
             Bundle {
-                locale: mut l_569,
-                isolating: mut iso_570,
-                entries: mut es_571,
-            } => es_571,
+                locale: mut l_512,
+                isolating: mut iso_513,
+                entries: mut es_514,
+            } => es_514,
         }
     }
     #[doc = " prepend"]
     pub fn prepend__s(
         ev: &Ev<'_>,
-        mut bs_572: List<tauto_rt::nat::Nat>,
-        mut es_573: List<FluentError>,
-        mut o_574: Out,
+        mut bs_515: List<tauto_rt::nat::Nat>,
+        mut es_516: List<FluentError>,
+        mut o_517: Out,
     ) -> Out {
-        match (o_574) {
+        match (o_517) {
             Out {
-                bytes: mut b2_575,
-                errors: mut es2_576,
+                bytes: mut b2_518,
+                errors: mut es2_519,
             } => Out {
-                bytes: List__append__s::<tauto_rt::nat::Nat>(ev, bs_572, b2_575),
-                errors: List__append__s::<FluentError>(ev, es_573, es2_576),
+                bytes: List__append__s::<tauto_rt::nat::Nat>(ev, bs_515, b2_518),
+                errors: List__append__s::<FluentError>(ev, es_516, es2_519),
             },
         }
     }
     #[doc = " ev_out"]
-    pub fn ev_out__s(ev: &Ev<'_>, mut on_577: bool, mut x_578: Ev_, mut rest_579: Out) -> Out {
-        match (x_578) {
+    pub fn ev_out__s(ev: &Ev<'_>, mut on_520: bool, mut x_521: Ev_, mut rest_522: Out) -> Out {
+        match (x_521) {
             Ev_ {
-                value: mut v_580,
-                errors: mut es_581,
+                value: mut v_523,
+                errors: mut es_524,
             } => prepend__s(
                 ev,
-                isolate__s(ev, on_577, value_bytes__s(ev, v_580)),
-                es_581,
-                rest_579,
+                isolate__s(ev, on_520, value_bytes__s(ev, v_523)),
+                es_524,
+                rest_522,
             ),
         }
     }
     #[doc = " ev_errors"]
-    pub fn ev_errors__s(ev: &Ev<'_>, mut x_582: Ev_) -> List<FluentError> {
-        match (x_582) {
+    pub fn ev_errors__s(ev: &Ev<'_>, mut x_525: Ev_) -> List<FluentError> {
+        match (x_525) {
             Ev_ {
-                value: mut v_583,
-                errors: mut es_584,
-            } => es_584,
+                value: mut v_526,
+                errors: mut es_527,
+            } => es_527,
         }
     }
     #[doc = " ev_value"]
-    pub fn ev_value__s(ev: &Ev<'_>, mut x_585: Ev_) -> Value {
-        match (x_585) {
+    pub fn ev_value__s(ev: &Ev<'_>, mut x_528: Ev_) -> Value {
+        match (x_528) {
             Ev_ {
-                value: mut v_586,
-                errors: mut es_587,
-            } => v_586,
+                value: mut v_529,
+                errors: mut es_530,
+            } => v_529,
         }
     }
     #[doc = " r_elems"]
     pub fn r_elems__s(
         ev: &Ev<'_>,
-        mut fuel_588: tauto_rt::nat::Nat,
-        mut b_589: Bundle,
-        mut args_590: List<Arg>,
-        mut on_591: bool,
-        mut p_592: List<Elem>,
+        mut fuel_531: tauto_rt::nat::Nat,
+        mut b_532: Bundle,
+        mut args_533: List<Arg>,
+        mut on_534: bool,
+        mut p_535: List<Elem>,
     ) -> Out {
         {
-            let mut extract_nat_593: tauto_rt::nat::Nat = fuel_588;
-            if (extract_nat_593.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_536: tauto_rt::nat::Nat = fuel_531;
+            if (extract_nat_536.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 {
                     Out {
                         bytes: List::Nil,
@@ -5520,51 +5004,51 @@ pub mod generated {
                 }
             } else {
                 {
-                    let mut j_594: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_593,
+                    let mut j_537: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_536,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM60097,
                     );
-                    match (p_592) {
+                    match (p_535) {
                         List::Nil => Out {
                             bytes: List::Nil,
                             errors: List::Nil,
                         },
-                        List::Cons(mut x_595, b_t85) => {
-                            let mut rest_596 = b_t85;
-                            match (x_595) {
-                                Elem::ElText(mut bs_597) => prepend__s(
+                        List::Cons(mut x_538, b_t82) => {
+                            let mut rest_539 = b_t82;
+                            match (x_538) {
+                                Elem::ElText(mut bs_540) => prepend__s(
                                     ev,
-                                    bs_597,
+                                    bs_540,
                                     List::Nil,
                                     r_elems__s(
                                         ev,
-                                        j_594,
-                                        b_589,
-                                        args_590,
-                                        on_591,
-                                        tauto_rt::unrc(rest_596),
+                                        j_537,
+                                        b_532,
+                                        args_533,
+                                        on_534,
+                                        tauto_rt::unrc(rest_539),
                                     ),
                                 ),
-                                Elem::ElPlace(b_t86) => {
-                                    let mut e_598 = b_t86;
+                                Elem::ElPlace(b_t83) => {
+                                    let mut e_541 = b_t83;
                                     ev_out__s(
                                         ev,
-                                        on_591,
+                                        on_534,
                                         r_expr__s(
                                             ev,
-                                            j_594.clone(),
-                                            b_589.clone(),
-                                            args_590.clone(),
-                                            tauto_rt::unrc(e_598),
+                                            j_537.clone(),
+                                            b_532.clone(),
+                                            args_533.clone(),
+                                            tauto_rt::unrc(e_541),
                                         ),
                                         r_elems__s(
                                             ev,
-                                            j_594,
-                                            b_589,
-                                            args_590,
-                                            on_591,
-                                            tauto_rt::unrc(rest_596),
+                                            j_537,
+                                            b_532,
+                                            args_533,
+                                            on_534,
+                                            tauto_rt::unrc(rest_539),
                                         ),
                                     )
                                 }
@@ -5578,14 +5062,14 @@ pub mod generated {
     #[doc = " r_pattern"]
     pub fn r_pattern__s(
         ev: &Ev<'_>,
-        mut fuel_599: tauto_rt::nat::Nat,
-        mut b_600: Bundle,
-        mut args_601: List<Arg>,
-        mut p_602: List<Elem>,
+        mut fuel_542: tauto_rt::nat::Nat,
+        mut b_543: Bundle,
+        mut args_544: List<Arg>,
+        mut p_545: List<Elem>,
     ) -> Out {
         {
-            let mut extract_nat_603: tauto_rt::nat::Nat = fuel_599;
-            if (extract_nat_603.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_546: tauto_rt::nat::Nat = fuel_542;
+            if (extract_nat_546.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 {
                     Out {
                         bytes: List::Nil,
@@ -5597,18 +5081,18 @@ pub mod generated {
                 }
             } else {
                 {
-                    let mut j_604: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_603,
+                    let mut j_547: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_546,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM60552,
                     );
                     r_elems__s(
                         ev,
-                        j_604,
-                        b_600.clone(),
-                        args_601,
-                        isolates__s(ev, b_600, p_602.clone()),
-                        p_602,
+                        j_547,
+                        b_543.clone(),
+                        args_544,
+                        isolates__s(ev, b_543, p_545.clone()),
+                        p_545,
                     )
                 }
             }
@@ -5617,140 +5101,140 @@ pub mod generated {
     #[doc = " r_expr"]
     pub fn r_expr__s(
         ev: &Ev<'_>,
-        mut fuel_605: tauto_rt::nat::Nat,
-        mut b_606: Bundle,
-        mut args_607: List<Arg>,
-        mut e_608: Expr,
+        mut fuel_548: tauto_rt::nat::Nat,
+        mut b_549: Bundle,
+        mut args_550: List<Arg>,
+        mut e_551: Expr,
     ) -> Ev_ {
         {
-            let mut extract_nat_609: tauto_rt::nat::Nat = fuel_605;
-            if (extract_nat_609.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_552: tauto_rt::nat::Nat = fuel_548;
+            if (extract_nat_552.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { failed__s(ev, List::Nil, FluentError::TooDeep) }
             } else {
                 {
-                    let mut j_610: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_609,
+                    let mut j_553: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_552,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM60753,
                     );
-                    match (e_608) {
-                        Expr::ExStr(mut bs_611) => Ev_ {
-                            value: Value::VStr(bs_611),
+                    match (e_551) {
+                        Expr::ExStr(mut bs_554) => Ev_ {
+                            value: Value::VStr(bs_554),
                             errors: List::Nil,
                         },
-                        Expr::ExNum(mut n_612) => Ev_ {
-                            value: Value::VNum(n_612),
+                        Expr::ExNum(mut n_555) => Ev_ {
+                            value: Value::VNum(n_555),
                             errors: List::Nil,
                         },
-                        Expr::ExVar(mut name_613) => {
-                            match (find_arg__s(ev, args_607, name_613.clone())) {
+                        Expr::ExVar(mut name_556) => {
+                            match (find_arg__s(ev, args_550, name_556.clone())) {
                                 None => failed__s(
                                     ev,
                                     List::Cons(
                                         tauto_rt::nat::Nat::from_u64(36_u64),
-                                        Rc::new(name_613.clone()).into(),
+                                        Rc::new(name_556.clone()).into(),
                                     ),
-                                    FluentError::UnknownVariable(name_613),
+                                    FluentError::UnknownVariable(name_556),
                                 ),
-                                Some(mut v_614) => Ev_ {
-                                    value: v_614,
+                                Some(mut v_557) => Ev_ {
+                                    value: v_557,
                                     errors: List::Nil,
                                 },
                             }
                         }
-                        Expr::ExMsg(mut id_615, mut a_616) => {
+                        Expr::ExMsg(mut id_558, mut a_559) => {
                             match (find_message__s(
                                 ev,
-                                bundle_entries__s(ev, b_606.clone()),
-                                id_615.clone(),
+                                bundle_entries__s(ev, b_549.clone()),
+                                id_558.clone(),
                             )) {
                                 None => failed__s(
                                     ev,
-                                    id_615.clone(),
-                                    FluentError::UnknownMessage(id_615),
+                                    id_558.clone(),
+                                    FluentError::UnknownMessage(id_558),
                                 ),
-                                Some(mut m_617) => match (a_616) {
-                                    None => match (m_617) {
-                                        Entry::Message(mut i_618, mut v_619, mut at_620) => {
-                                            match (v_619) {
+                                Some(mut m_560) => match (a_559) {
+                                    None => match (m_560) {
+                                        Entry::Message(mut i_561, mut v_562, mut at_563) => {
+                                            match (v_562) {
                                                 None => failed__s(
                                                     ev,
-                                                    id_615.clone(),
-                                                    FluentError::NoValue(id_615),
+                                                    id_558.clone(),
+                                                    FluentError::NoValue(id_558),
                                                 ),
-                                                Some(mut p_621) => out_ev__s(
+                                                Some(mut p_564) => out_ev__s(
                                                     ev,
-                                                    r_pattern__s(ev, j_610, b_606, args_607, p_621),
+                                                    r_pattern__s(ev, j_553, b_549, args_550, p_564),
                                                 ),
                                             }
                                         }
-                                        Entry::Term(mut i_622, mut v_623, mut at_624) => out_ev__s(
+                                        Entry::Term(mut i_565, mut v_566, mut at_567) => out_ev__s(
                                             ev,
-                                            r_pattern__s(ev, j_610, b_606, args_607, v_623),
+                                            r_pattern__s(ev, j_553, b_549, args_550, v_566),
                                         ),
                                     },
-                                    Some(mut name_625) => {
+                                    Some(mut name_568) => {
                                         match (find_attr__s(
                                             ev,
-                                            entry_attrs__s(ev, m_617),
-                                            name_625.clone(),
+                                            entry_attrs__s(ev, m_560),
+                                            name_568.clone(),
                                         )) {
                                             None => failed__s(
                                                 ev,
-                                                dotted__s(ev, id_615.clone(), name_625.clone()),
-                                                FluentError::UnknownAttribute(id_615, name_625),
+                                                dotted__s(ev, id_558.clone(), name_568.clone()),
+                                                FluentError::UnknownAttribute(id_558, name_568),
                                             ),
-                                            Some(mut p_626) => out_ev__s(
+                                            Some(mut p_569) => out_ev__s(
                                                 ev,
-                                                r_pattern__s(ev, j_610, b_606, args_607, p_626),
+                                                r_pattern__s(ev, j_553, b_549, args_550, p_569),
                                             ),
                                         }
                                     }
                                 },
                             }
                         }
-                        Expr::ExTerm(mut id_627, mut a_628, mut xs_629) => {
+                        Expr::ExTerm(mut id_570, mut a_571, mut xs_572) => {
                             match (find_term__s(
                                 ev,
-                                bundle_entries__s(ev, b_606.clone()),
-                                id_627.clone(),
+                                bundle_entries__s(ev, b_549.clone()),
+                                id_570.clone(),
                             )) {
                                 None => failed__s(
                                     ev,
                                     List::Cons(
                                         tauto_rt::nat::Nat::from_u64(45_u64),
-                                        Rc::new(id_627.clone()).into(),
+                                        Rc::new(id_570.clone()).into(),
                                     ),
-                                    FluentError::UnknownTerm(id_627),
+                                    FluentError::UnknownTerm(id_570),
                                 ),
-                                Some(mut t_630) => match (a_628) {
-                                    None => match (t_630) {
-                                        Entry::Message(mut i_631, mut v_632, mut at_633) => {
+                                Some(mut t_573) => match (a_571) {
+                                    None => match (t_573) {
+                                        Entry::Message(mut i_574, mut v_575, mut at_576) => {
                                             failed__s(
                                                 ev,
                                                 List::Cons(
                                                     tauto_rt::nat::Nat::from_u64(45_u64),
-                                                    Rc::new(id_627.clone()).into(),
+                                                    Rc::new(id_570.clone()).into(),
                                                 ),
-                                                FluentError::UnknownTerm(id_627),
+                                                FluentError::UnknownTerm(id_570),
                                             )
                                         }
-                                        Entry::Term(mut i_634, mut v_635, mut at_636) => out_ev__s(
+                                        Entry::Term(mut i_577, mut v_578, mut at_579) => out_ev__s(
                                             ev,
                                             r_pattern__s(
                                                 ev,
-                                                j_610,
-                                                b_606,
-                                                term_args__s(ev, xs_629),
-                                                v_635,
+                                                j_553,
+                                                b_549,
+                                                term_args__s(ev, xs_572),
+                                                v_578,
                                             ),
                                         ),
                                     },
-                                    Some(mut name_637) => {
+                                    Some(mut name_580) => {
                                         match (find_attr__s(
                                             ev,
-                                            entry_attrs__s(ev, t_630),
-                                            name_637.clone(),
+                                            entry_attrs__s(ev, t_573),
+                                            name_580.clone(),
                                         )) {
                                             None => failed__s(
                                                 ev,
@@ -5758,21 +5242,21 @@ pub mod generated {
                                                     tauto_rt::nat::Nat::from_u64(45_u64),
                                                     Rc::new(dotted__s(
                                                         ev,
-                                                        id_627.clone(),
-                                                        name_637.clone(),
+                                                        id_570.clone(),
+                                                        name_580.clone(),
                                                     ))
                                                     .into(),
                                                 ),
-                                                FluentError::UnknownAttribute(id_627, name_637),
+                                                FluentError::UnknownAttribute(id_570, name_580),
                                             ),
-                                            Some(mut p_638) => out_ev__s(
+                                            Some(mut p_581) => out_ev__s(
                                                 ev,
                                                 r_pattern__s(
                                                     ev,
-                                                    j_610,
-                                                    b_606,
-                                                    term_args__s(ev, xs_629),
-                                                    p_638,
+                                                    j_553,
+                                                    b_549,
+                                                    term_args__s(ev, xs_572),
+                                                    p_581,
                                                 ),
                                             ),
                                         }
@@ -5780,18 +5264,18 @@ pub mod generated {
                                 },
                             }
                         }
-                        Expr::ExSelect(b_t87, b_t88, mut dk_641, b_t89) => {
-                            let mut sel_639 = b_t87;
-                            let mut vs_640 = b_t88;
-                            let mut dp_642 = b_t89;
+                        Expr::ExSelect(b_t84, b_t85, mut dk_584, b_t86) => {
+                            let mut sel_582 = b_t84;
+                            let mut vs_583 = b_t85;
+                            let mut dp_585 = b_t86;
                             r_select__s(
                                 ev,
-                                j_610.clone(),
-                                b_606.clone(),
-                                args_607.clone(),
-                                r_expr__s(ev, j_610, b_606, args_607, tauto_rt::unrc(sel_639)),
-                                tauto_rt::unrc(vs_640),
-                                tauto_rt::unrc(dp_642),
+                                j_553.clone(),
+                                b_549.clone(),
+                                args_550.clone(),
+                                r_expr__s(ev, j_553, b_549, args_550, tauto_rt::unrc(sel_582)),
+                                tauto_rt::unrc(vs_583),
+                                tauto_rt::unrc(dp_585),
                             )
                         }
                     }
@@ -5802,47 +5286,47 @@ pub mod generated {
     #[doc = " r_select"]
     pub fn r_select__s(
         ev: &Ev<'_>,
-        mut fuel_643: tauto_rt::nat::Nat,
-        mut b_644: Bundle,
-        mut args_645: List<Arg>,
-        mut s_646: Ev_,
-        mut vs_647: List<Variant>,
-        mut dp_648: List<Elem>,
+        mut fuel_586: tauto_rt::nat::Nat,
+        mut b_587: Bundle,
+        mut args_588: List<Arg>,
+        mut s_589: Ev_,
+        mut vs_590: List<Variant>,
+        mut dp_591: List<Elem>,
     ) -> Ev_ {
         {
-            let mut extract_nat_649: tauto_rt::nat::Nat = fuel_643;
-            if (extract_nat_649.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_592: tauto_rt::nat::Nat = fuel_586;
+            if (extract_nat_592.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { failed__s(ev, List::Nil, FluentError::TooDeep) }
             } else {
                 {
-                    let mut j_650: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_649,
+                    let mut j_593: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_592,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM62841,
                     );
-                    match (ev_errors__s(ev, s_646.clone())) {
+                    match (ev_errors__s(ev, s_589.clone())) {
                         List::Nil => out_ev__s(
                             ev,
                             r_pattern__s(
                                 ev,
-                                j_650,
-                                b_644.clone(),
-                                args_645,
+                                j_593,
+                                b_587.clone(),
+                                args_588,
                                 pick__s(
                                     ev,
-                                    bundle_locale__s(ev, b_644),
-                                    ev_value__s(ev, s_646),
-                                    vs_647,
-                                    dp_648,
+                                    bundle_locale__s(ev, b_587),
+                                    ev_value__s(ev, s_589),
+                                    vs_590,
+                                    dp_591,
                                 ),
                             ),
                         ),
-                        List::Cons(mut x_651, b_t90) => {
-                            let mut xs_652 = b_t90;
+                        List::Cons(mut x_594, b_t87) => {
+                            let mut xs_595 = b_t87;
                             with_errors__s(
                                 ev,
-                                List::Cons(x_651, tauto_rt::relink(xs_652)),
-                                out_ev__s(ev, r_pattern__s(ev, j_650, b_644, args_645, dp_648)),
+                                List::Cons(x_594, tauto_rt::relink(xs_595)),
+                                out_ev__s(ev, r_pattern__s(ev, j_593, b_587, args_588, dp_591)),
                             )
                         }
                     }
@@ -5868,119 +5352,119 @@ pub mod generated {
     #[doc = " format_pattern"]
     pub fn format_pattern__s(
         ev: &Ev<'_>,
-        mut b_653: Bundle,
-        mut args_654: List<Arg>,
-        mut p_655: List<Elem>,
+        mut b_596: Bundle,
+        mut args_597: List<Arg>,
+        mut p_598: List<Elem>,
     ) -> Out {
-        r_pattern__s(ev, depth__s(ev), b_653, args_654, p_655)
+        r_pattern__s(ev, depth__s(ev), b_596, args_597, p_598)
     }
     #[doc = " bundle_new"]
-    pub fn bundle_new__s(ev: &Ev<'_>, mut locale_656: Text) -> Bundle {
+    pub fn bundle_new__s(ev: &Ev<'_>, mut locale_599: Text) -> Bundle {
         Bundle {
-            locale: extract_text_bytes__s(ev, locale_656),
+            locale: extract_text_bytes__s(ev, locale_599),
             isolating: true,
             entries: List::Nil,
         }
     }
     #[doc = " bundle_isolating"]
-    pub fn bundle_isolating__s(ev: &Ev<'_>, mut b_657: Bundle, mut on_658: bool) -> Bundle {
-        match (b_657) {
+    pub fn bundle_isolating__s(ev: &Ev<'_>, mut b_600: Bundle, mut on_601: bool) -> Bundle {
+        match (b_600) {
             Bundle {
-                locale: mut l_659,
-                isolating: mut iso_660,
-                entries: mut es_661,
+                locale: mut l_602,
+                isolating: mut iso_603,
+                entries: mut es_604,
             } => Bundle {
-                locale: l_659,
-                isolating: on_658,
-                entries: es_661,
+                locale: l_602,
+                isolating: on_601,
+                entries: es_604,
             },
         }
     }
     #[doc = " arg_str"]
-    pub fn arg_str__s(ev: &Ev<'_>, mut name_662: Text, mut v_663: Text) -> Arg {
+    pub fn arg_str__s(ev: &Ev<'_>, mut name_605: Text, mut v_606: Text) -> Arg {
         Arg {
-            name: extract_text_bytes__s(ev, name_662),
-            value: Value::VStr(extract_text_bytes__s(ev, v_663)),
+            name: extract_text_bytes__s(ev, name_605),
+            value: Value::VStr(extract_text_bytes__s(ev, v_606)),
         }
     }
     #[doc = " arg_num"]
-    pub fn arg_num__s(ev: &Ev<'_>, mut name_664: Text, mut n_665: tauto_rt::nat::Nat) -> Arg {
+    pub fn arg_num__s(ev: &Ev<'_>, mut name_607: Text, mut n_608: tauto_rt::nat::Nat) -> Arg {
         Arg {
-            name: extract_text_bytes__s(ev, name_664),
-            value: Value::VNum(n_665),
+            name: extract_text_bytes__s(ev, name_607),
+            value: Value::VNum(n_608),
         }
     }
     #[doc = " entry_id"]
-    pub fn entry_id__s(ev: &Ev<'_>, mut e_666: Entry) -> List<tauto_rt::nat::Nat> {
-        match (e_666) {
-            Entry::Message(mut i_667, mut v_668, mut a_669) => i_667,
-            Entry::Term(mut i_670, mut v_671, mut a_672) => {
-                List::Cons(tauto_rt::nat::Nat::from_u64(45_u64), Rc::new(i_670).into())
+    pub fn entry_id__s(ev: &Ev<'_>, mut e_609: Entry) -> List<tauto_rt::nat::Nat> {
+        match (e_609) {
+            Entry::Message(mut i_610, mut v_611, mut a_612) => i_610,
+            Entry::Term(mut i_613, mut v_614, mut a_615) => {
+                List::Cons(tauto_rt::nat::Nat::from_u64(45_u64), Rc::new(i_613).into())
             }
         }
     }
     #[doc = " is_term"]
-    pub fn is_term__s(ev: &Ev<'_>, mut e_673: Entry) -> bool {
-        match (e_673) {
-            Entry::Message(mut i_674, mut v_675, mut a_676) => false,
-            Entry::Term(mut i_677, mut v_678, mut a_679) => true,
+    pub fn is_term__s(ev: &Ev<'_>, mut e_616: Entry) -> bool {
+        match (e_616) {
+            Entry::Message(mut i_617, mut v_618, mut a_619) => false,
+            Entry::Term(mut i_620, mut v_621, mut a_622) => true,
         }
     }
     #[doc = " defined"]
-    pub fn defined__s(ev: &Ev<'_>, mut es_680: List<Entry>, mut e_681: Entry) -> bool {
-        match (es_680) {
+    pub fn defined__s(ev: &Ev<'_>, mut es_623: List<Entry>, mut e_624: Entry) -> bool {
+        match (es_623) {
             List::Nil => false,
-            List::Cons(mut x_682, b_t91) => {
-                let mut rest_683 = b_t91;
-                (((is_term__s(ev, x_682.clone()) == is_term__s(ev, e_681.clone()))
-                    && byte_list_eq__s(ev, entry_id__s(ev, x_682), entry_id__s(ev, e_681.clone())))
-                    || defined__s(ev, tauto_rt::unrc(rest_683), e_681))
+            List::Cons(mut x_625, b_t88) => {
+                let mut rest_626 = b_t88;
+                (((is_term__s(ev, x_625.clone()) == is_term__s(ev, e_624.clone()))
+                    && byte_list_eq__s(ev, entry_id__s(ev, x_625), entry_id__s(ev, e_624.clone())))
+                    || defined__s(ev, tauto_rt::unrc(rest_626), e_624))
             }
         }
     }
     #[doc = " add_dup"]
     pub fn add_dup__s(
         ev: &Ev<'_>,
-        mut id_684: List<tauto_rt::nat::Nat>,
-        mut p_685: (List<Entry>, List<ResourceError>),
+        mut id_627: List<tauto_rt::nat::Nat>,
+        mut p_628: (List<Entry>, List<ResourceError>),
     ) -> (List<Entry>, List<ResourceError>) {
         (
-            p_685.0.clone(),
+            p_628.0.clone(),
             List::Cons(
-                ResourceError::Duplicate(extract_text_of_bytes__s(ev, id_684)),
-                Rc::new(p_685.1.clone()).into(),
+                ResourceError::Duplicate(extract_text_of_bytes__s(ev, &id_627)),
+                Rc::new(p_628.1.clone()).into(),
             ),
         )
     }
     #[doc = " add_entries"]
     pub fn add_entries__s(
         ev: &Ev<'_>,
-        mut old_686: List<Entry>,
-        mut new_687: List<Entry>,
+        mut old_629: List<Entry>,
+        mut new_630: List<Entry>,
     ) -> (List<Entry>, List<ResourceError>) {
         'tauto_tail: loop {
-            break match (new_687) {
-                List::Nil => (old_686, List::Nil),
-                List::Cons(mut e_688, b_t92) => {
-                    let mut rest_689 = b_t92;
-                    match (defined__s(ev, old_686.clone(), e_688.clone())) {
+            break match (new_630) {
+                List::Nil => (old_629, List::Nil),
+                List::Cons(mut e_631, b_t89) => {
+                    let mut rest_632 = b_t89;
+                    match (defined__s(ev, old_629.clone(), e_631.clone())) {
                         true => add_dup__s(
                             ev,
-                            entry_id__s(ev, e_688),
-                            add_entries__s(ev, old_686, tauto_rt::unrc(rest_689)),
+                            entry_id__s(ev, e_631),
+                            add_entries__s(ev, old_629, tauto_rt::unrc(rest_632)),
                         ),
                         false => {
                             let tail0 = List__append__s::<Entry>(
                                 ev,
-                                old_686,
-                                List::Cons(e_688, {
+                                old_629,
+                                List::Cons(e_631, {
                                     thread_local! { static N : Rc < List < Entry > > = Rc :: new (List :: Nil) ; }
                                     N.with(Rc::clone).into()
                                 }),
                             );
-                            let tail1 = tauto_rt::unrc(rest_689);
-                            old_686 = tail0;
-                            new_687 = tail1;
+                            let tail1 = tauto_rt::unrc(rest_632);
+                            old_629 = tail0;
+                            new_630 = tail1;
                             continue 'tauto_tail;
                         }
                         _ => tauto_rt::no_arm(LM65463),
@@ -5992,127 +5476,127 @@ pub mod generated {
     #[doc = " junk_errors"]
     pub fn junk_errors__s(
         ev: &Ev<'_>,
-        mut js_690: List<List<tauto_rt::nat::Nat>>,
+        mut js_633: List<List<tauto_rt::nat::Nat>>,
     ) -> List<ResourceError> {
-        match (js_690) {
+        match (js_633) {
             List::Nil => List::Nil,
-            List::Cons(mut j_691, b_t93) => {
-                let mut rest_692 = b_t93;
+            List::Cons(mut j_634, b_t90) => {
+                let mut rest_635 = b_t90;
                 List::Cons(
-                    ResourceError::Junk(extract_text_of_bytes__s(ev, j_691)),
-                    Rc::new(junk_errors__s(ev, tauto_rt::unrc(rest_692))).into(),
+                    ResourceError::Junk(extract_text_of_bytes__s(ev, &j_634)),
+                    Rc::new(junk_errors__s(ev, tauto_rt::unrc(rest_635))).into(),
                 )
             }
         }
     }
     #[doc = " add_parsed"]
-    pub fn add_parsed__s(ev: &Ev<'_>, mut b_693: Bundle, mut r_694: Resource) -> Added {
-        match (b_693) {
+    pub fn add_parsed__s(ev: &Ev<'_>, mut b_636: Bundle, mut r_637: Resource) -> Added {
+        match (b_636) {
             Bundle {
-                locale: mut l_695,
-                isolating: mut iso_696,
-                entries: mut es_697,
-            } => match (r_694) {
+                locale: mut l_638,
+                isolating: mut iso_639,
+                entries: mut es_640,
+            } => match (r_637) {
                 Resource {
-                    entries: mut new_698,
-                    junk: mut js_699,
+                    entries: mut new_641,
+                    junk: mut js_642,
                 } => Added {
                     b: Rc::new(Bundle {
-                        locale: l_695,
-                        isolating: iso_696,
-                        entries: (add_entries__s(ev, es_697.clone(), new_698.clone()))
+                        locale: l_638,
+                        isolating: iso_639,
+                        entries: (add_entries__s(ev, es_640.clone(), new_641.clone()))
                             .0
                             .clone(),
                     })
                     .into(),
                     errors: List__append__s::<ResourceError>(
                         ev,
-                        junk_errors__s(ev, js_699),
-                        (add_entries__s(ev, es_697, new_698)).1.clone(),
+                        junk_errors__s(ev, js_642),
+                        (add_entries__s(ev, es_640, new_641)).1.clone(),
                     ),
                 },
             },
         }
     }
     #[doc = " add_resource"]
-    pub fn add_resource__s(ev: &Ev<'_>, mut b_700: Bundle, mut ftl_701: Text) -> Added {
+    pub fn add_resource__s(ev: &Ev<'_>, mut b_643: Bundle, mut ftl_644: Text) -> Added {
         add_parsed__s(
             ev,
-            b_700,
-            parse_bytes__s(ev, extract_text_bytes__s(ev, ftl_701)),
+            b_643,
+            parse_bytes__s(ev, extract_text_bytes__s(ev, ftl_644)),
         )
     }
     #[doc = " with_resource"]
-    pub fn with_resource__s(ev: &Ev<'_>, mut b_702: Bundle, mut ftl_703: Text) -> Bundle {
-        match (add_resource__s(ev, b_702, ftl_703)) {
+    pub fn with_resource__s(ev: &Ev<'_>, mut b_645: Bundle, mut ftl_646: Text) -> Bundle {
+        match (add_resource__s(ev, b_645, ftl_646)) {
             Added {
-                b: b_t94,
-                errors: mut errs_705,
+                b: b_t91,
+                errors: mut errs_648,
             } => {
-                let mut b2_704 = b_t94;
-                tauto_rt::unrc(b2_704)
+                let mut b2_647 = b_t91;
+                tauto_rt::unrc(b2_647)
             }
         }
     }
     #[doc = " has_message"]
-    pub fn has_message__s(ev: &Ev<'_>, mut b_706: Bundle, mut id_707: Text) -> bool {
+    pub fn has_message__s(ev: &Ev<'_>, mut b_649: Bundle, mut id_650: Text) -> bool {
         match (find_message__s(
             ev,
-            bundle_entries__s(ev, b_706),
-            extract_text_bytes__s(ev, id_707),
+            bundle_entries__s(ev, b_649),
+            extract_text_bytes__s(ev, id_650),
         )) {
             None => false,
-            Some(mut m_708) => true,
+            Some(mut m_651) => true,
         }
     }
     #[doc = " formatted_of"]
-    pub fn formatted_of__s(ev: &Ev<'_>, mut x_709: Ev_) -> Formatted {
-        match (x_709) {
+    pub fn formatted_of__s(ev: &Ev<'_>, mut x_652: Ev_) -> Formatted {
+        match (x_652) {
             Ev_ {
-                value: mut v_710,
-                errors: mut es_711,
+                value: mut v_653,
+                errors: mut es_654,
             } => Formatted {
-                text: extract_text_of_bytes__s(ev, value_bytes__s(ev, v_710)),
-                errors: es_711,
+                text: extract_text_of_bytes__s(ev, &(value_bytes__s(ev, v_653))),
+                errors: es_654,
             },
         }
     }
     #[doc = " format"]
     pub fn format__s(
         ev: &Ev<'_>,
-        mut b_712: Bundle,
-        mut id_713: Text,
-        mut args_714: List<Arg>,
+        mut b_655: Bundle,
+        mut id_656: Text,
+        mut args_657: List<Arg>,
     ) -> Formatted {
         formatted_of__s(
             ev,
             r_expr__s(
                 ev,
                 depth__s(ev),
-                b_712,
-                args_714,
-                Expr::ExMsg(extract_text_bytes__s(ev, id_713), None),
+                b_655,
+                args_657,
+                Expr::ExMsg(extract_text_bytes__s(ev, id_656), None),
             ),
         )
     }
     #[doc = " format_attr"]
     pub fn format_attr__s(
         ev: &Ev<'_>,
-        mut b_715: Bundle,
-        mut id_716: Text,
-        mut name_717: Text,
-        mut args_718: List<Arg>,
+        mut b_658: Bundle,
+        mut id_659: Text,
+        mut name_660: Text,
+        mut args_661: List<Arg>,
     ) -> Formatted {
         formatted_of__s(
             ev,
             r_expr__s(
                 ev,
                 depth__s(ev),
-                b_715,
-                args_718,
+                b_658,
+                args_661,
                 Expr::ExMsg(
-                    extract_text_bytes__s(ev, id_716),
-                    Some(extract_text_bytes__s(ev, name_717)),
+                    extract_text_bytes__s(ev, id_659),
+                    Some(extract_text_bytes__s(ev, name_660)),
                 ),
             ),
         )
@@ -6120,132 +5604,144 @@ pub mod generated {
     #[doc = " format_text"]
     pub fn format_text__s(
         ev: &Ev<'_>,
-        mut b_719: Bundle,
-        mut id_720: Text,
-        mut args_721: List<Arg>,
+        mut b_662: Bundle,
+        mut id_663: Text,
+        mut args_664: List<Arg>,
     ) -> Text {
-        match (format__s(ev, b_719, id_720, args_721)) {
+        match (format__s(ev, b_662, id_663, args_664)) {
             Formatted {
-                text: mut t_722,
-                errors: mut es_723,
-            } => t_722,
+                text: mut t_665,
+                errors: mut es_666,
+            } => t_665,
         }
     }
     #[doc = " error_text"]
-    pub fn error_text__s(ev: &Ev<'_>, mut e_724: FluentError) -> Text {
-        match (e_724) {
-            FluentError::UnknownMessage(mut i_725) => tauto_rt::stdlib::concat(
+    pub fn error_text__s(ev: &Ev<'_>, mut e_667: FluentError) -> Text {
+        match (e_667) {
+            FluentError::UnknownMessage(mut i_668) => tauto_rt::stdlib::concat(
                 Text::lit("unknown message: "),
-                extract_text_of_bytes__s(ev, i_725),
+                extract_text_of_bytes__s(ev, &i_668),
             ),
-            FluentError::UnknownTerm(mut i_726) => tauto_rt::stdlib::concat(
+            FluentError::UnknownTerm(mut i_669) => tauto_rt::stdlib::concat(
                 Text::lit("unknown term: -"),
-                extract_text_of_bytes__s(ev, i_726),
+                extract_text_of_bytes__s(ev, &i_669),
             ),
-            FluentError::UnknownAttribute(mut i_727, mut a_728) => tauto_rt::stdlib::concat(
+            FluentError::UnknownAttribute(mut i_670, mut a_671) => tauto_rt::stdlib::concat(
                 tauto_rt::stdlib::concat(
                     tauto_rt::stdlib::concat(
                         Text::lit("unknown attribute: "),
-                        extract_text_of_bytes__s(ev, i_727),
+                        extract_text_of_bytes__s(ev, &i_670),
                     ),
                     Text::lit("."),
                 ),
-                extract_text_of_bytes__s(ev, a_728),
+                extract_text_of_bytes__s(ev, &a_671),
             ),
-            FluentError::UnknownVariable(mut n_729) => tauto_rt::stdlib::concat(
+            FluentError::UnknownVariable(mut n_672) => tauto_rt::stdlib::concat(
                 Text::lit("unknown variable: $"),
-                extract_text_of_bytes__s(ev, n_729),
+                extract_text_of_bytes__s(ev, &n_672),
             ),
-            FluentError::NoValue(mut i_730) => tauto_rt::stdlib::concat(
+            FluentError::NoValue(mut i_673) => tauto_rt::stdlib::concat(
                 Text::lit("message has no value: "),
-                extract_text_of_bytes__s(ev, i_730),
+                extract_text_of_bytes__s(ev, &i_673),
             ),
             FluentError::TooDeep => Text::lit("references nest too deep (a cycle?)"),
         }
     }
     #[doc = " fl_bundle"]
-    pub fn fl_bundle__s(ev: &Ev<'_>, mut locale_731: Text, mut ftl_732: Text) -> Bundle {
+    pub fn fl_bundle__s(ev: &Ev<'_>, mut locale_674: Text, mut ftl_675: Text) -> Bundle {
         with_resource__s(
             ev,
-            bundle_isolating__s(ev, bundle_new__s(ev, locale_731), false),
-            ftl_732,
+            bundle_isolating__s(ev, bundle_new__s(ev, locale_674), false),
+            ftl_675,
         )
     }
     #[doc = " fl_has"]
-    pub fn fl_has__s(ev: &Ev<'_>, mut b_733: Bundle, mut id_734: Text) -> bool {
-        has_message__s(ev, b_733, id_734)
+    pub fn fl_has__s(ev: &Ev<'_>, mut b_676: Bundle, mut id_677: Text) -> bool {
+        has_message__s(ev, b_676, id_677)
     }
     #[doc = " fl_arg_str"]
-    pub fn fl_arg_str__s(ev: &Ev<'_>, mut name_735: Text, mut v_736: Text) -> Arg {
-        arg_str__s(ev, name_735, v_736)
+    pub fn fl_arg_str__s(ev: &Ev<'_>, mut name_678: Text, mut v_679: Text) -> Arg {
+        arg_str__s(ev, name_678, v_679)
     }
     #[doc = " fl_arg_num"]
-    pub fn fl_arg_num__s(ev: &Ev<'_>, mut name_737: Text, mut n_738: tauto_rt::nat::Nat) -> Arg {
-        arg_num__s(ev, name_737, n_738)
+    pub fn fl_arg_num__s(ev: &Ev<'_>, mut name_680: Text, mut n_681: tauto_rt::nat::Nat) -> Arg {
+        arg_num__s(ev, name_680, n_681)
     }
     #[doc = " fl_format"]
     pub fn fl_format__s(
         ev: &Ev<'_>,
-        mut b_739: Bundle,
-        mut id_740: Text,
-        mut args_741: List<Arg>,
+        mut b_682: Bundle,
+        mut id_683: Text,
+        mut args_684: List<Arg>,
     ) -> Text {
-        format_text__s(ev, b_739, id_740, args_741)
+        format_text__s(ev, b_682, id_683, args_684)
     }
     #[doc = " fl_clean"]
-    pub fn fl_clean__s(ev: &Ev<'_>, mut ftl_742: Text) -> bool {
-        match (add_resource__s(ev, bundle_new__s(ev, Text::lit("en")), ftl_742)) {
+    pub fn fl_clean__s(ev: &Ev<'_>, mut ftl_685: Text) -> bool {
+        match (add_resource__s(ev, bundle_new__s(ev, Text::lit("en")), ftl_685)) {
             Added {
-                b: b_t95,
-                errors: mut errors_744,
+                b: b_t92,
+                errors: mut errors_687,
             } => {
-                let mut b_743 = b_t95;
-                match (errors_744) {
+                let mut b_686 = b_t92;
+                match (errors_687) {
                     List::Nil => true,
-                    List::Cons(mut e_745, b_t96) => {
-                        let mut rest_746 = b_t96;
+                    List::Cons(mut e_688, b_t93) => {
+                        let mut rest_689 = b_t93;
                         false
                     }
                 }
             }
         }
     }
+    #[doc = " extract_nat_sub"]
+    pub fn extract_nat_sub__s(
+        ev: &Ev<'_>,
+        mut a_690: tauto_rt::nat::Nat,
+        mut b_691: tauto_rt::nat::Nat,
+    ) -> tauto_rt::nat::Nat {
+        if (a_690.clone() < b_691.clone()) {
+            tauto_rt::nat::Nat::from_u64(0_u64)
+        } else {
+            tauto_rt::int::sub_nat(a_690, b_691, LM68671)
+        }
+    }
     #[doc = " List::length"]
-    pub fn List__length__s<A: Clone>(ev: &Ev<'_>, mut l_747: &List<A>) -> tauto_rt::nat::Nat {
-        List__length__s_2::<A>(ev, l_747, tauto_rt::nat::Nat::from_u64(0_u64))
+    pub fn List__length__s<A: Clone>(ev: &Ev<'_>, mut l_692: &List<A>) -> tauto_rt::nat::Nat {
+        List__length__s_2::<A>(ev, l_692, tauto_rt::nat::Nat::from_u64(0_u64))
     }
     #[doc = " List::reverse"]
-    pub fn List__reverse__s<A: Clone>(ev: &Ev<'_>, mut l_750: List<A>) -> List<A> {
-        List__reverse_onto__s::<A>(ev, l_750, List::Nil)
+    pub fn List__reverse__s<A: Clone>(ev: &Ev<'_>, mut l_695: List<A>) -> List<A> {
+        List__reverse_onto__s::<A>(ev, l_695, List::Nil)
     }
     #[doc = " not"]
-    pub fn not__s(ev: &Ev<'_>, mut b_751: bool) -> bool {
-        if b_751 { false } else { true }
+    pub fn not__s(ev: &Ev<'_>, mut b_696: bool) -> bool {
+        if b_696 { false } else { true }
     }
     #[doc = " List::take"]
     pub fn List__take__s<A: Clone>(
         ev: &Ev<'_>,
-        mut n_752: tauto_rt::nat::Nat,
-        mut l_753: List<A>,
+        mut n_697: tauto_rt::nat::Nat,
+        mut l_698: List<A>,
     ) -> List<A> {
         {
-            let mut extract_nat_754: tauto_rt::nat::Nat = n_752;
-            if (extract_nat_754.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            let mut extract_nat_699: tauto_rt::nat::Nat = n_697;
+            if (extract_nat_699.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
                 { List::Nil }
             } else {
                 {
-                    let mut k_755: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
-                        extract_nat_754,
+                    let mut k_700: tauto_rt::nat::Nat = tauto_rt::int::sub_nat(
+                        extract_nat_699,
                         tauto_rt::nat::Nat::from_u64(1_u64),
                         LM6817,
                     );
-                    match (l_753) {
+                    match (l_698) {
                         List::Nil => List::Nil,
-                        List::Cons(mut h_756, b_t97) => {
-                            let mut t_757 = b_t97;
+                        List::Cons(mut h_701, b_t94) => {
+                            let mut t_702 = b_t94;
                             List::Cons(
-                                h_756,
-                                Rc::new(List__take__s::<A>(ev, k_755, tauto_rt::unrc(t_757)))
+                                h_701,
+                                Rc::new(List__take__s::<A>(ev, k_700, tauto_rt::unrc(t_702)))
                                     .into(),
                             )
                         }
@@ -6254,39 +5750,173 @@ pub mod generated {
             }
         }
     }
+    #[doc = " extract_nat_mod"]
+    pub fn extract_nat_mod__s(
+        ev: &Ev<'_>,
+        mut a_703: tauto_rt::nat::Nat,
+        mut b_704: tauto_rt::nat::Nat,
+    ) -> tauto_rt::nat::Nat {
+        if (b_704.clone() == tauto_rt::nat::Nat::from_u64(0_u64)) {
+            a_703
+        } else {
+            tauto_rt::int::rem_nat(a_703, b_704, LM69479)
+        }
+    }
+    #[doc = " extract_text_bytes"]
+    pub fn extract_text_bytes__s(ev: &Ev<'_>, mut t_705: Text) -> List<tauto_rt::nat::Nat> {
+        extract_text_bytes_from__s(
+            ev,
+            t_705.clone(),
+            tauto_rt::stdlib::text_len(&t_705),
+            List::Nil,
+        )
+    }
     #[doc = " List::append"]
     pub fn List__append__s<A: Clone>(
         ev: &Ev<'_>,
-        mut l_758: List<A>,
-        mut m_759: List<A>,
+        mut l_706: List<A>,
+        mut m_707: List<A>,
     ) -> List<A> {
-        match (l_758) {
-            List::Nil => m_759,
-            List::Cons(mut h_760, b_t98) => {
-                let mut t_761 = b_t98;
+        match (l_706) {
+            List::Nil => m_707,
+            List::Cons(mut h_708, b_t95) => {
+                let mut t_709 = b_t95;
                 List::Cons(
-                    h_760,
-                    Rc::new(List__append__s::<A>(ev, tauto_rt::unrc(t_761), m_759)).into(),
+                    h_708,
+                    Rc::new(List__append__s::<A>(ev, tauto_rt::unrc(t_709), m_707)).into(),
                 )
             }
+        }
+    }
+    #[doc = " extract_text_of_bytes"]
+    pub fn extract_text_of_bytes__s(ev: &Ev<'_>, mut bs_710: &List<tauto_rt::nat::Nat>) -> Text {
+        match (extract_text_of_utf8__s(ev, bs_710)) {
+            Some(mut t_711) => t_711,
+            None => tauto_rt::stdlib::text_of_u64(tauto_rt::stdlib::u64_of_u8(
+                tauto_rt::stdlib::u8_of_u64(256_u64, LM72938),
+                LM72927,
+            )),
         }
     }
     #[doc = " List::reverse_onto"]
     pub fn List__reverse_onto__s<A: Clone>(
         ev: &Ev<'_>,
-        mut l_762: List<A>,
-        mut acc_763: List<A>,
+        mut l_712: List<A>,
+        mut acc_713: List<A>,
     ) -> List<A> {
         'tauto_tail: loop {
-            break match (l_762) {
-                List::Nil => acc_763,
-                List::Cons(mut h_764, b_t99) => {
-                    let mut t_765 = b_t99;
+            break match (l_712) {
+                List::Nil => acc_713,
+                List::Cons(mut h_714, b_t96) => {
+                    let mut t_715 = b_t96;
                     {
-                        let tail0 = tauto_rt::unrc(t_765);
-                        let tail1 = List::Cons(h_764, Rc::new(acc_763).into());
-                        l_762 = tail0;
-                        acc_763 = tail1;
+                        let tail0 = tauto_rt::unrc(t_715);
+                        let tail1 = List::Cons(h_714, Rc::new(acc_713).into());
+                        l_712 = tail0;
+                        acc_713 = tail1;
+                        continue 'tauto_tail;
+                    }
+                }
+            };
+        }
+    }
+    #[doc = " extract_text_bytes_from"]
+    pub fn extract_text_bytes_from__s(
+        ev: &Ev<'_>,
+        mut t_716: Text,
+        mut i_717: u64,
+        mut acc_718: List<tauto_rt::nat::Nat>,
+    ) -> List<tauto_rt::nat::Nat> {
+        'tauto_tail: loop {
+            break if (i_717 == 0_u64) {
+                acc_718
+            } else {
+                match (tauto_rt::stdlib::text_byte(
+                    &t_716,
+                    tauto_rt::int::sub_u64(i_717, 1_u64, LM70702),
+                )) {
+                    Some(mut b_719) => {
+                        let tail1 = tauto_rt::int::sub_u64(i_717, 1_u64, LM70755);
+                        let tail2 = List::Cons(
+                            tauto_rt::stdlib::nat_of_u64(tauto_rt::stdlib::u64_of_u8(
+                                b_719, LM70779,
+                            )),
+                            Rc::new(acc_718).into(),
+                        );
+                        i_717 = tail1;
+                        acc_718 = tail2;
+                        continue 'tauto_tail;
+                    }
+                    None => acc_718,
+                }
+            };
+        }
+    }
+    #[doc = " extract_text_of_utf8"]
+    pub fn extract_text_of_utf8__s(
+        ev: &Ev<'_>,
+        mut bs_720: &List<tauto_rt::nat::Nat>,
+    ) -> Option<Text> {
+        match (extract_bytes_of__s(ev, bs_720)) {
+            Some(mut r_721) => text_of_utf8(r_721),
+            None => None,
+        }
+    }
+    #[doc = " extract_bytes_of"]
+    pub fn extract_bytes_of__s(
+        ev: &Ev<'_>,
+        mut bs_722: &List<tauto_rt::nat::Nat>,
+    ) -> Option<List<u8>> {
+        extract_bytes_of_onto__s(ev, bs_722, List::Nil)
+    }
+    #[doc = " extract_bytes_of_onto"]
+    pub fn extract_bytes_of_onto__s(
+        ev: &Ev<'_>,
+        mut bs_723: &List<tauto_rt::nat::Nat>,
+        mut acc_724: List<u8>,
+    ) -> Option<List<u8>> {
+        'tauto_tail: loop {
+            break match (&(*bs_723)) {
+                List::Nil => Some(extract_bytes_reverse_onto__s(ev, &acc_724, List::Nil)),
+                List::Cons(b_725, b_t97) => {
+                    let rest_726 = &**b_t97;
+                    if (b_725.clone() > tauto_rt::nat::Nat::from_u64(255_u64)) {
+                        None
+                    } else {
+                        {
+                            let tail0 = rest_726;
+                            let tail1 = List::Cons(
+                                tauto_rt::stdlib::u8_of_u64(
+                                    tauto_rt::stdlib::u64_of_nat(b_725.clone(), LM72209),
+                                    LM72198,
+                                ),
+                                Rc::new(acc_724).into(),
+                            );
+                            bs_723 = tail0;
+                            acc_724 = tail1;
+                            continue 'tauto_tail;
+                        }
+                    }
+                }
+            };
+        }
+    }
+    #[doc = " extract_bytes_reverse_onto"]
+    pub fn extract_bytes_reverse_onto__s(
+        ev: &Ev<'_>,
+        mut bs_727: &List<u8>,
+        mut acc_728: List<u8>,
+    ) -> List<u8> {
+        'tauto_tail: loop {
+            break match (&(*bs_727)) {
+                List::Nil => acc_728,
+                List::Cons(b_729, b_t98) => {
+                    let rest_730 = &**b_t98;
+                    {
+                        let tail0 = rest_730;
+                        let tail1 = List::Cons(*b_729, Rc::new(acc_728).into());
+                        bs_727 = tail0;
+                        acc_728 = tail1;
                         continue 'tauto_tail;
                     }
                 }
@@ -6296,23 +5926,23 @@ pub mod generated {
     #[doc = " List::length"]
     pub fn List__length__s_2<A: Clone>(
         ev: &Ev<'_>,
-        mut l_747: &List<A>,
-        mut acc_766: tauto_rt::nat::Nat,
+        mut l_692: &List<A>,
+        mut acc_731: tauto_rt::nat::Nat,
     ) -> tauto_rt::nat::Nat {
         'tauto_tail: loop {
-            break match (&(*l_747)) {
-                List::Nil => acc_766,
-                List::Cons(h_748, b_t100) => {
-                    let t_749 = &**b_t100;
+            break match (&(*l_692)) {
+                List::Nil => acc_731,
+                List::Cons(h_693, b_t99) => {
+                    let t_694 = &**b_t99;
                     {
-                        let tail0 = t_749;
+                        let tail0 = t_694;
                         let tail1 = tauto_rt::int::add_nat(
-                            acc_766,
+                            acc_731,
                             tauto_rt::nat::Nat::from_u64(1_u64),
                             LM1073741827,
                         );
-                        l_747 = tail0;
-                        acc_766 = tail1;
+                        l_692 = tail0;
+                        acc_731 = tail1;
                         continue 'tauto_tail;
                     }
                 }
@@ -6574,23 +6204,23 @@ pub mod generated {
         pub use super::Width;
         pub use super::Written;
         use super::*;
-        pub fn fl_bundle(locale_731: Text, ftl_732: Text) -> Bundle {
-            super::fl_bundle__s(&Ev::empty(), locale_731, ftl_732)
+        pub fn fl_bundle(locale_674: Text, ftl_675: Text) -> Bundle {
+            super::fl_bundle__s(&Ev::empty(), locale_674, ftl_675)
         }
-        pub fn fl_has(b_733: Bundle, id_734: Text) -> bool {
-            super::fl_has__s(&Ev::empty(), b_733, id_734)
+        pub fn fl_has(b_676: Bundle, id_677: Text) -> bool {
+            super::fl_has__s(&Ev::empty(), b_676, id_677)
         }
-        pub fn fl_arg_str(name_735: Text, v_736: Text) -> Arg {
-            super::fl_arg_str__s(&Ev::empty(), name_735, v_736)
+        pub fn fl_arg_str(name_678: Text, v_679: Text) -> Arg {
+            super::fl_arg_str__s(&Ev::empty(), name_678, v_679)
         }
-        pub fn fl_arg_num(name_737: Text, n_738: tauto_rt::nat::Nat) -> Arg {
-            super::fl_arg_num__s(&Ev::empty(), name_737, n_738)
+        pub fn fl_arg_num(name_680: Text, n_681: tauto_rt::nat::Nat) -> Arg {
+            super::fl_arg_num__s(&Ev::empty(), name_680, n_681)
         }
-        pub fn fl_format(b_739: Bundle, id_740: Text, args_741: List<Arg>) -> Text {
-            super::fl_format__s(&Ev::empty(), b_739, id_740, args_741)
+        pub fn fl_format(b_682: Bundle, id_683: Text, args_684: List<Arg>) -> Text {
+            super::fl_format__s(&Ev::empty(), b_682, id_683, args_684)
         }
-        pub fn fl_clean(ftl_742: Text) -> bool {
-            super::fl_clean__s(&Ev::empty(), ftl_742)
+        pub fn fl_clean(ftl_685: Text) -> bool {
+            super::fl_clean__s(&Ev::empty(), ftl_685)
         }
     }
     pub fn run() {

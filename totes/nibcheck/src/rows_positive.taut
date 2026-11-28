@@ -1,0 +1,475 @@
+import "messages.taut"
+import "../../surface/src/surface.taut"
+import "../../identity/src/identity.taut"
+import std::text
+import std::base
+import std::list
+import std::map
+import "rows_base.taut"
+import "rows.taut"
+import "../../ordmap/src/ordmap.taut"
+
+// A `struct`, `enum` or effect that reaches itself through the parameter of a
+// function type without `div` (`crates/tauto-nibcheck/src/rows/positive.rs`).
+// `halts_of_strat` in `lean/Proto/Nib/Good.lean` stops for declarations whose
+// parts have levels (`Strat`); the edges below are those of `Strat.of_names`,
+// and a turned edge whose end reaches its start is refused.
+//
+// A node is a declaration (`d:` and its name), or the arguments (`a:`) or the
+// answer (`r:`) of an operation. An edge carries its polarity, `true` the same
+// way. A generic's variance is whether it occurs the same way and the other way.
+
+pub(open) struct PosWalk { edges: List(Text × Bool), generics: List(Nat × Bool) }
+
+pub fn pos_not(b: Bool): Bool {
+  match b {
+    true => false
+    false => true
+  }
+}
+
+pub fn pos_walk_none(): PosWalk { PosWalk { edges: Nil, generics: Nil } }
+
+pub fn pos_walk_join(a: PosWalk, b: PosWalk): PosWalk {
+  PosWalk { edges: List::append(a.edges, b.edges), generics: List::append(a.generics, b.generics) }
+}
+
+pub fn pos_has(xs: List(Text), x: Text): Bool {
+  match xs {
+    Nil => false
+    Cons(y, rest) => y == x || pos_has(rest, x)
+  }
+}
+
+pub fn pos_index(xs: List(Text), x: Text, i: Nat): Option(Nat) {
+  match xs {
+    Nil => None
+    Cons(y, rest) => ⊢ Option(Nat) from match y == x {
+      true => Some(i)
+      false => pos_index(rest, x, i + 1)
+    }
+  }
+}
+
+pub fn pos_data_names(ds: List(SurfaceData)): List(Text) {
+  match ds {
+    Nil => Nil
+    Cons(d, rest) => Cons(d.name, pos_data_names(rest))
+  }
+}
+
+pub fn pos_op_names(es: List(SurfaceEffect)): List(Text) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => Cons(e.name, pos_op_names(rest))
+  }
+}
+
+pub fn pos_variance_of(vs: List(Text × List(Bool × Bool)), name: Text, i: Nat): Bool × Bool {
+  match vs {
+    Nil => #(true, false)
+    Cons(v, rest) => ⊢ Bool × Bool from match v.fst == name {
+      true => ⊢ Bool × Bool from match List::nth(v.snd, i) {
+        Some(x) => x
+        None => #(true, false)
+      }
+      false => pos_variance_of(rest, name, i)
+    }
+  }
+}
+
+pub fn pos_has_div(es: List(RowEntry)): Bool {
+  match es {
+    Nil => false
+    Cons(e, rest) => ⊢ Bool from match e {
+      EntryName(n, ^u) => n == "div" || pos_has_div(rest)
+      EntryApplied(^n, ^args, ^universal, ^forall, ^u) => pos_has_div(rest)
+    }
+  }
+}
+
+pub fn pos_effect_edges(es: List(RowEntry), ops: List(Text), pos: Bool): List(Text × Bool) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => ⊢ List(Text × Bool) from match e {
+      EntryName(n, ^u) => ⊢ List(Text × Bool) from match pos_has(ops, n) {
+        true => Cons(#(Text::concat("a:", n), pos), Cons(#(Text::concat("r:", n), pos_not(pos)), pos_effect_edges(rest, ops, pos)))
+        false => pos_effect_edges(rest, ops, pos)
+      }
+      EntryApplied(^n, ^args, ^universal, ^forall, ^u) => pos_effect_edges(rest, ops, pos)
+    }
+  }
+}
+
+pub(open) struct PosCtx { datas: List(Text), ops: List(Text), variance: List(Text × List(Bool × Bool)), generics: List(Text) }
+
+mutual {
+  pub fn pos_walk(t: SurfaceTerm, c: PosCtx, pos: Bool): PosWalk {
+    match t {
+      SurfaceTermIndexedMk(sk, ^start, ^end, ^occurrence) => pos_walk_kind(sk, c, pos)
+    }
+  }
+
+  pub fn pos_walk_kind(sk: SurfaceKind, c: PosCtx, pos: Bool): PosWalk {
+    match sk {
+      SkVar(n) => pos_walk_name(c, surface_name_text(n), pos)
+      SkApp(head, args) => ⊢ PosWalk from match head.kind {
+        SkVar(n) => ⊢ PosWalk from match pos_has(c.datas, surface_name_text(n)) {
+          true => pos_walk_join(
+            PosWalk { edges: Cons(#(Text::concat("d:", surface_name_text(n)), pos), Nil), generics: Nil },
+            pos_walk_args(args, c, surface_name_text(n), 0, pos)
+          )
+          false => pos_walk_args(args, c, "", 0, pos)
+        }
+        ^other => pos_walk_args(args, c, "", 0, pos)
+      }
+      SkPi(params, result, effects) => ⊢ PosWalk from match effects {
+        Some(es) => ⊢ PosWalk from match pos_has_div(es) {
+          true => pos_walk_none()
+          false => pos_walk_join(
+            pos_walk_join(pos_walk_params(params, c, pos_not(pos)), pos_walk(result, c, pos)),
+            PosWalk { edges: pos_effect_edges(es, c.ops, pos), generics: Nil }
+          )
+        }
+        None => pos_walk_join(pos_walk_params(params, c, pos_not(pos)), pos_walk(result, c, pos))
+      }
+      SkFnKind(^kind, ty) => pos_walk(ty, c, pos)
+      SkBorrow(^mutable, ^o, value) => pos_walk(value, c, pos)
+      SkTagged(^tag, value) => pos_walk(value, c, pos)
+      SkUnion(parts) => pos_walk_all(parts, c, pos)
+      SkAscribe(value, ty) => pos_walk_join(pos_walk(value, c, pos), pos_walk(ty, c, pos))
+      ^other => pos_walk_none()
+    }
+  }
+
+  pub fn pos_walk_all(ts: List(SurfaceTerm), c: PosCtx, pos: Bool): PosWalk {
+    match ts {
+      Nil => pos_walk_none()
+      Cons(t, rest) => pos_walk_join(pos_walk(t, c, pos), pos_walk_all(rest, c, pos))
+    }
+  }
+
+  pub fn pos_walk_params(ps: List(SurfaceParam), c: PosCtx, pos: Bool): PosWalk {
+    match ps {
+      Nil => pos_walk_none()
+      Cons(p, rest) => pos_walk_join(pos_walk_param(p, c, pos), pos_walk_params(rest, c, pos))
+    }
+  }
+
+  pub fn pos_walk_param(p: SurfaceParam, c: PosCtx, pos: Bool): PosWalk {
+    match p {
+      SurfaceParamMk(^name, ty, ^unused) => pos_walk(ty, c, pos)
+    }
+  }
+
+  // The arguments of `head`, each with the variance of its parameter there.
+  pub fn pos_walk_args(args: List(SurfaceTerm), c: PosCtx, head: Text, i: Nat, pos: Bool): PosWalk {
+    match args {
+      Nil => pos_walk_none()
+      Cons(a, rest) => pos_walk_join(
+        pos_walk_join(
+          ⊢ PosWalk from match pos_variance_of(c.variance, head, i).fst {
+            true => pos_walk(a, c, pos)
+            false => pos_walk_none()
+          },
+          ⊢ PosWalk from match pos_variance_of(c.variance, head, i).snd {
+            true => pos_walk(a, c, pos_not(pos))
+            false => pos_walk_none()
+          }
+        ),
+        pos_walk_args(rest, c, head, i + 1, pos)
+      )
+    }
+  }
+}
+
+pub fn pos_walk_name(c: PosCtx, n: Text, pos: Bool): PosWalk {
+  match pos_index(c.generics, n, 0) {
+    Some(i) => PosWalk { edges: Nil, generics: Cons(#(i, pos), Nil) }
+    None => ⊢ PosWalk from match pos_has(c.datas, n) {
+      true => PosWalk { edges: Cons(#(Text::concat("d:", n), pos), Nil), generics: Nil }
+      false => pos_walk_none()
+    }
+  }
+}
+
+
+pub fn pos_fields(fs: List(SurfaceDataField)): List(SurfaceTerm) {
+  match fs {
+    Nil => Nil
+    Cons(f, rest) => Cons(f.ty, pos_fields(rest))
+  }
+}
+
+pub fn pos_ctor_fields(cs: List(SurfaceDataCtor)): List(SurfaceTerm) {
+  match cs {
+    Nil => Nil
+    Cons(ctor, rest) => List::append(pos_fields(ctor.fields), pos_ctor_fields(rest))
+  }
+}
+
+pub fn pos_opt_terms(ts: List(Option(SurfaceTerm))): List(SurfaceTerm) {
+  match ts {
+    Nil => Nil
+    Cons(t, rest) => ⊢ List(SurfaceTerm) from match t {
+      Some(x) => Cons(x, pos_opt_terms(rest))
+      None => pos_opt_terms(rest)
+    }
+  }
+}
+
+pub fn pos_ctx(datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), generics: List(Text)): PosCtx {
+  PosCtx { datas: datas, ops: ops, variance: vs, generics: generics }
+}
+
+pub fn pos_data_walk(datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), d: SurfaceData): PosWalk {
+  pos_walk_all(pos_ctor_fields(d.constructors), pos_ctx(datas, ops, vs, d.generics), true)
+}
+
+// ---- variance, by a fixed point ---------------------------------------------
+
+pub fn pos_none_variance(gs: List(Text)): List(Bool × Bool) {
+  match gs {
+    Nil => Nil
+    Cons(^g, rest) => Cons(#(false, false), pos_none_variance(rest))
+  }
+}
+
+pub fn pos_initial(ds: List(SurfaceData)): List(Text × List(Bool × Bool)) {
+  match ds {
+    Nil => Nil
+    Cons(d, rest) => Cons(#(d.name, pos_none_variance(d.generics)), pos_initial(rest))
+  }
+}
+
+pub fn pos_mark(v: List(Bool × Bool), hits: List(Nat × Bool)): List(Bool × Bool) {
+  match hits {
+    Nil => v
+    Cons(h, rest) => pos_mark(pos_mark_at(v, h.fst, h.snd), rest)
+  }
+}
+
+pub fn pos_mark_at(v: List(Bool × Bool), i: Nat, pos: Bool): List(Bool × Bool) {
+  match v {
+    Nil => Nil
+    Cons(x, rest) => ⊢ List(Bool × Bool) from match i {
+      Zero => ⊢ List(Bool × Bool) from match pos {
+        true => Cons(#(true, x.snd), rest)
+        false => Cons(#(x.fst, true), rest)
+      }
+      Succ(j) => Cons(x, pos_mark_at(rest, j, pos))
+    }
+  }
+}
+
+pub fn pos_step(datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), ds: List(SurfaceData)): List(Text × List(Bool × Bool)) {
+  match ds {
+    Nil => Nil
+    Cons(d, rest) => Cons(
+      #(d.name, pos_mark(pos_own(vs, d.name), pos_data_walk(datas, ops, vs, d).generics)),
+      pos_step(datas, ops, vs, rest)
+    )
+  }
+}
+
+pub fn pos_own(vs: List(Text × List(Bool × Bool)), name: Text): List(Bool × Bool) {
+  match vs {
+    Nil => Nil
+    Cons(v, rest) => ⊢ List(Bool × Bool) from match v.fst == name {
+      true => v.snd
+      false => pos_own(rest, name)
+    }
+  }
+}
+
+pub fn pos_count(vs: List(Text × List(Bool × Bool))): Nat {
+  match vs {
+    Nil => 0
+    Cons(v, rest) => pos_count_slots(v.snd) + pos_count(rest)
+  }
+}
+
+pub fn pos_bit(b: Bool): Nat {
+  match b {
+    true => 1
+    false => 0
+  }
+}
+
+pub fn pos_count_slots(v: List(Bool × Bool)): Nat {
+  match v {
+    Nil => 0
+    Cons(x, rest) => pos_count_slots(rest) + pos_bit(x.fst) + pos_bit(x.snd)
+  }
+}
+
+// Each round marks at least one more slot or changes nothing, so as many rounds
+// as there are slots reach the fixed point.
+pub fn pos_fix(k: Nat, datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), ds: List(SurfaceData)): List(Text × List(Bool × Bool)) {
+  match k {
+    Zero => vs
+    Succ(j) => ⊢ List(Text × List(Bool × Bool)) from match pos_count(pos_step(datas, ops, vs, ds)) == pos_count(vs) {
+      true => vs
+      false => pos_fix(j, datas, ops, pos_step(datas, ops, vs, ds), ds)
+    }
+  }
+}
+
+pub fn pos_slots(ds: List(SurfaceData)): Nat {
+  match ds {
+    Nil => 1
+    Cons(d, rest) => 2 * List::length(d.generics) + pos_slots(rest)
+  }
+}
+
+// ---- the graph ----------------------------------------------------------------
+
+pub fn pos_data_edges(datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), ds: List(SurfaceData)): List(Text × List(Text × Bool)) {
+  match ds {
+    Nil => Nil
+    Cons(d, rest) => Cons(#(Text::concat("d:", d.name), pos_data_walk(datas, ops, vs, d).edges), pos_data_edges(datas, ops, vs, rest))
+  }
+}
+
+pub fn pos_op_edges(datas: List(Text), ops: List(Text), vs: List(Text × List(Bool × Bool)), es: List(SurfaceEffect)): List(Text × List(Text × Bool)) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => Cons(
+      #(Text::concat("a:", e.name), pos_walk_all(pos_opt_terms(e.params), pos_ctx(datas, ops, vs, e.generics), true).edges),
+      Cons(
+        #(Text::concat("r:", e.name), ⊢ List(Text × Bool) from match e.result {
+          Some(r) => pos_walk(r, pos_ctx(datas, ops, vs, e.generics), true).edges
+          None => Nil
+        }),
+        pos_op_edges(datas, ops, vs, rest)
+      )
+    )
+  }
+}
+
+pub fn pos_out(g: List(Text × List(Text × Bool)), n: Text): List(Text × Bool) {
+  match g {
+    Nil => Nil
+    Cons(e, rest) => ⊢ List(Text × Bool) from match e.fst == n {
+      true => List::append(e.snd, pos_out(rest, n))
+      false => pos_out(rest, n)
+    }
+  }
+}
+
+pub fn pos_targets(es: List(Text × Bool)): List(Text) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => Cons(e.fst, pos_targets(rest))
+  }
+}
+
+// Whether `goal` is reached from `todo`, each step one edge.
+pub fn pos_reaches(k: Nat, g: List(Text × List(Text × Bool)), todo: List(Text), seen: List(Text), goal: Text): Bool {
+  match k {
+    Zero => false
+    Succ(j) => ⊢ Bool from match todo {
+      Nil => false
+      Cons(n, rest) => ⊢ Bool from match n == goal {
+        true => true
+        false => ⊢ Bool from match pos_has(seen, n) {
+          true => pos_reaches(j, g, rest, seen, goal)
+          false => pos_reaches(j, g, List::append(pos_targets(pos_out(g, n)), rest), Cons(n, seen), goal)
+        }
+      }
+    }
+  }
+}
+
+pub fn pos_edge_count(g: List(Text × List(Text × Bool))): Nat {
+  match g {
+    Nil => 1
+    Cons(e, rest) => 1 + List::length(e.snd) + pos_edge_count(rest)
+  }
+}
+
+// A turned edge from `n` whose end reaches `n`.
+pub fn pos_bad(g: List(Text × List(Text × Bool)), n: Text, es: List(Text × Bool)): Bool {
+  match es {
+    Nil => false
+    Cons(e, rest) => ⊢ Bool from match e.snd {
+      false => pos_reaches(pos_edge_count(g), g, Cons(e.fst, Nil), Nil, n) || pos_bad(g, n, rest)
+      true => pos_bad(g, n, rest)
+    }
+  }
+}
+
+pub fn pos_report(g: List(Text × List(Text × Bool)), node: Text, name: Text, start: Nat, end: Nat): List(RowDiagnostic) {
+  match pos_bad(g, node, pos_out(g, node)) {
+    true => Cons(RowDiagnostic::Mk(msg1("rows-negative-recursion", marg("name", name)), start, end), Nil)
+    false => Nil
+  }
+}
+
+pub fn pos_report_datas(g: List(Text × List(Text × Bool)), ds: List(SurfaceData)): List(RowDiagnostic) {
+  match ds {
+    Nil => Nil
+    Cons(d, rest) => List::append(pos_report(g, Text::concat("d:", d.name), d.name, d.start, d.end), pos_report_datas(g, rest))
+  }
+}
+
+pub fn pos_report_ops(g: List(Text × List(Text × Bool)), es: List(SurfaceEffect)): List(RowDiagnostic) {
+  match es {
+    Nil => Nil
+    Cons(e, rest) => List::append(
+      pos_report(g, Text::concat("a:", e.name), e.name, e.start, e.end),
+      List::append(pos_report(g, Text::concat("r:", e.name), e.name, e.start, e.end), pos_report_ops(g, rest))
+    )
+  }
+}
+
+// ---- the declarations ------------------------------------------------------
+
+pub fn pos_stmt_datas(stmts: List(SurfaceStmt)): List(SurfaceData) {
+  match stmts {
+    Nil => Nil
+    Cons(s, rest) => ⊢ List(SurfaceData) from match s {
+      StStruct(d) => Cons(d, pos_stmt_datas(rest))
+      StEnum(d) => Cons(d, pos_stmt_datas(rest))
+      ^other => pos_stmt_datas(rest)
+    }
+  }
+}
+
+pub fn pos_stmt_ops(stmts: List(SurfaceStmt)): List(SurfaceEffect) {
+  match stmts {
+    Nil => Nil
+    Cons(s, rest) => ⊢ List(SurfaceEffect) from match s {
+      StEffect(e) => ⊢ List(SurfaceEffect) from match e.set {
+        None => Cons(e, pos_stmt_ops(rest))
+        Some(^names) => pos_stmt_ops(rest)
+      }
+      ^other => pos_stmt_ops(rest)
+    }
+  }
+}
+
+// The errors of the declarations of `program`, the prelude's declarations in the graph too.
+pub fn rows_negative_recursion(prelude: List(SurfaceStmt), program: List(SurfaceStmt)): List(RowDiagnostic) {
+  let ds := List::append(pos_stmt_datas(prelude), pos_stmt_datas(program))
+  let es := List::append(pos_stmt_ops(prelude), pos_stmt_ops(program))
+  let datas := pos_data_names(ds)
+  let ops := pos_op_names(es)
+  let vs := pos_fix(pos_slots(ds), datas, ops, pos_initial(ds), ds)
+  let g := List::append(pos_data_edges(datas, ops, vs, ds), pos_op_edges(datas, ops, vs, es))
+  List::append(pos_report_datas(g, pos_stmt_datas(program)), pos_report_ops(g, pos_stmt_ops(program)))
+}
+
+// `report` with `found` after the errors of the functions whose row is `!?`,
+// as `crates/tauto-nibcheck/src/rows.rs` puts them.
+pub fn rows_with_positive(env: RowEnv, found: List(RowDiagnostic), report: RowReport): RowReport {
+  RowReport::Mk(
+    report.functions,
+    List::append(
+      List::take(List::length(rows_hole_errors(Ordmap::entries(env.fns))), report.errors),
+      List::append(found, List::drop(List::length(rows_hole_errors(Ordmap::entries(env.fns))), report.errors))
+    ),
+    report.calls,
+    report.quants
+  )
+}

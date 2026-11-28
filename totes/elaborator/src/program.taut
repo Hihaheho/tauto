@@ -103,7 +103,7 @@ pub(open) inductive ElabItem: Type {
   ItemInductive(params: Nat, sort: KernelSort, families: List(KernelFamily)): ElabItem
   // A declaration the kernel does not read, as the host skips it: nothing
   // is declared, and why is reported.
-  ItemSkipped(name: Text, why: Text): ElabItem
+  ItemSkipped(name: Text, why: Text, runs: Bool): ElabItem
   // An `axiom`: declared with its type and no value.
   ItemAxiom(name: Text, ty: KernelTerm, transparent: Bool): ElabItem
 }
@@ -482,7 +482,7 @@ pub fn elab_def_item(k: Nat, core: &mut KernelCore, d: SurfaceTheorem, imps: Lis
       // A record that is given its value later: declared for now, and said to no one.
       ⊢ ElabResult(ElabItem) from match elab_axiom_checked(k, &mut core, SurfaceTheoremMk(elab_pre_name(d.name), d.implicit, d.params, d.ty, None, d.start, d.end, d.unused, d.unused_params, d.visibility), true, imps) {
         ElabErr(e) => ElabErr(e)
-        ElabOk(^item) => ElabOk(ItemSkipped(d.name, ""))
+        ElabOk(^item) => ElabOk(ItemSkipped(d.name, "", false))
       }
     } else { elab_axiom_checked(k, &mut core, d, true, imps) }
     Some(^b) => {
@@ -1076,7 +1076,7 @@ pub fn elab_skip_runtime(core: KernelCore, names: List(Text), env: List(ElabBind
     Cons(n, rest) => ⊢ List(ElabBinding) from match kernel_global_get(core, n) {
       Some(^g) => elab_skip_runtime(core, rest, env)
       // An import that declares it and could not is said, not skipped.
-      None => if elab_is_unread(env, n) || elab_aliased(env, n) { elab_skip_runtime(core, rest, env) } else { elab_skip_runtime(core, rest, Cons(elab_skip_mark(n), env)) }
+      None => if elab_is_unread(env, n) || elab_aliased(env, n) || not(elab_unbound(env, n)) { elab_skip_runtime(core, rest, env) } else { elab_skip_runtime(core, rest, Cons(elab_skip_mark(n), env)) }
     }
   }
 }
@@ -1138,7 +1138,7 @@ pub fn elab_program_step(
      // even where it skips the function.
      Some(sk) => if elab_reads_effects(stmt, imps0) { ElabErr(Text::concat_all(["in `", sk.fst, "`: a function with effects the proofs read is read as a computation (`Comp`), and this one has a form that is not read yet"])) } else { if elab_has_mut_borrow(stmt) && not(text_starts_with(sk.snd, "its type is not the kernel's", 0)) { ElabErr(Text::concat_all(["in `", sk.fst, "`: a `&mut` parameter, for which the host declares a state family, is unsupported"])) } else { ⊢ ElabResult(List(ElabItem)) from match elab_program_in(rest, k, &mut core, Cons(elab_skip_mark(sk.fst), imps0), templates) {
        ElabErr(e) => ElabErr(e)
-       ElabOk(ds) => ElabOk(Cons(ItemSkipped(sk.fst, sk.snd), ds))
+       ElabOk(ds) => ElabOk(Cons(ItemSkipped(sk.fst, sk.snd, true), ds))
      } } }
      None => ⊢ ElabResult(List(ElabItem)) from match stmt {
      // What an import declares is declared before the program.
@@ -1182,7 +1182,7 @@ pub fn elab_program_step(
           let name := Text::slice_or_empty(what, 9, at)
           ⊢ ElabResult(List(ElabItem)) from match elab_program_in(rest, k, &mut core, Cons(elab_skip_mark(name), imps0), templates) {
             ElabErr(e) => ElabErr(e)
-            ElabOk(ds) => ElabOk(Cons(ItemSkipped(name, Text::slice_or_empty(what, at + 2, Text::len(what))), ds))
+            ElabOk(ds) => ElabOk(Cons(ItemSkipped(name, Text::slice_or_empty(what, at + 2, Text::len(what)), false), ds))
           }
         }
       }
@@ -1302,7 +1302,7 @@ pub fn elab_program_step(
           Some(n) => ⊢ ElabResult(List(ElabItem)) from match stmt {
             StFn(f) => ⊢ ElabResult(List(ElabItem)) from match elab_program_in(rest, k, &mut core, Cons(elab_skip_mark(f.name), imps0), templates) {
               ElabErr(e2) => ElabErr(e2)
-              ElabOk(ds) => ElabOk(Cons(ItemSkipped(f.name, Text::concat(if comp_is_read(f) { "what it is read as does not check: " } else { "it uses what is skipped: " }, n)), ds))
+              ElabOk(ds) => ElabOk(Cons(ItemSkipped(f.name, Text::concat(if comp_is_read(f) { "what it is read as does not check: " } else { "it uses what is skipped: " }, n), false), ds))
             }
             _ => ElabErr(e)
           }
@@ -1578,7 +1578,7 @@ pub fn elab_skip_fns(fns: List(SurfaceFn), env: List(ElabBinding)): List(ElabBin
 pub fn elab_extern_items(fns: List(SurfaceFn)): List(ElabItem) {
   match fns {
     Nil => Nil
-    Cons(f, rest) => Cons(ItemSkipped(f.name, "it is an extern function"), elab_extern_items(rest))
+    Cons(f, rest) => Cons(ItemSkipped(f.name, "it is an extern function", false), elab_extern_items(rest))
   }
 }
 

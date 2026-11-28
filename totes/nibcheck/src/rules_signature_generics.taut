@@ -28,7 +28,8 @@ pub fn signature_bind_value(name: Text, kind: Kind, acc: SigGenerics): SigGeneri
   SigGenericsMk(
     Cons(#(name, kind), acc.generics),
     Ordmap::insert(acc.map, name, TyParam(name, kind), Ordmap::compare_text),
-    acc.ctors
+    acc.ctors,
+    acc.plain
   )
 }
 pub fn signature_bind_constructor(
@@ -40,7 +41,8 @@ pub fn signature_bind_constructor(
   SigGenericsMk(
     Cons(#(name, result), acc.generics),
     Ordmap::insert(acc.map, name, TyParam(name, result), Ordmap::compare_text),
-    Cons(#(name, argument), acc.ctors)
+    Cons(#(name, argument), acc.ctors),
+    acc.plain
   )
 }
 pub(open) inductive SignatureGenerics: (

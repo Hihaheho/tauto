@@ -16,7 +16,7 @@ import "lib/sh.taut" {
   sh_run_quiet,
   sh_status
 }
-import std::builtin::os {
+import std::builtin::host {
   argv,
   eprint,
   exit,

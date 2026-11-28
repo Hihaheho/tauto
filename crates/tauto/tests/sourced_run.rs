@@ -63,3 +63,24 @@ fn what_run_rejects_is_rejected_on_no_disk() {
         report.json().render()
     );
 }
+
+#[test]
+fn an_unused_invalid_import_is_rejected_in_virtual_files() {
+    tauto_messages::install();
+    let entry = root().join("main.taut");
+    let lib = root().join("lib.taut");
+    let source = |path: &Path| {
+        if path == entry {
+            Some(Ok("import \"lib.taut\"".to_owned()))
+        } else if path == lib {
+            Some(Ok("pub fn g(): u64 { \"a\" }".to_owned()))
+        } else {
+            None
+        }
+    };
+    let result = tauto::program::load_extracted_with_source(&entry, &source);
+    let error = result
+        .err()
+        .expect("the imported declaration must be checked");
+    assert!(error.contains("Text does not fit u64"), "{error}");
+}

@@ -734,7 +734,8 @@ pub fn ex_data(st: &mut ExState, d: SurfaceData): SurfaceData ! {div, out_of_bou
     coerce_field: d.coerce_field,
     visibility: d.visibility,
   unused_generics: Nil,
-  rows: d.rows
+  rows: d.rows,
+  bounds: d.bounds
   }
 }
 

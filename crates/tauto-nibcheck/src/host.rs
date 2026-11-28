@@ -1,4 +1,4 @@
-//! The standard effects (`std/builtin/os.taut`): which the host answers at the
+//! The standard effects (`std/builtin/host.taut`): which the host answers at the
 //! top level, the permission each needs, and how a backend's program is put
 //! under the host's handler that answers them
 //! (`docs/design/host-effects.md`).

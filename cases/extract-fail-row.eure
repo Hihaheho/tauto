@@ -2,8 +2,8 @@ description = "A program that calls a proof-language function from Nib still han
 
 @ cases.catch-beside-a-call-of-a-proof-function
 llvm.unimplemented = "generate: the LLVM backend does not write the operation `fail@Text` yet"
-imports = [path`../std/base.taut`]
 source = ```tauto
+import std::base
 fn pf(n: Nat): Nat { n }
 fn g(): Nat { pf(3) }
 fn f(): i64 ! {fail(Text)} { perform fail("q") }

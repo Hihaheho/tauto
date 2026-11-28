@@ -412,7 +412,11 @@ impl Printer<'_> {
                             if i > 0 {
                                 p.w(", ");
                             }
-                            p.param(level, n, borrows.get(i).copied().flatten(), types.get(i));
+                            // `(&x) => e` is not a closure parameter: an untyped
+                            // one is written `x`, and the type says it borrows.
+                            let typed = matches!(types.get(i), Some(Some(_)));
+                            let borrow = borrows.get(i).copied().flatten().filter(|_| typed);
+                            p.param(level, n, borrow, types.get(i));
                         }
                         p.w(") => ");
                         p.term(level, body, 0);

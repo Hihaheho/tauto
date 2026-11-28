@@ -17,11 +17,11 @@ pub(open) inductive Prim: Type {
   Pdiv(w: Width): Prim
 }
 
-// `budget(T, e)(steps: I64, body: () -> T ! {div} ∪ e) -> T ! {Exceeded(T)} ∪ e`
+// `budget(T, e)(steps: U64, body: () -> T ! {div} ∪ e) -> T ! {Exceeded(T, BudgetInfo(T, e))} ∪ e`
 // with the row variable `e` taken to be `rho`; `div` at `w` is `(w, w) -> w`.
 pub fn prim_ty(p: Prim, T: Ty, rho: List(Eff)): Ty {
   match p {
-    Pbudget => Tfn([Tint(I64), Tfn(Nil, T, Cons(divEff(), rho))], T, Cons(exceededEff(T), rho))
+    Pbudget => Tfn([Tint(U64), Tfn(Nil, T, Cons(divEff(), rho))], T, Cons(exceededEff(T, rho), rho))
     Pdiv(w) => Tfn([Tint(w), Tint(w)], Tint(w), Nil)
   }
 }

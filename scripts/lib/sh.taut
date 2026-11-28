@@ -1,7 +1,7 @@
 // What the scripts in this directory share: running a program with this
 // run's standard input and output, stopping on its failure as `set -e`
 // does, capturing its output, and the checkout's root.
-import std::builtin::os {
+import std::builtin::host {
   ChildStream,
   EnvVars,
   Process,

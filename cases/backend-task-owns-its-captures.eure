@@ -6,8 +6,7 @@
 @ cases.task-passes-an-affine-capture-by-value
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 struct(affine) Conn { id: u64 }
 struct(affine) Accepted { who: Text, got: Result(Conn, Text) }

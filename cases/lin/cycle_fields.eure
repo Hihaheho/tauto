@@ -1,0 +1,164 @@
+// What the cycle check reads of a struct, a pair and a closure: a field read
+// holds only that field, a write through a field place reads the whole place,
+// and a storage that holds a closure over itself is a cycle
+// (`docs/design/shared-levels.md`).
+
+@ cases.a-field-read-holds-only-that-field
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+let l := u.lift
+perform ref_set(u.tree, () => l())
+```
+lin = "ok"
+
+@ cases.a-field-read-of-the-storage-is-still-a-cycle
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+let t := u.tree
+perform ref_set(u.tree, () => perform ref_get(t)())
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-closure-over-the-whole-struct-is-still-a-cycle
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+perform ref_set(u.tree, () => u.lift())
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-field-of-a-struct-pattern-is-read-whole
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+match u {
+  U { tree: t, lift: _ } => perform ref_set(u.tree, () => perform ref_get(t)())
+}
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-field-of-a-nested-struct-is-followed
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+struct W { inner: U }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+let w := W { inner: u }
+let t := w.inner.tree
+perform ref_set(u.tree, () => perform ref_get(t)())
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-function-value-of-a-nested-struct-is-free
+source = ```nib
+struct U { tree: Ref(() -> i64), lift: () -> i64 }
+struct W { inner: U }
+let u := U { tree: perform ref_new(() => 0), lift: () => 1 }
+let w := W { inner: u }
+let l := w.inner.lift
+perform ref_set(u.tree, () => l())
+```
+lin = "ok"
+
+@ cases.a-counter-closure-is-free
+source = ```nib
+fn make(): () -> i64 {
+  let n := perform ref_new(0)
+  () => {
+    perform ref_set(n, perform ref_get(n) + 1)
+    perform ref_get(n)
+  }
+}
+let c := make()
+let x := c()
+```
+lin = "ok"
+
+@ cases.a-ref-that-holds-a-closure-over-itself-is-a-cycle
+source = ```nib
+let r := perform ref_new(() => 0)
+perform ref_set(r, () => perform ref_get(r)())
+```
+lin = "error: strong reference cycle"
+
+@ cases.two-cells-through-immutable-pairs-are-a-cycle
+source = ```nib
+let a := perform ref_new(#(() => 0, 0))
+let b := perform ref_new(() => 0)
+perform ref_set(a, #(() => perform ref_get(b)(), 1))
+perform ref_set(b, () => perform ref_get(a).fst())
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-long-immutable-list-is-free
+source = ```nib
+fn build(n: u64): List(u64) {
+  if n == 0 { Nil } else { Cons(n, build(n - 1)) }
+}
+let xs := build(10)
+```
+lin = "ok"
+
+@ cases.independent-cells-are-free
+source = ```nib
+let a := perform ref_new(1)
+let b := perform ref_new(2)
+perform ref_set(a, perform ref_get(b))
+let n := perform ref_get(a)
+```
+lin = "ok"
+
+@ cases.a-write-through-a-field-place-is-read-whole
+source = ```nib
+struct P { r: Ref(() -> i64), f: () -> i64 }
+struct Q { p: P, g: () -> i64 }
+let r := perform ref_new(() => 0)
+var q := Q { p: P { r: perform ref_new(() => 0), f: () => 0 }, g: () => 0 }
+replace(&mut q.p, P { r: r, f: () => 0 })
+let s := q.p.r
+perform ref_set(r, () => perform ref_get(s)())
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-vec-in-a-mutex-that-holds-a-closure-over-the-mutex-is-a-cycle
+source = ```nib
+let m := perform mutex_new(Vec::new())
+var g := Mutex::lock(m)
+let v := MutexGuard::get_mut(&mut g)
+Vec::push(&mut v, () => {
+  let h := Mutex::lock(m)
+  let w := MutexGuard::get(&h)
+  Vec::len(&w)
+})
+```
+lin = "error: strong reference cycle"
+
+@ cases.replace-writes-the-place
+source = ```nib
+let m := perform mutex_new(() => 0)
+var g := Mutex::lock(m)
+let f := MutexGuard::get_mut(&mut g)
+replace(&mut f, () => {
+  let h := Mutex::lock(m)
+  let k := MutexGuard::get(&h)
+  1
+})
+```
+lin = "error: strong reference cycle"
+
+@ cases.reading-a-slot-of-a-vec-copies-its-content
+source = ```nib
+fn push_at(v: &mut Vec(List(u64)), i: u64, p: u64): Unit {
+  match Vec::get_mut(&mut v, i) {
+    Some(slot) => {
+      *slot := Cons(p, slot)
+    }
+    None => #()
+  }
+}
+var v: Vec(List(u64)) := Vec::new()
+Vec::push(&mut v, Nil)
+push_at(&mut v, 0, 1)
+```
+lin = "ok"

@@ -28,7 +28,7 @@ pub theorem ck_infer_term_monomorphic_sound(
     leaf_functions(c),
     surface_name_text(name),
     Ordmap::compare_text
-  ) = Some(SchemeMk(Nil, declared, Nil, ctors)),
+  ) = Some(SchemeMk(Nil, declared, Nil, ctors, Nil)),
   clean: DiagnosticClean(
     ck_st(ck_infer_term_in(k, c, surface_term_mk(SkVar(name), start, end), env))
   )
@@ -81,7 +81,7 @@ pub theorem ck_infer_monomorphic_sound(
     leaf_functions(c),
     surface_name_text(name),
     Ordmap::compare_text
-  ) = Some(SchemeMk(Nil, declared, Nil, ctors)),
+  ) = Some(SchemeMk(Nil, declared, Nil, ctors, Nil)),
   clean: DiagnosticClean(ck_st(ck_infer_in(k, c, surface_term_mk(SkVar(name), start, end), env)))
 ): MonomorphicFunctionTyping(
   ck_subst_of(c),

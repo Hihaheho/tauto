@@ -24,20 +24,26 @@ namespace Proto.Nib
 
 /-! ## Kind soundness -/
 
+theorem Kind.linear_le {k : Kind} (h : Kind.linear ≤ k) : k = .linear := by
+  cases k <;> first | rfl | exact absurd h (by decide)
+
 theorem Chain.kind_le (os : OwnSig) {t A B} (c : Chain t A B) : A.kind os ≤ B.kind os := by
   induction c with
   | refl => exact Kind.le_refl _
   | fits _ f ih => exact Kind.le_trans ih (Fits.kind_le os f)
   | tag _ _ ih => simp only [Ty.kind]; exact ih
 
-theorem Tms.occLo_viewVal {a : Item} : ∀ {vs : List Tm}, (∀ v ∈ vs, ViewVal v) → Tms.occLo a vs = 0
+/-- A function value's kind is within its type's. -/
+theorem HasType.lam_kind (os : OwnSig) {sg Γ κ ps b X ρ} (h : HasType sg Γ (.lam κ ps b) X ρ) :
+    κ ≤ X.kind os := by
+  obtain ⟨H, ρ0, ⟨-, B, ρl, rfl, -⟩, -, hc⟩ := h.head
+  simpa only [Ty.kind] using hc.kind_le os
+
+theorem Tms.occLo_brws {a : Item} : ∀ {fs : List Tm}, (∀ f ∈ fs, ∃ n π, f = .brw n π) → Tms.occLo a fs = 0
   | [], _ => rfl
-  | v :: vs, h => by
-      have ih := Tms.occLo_viewVal (a := a) (fun x hx => h x (List.mem_cons_of_mem _ hx))
-      rcases h v List.mem_cons_self with ⟨l, π, hv | hv⟩ | ⟨b, hv⟩
-      · simp [Tms.occLo, hv, Tm.occLo, ih]
-      · simp [Tms.occLo, hv, Tm.occLo, ih]
-      · simp [Tms.occLo, hv, Tm.occLo, ih]
+  | f :: fs, h => by
+      obtain ⟨n, π, rfl⟩ := h f List.mem_cons_self
+      simp [Tms.occLo, Tm.occLo, Tms.occLo_brws (a := a) (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
 theorem HasTypes.mem {sg Γ} : ∀ {ts As ρ} {t : Tm}, HasTypes sg Γ ts As ρ → t ∈ ts →
     ∃ B ρ', B ∈ As ∧ HasType sg Γ t B ρ'
@@ -82,7 +88,7 @@ owned. -/
 theorem Value.noOwned {os sg} (ho : OwnSigOk os sg) {Γ C v} (hv : Value v) :
     ∀ {X ρ}, HasType sg Γ v X ρ → (X.kind os).dup → Lin os sg Γ C v → NoOwned os Γ C v := by
   induction hv with
-  | lam => intro X ρ _ _ hl; cases hl with | lam _ _ hn => exact hn
+  | lam => intro X ρ ht hd hl; cases hl with | lam _ _ hn _ => exact hn (Kind.dup_of_le (ht.lam_kind os) hd)
   | llam => intro X ρ _ _ hl; cases hl with | llam _ _ hn => exact hn
   | info =>
       intro X ρ h hd _
@@ -95,6 +101,10 @@ theorem Value.noOwned {os sg} (ho : OwnSigOk os sg) {Γ C v} (hv : Value v) :
       cases hl with
       | con hls _ =>
           simp only [Tm.occ, Item.up_zero]
+          have hne : a ≠ .tok d c := by
+            rintro rfl
+            exact ha.2 (Kind.dup_of_le (Kind.le_join_left _ _) (by simpa only [Ty.kind] using hdd))
+          rw [if_neg hne, Nat.zero_add]
           apply Tms.occ_eq_zero
           intro w hw
           obtain ⟨B, ρ', hB, hwt⟩ := hf.mem hw
@@ -118,6 +128,7 @@ theorem LinOwned.owned {os Γ C a} (h : LinOwned os Γ C a) : Owned os Γ C a :=
       rcases h with h | ⟨A, hA, hk⟩
       · exact Or.inl (by rw [h]; rfl)
       · exact Or.inr ⟨A, hA, by rw [hk]; exact Kind.not_dup_linear⟩
+  | tok d c => exact ⟨h.1, by rw [h.2]; exact Kind.not_dup_linear⟩
 
 theorem NoOwnedUnder.noLin {os Γ C n t} (h : NoOwnedUnder os Γ C n t) : NoLinUnder os Γ C n t :=
   fun a ha => h a ha.owned
@@ -129,7 +140,10 @@ type that is not linear holds nothing linear. -/
 theorem Value.noLin {os sg} (ho : OwnSigOk os sg) (hst : os.strict = true) {Γ C v} (hv : Value v) :
     ∀ {X ρ}, HasType sg Γ v X ρ → X.kind os ≠ .linear → Lin os sg Γ C v → NoLin os Γ C v := by
   induction hv with
-  | lam => intro X ρ _ _ hl; cases hl with | lam _ _ hn => exact hn.noLin
+  | lam =>
+      intro X ρ ht hk hl
+      cases hl with
+      | lam _ _ _ hn => exact hn hst (fun e => hk (Kind.linear_le (by have := ht.lam_kind os; rwa [e] at this)))
   | llam => intro X ρ _ _ hl; cases hl with | llam _ _ hn => exact hn.noLin
   | info => intro X ρ _ _ hl; cases hl with | info _ h => rw [hst] at h; cases h
   | @con d args c fs _ ih =>
@@ -139,6 +153,10 @@ theorem Value.noLin {os sg} (ho : OwnSigOk os sg) (hst : os.strict = true) {Γ C
       cases hl with
       | con hls _ =>
           simp only [Tm.occ, Item.up_zero]
+          have hne : a ≠ .tok d c := by
+            rintro rfl
+            exact Kind.ne_linear_of_le (Kind.le_join_left _ _) (by simpa only [Ty.kind] using hdd) ha.2
+          rw [if_neg hne, Nat.zero_add]
           apply Tms.occ_eq_zero
           intro w hw
           obtain ⟨B, ρ', hB, hwt⟩ := hf.mem hw
@@ -243,63 +261,56 @@ theorem depth_map_strip : ∀ (E : List Frame), depth (E.map Frame.strip) = dept
 
 /-! ## Places around a program -/
 
-/-- What a program sees inside its `scope`s: places of duplicable values. -/
-def DupPlaces (os : OwnSig) (Γ : Ctx) : Prop :=
-  ∀ (i : Nat) (T : Ty), Γ[i]? = some T → ∃ A, T = .place A ∧ (A.kind os).dup
+/-- What a program sees inside its `scope`s: places. A place's name is not
+owned, whatever the place holds. -/
+def VarPlaces (Γ : Ctx) : Prop :=
+  ∀ (i : Nat) (T : Ty), Γ[i]? = some T → ∃ A, T = .place A
 
-/-- Places of duplicable values, and no flags. -/
+/-- Places, and no flags. -/
 def PlaceCtx (os : OwnSig) (Γ : Ctx) (C : Flags) : Prop :=
-  (∀ i, C.getD i none = none) ∧ DupPlaces os Γ
+  (∀ i, C.getD i none = none) ∧ VarPlaces Γ
 
 theorem PlaceCtx.nil (os : OwnSig) : PlaceCtx os [] [] := ⟨fun i => by simp, fun i T h => by simp at h⟩
 
-theorem DupPlaces.append {os Γ P} (h : DupPlaces os Γ) (h' : DupPlaces os P) : DupPlaces os (Γ ++ P) := by
+theorem VarPlaces.append {Γ P} (h : VarPlaces Γ) (h' : VarPlaces P) : VarPlaces (Γ ++ P) := by
   intro i T hi
   by_cases hl : i < Γ.length
   · rw [List.getElem?_append_left hl] at hi; exact h i T hi
   · rw [List.getElem?_append_right (by omega)] at hi; exact h' _ T hi
 
-theorem PlaceCtx.append {os Γ C P} (h : PlaceCtx os Γ C) (h' : DupPlaces os P) : PlaceCtx os (Γ ++ P) C :=
+theorem PlaceCtx.append {os Γ C P} (h : PlaceCtx os Γ C) (h' : VarPlaces P) : PlaceCtx os (Γ ++ P) C :=
   ⟨h.1, h.2.append h'⟩
 
-theorem PlaceCtx.cons {os Γ C A} (h : PlaceCtx os Γ C) (hd : (A.kind os).dup) :
+theorem PlaceCtx.cons {os Γ C A} (h : PlaceCtx os Γ C) :
     PlaceCtx os (.place A :: Γ) (none :: C) := by
   refine ⟨fun i => ?_, fun i T hi => ?_⟩
   · cases i with
     | zero => rfl
     | succ i => simpa using h.1 i
   · cases i with
-    | zero => simp at hi; exact ⟨A, hi.symm, hd⟩
+    | zero => simp at hi; exact ⟨A, hi.symm⟩
     | succ i => exact h.2 i T (by simpa using hi)
 
-theorem DupPlaces.not_owned {os Γ C} (hC : ∀ i, C.getD i none = none) (h : DupPlaces os Γ) :
-    ∀ a, ¬ Owned os Γ C a := by
-  intro a ha
-  cases a with
-  | var i =>
-      rcases ha with hf | ⟨A, hA, hd⟩
-      · rw [hC i] at hf; simp at hf
-      · obtain ⟨B, rfl, hB⟩ := h i A hA; exact hd (by simpa [Ty.kind] using hB)
+theorem VarPlaces.not_owned {os Γ C} (hC : ∀ i, C.getD i none = none) (h : VarPlaces Γ) :
+    ∀ i, ¬ Owned os Γ C (.var i) := by
+  intro i ha
+  rcases ha with hf | ⟨A, hA, hd⟩
+  · rw [hC i] at hf; simp at hf
+  · obtain ⟨B, rfl⟩ := h i A hA; exact hd (by simp [Ty.kind, Kind.dup, Kind.rank])
 
-theorem PlaceCtx.not_owned {os Γ C} (h : PlaceCtx os Γ C) : ∀ a, ¬ Owned os Γ C a :=
+/-- Among places no variable is owned: what is owned there is an opaque
+value. -/
+theorem PlaceCtx.not_owned {os Γ C} (h : PlaceCtx os Γ C) : ∀ i, ¬ Owned os Γ C (.var i) :=
   h.2.not_owned h.1
 
-theorem PlaceCtx.not_linOwned {os Γ C} (h : PlaceCtx os Γ C) : ∀ a, ¬ LinOwned os Γ C a := by
-  intro a ha
-  cases a with
-  | var i =>
-      rcases ha with hf | ⟨A, hA, hd⟩
-      · rw [h.1 i] at hf; cases hf
-      · obtain ⟨B, rfl, hB⟩ := h.2 i A hA
-        simp only [Ty.kind] at hd; rw [hd] at hB; exact Kind.not_dup_linear hB
+theorem PlaceCtx.not_linOwned {os Γ C} (h : PlaceCtx os Γ C) : ∀ i, ¬ LinOwned os Γ C (.var i) := by
+  intro i ha
+  rcases ha with hf | ⟨A, hA, hd⟩
+  · rw [h.1 i] at hf; cases hf
+  · obtain ⟨B, rfl⟩ := h.2 i A hA
+    simp [Ty.kind] at hd
 
-theorem PlaceCtx.noOwnedUnder {os Γ C} (h : PlaceCtx os Γ C) (n : Nat) (t : Tm) : NoOwnedUnder os Γ C n t :=
-  fun a ha => absurd ha (h.not_owned a)
-
-theorem PlaceCtx.noLinUnder {os Γ C} (h : PlaceCtx os Γ C) (n : Nat) (t : Tm) : NoLinUnder os Γ C n t :=
-  fun a ha => absurd ha (h.not_linOwned a)
-
-theorem PlaceCtx.dup_places {os Γ C} (h : PlaceCtx os Γ C) : DupPlaces os Γ := h.2
+theorem PlaceCtx.var_places {os Γ C} (h : PlaceCtx os Γ C) : VarPlaces Γ := h.2
 
 /-- A renaming into places of duplicable values, with no flags. -/
 theorem RenLin.to_place {os ξ Γ C Γ' C'} (hinj : ∀ a b, ξ a = ξ b → a = b)
@@ -309,7 +320,7 @@ theorem RenLin.to_place {os ξ Γ C Γ' C'} (hinj : ∀ a b, ξ a = ξ b → a =
     fun i ho => absurd ho (h'.not_linOwned _)⟩
 
 /-- More places of duplicable values after the variables. -/
-theorem Lin.weak_end {os sg Γ C t} (h : Lin os sg Γ C t) {P : Ctx} (hP : DupPlaces os P) :
+theorem Lin.weak_end {os sg Γ C t} (h : Lin os sg Γ C t) {P : Ctx} (hP : VarPlaces P) :
     Lin os sg (Γ ++ P) C t := by
   have r : RenLin os id Γ C (Γ ++ P) C := by
     refine ⟨fun a b e => e, fun i A hi => ?_, fun i => rfl, fun i ho => ?_, fun i ho => ?_⟩
@@ -321,19 +332,19 @@ theorem Lin.weak_end {os sg Γ C t} (h : Lin os sg Γ C t) {P : Ctx} (hP : DupPl
       · by_cases hl : i < Γ.length
         · rw [List.getElem?_append_left hl] at hA; exact .inr ⟨A, hA, hd⟩
         · rw [List.getElem?_append_right (by omega)] at hA
-          obtain ⟨B, rfl, hB⟩ := hP _ A hA; exact absurd (by simpa [Ty.kind] using hB) hd
+          obtain ⟨B, rfl⟩ := hP _ A hA; exact absurd (by simp [Ty.kind, Kind.dup, Kind.rank]) hd
     · simp only [id] at ho
       rcases ho with hf | ⟨A, hA, hd⟩
       · exact .inl hf
       · by_cases hl : i < Γ.length
         · rw [List.getElem?_append_left hl] at hA; exact .inr ⟨A, hA, hd⟩
         · rw [List.getElem?_append_right (by omega)] at hA
-          obtain ⟨B, rfl, hB⟩ := hP _ A hA
-          simp only [Ty.kind] at hd; rw [hd] at hB; exact absurd hB Kind.not_dup_linear
+          obtain ⟨B, rfl⟩ := hP _ A hA
+          simp [Ty.kind] at hd
   have := h.ren r
   rwa [Tm.ren_id'] at this
 
-theorem Lins.weak_end {os sg Γ C ts} (h : Lins os sg Γ C ts) {P : Ctx} (hP : DupPlaces os P) :
+theorem Lins.weak_end {os sg Γ C ts} (h : Lins os sg Γ C ts) {P : Ctx} (hP : VarPlaces P) :
     Lins os sg (Γ ++ P) C ts := by
   induction ts with
   | nil => exact .nil
@@ -351,8 +362,8 @@ theorem HasType.closed_of_places {sg Γ v A ρ} (hΓ : ∀ (n : Nat) B, Γ[n]? =
     (h : HasType sg Γ v A ρ) (hv : Value v) (hp : Portable sg A) : ∀ ξ, v.ren ξ = v :=
   (h.unplace hΓ hv hp).ren_closed
 
-theorem DupPlaces.local {os sg Γ} (h : DupPlaces os Γ) : ∀ (n : Nat) B, Γ[n]? = some B → Local sg B := by
-  intro n B hB; obtain ⟨A, rfl, -⟩ := h n B hB; exact .place
+theorem VarPlaces.local {sg Γ} (h : VarPlaces Γ) : ∀ (n : Nat) B, Γ[n]? = some B → Local sg B := by
+  intro n B hB; obtain ⟨A, rfl⟩ := h n B hB; exact .place
 
 /-- What the frames' hole sees: places, or places hidden. -/
 theorem ctxOf_local {sg} : ∀ (E : List Frame) {Γ : Ctx}, (∀ (n : Nat) B, Γ[n]? = some B → Local sg B) →
@@ -394,11 +405,26 @@ theorem HoleOk.firm {os sg Γ C t u} (h : HoleOk os sg Γ C t u) (hq : Firm os s
   obtain ⟨A, ρ, ht, hn⟩ := hq; exact ⟨A, ρ, h.1 A ρ ht, hn⟩
 
 /-- Among places, a term with the hole's types may replace it. -/
-theorem PlaceCtx.holeOk {os sg Γ C t u} (h : PlaceCtx os Γ C) (hty : HoleTy sg Γ t u) :
-    HoleOk os sg Γ C t u :=
-  ⟨hty, fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, hty A ρ ht, hk⟩, fun _ _ _ => h.noOwnedUnder 0 _,
+theorem Lin.lam_noOwned {os sg Γ C u A ρ} (hl : Lin os sg Γ C u) (ht : HasType sg Γ u A ρ)
+    (hk : (A.kind os).dup) {κ ps b}
+    (e : u = .lam κ ps b ∨ u = .llam ps b) : NoOwned os Γ C u := by
+  rcases e with rfl | rfl
+  · cases hl with | lam _ _ hn _ => exact hn (Kind.dup_of_le (ht.lam_kind os) hk)
+  · cases hl with | llam _ _ hn => exact hn
+
+theorem Lin.lam_noLin {os sg Γ C u A ρ} (hl : Lin os sg Γ C u) (ht : HasType sg Γ u A ρ)
+    (hk : A.kind os ≠ .linear) (hst : os.strict = true) {κ ps b}
+    (e : u = .lam κ ps b ∨ u = .llam ps b) : NoLin os Γ C u := by
+  rcases e with rfl | rfl
+  · cases hl with
+    | lam _ _ _ hn => exact hn hst (fun e => hk (Kind.linear_le (by have := ht.lam_kind os; rwa [e] at this)))
+  · cases hl with | llam _ _ hn => exact hn.noLin
+
+theorem PlaceCtx.holeOk {os sg Γ C t u} (h : PlaceCtx os Γ C) (hty : HoleTy sg Γ t u)
+    (hl : Lin os sg Γ C u) : HoleOk os sg Γ C t u :=
+  ⟨hty, fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, hty A ρ ht, hk⟩, fun _ _ _ e => hl.lam_noOwned (hty A ρ ht) hk.1 e,
       fun i _ => h.not_owned _⟩,
-    fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, hty A ρ ht, hk⟩, fun _ _ _ => h.noLinUnder 0 _,
+    fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, hty A ρ ht, hk⟩, fun hst _ _ _ e => hl.lam_noLin (hty A ρ ht) hk hst e,
       fun i _ => h.not_linOwned _⟩⟩
 
 /-- What a hole may be replaced with at every frame: where the types see
@@ -507,8 +533,15 @@ theorem FrameRel.hasType {sg Γ X ρ F F' t} (hr : FrameRel F F')
   · exact h
   · exact Frame.next_hasType (by simp [Frame.next]) h
 
-theorem Frame.plug_not_lam (F : Frame) (t : Tm) (ps : List Ty) (b : Tm) : F.plug t ≠ .lam ps b := by
+theorem Frame.plug_not_lam (F : Frame) (t : Tm) (ps : List Ty) (b : Tm) : F.plug t ≠ .lam κ ps b := by
   cases F <;> simp [Frame.plug]
+
+theorem Frame.plug_not_llam (F : Frame) (t : Tm) (ps : List Ty) (b : Tm) : F.plug t ≠ .llam ps b := by
+  cases F <;> simp [Frame.plug]
+
+theorem Frame.plug_not_fun (F : Frame) (t : Tm) (ps : List Ty) (b : Tm) :
+    ¬ (F.plug t = .lam κ ps b ∨ F.plug t = .llam ps b) :=
+  fun e => e.elim (Frame.plug_not_lam _ _ _ _) (Frame.plug_not_llam _ _ _ _)
 
 theorem Frame.plug_not_var (F : Frame) (t : Tm) (i : Nat) : F.plug t ≠ .var i := by
   cases F <;> simp [Frame.plug]
@@ -530,9 +563,9 @@ when its types say so. -/
 theorem HoleOk.plugged {os sg Γ C t u} (F F' : Frame) (h : HoleTy sg Γ (F.plug t) (F'.plug u)) :
     HoleOk os sg Γ C (F.plug t) (F'.plug u) :=
   ⟨h, fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, h A ρ ht, hk⟩,
-      fun ps b e => absurd e (Frame.plug_not_lam _ _ _ _), fun i e => absurd e (Frame.plug_not_var _ _ _)⟩,
+      fun κ ps b e => absurd e (Frame.plug_not_fun _ _ _ _), fun i e => absurd e (Frame.plug_not_var _ _ _)⟩,
     fun ⟨⟨A, ρ, ht, hk⟩, _, _⟩ => ⟨⟨A, ρ, h A ρ ht, hk⟩,
-      fun ps b e => absurd e (Frame.plug_not_lam _ _ _ _), fun i e => absurd e (Frame.plug_not_var _ _ _)⟩⟩
+      fun _ κ ps b e => absurd e (Frame.plug_not_fun _ _ _ _), fun i e => absurd e (Frame.plug_not_var _ _ _)⟩⟩
 
 /-- What a frame's hole passes the use check, if the hole is not a value
 or a variable. -/
@@ -552,8 +585,8 @@ theorem Frame.lin_inv {os sg Γ C t} (F : Frame) (htv : ¬ Value t) (htx : ∀ i
     | lblock _ _ ha _ => exact ha.split.2.mem List.mem_cons_self
     | resume _ _ ha _ => exact ha.split.2.mem List.mem_cons_self
   case iteF => cases h with | ite hc _ _ _ => exact hc
-  case scopeI => cases h with | scope hi _ _ _ _ => exact hi
-  case scopeB => cases h with | scope _ _ hb _ _ => exact hb
+  case scopeI => cases h with | scope hi _ _ _ _ _ => exact hi
+  case scopeB => cases h with | scope _ _ _ hb _ _ => exact hb
   case setR => cases h with | set _ hv _ => exact hv
   case perfF => cases h with | perform ha _ => exact ha.split.2.mem List.mem_cons_self
   case handleF r cls =>
@@ -568,11 +601,11 @@ theorem Frame.lin_inv {os sg Γ C t} (F : Frame) (htv : ¬ Value t) (htx : ∀ i
   case writeL => cases h with | write hc _ _ => exact hc
   case writeR => cases h with | write _ hv _ => exact hv
 
-/-- Places of duplicable values around a frame's hole. -/
+/-- Places around a frame's hole. -/
 theorem PlaceCtx.frame {os sg Γ C t} (F : Frame) (h : PlaceCtx os Γ C)
     (hl : Lin os sg Γ C (F.plug t)) : PlaceCtx os (F.lctx sg Γ) (F.lflags C) := by
   cases F <;> simp only [Frame.plug, Frame.lctx, Frame.strip, Frame.ctx, Frame.lflags] at hl ⊢
-  case scopeB => cases hl with | scope _ hd _ _ _ => exact h.cons hd
+  case scopeB => exact h.cons
   all_goals exact h
 
 /-- The hole of a frame replaced: the frame's other parts pass the use check
@@ -626,12 +659,13 @@ theorem Frame.lin {os sg Γ C t u} (F F' : Frame) (hr : FrameRel F F') (hF : F.O
       | ite _ ht hf hq hqL => exact .ite hu ht hf (hq.imp ho.quiet id) (fun e => (hqL e).imp ho.firm id)
     case scopeI A b =>
       cases h with
-      | scope _ hd hb hq hqL =>
-          exact .scope hu hd hb (hq.imp (fun hv => absurd hv htv) (Or.imp ho.quiet id))
+      | scope _ hd hdq hb hq hqL =>
+          exact .scope hu hd hdq hb (hq.imp (fun hv => absurd hv htv) (Or.imp ho.quiet id))
             (fun e => (hqL e).imp (fun hv => absurd hv htv) (Or.imp ho.firm id))
     case scopeB A i =>
       cases h with
-      | scope hi hd _ _ _ => exact .scope hi hd hu (.inl hF) (fun _ => .inl hF)
+      | scope hi hd hdq _ _ _ =>
+          exact .scope hi hd (hdq.imp_right ho.quiet) hu (.inl hF) (fun _ => .inl hF)
     case setR c => cases h with | set hc _ hk => exact .set hc hu hk
     case perfF e vs rest =>
       cases h with
@@ -643,12 +677,13 @@ theorem Frame.lin {os sg Γ C t u} (F F' : Frame) (hr : FrameRel F F') (hF : F.O
                 (fun e => SpreadL.hole (hsL e) htv hF ho)
     case conF d args c vs rest =>
       cases h with
-      | con ha hs hsL =>
+      | con ha hs hsL hvs =>
           obtain ⟨hv, hrest⟩ := ha.split
           cases hrest with
           | cons _ hrest =>
               exact .con (hv.append (.cons hu hrest)) (Spread.hole hs htv hF ho)
                 (fun e => SpreadL.hole (hsL e) htv hF ho)
+                (fun e => absurd (hvs e t (by simp)) htv)
     case handleF r cls =>
       cases r with
       | none =>
@@ -661,7 +696,12 @@ theorem Frame.lin {os sg Γ C t u} (F F' : Frame) (hr : FrameRel F F') (hF : F.O
                 (fun e => (hqL e).imp ho.firm id) (hT _ _ ht) hc
     case runF => cases h with | run _ hst => exact .run hu hst
     case tagF => cases h with | tag _ => exact .tag hu
-    case projF => cases h with | proj _ => exact .proj hu
+    case projF =>
+      cases h with
+      | proj _ hp =>
+          refine .proj hu (fun e => ?_)
+          obtain ⟨d, args, F, ρ, h1, h2, h3, h4⟩ := hp e
+          exact ⟨d, args, F, ρ, ho.1 _ _ h1, h2, h3, h4⟩
     case fieldF => cases h with | field _ hd hi hA hk => exact .field hu hd hi (ho.1 _ _ hA) hk
     case writeL v =>
       cases h with
@@ -723,9 +763,6 @@ theorem getD_byType_eq {Δ : Ctx} {F : Flags} {f : Option Bool} :
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by simp [Flags.byType])]
   simp [Flags.byType]
 
-theorem kind_fn_dup (os : OwnSig) (ps : List Ty) (B : Ty) (ρ : Row) : ((Ty.fn ps B ρ).kind os).dup := by
-  simp only [Ty.kind]; exact Kind.dup_shared
-
 theorem consAll_lt : ∀ (vs : List Tm) (σ : Nat → Tm) (i : Nat) (v : Tm), vs[i]? = some v →
     consAll vs σ i = v
   | [], _, _, _, h => by simp at h
@@ -742,16 +779,29 @@ theorem consAll_ge : ∀ (vs : List Tm) (σ : Nat → Tm) (i : Nat), vs.length �
       rw [consAll_ge vs σ i (by simp at h; omega)]; simp
 
 
+theorem PlaceCtx.var_noOwned {os Γ C} (h : PlaceCtx os Γ C) (k : Nat) : NoOwned os Γ C (.var k) := by
+  intro a ha
+  cases a with
+  | var j =>
+      by_cases e : j = k
+      · subst e; exact absurd ha (h.not_owned _)
+      · simp [Tm.occ, e]
+  | tok d c => simp [Item.up, Tm.occ]
+
+theorem PlaceCtx.var_noLin {os Γ C} (h : PlaceCtx os Γ C) (k : Nat) : NoLin os Γ C (.var k) :=
+  (h.var_noOwned k).noLin
+
 /-- Values put for the variables of `Θ`, among places, each as its flag
-allows. -/
+allows: a value of a duplicable type holds nothing owned. -/
 theorem SubstLin.consAll {os sg Γ C} {bs : List Tm} {Θ : Ctx} {F : Flags} (hpc : PlaceCtx os Γ C)
     (hl : bs.length = Θ.length) (hF : F.length = Θ.length)
     (h : ∀ i b, bs[i]? = some b →
       (F.getD i none = none → Lin os sg Γ C b) ∧
       (∀ lin, F.getD i none = some lin →
-        ∃ R kb, b = .llam [R] kb ∧ Lin os sg (R :: Γ) (none :: C) kb ∧
-          UseOk os (R :: Γ) (none :: C) 0 kb))
-    (hv : ∀ b ∈ bs, Value b) :
+        (∃ R kb, b = .llam [R] kb ∧ Lin os sg (R :: Γ) (none :: C) kb ∧
+          UseOk os (R :: Γ) (none :: C) 0 kb) ∧
+        (os.strict = true → lin = false → NoLin os Γ C b)))
+    (hv : ∀ b ∈ bs, Value b) (ho : OwnSigOk os sg) {ρ : Row} (hty : HasTypes sg Γ bs Θ ρ) :
     SubstLin os sg (Nib.consAll bs .var) (Θ ++ Γ) (F ++ C) Γ C := by
   intro i
   by_cases hi : i < bs.length
@@ -760,12 +810,34 @@ theorem SubstLin.consAll {os sg Γ C} {bs : List Tm} {Θ : Ctx} {F : Flags} (hpc
     obtain ⟨h1, h3⟩ := h i b hb
     have hFi : (F ++ C).getD i none = F.getD i none := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega), List.getD_eq_getElem?_getD]
-    refine ⟨fun hf _ _ => ⟨h1 (by rw [← hFi]; exact hf), .inr (hv b (List.mem_of_getElem? hb))⟩,
-      fun _ => hpc.noOwnedUnder 0 _, fun lin hf => Or.inr (h3 lin (by rw [← hFi]; exact hf)),
-      fun _ _ => hpc.noLinUnder 0 _⟩
+    have hi' : i < Θ.length := by omega
+    obtain ⟨A, hA⟩ : ∃ A, Θ[i]? = some A := ⟨Θ[i], by simp [hi']⟩
+    have hA' : (Θ ++ Γ)[i]? = some A := by rw [List.getElem?_append_left hi']; exact hA
+    obtain ⟨ρ', hbt⟩ := hty.get hb hA
+    have hbv := hv b (List.mem_of_getElem? hb)
+    refine ⟨fun hf _ _ => ⟨h1 (by rw [← hFi]; exact hf), .inr hbv⟩,
+      fun hno => ?_, fun lin hf => Or.inr (h3 lin (by rw [← hFi]; exact hf)).1,
+      fun hst hno => ?_⟩
+    · have hfn : F.getD i none = none := by
+        cases hfi : F.getD i none with
+        | none => rfl
+        | some l => exact absurd (Or.inl (by rw [hFi, hfi]; rfl)) hno
+      have hd : (A.kind os).dup := by
+        by_cases hd : (A.kind os).dup
+        · exact hd
+        · exact absurd (Or.inr ⟨A, hA', hd⟩) hno
+      exact hbv.noOwned ho hbt hd (h1 hfn)
+    · cases hfi : F.getD i none with
+      | none =>
+          have hd : A.kind os ≠ .linear := fun hd => hno (Or.inr ⟨A, hA', hd⟩)
+          exact hbv.noLin ho hst hbt hd (h1 hfi)
+      | some l =>
+          cases l with
+          | true => exact absurd (Or.inl (by rw [hFi, hfi])) hno
+          | false => exact (h3 false hfi).2 hst rfl
   · rw [consAll_ge bs _ i (by omega)]
-    refine ⟨fun _ A hA => ?_, fun _ => hpc.noOwnedUnder 0 _, fun lin hf => ?_,
-      fun _ _ => hpc.noLinUnder 0 _⟩
+    refine ⟨fun _ A hA => ?_, fun _ => hpc.var_noOwned _, fun lin hf => ?_,
+      fun _ _ => hpc.var_noLin _⟩
     · rw [List.getElem?_append_right (by omega)] at hA
       exact ⟨.var (A := A) (by rw [hl]; exact hA) (hpc.1 _), .inl ⟨_, rfl⟩⟩
     · rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega)] at hf
@@ -779,12 +851,12 @@ theorem SpreadL.values {os sg Γ C cs} (h : ∀ c ∈ cs, Value c) : SpreadL os 
   fun _ c hc => Or.inl (h c (List.mem_of_getElem? hc))
 
 /-- Values put for the parameters of a function, among places. -/
-theorem subst_vals {os sg} {Γ C vs As Θ ρ} (hpc : PlaceCtx os Γ C) (hl : Lins os sg Γ C vs)
+theorem subst_vals {os sg} {Γ C vs As Θ ρ} (ho : OwnSigOk os sg) (hpc : PlaceCtx os Γ C) (hl : Lins os sg Γ C vs)
     (hv : ∀ v ∈ vs, Value v) (ht : HasTypes sg Γ vs As ρ) (hf : FitsStars As Θ) :
     SubstLin os sg (Nib.consAll vs .var) (Θ ++ Γ) (Flags.byType Θ ++ C) Γ C ∧
       SubstOk sg (Nib.consAll vs .var) (Θ ++ Γ) Γ := by
   have ht' := ht.fitsStars hf
-  refine ⟨SubstLin.consAll hpc ht'.length (by simp [Flags.byType]) (fun i w hw => ?_) hv,
+  refine ⟨SubstLin.consAll hpc ht'.length (by simp [Flags.byType]) (fun i w hw => ?_) hv ho ht',
     (SubstOk.var sg Γ).consAll ht' hv⟩
   have hi : i < Θ.length := by
     have := (List.getElem?_eq_some_iff.mp hw).1; rw [ht'.length] at this; exact this
@@ -863,7 +935,7 @@ theorem Lin.setAt {os sg Γ C} : ∀ (π : List Nat) {w v w' : Tm}, Value w → 
             obtain ⟨y, hy, rfl⟩ := h
             have hxv := hfs _ (List.mem_of_getElem? hi)
             cases hlw with
-            | con hls _ _ =>
+            | con hls _ _ _ =>
                 have hyl := Lin.setAt π hxv hv (hls.mem (List.mem_of_getElem? hi)) hlv hy
                 have hyv := Value.setAt π hxv hv hy
                 have hall : ∀ z ∈ fs.set i y, Value z := fun z hz => by
@@ -871,7 +943,7 @@ theorem Lin.setAt {os sg Γ C} : ∀ (π : List Nat) {w v w' : Tm}, Value w → 
                   · exact hfs _ hz
                   · exact hyv
                 refine .con (Lins.set i hls hyl) (fun j z hz => .inl (hall _ (List.mem_of_getElem? hz)))
-                  (fun _ j z hz => .inl (hall _ (List.mem_of_getElem? hz)))
+                  (fun _ j z hz => .inl (hall _ (List.mem_of_getElem? hz))) (fun _ => hall)
 
 
 /-- A frame's hole is used once by a run of the frame, under its places. -/
@@ -1018,7 +1090,7 @@ end
 
 /-! ## The holes of the steps of places -/
 
-theorem DupPlaces.local_cons {os sg Γ A} (h : DupPlaces os Γ) :
+theorem VarPlaces.local_cons {sg Γ A} (h : VarPlaces Γ) :
     ∀ (n : Nat) B, (Ty.place A :: Γ)[n]? = some B → Local sg B := by
   intro n B hB
   cases n with
@@ -1031,7 +1103,7 @@ theorem HasType.weak_end {sg Γ t A ρ} (h : HasType sg Γ t A ρ) (P : Ctx) : H
     simp only [id]; rw [List.getElem?_append_left hl]; exact hi)
   rwa [Tm.ren_id'] at this
 
-theorem RenLin.weak_end {os Γ C P} (hP : DupPlaces os P) : RenLin os id Γ C (Γ ++ P) C := by
+theorem RenLin.weak_end {os Γ C P} (hP : VarPlaces P) : RenLin os id Γ C (Γ ++ P) C := by
   refine ⟨fun a b e => e, fun i A hi => ?_, fun i => rfl, fun i ho => ?_, fun i ho => ?_⟩
   · have hl := (List.getElem?_eq_some_iff.mp hi).1
     simp only [id]; rw [List.getElem?_append_left hl]; exact hi
@@ -1041,15 +1113,15 @@ theorem RenLin.weak_end {os Γ C P} (hP : DupPlaces os P) : RenLin os id Γ C (�
     · by_cases hl : i < Γ.length
       · rw [List.getElem?_append_left hl] at hA; exact .inr ⟨A, hA, hd⟩
       · rw [List.getElem?_append_right (by omega)] at hA
-        obtain ⟨B, rfl, hB⟩ := hP _ A hA; exact absurd (by simpa [Ty.kind] using hB) hd
+        obtain ⟨B, rfl⟩ := hP _ A hA; exact absurd (by simp [Ty.kind, Kind.dup, Kind.rank]) hd
   · simp only [id] at ho
     rcases ho with hf | ⟨A, hA, hd⟩
     · exact .inl hf
     · by_cases hl : i < Γ.length
       · rw [List.getElem?_append_left hl] at hA; exact .inr ⟨A, hA, hd⟩
       · rw [List.getElem?_append_right (by omega)] at hA
-        obtain ⟨B, rfl, hB⟩ := hP _ A hA
-        simp only [Ty.kind] at hd; rw [hd] at hB; exact absurd hB Kind.not_dup_linear
+        obtain ⟨B, rfl⟩ := hP _ A hA
+        simp [Ty.kind] at hd
 
 /-- What the typing sees at a frame's hole is what the use check sees, some
 of it hidden. -/
@@ -1103,14 +1175,20 @@ theorem field_holeTy {sg Γ A i ρi π d0 args0 c fs j v} (hi : Value i) (ht : H
       (by rw [fieldsOf]; exact List.mem_map_of_mem (List.mem_of_getElem? hFC))
   exact (((hv.pure hvt).lift E hv hpv).chainOf hc (by intro h; cases h)).weaken (ListSet.nil_sub _)
 
+theorem Quiet.hole {os sg Δ t u} (hq : Quiet os sg Δ t) (hty : HoleTy sg Δ t u) : Quiet os sg Δ u := by
+  obtain ⟨A, ρ, ht, hn⟩ := hq; exact ⟨A, ρ, hty A ρ ht, hn⟩
+
+theorem Quiet.weak_end {os sg Γ t} (hq : Quiet os sg Γ t) (P : Ctx) : Quiet os sg (Γ ++ P) t := by
+  obtain ⟨A, ρ, ht, hn⟩ := hq; exact ⟨A, ρ, ht.weak_end P, hn⟩
+
 /-- The value a block leaves names no place: it is closed. -/
-theorem exit_closed {os sg Γ A i v X ρ} (hΓ : DupPlaces os Γ) (h : HasType sg Γ (.scope A i v) X ρ)
+theorem exit_closed {sg Γ A i v X ρ} (hΓ : VarPlaces Γ) (h : HasType sg Γ (.scope A i v) X ρ)
     (hv : Value v) : ∀ ξ, v.ren ξ = v := by
   obtain ⟨B, ρ0, ⟨ρi, ρb, -, -, -, hb, hpB, rfl⟩, -, -⟩ := h.head
   exact hb.closed_of_places hΓ.local_cons hv hpB
 
 /-- What a place is set to names no place. -/
-theorem set_closed {os sg Γ A i E v X ρ} (hΓ : DupPlaces os Γ)
+theorem set_closed {sg Γ A i E v X ρ} (hΓ : VarPlaces Γ)
     (h : HasType sg Γ (.scope A i (plug E (.set (.var (depth E)) v))) X ρ) (hv : Value v) :
     ∀ ξ, v.ren ξ = v := by
   obtain ⟨B, ρ0, ⟨ρi, ρb, -, -, -, hb, -, rfl⟩, -, -⟩ := h.head
@@ -1119,7 +1197,7 @@ theorem set_closed {os sg Γ A i E v X ρ} (hΓ : DupPlaces os Γ)
   exact hvt.closed_of_places (ctxOf_local E hΓ.local_cons) hv hpC
 
 /-- What is written through a borrow of a place names no place. -/
-theorem write_closed {os sg Γ A i E π v X ρ} (hΓ : DupPlaces os Γ)
+theorem write_closed {sg Γ A i E π v X ρ} (hΓ : VarPlaces Γ)
     (h : HasType sg Γ (.scope A i (plug E (.write (.mbrw (depth E) π) v))) X ρ) (hv : Value v) :
     ∀ ξ, v.ren ξ = v := by
   obtain ⟨B, ρ0, ⟨ρi, ρb, -, -, hp, hb, -, rfl⟩, -, -⟩ := h.head
@@ -1219,8 +1297,8 @@ theorem captured_lin {os sg Γ C e vs ps R E ret cls T ρ} (hpc : PlaceCtx os Γ
       (.var (depth E)) := hT _ (by rw [depth_map_strip])
   have hok : HoleOk os sg (lctxE sg (renE Nat.succ E) (R :: Γ)) (lflagsE (renE Nat.succ E) (none :: C))
       ((Tm.perform e vs).ren (upsE E Nat.succ)) (.var (depth E)) := by
-    refine ⟨hT0, fun ⟨⟨A, ρ', hA, hk⟩, _, _⟩ => ⟨⟨A, ρ', hT0 A ρ' hA, hk⟩, fun _ _ e => (by cases e), ?_⟩,
-      fun ⟨⟨A, ρ', hA, hk⟩, _, _⟩ => ⟨⟨A, ρ', hT0 A ρ' hA, hk⟩, fun _ _ e => (by cases e), ?_⟩⟩
+    refine ⟨hT0, fun ⟨⟨A, ρ', hA, hk⟩, _, _⟩ => ⟨⟨A, ρ', hT0 A ρ' hA, hk⟩, fun _ _ _ e => (by rcases e with e | e <;> cases e), ?_⟩,
+      fun ⟨⟨A, ρ', hA, hk⟩, _, _⟩ => ⟨⟨A, ρ', hT0 A ρ' hA, hk⟩, fun _ _ _ _ e => (by rcases e with e | e <;> cases e), ?_⟩⟩
     · intro i e
       cases e
       rw [Tm.ren] at hA
@@ -1262,6 +1340,444 @@ theorem captured_lin {os sg Γ C e vs ps R E ret cls T ρ} (hpc : PlaceCtx os Γ
               (NoLinUnder.ren (n := 1) r)) hkb hcls
 
 
+/-! ## T5: what lives across an operation that resumes `ω` -/
+
+theorem not_quiet_of_omega {os sg} (hb : Builtins sg) (hsig : SigOk sg) {Γ e vs ps R}
+    (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hω : os.quant e = .omega) :
+    ∀ (E : List Frame), (∀ F ∈ E, ¬ Frame.Handles e F) → ¬ Quiet os sg Γ (plug E (.perform e vs)) := by
+  intro E hno ⟨A, ρ, ht, hn⟩
+  have hm := plug_perform_mem hb hv E hno ht
+  apply hn
+  have := Row.quants_of_mem (os := os) hm (hsig.ne_rvar he)
+  rwa [hω] at this
+
+theorem Spread.at_hole {os sg Γ C} {xs ys : List Tm} {h : Tm} (hs : Spread os sg Γ C (xs ++ h :: ys))
+    (htv : ¬ Value h) (hq : ¬ Quiet os sg Γ h) :
+    (∀ d ∈ xs, Held os sg Γ C d) ∧ (∀ d ∈ ys, NoOwned os Γ C d) := by
+  rcases hs xs.length h (by simp) with hv | hq' | ⟨hl, hr⟩
+  · exact absurd hv htv
+  · exact absurd hq' hq
+  · refine ⟨fun d hd => ?_, fun d hd => ?_⟩
+    · obtain ⟨j, hj, e⟩ := List.getElem_of_mem hd
+      exact hl j d hj (by rw [List.getElem?_append_left hj]; exact List.getElem?_eq_some_iff.mpr ⟨hj, e⟩)
+    · obtain ⟨j, hj, e⟩ := List.getElem_of_mem hd
+      refine hr (xs.length + 1 + j) d (by omega) ?_
+      rw [List.getElem?_append_right (by omega)]
+      simp only [show xs.length + 1 + j - xs.length = j + 1 by omega, List.getElem?_cons_succ]
+      exact List.getElem?_eq_some_iff.mpr ⟨hj, e⟩
+
+theorem Tms.occ_noOwned {os Γ C a} (ha : Owned os Γ C a) {ws : List Tm}
+    (h : ∀ w ∈ ws, NoOwned os Γ C w) : Tms.occ a ws = 0 :=
+  Tms.occ_eq_zero (fun w hw => by simpa using h w hw a ha)
+
+/-- A held value holds nothing owned: by its type, or, a function written
+where it is called, by the rule for it. -/
+theorem Held.noOwned_of {os sg} (ho : OwnSigOk os sg) {Γ C v} (hv : Value v) (hh : Held os sg Γ C v)
+    (hl : Lin os sg Γ C v ∨ ∃ κ ps b, v = .lam κ ps b ∨ v = .llam ps b) : NoOwned os Γ C v := by
+  rcases hl with hl | ⟨κ, ps, b, e⟩
+  · exact Held.noOwned ho hv hh hl
+  · exact hh.2.1 κ ps b e
+
+theorem LinClause.occ_zero {os sg Γ C T ρ c a} (h : LinClause os sg Γ C T ρ c)
+    (ha : Owned os Γ C a) : c.occ a = 0 := by
+  cases h with
+  | @mk _ _ _ _ e pv pk g b ps R Δ Δk Ck _ _ _ _ _ _ _ hb hg _ =>
+      cases g with
+      | none => simp only [Clause.occ]; exact hb a ha
+      | some g' => simp only [Clause.occ]; rw [hg g' rfl a ha, hb a ha]
+
+theorem LinClauses.occ_zero {os sg Γ C T ρ a} : ∀ {cls : List Clause},
+    (∀ c ∈ cls, LinClause os sg Γ C T ρ c) → Owned os Γ C a → Clauses.occ a cls = 0
+  | [], _, _ => rfl
+  | c :: cs, h, ha => by
+      simp only [Clauses.occ]
+      rw [(h c List.mem_cons_self).occ_zero ha,
+        LinClauses.occ_zero (fun c hc => h c (List.mem_cons_of_mem _ hc)) ha]
+
+/-- While a hole that is not quiet runs, the parts of its frame beside it
+hold no owned opaque value. -/
+theorem Frame.sides_noOwned {os sg} (ho : OwnSigOk os sg) {Γ C h X ρ} (F : Frame) (hF : F.Ok)
+    (htv : ¬ Value h) (hq : ¬ Quiet os sg Γ h) (hqB : ∀ A, ¬ Quiet os sg (.place A :: Γ) h)
+    (hl : Lin os sg Γ C (F.plug h))
+    (ht : HasType sg Γ (F.plug h) X ρ) {d c : Nat} (ha : Owned os Γ C (.tok d c)) :
+    (F.plug .unit).occ (.tok d c) = 0 := by
+  cases F <;> simp only [Frame.plug, Frame.Ok] at hl ht hF ⊢
+  case appF args =>
+    have hs : Spread os sg Γ C (h :: args) := by
+      cases hl with
+      | app _ _ hs _ => exact hs
+      | block _ _ _ hs _ => exact hs
+      | lblock _ _ _ hs _ => exact hs
+      | resume _ _ _ hs _ => exact hs
+    simp only [Tm.occ, Nat.zero_add]
+    exact Tms.occ_noOwned ha (Spread.at_hole (xs := []) hs htv hq).2
+  case argF f vs rest =>
+    obtain ⟨hfv, hvs⟩ := hF
+    have key : Spread os sg Γ C ((f :: vs) ++ h :: rest) ∧ Lins os sg Γ C (vs ++ h :: rest) ∧
+        (Lin os sg Γ C f ∨ ∃ κ ps b, f = .lam κ ps b ∨ f = .llam ps b) := by
+      cases hl with
+      | app hf ha' hs _ => exact ⟨hs, ha', .inl hf⟩
+      | block _ _ ha' hs _ => exact ⟨hs, ha', .inr ⟨_, _, _, .inl rfl⟩⟩
+      | lblock _ _ ha' hs _ => exact ⟨hs, ha', .inr ⟨.shared, _, _, .inr rfl⟩⟩
+      | resume => cases hfv
+    obtain ⟨hs, ha', hfl⟩ := key
+    obtain ⟨hL, hR⟩ := Spread.at_hole (xs := f :: vs) hs htv hq
+    have h1 : f.occ (.tok d c) = 0 := by
+      simpa using Held.noOwned_of ho hfv (hL f (by simp)) hfl _ ha
+    have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noOwned ha (fun w hw =>
+      Held.noOwned_of ho (hvs w hw) (hL w (by simp [hw])) (.inl (ha'.split.1.mem hw)))
+    have h3 := Tms.occ_noOwned ha hR
+    simp only [Tm.occ, Tms.occ_append, Tms.occ, h1, h2, h3]
+  case iteF t f =>
+    cases hl with
+    | ite _ _ _ hq' _ =>
+        rcases hq' with hq' | ⟨h1, h2⟩
+        · exact absurd hq' hq
+        · have h1 := h1 _ ha
+          have h2 := h2 _ ha
+          simp only [Item.up_zero] at h1 h2
+          simp only [Tm.occ, h1, h2]; rfl
+  case scopeI A b =>
+    cases hl with
+    | scope _ _ _ _ hq' _ =>
+        rcases hq' with hv | hq' | h1
+        · exact absurd hv htv
+        · exact absurd hq' hq
+        · have := h1 _ ha
+          simp only [Tm.occ]; simpa using this
+  case scopeB A i =>
+    cases hl with
+    | scope hi _ hk _ _ _ =>
+        rcases hk with hk | hk
+        · obtain ⟨B, ρ0, ⟨ρi, ρb, hti, -, -, -, -, -⟩, -, -⟩ := ht.head
+          have := hF.noOwned ho hti hk hi _ ha
+          simp only [Item.up_zero] at this
+          simp only [Tm.occ, this]
+        · exact absurd hk (hqB A)
+  case setR c' =>
+    cases hl with
+    | set _ _ _ => simp [Tm.occ]
+  case perfF e vs rest =>
+    cases hl with
+    | perform ha' hs _ =>
+        obtain ⟨hL, hR⟩ := Spread.at_hole hs htv hq
+        have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noOwned ha (fun w hw =>
+          Held.noOwned_of ho (hF w hw) (hL w hw) (.inl (ha'.split.1.mem hw)))
+        have h3 := Tms.occ_noOwned ha hR
+        simp only [Tm.occ, Tms.occ_append, Tms.occ, h2, h3]
+  case handleF r cls =>
+    cases r with
+    | none => cases hl with | handle _ _ hc => simp only [Tm.occ, LinClauses.occ_zero hc ha]
+    | some r =>
+        cases hl with
+        | handleRet _ _ _ _ hq' _ _ hc =>
+            rcases hq' with hq' | h1
+            · exact absurd hq' hq
+            · have := h1 _ ha
+              simp only [Tm.occ, LinClauses.occ_zero hc ha]; simpa using this
+  case runF => simp [Tm.occ]
+  case tagF => simp [Tm.occ]
+  case conF dd args cc vs rest =>
+    cases hl with
+    | con ha' hs _ hvals =>
+        have hne : Item.tok d c ≠ .tok dd cc := by
+          intro e; cases e
+          exact htv (hvals ha.1 h (by simp))
+        obtain ⟨hL, hR⟩ := Spread.at_hole hs htv hq
+        have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noOwned ha (fun w hw =>
+          Held.noOwned_of ho (hF w hw) (hL w hw) (.inl (ha'.split.1.mem hw)))
+        have h3 := Tms.occ_noOwned ha hR
+        simp only [Tm.occ, if_neg hne, Tms.occ_append, Tms.occ, h2, h3]
+  case projF => simp [Tm.occ]
+  case fieldF => simp [Tm.occ]
+  case writeL v =>
+    cases hl with
+    | write _ _ hs _ =>
+        have := (Spread.at_hole (xs := []) (ys := [v]) hs htv hq).2 v (by simp) _ ha
+        simp only [Tm.occ]; simpa using this
+  case writeR b =>
+    cases hl with
+    | write hb' _ hs _ =>
+        have := Held.noOwned_of ho hF
+          ((Spread.at_hole (xs := [b]) (ys := []) hs htv hq).1 b (by simp)) (.inl hb') _ ha
+        simp only [Tm.occ]; simpa using this
+
+/-- The frames around a `perform` that resumes `ω` hold no owned opaque
+value. -/
+theorem plug_noOwned {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk sg)
+    {e vs ps R} (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hω : os.quant e = .omega)
+    {d c : Nat} (ha : os.token d ∧ ¬ (os.dataKind d).dup) :
+    ∀ (E : List Frame) {Γ C X ρ}, (∀ F ∈ E, F.Ok) → (∀ F ∈ E, ¬ Frame.Handles e F) →
+      Lin os sg Γ C (plug E (.perform e vs)) → HasType sg Γ (plug E (.perform e vs)) X ρ →
+      (plug E .unit).occ (.tok d c) = 0
+  | [], _, _, _, _, _, _, _, _ => by simp [plug, Tm.occ]
+  | F :: E, Γ, C, X, ρ, hE, hno, hl, ht => by
+      have hv' : ¬ Value (plug E (.perform e vs)) := plug_not_value E (by intro h; cases h)
+      have hx' := plug_not_var E (t := .perform e vs) (by intro i h; cases h)
+      have hq := not_quiet_of_omega (os := os) (Γ := Γ) hb hsig hv he hω E
+        (fun G hG => hno G (List.mem_cons_of_mem _ hG))
+      simp only [plug] at hl ht ⊢
+      obtain ⟨H, ρh, hth, -⟩ := F.replace hv' ht
+      have hqB := fun A => not_quiet_of_omega (os := os) (Γ := .place A :: Γ) hb hsig hv he hω E
+        (fun G hG => hno G (List.mem_cons_of_mem _ hG))
+      rw [Frame.occ_plug, F.sides_noOwned ho (hE F List.mem_cons_self) hv' hq hqB hl ht (C := C) ha]
+      simp only [Item.up, Nat.zero_add]
+      exact plug_noOwned ho hb hsig hv he hω ha E (fun G hG => hE G (List.mem_cons_of_mem _ hG))
+        (fun G hG => hno G (List.mem_cons_of_mem _ hG)) (F.lin_inv hv' hx' hl) (F.unmask hth)
+
+/-- T5: the continuation of an operation that resumes `ω` holds nothing
+owned. Among places no variable is owned; an owned opaque value is in none
+of the frames, the `return` arm or the arms. -/
+theorem captured_noOwned {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk sg)
+    {Γ C Γ' C' e vs ps R E ret cls X ρ} (hpc : PlaceCtx os Γ' C')
+    (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hω : os.quant e = .omega)
+    (hE : ∀ F ∈ E, F.Ok) (hno : ∀ F ∈ E, ¬ Frame.Handles e F)
+    (hl : Lin os sg Γ C (.handle (plug E (.perform e vs)) ret cls))
+    (ht : HasType sg Γ (.handle (plug E (.perform e vs)) ret cls) X ρ) :
+    NoOwned os Γ' C' (captured R E ret cls) := by
+  intro a ha
+  cases a with
+  | var i => exact absurd ha (hpc.not_owned i)
+  | tok d c =>
+      have ha' : Owned os Γ C (.tok d c) := ha
+      have hq := not_quiet_of_omega (os := os) (Γ := Γ) hb hsig hv he hω E hno
+      obtain ⟨T1, ρ1, ⟨B, ρb, hbody, -⟩, -, -⟩ := ht.head
+      have hEu : plug (renE Nat.succ E) .unit = (plug E .unit).ren Nat.succ := by
+        rw [plug_ren, Tm.ren]
+      have hfr : (plug (renE Nat.succ E) (.var (depth E))).occ (.tok d c) = 0 := by
+        rw [plug_occ, hEu, Tm.occ_ren_tok]
+        cases ret with
+        | none =>
+            cases hl with
+            | handle hb0 _ _ => rw [plug_noOwned ho hb hsig hv he hω ha E hE hno hb0 hbody]; simp [Item.up, Tm.occ]
+        | some r =>
+            cases hl with
+            | handleRet hb0 _ _ _ _ _ _ _ =>
+                rw [plug_noOwned ho hb hsig hv he hω ha E hE hno hb0 hbody]; simp [Item.up, Tm.occ]
+      cases ret with
+      | none =>
+          cases hl with
+          | handle _ _ hc =>
+              simp only [captured, Item.up, Tm.occ, renRet, hfr, Clauses.occ_ren_tok,
+                LinClauses.occ_zero hc ha']
+      | some r =>
+          cases hl with
+          | handleRet _ _ _ _ hq' _ _ hc =>
+              rcases hq' with hq' | h1
+              · exact absurd hq' hq
+              · have := h1 _ ha'
+                simp only [Item.up] at this
+                simp only [captured, Item.up, Tm.occ, renRet, hfr, Clauses.occ_ren_tok,
+                  LinClauses.occ_zero hc ha', Tm.occ_ren_tok, this]
+
+/-! ### The second rule -/
+
+theorem not_firm_of_ne_one {os sg} (hb : Builtins sg) (hsig : SigOk sg) {Γ e vs ps R}
+    (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hq : os.quant e ≠ .one) :
+    ∀ (E : List Frame), (∀ F ∈ E, ¬ Frame.Handles e F) → ¬ Firm os sg Γ (plug E (.perform e vs)) := by
+  intro E hno ⟨A, ρ, ht, hn⟩
+  have hm := plug_perform_mem hb hv E hno ht
+  exact hq (hn _ (Row.quants_of_mem (os := os) hm (hsig.ne_rvar he)))
+
+theorem SpreadL.at_hole {os sg Γ C} {xs ys : List Tm} {h : Tm} (hs : SpreadL os sg Γ C (xs ++ h :: ys))
+    (htv : ¬ Value h) (hq : ¬ Firm os sg Γ h) :
+    (∀ d ∈ xs, HeldL os sg Γ C d) ∧ (∀ d ∈ ys, NoLin os Γ C d) := by
+  rcases hs xs.length h (by simp) with hv | hq' | ⟨hl, hr⟩
+  · exact absurd hv htv
+  · exact absurd hq' hq
+  · refine ⟨fun d hd => ?_, fun d hd => ?_⟩
+    · obtain ⟨j, hj, e⟩ := List.getElem_of_mem hd
+      exact hl j d hj (by rw [List.getElem?_append_left hj]; exact List.getElem?_eq_some_iff.mpr ⟨hj, e⟩)
+    · obtain ⟨j, hj, e⟩ := List.getElem_of_mem hd
+      refine hr (xs.length + 1 + j) d (by omega) ?_
+      rw [List.getElem?_append_right (by omega)]
+      simp only [show xs.length + 1 + j - xs.length = j + 1 by omega, List.getElem?_cons_succ]
+      exact List.getElem?_eq_some_iff.mpr ⟨hj, e⟩
+
+theorem Tms.occ_noLin {os Γ C a} (ha : LinOwned os Γ C a) {ws : List Tm}
+    (h : ∀ w ∈ ws, NoLin os Γ C w) : Tms.occ a ws = 0 :=
+  Tms.occ_eq_zero (fun w hw => by simpa using h w hw a ha)
+
+/-- A held value holds nothing linear: by its type, or, a function written
+where it is called, by the rule for it. -/
+theorem HeldL.noLin_of {os sg} (ho : OwnSigOk os sg) (hst : os.strict = true) {Γ C v} (hv : Value v)
+    (hh : HeldL os sg Γ C v)
+    (hl : Lin os sg Γ C v ∨ ∃ κ ps b, v = .lam κ ps b ∨ v = .llam ps b) : NoLin os Γ C v := by
+  rcases hl with hl | ⟨κ, ps, b, e⟩
+  · exact HeldL.noLin ho hst hv hh hl
+  · exact hh.2.1 hst κ ps b e
+
+/-- While a hole that is not firm runs, the parts of its frame beside it
+hold no linear opaque value. -/
+theorem Frame.sides_noLin {os sg} (ho : OwnSigOk os sg) (hst : os.strict = true) {Γ C h X ρ} (F : Frame) (hF : F.Ok)
+    (htv : ¬ Value h) (hq : ¬ Firm os sg Γ h) (hl : Lin os sg Γ C (F.plug h))
+    (ht : HasType sg Γ (F.plug h) X ρ) {d c : Nat} (ha : LinOwned os Γ C (.tok d c)) :
+    (F.plug .unit).occ (.tok d c) = 0 := by
+  cases F <;> simp only [Frame.plug, Frame.Ok] at hl ht hF ⊢
+  case appF args =>
+    have hs : SpreadL os sg Γ C (h :: args) := by
+      cases hl with
+      | app _ _ _ hs => exact hs hst
+      | block _ _ _ _ hs => exact hs hst
+      | lblock _ _ _ _ hs => exact hs hst
+      | resume _ _ _ _ hs => exact hs hst
+    simp only [Tm.occ, Nat.zero_add]
+    exact Tms.occ_noLin ha (SpreadL.at_hole (xs := []) hs htv hq).2
+  case argF f vs rest =>
+    obtain ⟨hfv, hvs⟩ := hF
+    have key : SpreadL os sg Γ C ((f :: vs) ++ h :: rest) ∧ Lins os sg Γ C (vs ++ h :: rest) ∧
+        (Lin os sg Γ C f ∨ ∃ κ ps b, f = .lam κ ps b ∨ f = .llam ps b) := by
+      cases hl with
+      | app hf ha' _ hs => exact ⟨hs hst, ha', .inl hf⟩
+      | block _ _ ha' _ hs => exact ⟨hs hst, ha', .inr ⟨_, _, _, .inl rfl⟩⟩
+      | lblock _ _ ha' _ hs => exact ⟨hs hst, ha', .inr ⟨.shared, _, _, .inr rfl⟩⟩
+      | resume => cases hfv
+    obtain ⟨hs, ha', hfl⟩ := key
+    obtain ⟨hL, hR⟩ := SpreadL.at_hole (xs := f :: vs) hs htv hq
+    have h1 : f.occ (.tok d c) = 0 := by
+      simpa using HeldL.noLin_of ho hst hfv (hL f (by simp)) hfl _ ha
+    have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noLin ha (fun w hw =>
+      HeldL.noLin_of ho hst (hvs w hw) (hL w (by simp [hw])) (.inl (ha'.split.1.mem hw)))
+    have h3 := Tms.occ_noLin ha hR
+    simp only [Tm.occ, Tms.occ_append, Tms.occ, h1, h2, h3]
+  case iteF t f =>
+    cases hl with
+    | ite _ _ _ _ hq' =>
+        rcases hq' hst with hq' | ⟨h1, h2⟩
+        · exact absurd hq' hq
+        · have h1 := h1 _ ha
+          have h2 := h2 _ ha
+          simp only [Item.up_zero] at h1 h2
+          simp only [Tm.occ, h1, h2]; rfl
+  case scopeI A b =>
+    cases hl with
+    | scope _ _ _ _ _ hq' =>
+        rcases hq' hst with hv | hq' | h1
+        · exact absurd hv htv
+        · exact absurd hq' hq
+        · have := h1 _ ha
+          simp only [Tm.occ]; simpa using this
+  case scopeB A i =>
+    cases hl with
+    | scope hi hk _ _ _ _ =>
+        obtain ⟨B, ρ0, ⟨ρi, ρb, hti, -, -, -, -, -⟩, -, -⟩ := ht.head
+        have := hF.noLin ho hst hti hk hi _ ha
+        simp only [Item.up_zero] at this
+        simp only [Tm.occ, this]
+  case setR c' =>
+    cases hl with
+    | set _ _ _ => simp [Tm.occ]
+  case perfF e vs rest =>
+    cases hl with
+    | perform ha' _ hs =>
+        obtain ⟨hL, hR⟩ := SpreadL.at_hole (hs hst) htv hq
+        have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noLin ha (fun w hw =>
+          HeldL.noLin_of ho hst (hF w hw) (hL w hw) (.inl (ha'.split.1.mem hw)))
+        have h3 := Tms.occ_noLin ha hR
+        simp only [Tm.occ, Tms.occ_append, Tms.occ, h2, h3]
+  case handleF r cls =>
+    cases r with
+    | none => cases hl with | handle _ _ hc => simp only [Tm.occ, LinClauses.occ_zero hc (LinOwned.owned ha)]
+    | some r =>
+        cases hl with
+        | handleRet _ _ _ _ _ hq' _ hc =>
+            rcases hq' hst with hq' | h1
+            · exact absurd hq' hq
+            · have := h1 _ ha
+              simp only [Tm.occ, LinClauses.occ_zero hc (LinOwned.owned ha)]; simpa using this
+  case runF => simp [Tm.occ]
+  case tagF => simp [Tm.occ]
+  case conF dd args cc vs rest =>
+    cases hl with
+    | con ha' _ hs hvals =>
+        have hne : Item.tok d c ≠ .tok dd cc := by
+          intro e; cases e
+          exact htv (hvals ha.1 h (by simp))
+        obtain ⟨hL, hR⟩ := SpreadL.at_hole (hs hst) htv hq
+        have h2 : Tms.occ (.tok d c) vs = 0 := Tms.occ_noLin ha (fun w hw =>
+          HeldL.noLin_of ho hst (hF w hw) (hL w hw) (.inl (ha'.split.1.mem hw)))
+        have h3 := Tms.occ_noLin ha hR
+        simp only [Tm.occ, if_neg hne, Tms.occ_append, Tms.occ, h2, h3]
+  case projF => simp [Tm.occ]
+  case fieldF => simp [Tm.occ]
+  case writeL v =>
+    cases hl with
+    | write _ _ _ hs =>
+        have := (SpreadL.at_hole (xs := []) (ys := [v]) (hs hst).1 htv hq).2 v (by simp) _ ha
+        simp only [Tm.occ]; simpa using this
+  case writeR b =>
+    cases hl with
+    | write hb' _ _ hs =>
+        have := HeldL.noLin_of ho hst hF
+          ((SpreadL.at_hole (xs := [b]) (ys := []) (hs hst).1 htv hq).1 b (by simp)) (.inl hb') _ ha
+        simp only [Tm.occ]; simpa using this
+
+/-- The frames around a `perform` that may not resume once hold no owned opaque
+value. -/
+theorem plug_noLin {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk sg) (hst : os.strict = true)
+    {e vs ps R} (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hω : os.quant e ≠ .one)
+    {d c : Nat} (ha : os.token d ∧ os.dataKind d = .linear) :
+    ∀ (E : List Frame) {Γ C X ρ}, (∀ F ∈ E, F.Ok) → (∀ F ∈ E, ¬ Frame.Handles e F) →
+      Lin os sg Γ C (plug E (.perform e vs)) → HasType sg Γ (plug E (.perform e vs)) X ρ →
+      (plug E .unit).occ (.tok d c) = 0
+  | [], _, _, _, _, _, _, _, _ => by simp [plug, Tm.occ]
+  | F :: E, Γ, C, X, ρ, hE, hno, hl, ht => by
+      have hv' : ¬ Value (plug E (.perform e vs)) := plug_not_value E (by intro h; cases h)
+      have hx' := plug_not_var E (t := .perform e vs) (by intro i h; cases h)
+      have hq := not_firm_of_ne_one (os := os) (Γ := Γ) hb hsig hv he hω E
+        (fun G hG => hno G (List.mem_cons_of_mem _ hG))
+      simp only [plug] at hl ht ⊢
+      obtain ⟨H, ρh, hth, -⟩ := F.replace hv' ht
+      rw [Frame.occ_plug, F.sides_noLin ho hst (hE F List.mem_cons_self) hv' hq hl ht (C := C) ha]
+      simp only [Item.up, Nat.zero_add]
+      exact plug_noLin ho hb hsig hst hv he hω ha E (fun G hG => hE G (List.mem_cons_of_mem _ hG))
+        (fun G hG => hno G (List.mem_cons_of_mem _ hG)) (F.lin_inv hv' hx' hl) (F.unmask hth)
+
+/-- The second rule's T5: the continuation of an operation that may not resume once holds nothing
+owned. Among places no variable is linear; a linear opaque value is in none
+of the frames, the `return` arm or the arms. -/
+theorem captured_noLin {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk sg) (hst : os.strict = true)
+    {Γ C Γ' C' e vs ps R E ret cls X ρ} (hpc : PlaceCtx os Γ' C')
+    (hv : ∀ v ∈ vs, Value v) (he : sg.op e = some (ps, R)) (hω : os.quant e ≠ .one)
+    (hE : ∀ F ∈ E, F.Ok) (hno : ∀ F ∈ E, ¬ Frame.Handles e F)
+    (hl : Lin os sg Γ C (.handle (plug E (.perform e vs)) ret cls))
+    (ht : HasType sg Γ (.handle (plug E (.perform e vs)) ret cls) X ρ) :
+    NoLin os Γ' C' (captured R E ret cls) := by
+  intro a ha
+  cases a with
+  | var i => exact absurd ha (hpc.not_linOwned i)
+  | tok d c =>
+      have ha' : LinOwned os Γ C (.tok d c) := ha
+      have hq := not_firm_of_ne_one (os := os) (Γ := Γ) hb hsig hv he hω E hno
+      obtain ⟨T1, ρ1, ⟨B, ρb, hbody, -⟩, -, -⟩ := ht.head
+      have hEu : plug (renE Nat.succ E) .unit = (plug E .unit).ren Nat.succ := by
+        rw [plug_ren, Tm.ren]
+      have hfr : (plug (renE Nat.succ E) (.var (depth E))).occ (.tok d c) = 0 := by
+        rw [plug_occ, hEu, Tm.occ_ren_tok]
+        cases ret with
+        | none =>
+            cases hl with
+            | handle hb0 _ _ => rw [plug_noLin ho hb hsig hst hv he hω ha E hE hno hb0 hbody]; simp [Item.up, Tm.occ]
+        | some r =>
+            cases hl with
+            | handleRet hb0 _ _ _ _ _ _ _ =>
+                rw [plug_noLin ho hb hsig hst hv he hω ha E hE hno hb0 hbody]; simp [Item.up, Tm.occ]
+      cases ret with
+      | none =>
+          cases hl with
+          | handle _ _ hc =>
+              simp only [captured, Item.up, Tm.occ, renRet, hfr, Clauses.occ_ren_tok,
+                LinClauses.occ_zero hc (LinOwned.owned ha')]
+      | some r =>
+          cases hl with
+          | handleRet _ _ _ _ _ hq' _ hc =>
+              rcases hq' hst with hq' | h1
+              · exact absurd hq' hq
+              · have := h1 _ ha'
+                simp only [Item.up] at this
+                simp only [captured, Item.up, Tm.occ, renRet, hfr, Clauses.occ_ren_tok,
+                  LinClauses.occ_zero hc (LinOwned.owned ha'), Tm.occ_ren_tok, this]
+
 /-! ## T1: the steps keep the use check -/
 
 theorem Step.not_var {sg t t'} (h : Step sg t t') : ∀ i, t ≠ .var i := by
@@ -1271,7 +1787,10 @@ theorem Step.not_var {sg t t'} (h : Step sg t t') : ∀ i, t ≠ .var i := by
   | _ => intro h; cases h
 
 /-- What an arm's patterns take, put for what they bind. -/
-theorem sel_bind {os sg} {Γ C e vs R kb pv pk bs pps T ρ Δ Δk Ck ρv} (hpc : PlaceCtx os Γ C)
+theorem sel_bind {os sg} {Γ C e vs R kb pv pk bs pps T ρ Δ Δk Ck ρv} (ho : OwnSigOk os sg)
+    (hpc : PlaceCtx os Γ C)
+    (hω : os.quant e = .omega → NoOwned os Γ C (.llam [R] kb))
+    (hωL : os.strict = true → os.quant e ≠ .one → NoLin os Γ C (.llam [R] kb))
     (hvsL : Lins os sg Γ C vs) (hkb : Lin os sg (R :: Γ) (none :: C) kb)
     (hU : UseOk os (R :: Γ) (none :: C) 0 kb)
     (hvv : ∀ v ∈ vs, Value v) (hvsT : HasTypes sg Γ vs pps ρv)
@@ -1281,7 +1800,9 @@ theorem sel_bind {os sg} {Γ C e vs R kb pv pk bs pps T ρ Δ Δk Ck ρv} (hpc :
       (pk = .wild ∧ Δk = [] ∧ Ck = []))
     (htake : Pat.takeAll (pv ++ [pk]) (vs ++ [.llam [R] kb]) = some bs) :
     SubstLin os sg (Nib.consAll bs .var) (Δ ++ Δk ++ Γ) (Flags.byType Δ ++ Ck ++ C) Γ C ∧
-      SubstOk sg (Nib.consAll bs .var) (Δ ++ Δk ++ Γ) Γ := by
+      SubstOk sg (Nib.consAll bs .var) (Δ ++ Δk ++ Γ) Γ ∧ bs.length = (Δ ++ Δk).length ∧
+      (os.strict = true → ∀ j w, bs[j]? = some w →
+        (Flags.byType Δ ++ Ck ++ C).getD j none = some false → NoLin os Γ C w) := by
   have hlen : pv.length = vs.length := by rw [hp.len, hvsT.length]
   obtain ⟨bsv, bsk, h1, h2, rfl⟩ := Pat.takeAll_append pv vs [pk] [.llam [R] kb] bs hlen htake
   obtain ⟨hTv, hVv⟩ := PatsOk.take hp (hvsT.pure hvv) hvv h1
@@ -1295,8 +1816,23 @@ theorem sel_bind {os sg} {Γ C e vs R kb pv pk bs pps T ρ Δ Δk Ck ρv} (hpc :
       rcases List.mem_append.mp hw with hw | hw
       · exact hVv w hw
       · simp at hw; subst hw; exact .llam
-    refine ⟨SubstLin.consAll hpc (by simp [hlv]) (by simp [Flags.byType]) ?_ hVs,
-      (SubstOk.var sg Γ).consAll (by simpa using hTv.append (.cons hkt .nil)) hVs⟩
+    refine ⟨SubstLin.consAll hpc (by simp [hlv]) (by simp [Flags.byType]) ?_ hVs ho
+        (by simpa using hTv.append (.cons hkt .nil)),
+      (SubstOk.var sg Γ).consAll (by simpa using hTv.append (.cons hkt .nil)) hVs, by simp [hlv],
+      fun hst j w hw hf => ?_⟩
+    rotate_left
+    · rcases Nat.lt_or_ge j bsv.length with hj | hj
+      · have : (Flags.byType Δ ++ [contFlag (os.quant e)] ++ C).getD j none = none := by
+          rw [List.append_assoc]; exact getD_byType_lt (by omega)
+        rw [this] at hf; cases hf
+      · have hj' : j = bsv.length := by
+          have := (List.getElem?_eq_some_iff.mp hw).1; simp at this; omega
+        subst hj'
+        simp at hw; subst hw
+        have hfl : (Flags.byType Δ ++ [contFlag (os.quant e)] ++ C).getD bsv.length none =
+            contFlag (os.quant e) := by rw [List.append_assoc, hlv]; exact getD_byType_eq
+        rw [hfl] at hf
+        exact hωL hst (fun hq => by rw [hq] at hf; cases hf)
     intro i w hw
     rcases Nat.lt_or_ge i bsv.length with hi | hi
     · rw [List.getElem?_append_left hi] at hw
@@ -1310,14 +1846,24 @@ theorem sel_bind {os sg} {Γ C e vs R kb pv pk bs pps T ρ Δ Δk Ck ρv} (hpc :
       have hf : (Flags.byType Δ ++ [contFlag (os.quant e)]).getD bsv.length none =
           contFlag (os.quant e) := by rw [hlv]; exact getD_byType_eq
       rw [hf]
-      refine ⟨fun _ => .llam hkb (fun j hj => ?_) (hpc.noOwnedUnder 0 _),
-        fun lin _ => ⟨R, kb, rfl, hkb, hU⟩⟩
-      have : j = 0 := by simpa using hj
-      subst this; exact hU
+      refine ⟨fun hn => .llam hkb (fun j hj => ?_) (hω ?_),
+        fun lin hlin => ⟨⟨R, kb, rfl, hkb, hU⟩, fun hst hf => hωL hst ?_⟩⟩
+      · have : j = 0 := by simpa using hj
+        subst this; exact hU
+      · cases hq : os.quant e <;> simp [hq, contFlag] at hn ⊢
+      · subst hf; intro hq; simp [hq, contFlag] at hlin
   · have hk : bsk = [] := by simp [Pat.takeAll, Pat.take] at h2; exact h2
     subst hk
-    refine ⟨SubstLin.consAll hpc (by simp [hlv]) (by simp [Flags.byType]) ?_ (by simpa using hVv),
-      (SubstOk.var sg Γ).consAll (by simpa using hTv) (by simpa using hVv)⟩
+    refine ⟨SubstLin.consAll hpc (by simp [hlv]) (by simp [Flags.byType]) ?_ (by simpa using hVv) ho
+        (by simpa using hTv),
+      (SubstOk.var sg Γ).consAll (by simpa using hTv) (by simpa using hVv), by simp [hlv],
+      fun hst j w hw hf => ?_⟩
+    rotate_left
+    · have hj : j < bsv.length := by
+        have := (List.getElem?_eq_some_iff.mp hw).1; simpa using this
+      have : (Flags.byType Δ ++ [] ++ C).getD j none = none := by
+        rw [List.append_assoc]; exact getD_byType_lt (by omega)
+      rw [this] at hf; cases hf
     intro i w hw
     have hi : i < bsv.length := by
       have := (List.getElem?_eq_some_iff.mp hw).1; simpa using this
@@ -1358,7 +1904,7 @@ theorem llam_retype {sg Γ R kb T0 ρ0 T ρ ρk t} (hkt : HasType sg Γ (.llam [
   obtain ⟨-, rfl, rfl⟩ := hch.lfn
   exact .llam ((hb.chain (hx.lift htv kb)).weaken hs)
 
-theorem Lin.here {os sg Γ C t} (h : Lin os sg Γ C t) : ∃ P, DupPlaces os P ∧ Lin os sg (Γ ++ P) C t :=
+theorem Lin.here {os sg Γ C t} (h : Lin os sg Γ C t) : ∃ P, VarPlaces P ∧ Lin os sg (Γ ++ P) C t :=
   ⟨[], fun i T h => by simp at h, by simpa using h⟩
 
 /-- T1: a step keeps the use check, among places of duplicable values: the
@@ -1367,25 +1913,25 @@ closed value it moved out of a `scope` was checked). -/
 theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk sg)
     (hd : DefsOk sg) (hdl : DefsLin os sg) {t t'} (hs : Step sg t t') :
     ∀ {Γ C X ρ}, PlaceCtx os Γ C → HasType sg Γ t X ρ → Lin os sg Γ C t →
-      ∃ P, DupPlaces os P ∧ Lin os sg (Γ ++ P) C t' := by
+      ∃ P, VarPlaces P ∧ Lin os sg (Γ ++ P) C t' := by
   induction hs with
-  | @beta ps b vs hv hlen =>
+  | @beta κ ps b vs hv hlen =>
       intro Γ C X ρ hpc h hl
-      obtain ⟨A, ρ0, ⟨ps', ρf, ρa, ρl, hf, ha, rfl⟩, -, -⟩ := h.head
+      obtain ⟨A, ρ0, ⟨κ', ps', ρf, ρa, ρl, hf, ha, rfl⟩, -, -⟩ := h.head
       rcases hf with hf | hf
       · obtain ⟨A', ρ1, ⟨rfl, B, ρl', rfl, -⟩, _, hfs⟩ := hf.head
         obtain ⟨f1, -, -⟩ := hfs.fn
         have hbL : Lin os sg (ps ++ Γ) (Flags.byType ps ++ C) b ∧ Lins os sg Γ C vs := by
           cases hl with
-          | app hf' ha' _ => cases hf' with | lam hb' _ _ => exact ⟨hb', ha'⟩
+          | app hf' ha' _ => cases hf' with | lam hb' _ _ _ => exact ⟨hb', ha'⟩
           | block hb' _ ha' _ => exact ⟨hb', ha'⟩
-        obtain ⟨hσL, hσ⟩ := subst_vals hpc hbL.2 hv ha f1
+        obtain ⟨hσL, hσ⟩ := subst_vals ho hpc hbL.2 hv ha f1
         exact (hbL.1.subst hσL hσ).here
       · obtain ⟨A', ρ1, ⟨rfl, B, ρl', rfl, -⟩, _, hfs⟩ := hf.head
         exact hfs.fn_lfn.elim
   | @lbeta ps b vs hv hlen =>
       intro Γ C X ρ hpc h hl
-      obtain ⟨A, ρ0, ⟨ps', ρf, ρa, ρl, hf, ha, rfl⟩, -, -⟩ := h.head
+      obtain ⟨A, ρ0, ⟨κ', ps', ρf, ρa, ρl, hf, ha, rfl⟩, -, -⟩ := h.head
       rcases hf with hf | hf
       · obtain ⟨A', ρ1, ⟨rfl, B, ρl', rfl, -⟩, _, hfs⟩ := hf.head
         exact hfs.lfn_fn.elim
@@ -1395,7 +1941,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
           cases hl with
           | app hf' ha' _ => cases hf' with | llam hb' _ _ => exact ⟨hb', ha'⟩
           | lblock hb' _ ha' _ => exact ⟨hb', ha'⟩
-        obtain ⟨hσL, hσ⟩ := subst_vals hpc hbL.2 hv ha (by rw [e1]; exact FitsStars.refl _)
+        obtain ⟨hσL, hσ⟩ := subst_vals ho hpc hbL.2 hv ha (by rw [e1]; exact FitsStars.refl _)
         exact (hbL.1.subst hσL hσ).here
   | @budget T ρ w n f hv =>
       intro Γ C X ρ' hpc h hl
@@ -1422,7 +1968,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
                   have hst : os.strict = false := by
                     cases e : os.strict
                     · rfl
-                    · cases hp with | prim hp => exact absurd rfl (hp e).2.2.2
+                    · cases hp with | prim hp => exact absurd rfl (hp e).2.2.2.1
                   have hfv : ∀ c ∈ [f], Value c := fun c hc => by simp at hc; subst hc; exact hv
                   exact (Lin.run (.app hfL .nil (Spread.values hfv) (fun _ => SpreadL.values hfv)) hst).here
   | arith => intro Γ C X ρ _ _ _; exact Lin.int.here
@@ -1451,10 +1997,27 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
       intro Γ C X ρ _ _ hl
       cases hl with
       | app _ ha _ => cases ha with | cons hi _ => exact hi.here
-  | @vcall d ps T ρ0 b i vs w hdef hrun hbv hw =>
-      intro Γ C X ρ _ _ hl
+  | @vcall d ps T ρ0 b i o vs w hdef hrun hbv hw =>
+      intro Γ C X ρ _ h hl
       cases hl with
-      | app _ ha _ => exact (ha.mem (List.mem_of_getElem? hw)).here
+      | app hp ha _ =>
+          cases o with
+          | none => exact (ha.mem (List.mem_of_getElem? hw)).here
+          | some k =>
+              refine (Lin.proj (ha.mem (List.mem_of_getElem? hw)) (fun hst => ?_)).here
+              obtain ⟨ps', A, ρl, ρa, hty, hat, hs, hx, hok⟩ := prim_call h
+              simp only [Prim.ty, Ty.fn.injEq] at hty
+              obtain ⟨-, rfl, rfl, rfl⟩ := hty
+              obtain ⟨e, args, F, B, hj, hd', hk, rfl⟩ := hrun.ty
+              obtain ⟨ρw, hwt⟩ := hat.get hw hj
+              have hnl : (Ty.data e args).kind os ≠ .linear := by
+                cases hp with
+                | prim hp => exact (hp hst).2.2.2.2 d _ rfl _ (List.mem_of_getElem? hj)
+              refine ⟨e, args, F, ρw, hwt, hd',
+                Kind.ne_linear_of_le (Kind.le_join_left _ _) (by simpa only [Ty.kind] using hnl),
+                fun j B' _ hB' => ?_⟩
+              exact Kind.ne_linear_of_le (ho.1 e [F] F args _ hd' (by simp)
+                (List.mem_map_of_mem (List.mem_of_getElem? hB'))) hnl
   | more =>
       intro Γ C X ρ _ _ hl
       cases hl with
@@ -1476,17 +2039,17 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
   | @exit A i v hi hv =>
       intro Γ C X ρ hpc h hl
       cases hl with
-      | scope _ hd hvL _ _ =>
+      | scope _ _ _ hvL _ _ =>
           have hc := exit_closed hpc.2 h hv
-          refine ⟨.place A :: Γ, (hpc.cons hd).2, ?_⟩
+          refine ⟨.place A :: Γ, (hpc.cons (A := A)).2, ?_⟩
           rw [show v.lower 1 = v from hc _]
-          exact hvL.move hc (hpc.cons hd) (Q := Γ) (hpc.append (hpc.cons hd).2)
+          exact hvL.move hc hpc.cons (Q := Γ) (hpc.append (hpc.cons (A := A)).2)
   | @get A i E hi hE =>
       intro Γ C X ρ hpc h hl
       obtain ⟨B, ρ0, ⟨ρi, ρb, ht, -, hp, -, -, rfl⟩, -, -⟩ := h.head
       cases hl with
-      | scope hiL hd hbL _ _ =>
-          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) (hpc.cons hd) hbL
+      | scope hiL hd hdq hbL _ _ =>
+          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) hpc.cons hbL
           have hu : Lin os sg (lctxE sg E (.place A :: Γ)) (lflagsE E (none :: C))
               (i.ren (· + (depth E + 1))) := by
             apply hiL.ren
@@ -1500,33 +2063,37 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
               (i.ren (· + (depth E + 1))) := by
             have := HoleFam.intro (os := os) (Y := .place A :: Γ) (n := depth E)
               (fun E' hd' => by rw [← hd']; exact get_holeTy hi ht hp E') E [] (none :: C)
-              (by simp [depth]) (hpcE.holeOk hT0)
+              (by simp [depth]) (hpcE.holeOk hT0 hu)
             simpa [ctxOf] using this
           obtain ⟨hbody, -⟩ := plug_lin E hE (by intro h; cases h) (by intro j h; cases h) hbL hu hfam
-          exact (Lin.scope hiL hd hbody (.inl hi) (fun _ => .inl hi)).here
+          exact (Lin.scope hiL hd (hdq.imp_right fun q => q.hole
+            (plug_ty E (by intro h; cases h) (get_holeTy hi ht hp E))) hbody (.inl hi) (fun _ => .inl hi)).here
   | @set A i E v hi hE hv =>
       intro Γ C X ρ hpc h hl
       cases hl with
-      | scope hiL hd hbL _ _ =>
-          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) (hpc.cons hd) hbL
+      | scope hiL hd hdq hbL _ _ =>
+          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) hpc.cons hbL
           have hc := set_closed hpc.2 h hv
           have hset := plug_lin_inv E (by intro h; cases h) (by intro j h; cases h) hbL
           have hvL : Lin os sg (lctxE sg E (.place A :: Γ)) (lflagsE E (none :: C)) v := by
             cases hset with | set _ hv' _ => exact hv'
           have hfam : HoleFam os sg E (.place A :: Γ) (none :: C) (.set (.var (depth E)) v) .unit :=
-            HoleFam.of_all (fun Δ => set_holeTy) E _ _ (hpcE.holeOk set_holeTy)
+            HoleFam.of_all (fun Δ => set_holeTy) E _ _ (hpcE.holeOk set_holeTy .unit)
           obtain ⟨hbody, -⟩ := plug_lin E hE (by intro h; cases h) (by intro j h; cases h) hbL .unit hfam
           refine ⟨lctxE sg E (.place A :: Γ), hpcE.2, ?_⟩
           rw [show v.lower (depth E + 1) = v from hc _]
-          exact .scope (hvL.move hc hpcE (Q := Γ) (hpc.append hpcE.2)) hd (hbody.weak_end hpcE.2)
-            (.inl hv) (fun _ => .inl hv)
+          exact .scope (hvL.move hc hpcE (Q := Γ) (hpc.append hpcE.2)) hd
+            (hdq.imp_right fun q => by
+              simpa using (q.hole (plug_ty E (by intro h; cases h) set_holeTy)).weak_end
+                (lctxE sg E (.place A :: Γ)))
+            (hbody.weak_end hpcE.2) (.inl hv) (fun _ => .inl hv)
   | @ref d ts rs A b hdef =>
       intro Γ C X ρ hpc h hl
       obtain ⟨A0, ρ0, ⟨B, b0, hdef', hpt, rfl, rfl⟩, -, -⟩ := h.head
       rw [hdef] at hdef'; cases hdef'
       cases hl with
       | ref hθ =>
-          have hL := Lin.inst hsig hθ (instOf_portable hpt) ho.2.1 (hdl d A b hdef)
+          have hL := Lin.inst hsig hθ (instOf_portable hpt) ho.2.1 (hdl d A b hdef).1
           simp only [List.map_nil] at hL
           have hT := (hd _ _ _ hdef).inst hsig (instOf ts rs) (instOf_portable hpt)
           simp only [List.map_nil, Row.inst_nil] at hT
@@ -1538,12 +2105,12 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
   | @proj i d args c fs v hvs hi =>
       intro Γ C X ρ _ _ hl
       cases hl with
-      | proj hc => cases hc with | con hfs _ => exact (hfs.mem (List.mem_of_getElem? hi)).here
+      | proj hc _ => cases hc with | con hfs _ _ _ => exact (hfs.mem (List.mem_of_getElem? hi)).here
   | @ret v r cls hv =>
       intro Γ C X ρ hpc _ hl
       cases hl with
       | handleRet hbL hbt hr _ _ _ _ =>
-          obtain ⟨hσL, hσ⟩ := subst_vals hpc (.cons hbL .nil) (by simpa using hv) (.cons hbt .nil)
+          obtain ⟨hσL, hσ⟩ := subst_vals ho hpc (.cons hbL .nil) (by simpa using hv) (.cons hbt .nil)
             (FitsStars.refl _)
           exact (hr.subst hσL hσ).here
   | noRet =>
@@ -1586,7 +2153,8 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
       refine ⟨lctxE sg E Γ, hP, ?_⟩
       have hr' : RenLin os id Γ C (Γ ++ lctxE sg E Γ) C := RenLin.weak_end hP
       refine .select (R := R) ?_ rfl (hkL.weak_end hP) captured_useOk
-        (fun _ => (hpc.append hP).noOwnedUnder 0 _) (fun _ _ => (hpc.append hP).noLinUnder 0 _)
+        (fun hω => captured_noOwned ho hb hsig (hpc.append hP) hv he hω hE hno hl hT)
+        (fun hst hq => captured_noLin ho hb hsig hst (hpc.append hP) hv he hq hE hno hl hT)
         (hpres.weak_end _) (fun c m => ?_)
       · rw [hlow]
         exact Lins.of_mem (fun w hw => (hvsH.mem hw).move (hvc w hw) hpcE (Q := Γ) (hpc.append hP))
@@ -1613,7 +2181,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
           cases hc _ List.mem_cons_self with
           | mk he2 hp hkk hbL _ _ _ _ _ _ =>
               rw [he] at he2; cases he2
-              obtain ⟨hσL, hσ⟩ := sel_bind hpc hvsL hkb hU hvv hvsT hkt' hp hkk htake
+              obtain ⟨hσL, hσ, -, -⟩ := sel_bind ho hpc hω hωL hvsL hkb hU hvv hvsT hkt' hp hkk htake
               exact (hbL.subst hσL hσ).here
   | @selGuard e vs k ps g b cs bs htake =>
       intro Γ C X ρ hpc _ hl
@@ -1644,7 +2212,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
           cases hc _ List.mem_cons_self with
           | mk he2 hp hkk hbL _ hgL _ _ _ _ =>
               rw [he] at he2; cases he2
-              obtain ⟨hσL, hσ⟩ := sel_bind hpc hvsL hkb hU hvv hvsT hkt' hp hkk htake
+              obtain ⟨hσL, hσ, -, -⟩ := sel_bind ho hpc hω hωL hvsL hkb hU hvv hvsT hkt' hp hkk htake
               exact (Lin.ite ((hgL g rfl).subst hσL hσ) (hbL.subst hσL hσ)
                 (.select hvsL rfl hkb hU hω hωL hrestT (fun c' m => hc c' (List.mem_cons_of_mem _ m)))
                 (Or.inl hq) (fun _ => Or.inl hqF)).here
@@ -1669,7 +2237,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
                   · have : j = 0 := by omega
                     subst this; simp at hd; subst hd
                     exact ⟨⟨_, _, hkt, by simp only [Ty.kind]; exact Kind.dup_shared, by simp [Ty.Mv]⟩,
-                      fun _ _ h' => (by cases h'), fun _ h' => (by cases h')⟩
+                      fun _ _ _ _ => hω hq, fun _ h' => (by cases h')⟩
                   · rw [List.getElem?_eq_none (by simp; omega)] at hd; cases hd
                 · exact Or.inr (Or.inl ⟨R0, [e], hpf, not_quants_single hsig he hq⟩)
             | n + 2, hc => simp at hc
@@ -1683,7 +2251,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
                 · refine Or.inr (Or.inr ⟨fun j d hj hd => ?_, fun j d hj hd => ?_⟩)
                   · have : j = 0 := by omega
                     subst this; simp at hd; subst hd
-                    exact ⟨⟨_, _, hkt, by simp only [Ty.kind]; decide⟩, fun _ _ h' => (by cases h'),
+                    exact ⟨⟨_, _, hkt, by simp only [Ty.kind]; decide⟩, fun _ _ _ _ _ => hωL hst hq,
                       fun _ h' => (by cases h')⟩
                   · rw [List.getElem?_eq_none (by simp; omega)] at hd; cases hd
             | n + 2, hc => simp at hc
@@ -1691,8 +2259,8 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
       intro Γ C X ρ hpc h hl
       obtain ⟨B, ρ0, ⟨ρi, ρb, ht, -, hp, -, -, rfl⟩, -, -⟩ := h.head
       cases hl with
-      | scope hiL hd hbL _ _ =>
-          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) (hpc.cons hd) hbL
+      | scope hiL hd hdq hbL _ _ =>
+          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) hpc.cons hbL
           have hvL0 : Lin os sg Γ C v := by
             have hc := Lin.getAt π hiL hget
             cases hc with | con hfs _ => exact hfs.mem (List.mem_of_getElem? hj)
@@ -1709,28 +2277,34 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
               (v.ren (· + (depth E + 1))) := by
             have := HoleFam.intro (os := os) (Y := .place A :: Γ) (n := depth E)
               (fun E' hd' => by rw [← hd']; exact field_holeTy hi ht hp hget hj E') E [] (none :: C)
-              (by simp [depth]) (hpcE.holeOk hT0)
+              (by simp [depth]) (hpcE.holeOk hT0 hu)
             simpa [ctxOf] using this
           obtain ⟨hbody, -⟩ := plug_lin E hE (by intro h; cases h) (by intro j h; cases h) hbL hu hfam
-          exact (Lin.scope hiL hd hbody (.inl hi) (fun _ => .inl hi)).here
+          exact (Lin.scope hiL hd (hdq.imp_right fun q => q.hole
+            (plug_ty E (by intro h; cases h) (field_holeTy hi ht hp hget hj E))) hbody
+            (.inl hi) (fun _ => .inl hi)).here
   | @write A i E π v i' hi hE hv hset =>
       intro Γ C X ρ hpc h hl
       cases hl with
-      | scope hiL hd hbL _ _ =>
-          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) (hpc.cons hd) hbL
+      | scope hiL hd hdq hbL _ _ =>
+          have hpcE := PlaceCtx.plug E (by intro h; cases h) (by intro j h; cases h) hpc.cons hbL
           have hc := write_closed hpc.2 h hv
           have hw := plug_lin_inv E (by intro h; cases h) (by intro j h; cases h) hbL
           have hvL : Lin os sg (lctxE sg E (.place A :: Γ)) (lflagsE E (none :: C)) v := by
             cases hw with | write _ hv' _ _ => exact hv'
           have hfam : HoleFam os sg E (.place A :: Γ) (none :: C) (.write (.mbrw (depth E) π) v) .unit :=
-            HoleFam.of_all (fun Δ => write_holeTy) E _ _ (hpcE.holeOk write_holeTy)
+            HoleFam.of_all (fun Δ => write_holeTy) E _ _ (hpcE.holeOk write_holeTy .unit)
           obtain ⟨hbody, -⟩ := plug_lin E hE (by intro h; cases h) (by intro j h; cases h) hbL .unit hfam
           refine ⟨lctxE sg E (.place A :: Γ), hpcE.2, ?_⟩
           rw [show v.lower (depth E + 1) = v from hc _] at hset
           have hvm := hvL.move hc hpcE (Q := Γ) (hpc.append hpcE.2)
           have hi' := Lin.setAt π hi hv (hiL.weak_end hpcE.2) hvm hset
           have hiv := Value.setAt π hi hv hset
-          exact .scope hi' hd (hbody.weak_end hpcE.2) (.inl hiv) (fun _ => .inl hiv)
+          exact .scope hi' hd
+            (hdq.imp_right fun q => by
+              simpa using (q.hole (plug_ty E (by intro h; cases h) write_holeTy)).weak_end
+                (lctxE sg E (.place A :: Γ)))
+            (hbody.weak_end hpcE.2) (.inl hiv) (fun _ => .inl hiv)
   | runVal =>
       intro Γ C X ρ _ _ hl
       cases hl with | run hbL _ => exact hbL.here
@@ -1757,7 +2331,7 @@ theorem lin_preservation {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig 
       have hpcP := hpc.append hP
       rw [← Frame.lctx_append] at hu
       have hpres : ∀ Δ, HoleTy sg Δ t t' := fun Δ X ρ h' => preservation hb hsig hd hst h'
-      exact Frame.lin F F' (Frame.next_rel hn) hF htv htx hl' hu ((hpcP.frame F hl').holeOk (hpres _))
+      exact Frame.lin F F' (Frame.next_rel hn) hF htv htx hl' hu ((hpcP.frame F hl').holeOk (hpres _) hu)
         (hpres _)
 
 /-- T1 for a run: a closed program that passes the use check passes it,
@@ -1772,5 +2346,63 @@ theorem lin_steps {os sg} (ho : OwnSigOk os sg) (hb : Builtins sg) (hsig : SigOk
       intro Γ C X ρ hpc h hl
       obtain ⟨P, hP, hl'⟩ := lin_preservation ho hb hsig hd hdl s hpc h hl
       exact ih (hpc.append hP) ((preservation hb hsig hd s h).weak_end P) hl'
+
+/-! ## Functions that own -/
+
+/-- A function value that is not duplicable may hold an owned value. In a
+strict program a linear value is held by a linear function only. -/
+theorem owning_closure_accepted {os sg Γ C κ d args c} (hκ : ¬ κ.dup)
+    (hl : os.strict = true → κ ≠ .linear → os.dataKind d ≠ .linear) :
+    Lin os sg Γ C (.lam κ [] (.con d args c [])) := by
+  refine .lam (.con .nil (fun i c h => by simp at h) (fun _ i c h => by simp at h)
+    (fun _ f h => by simp at h)) (fun j hj => by simp at hj) (fun h => absurd h hκ)
+    (fun hs hk a ha => ?_)
+  cases a with
+  | var i => simp [Tm.occ, Tms.occ, Item.up]
+  | tok d' c' =>
+      have hne : Item.tok d' c' ≠ .tok d c := by
+        intro e; cases e; exact hl hs hk ha.2
+      simp [Tm.occ, Tms.occ, Item.up, hne]
+
+/-- A duplicable function value may not. -/
+theorem owning_shared_closure_rejected {os sg Γ C κ d args c} (hκ : κ.dup) (ht : os.token d)
+    (hd : ¬ (os.dataKind d).dup) : ¬ Lin os sg Γ C (.lam κ [] (.con d args c [])) := by
+  intro h
+  cases h with
+  | lam _ _ hn _ =>
+      have := hn hκ (.tok d c) ⟨ht, hd⟩
+      simp [Tm.occ, Tms.occ, Item.up] at this
+
+/-- A function that is not duplicable may be called. -/
+theorem affine_closure_once_accepted {os sg Γ C κ B ρ} :
+    Lin os sg Γ C (.lam κ [.fn .affine [] B ρ] (.app (.var 0) [])) := by
+  have none_right : ∀ (j : Nat) (d : Tm), 0 < j → [Tm.var 0][j]? = some d → False := by
+    intro j d hj hd
+    cases j with
+    | zero => omega
+    | succ j => simp at hd
+  refine .lam (.app (.var rfl rfl) .nil (fun i c hc => ?_) (fun _ i c hc => ?_)) (fun j hj => ?_)
+    (fun _ a _ => ?_) (fun _ _ a _ => ?_)
+  · cases i with
+    | zero => exact .inr (.inr ⟨fun j d hj => by omega, fun j d hj hd => (none_right j d hj hd).elim⟩)
+    | succ i => simp at hc
+  · cases i with
+    | zero => exact .inr (.inr ⟨fun j d hj => by omega, fun j d hj hd => (none_right j d hj hd).elim⟩)
+    | succ i => simp at hc
+  · have : j = 0 := by simpa using hj
+    subst this
+    simp [UseOk, Flags.byType, Ty.kind, Tm.occ, Tms.occ]
+  · cases a <;> simp [Tm.occ, Tms.occ, Item.up]
+  · cases a <;> simp [Tm.occ, Tms.occ, Item.up]
+
+/-- A function that is not duplicable is called at most once. -/
+theorem affine_closure_twice_rejected {os sg Γ C κ ps B ρ d args c} :
+    ¬ Lin os sg Γ C
+      (.lam κ [.fn .affine ps B ρ] (.con d args c [.app (.var 0) [], .app (.var 0) []])) := by
+  intro h
+  cases h with
+  | lam _ hu _ _ =>
+      have := hu 0 (by simp)
+      simp [UseOk, Flags.byType, Ty.kind, Tm.occ, Tms.occ] at this
 
 end Proto.Nib

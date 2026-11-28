@@ -1,0 +1,74 @@
+// A task's function may only lend what it captured: it reads a `Vec` it
+// owns through `&`, with no move out of it. The function the host runs is
+// then a shared one that the generated Rust calls through `Fn`, so each
+// call of it borrows what it holds instead of moving it into the future.
+@ cases.a-task-reads-a-captured-vec-through-a-borrow
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin"
+source = ```tauto
+import std::builtin::host
+
+fn made(n: u64): Vec(u64) {
+  var v := Vec::new()
+  Vec::push(&mut v, n)
+  v
+}
+
+let c := made(7)
+let task := perform spawn(() => match Vec::get(&c, 0) { Some(w) => w, None => 0 })
+show(&Task::join(task))
+```
+stdout = "7\n"
+@ cases.a-task-reads-a-vec-inside-a-captured-struct
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin"
+source = ```tauto
+import std::builtin::host
+
+struct Bag { name: Text, items: Vec(u64) }
+
+fn bag(): Bag {
+  var items := Vec::new()
+  Vec::push(&mut items, 4)
+  Vec::push(&mut items, 5)
+  Bag { name: "b", items: items }
+}
+
+fn total(b: &Bag): u64 { Vec::len(&b.items) }
+
+let b := bag()
+let task := perform spawn(() => {
+  let first := match Vec::get(&b.items, 1) { Some(w) => w, None => 0 }
+  first + total(&b)
+})
+show(&Task::join(task))
+```
+stdout = "7\n"
+@ cases.a-task-lends-a-capture-and-changes-its-own-vec
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin"
+description = "The body lends the captured Vec with `&` and builds its own with `&mut`; a second task reads the same kind of capture."
+source = ```tauto
+import std::builtin::host
+
+fn made(n: u64): Vec(u64) {
+  var v := Vec::new()
+  Vec::push(&mut v, n)
+  v
+}
+
+fn first(v: &Vec(u64)): u64 { match Vec::get(v, 0) { Some(w) => w, None => 0 } }
+
+let c := made(3)
+let d := made(10)
+let a := perform spawn(() => {
+  var mine := Vec::new()
+  Vec::push(&mut mine, first(&c))
+  Vec::push(&mut mine, first(&c) + 1)
+  Vec::len(&mine) + first(&mine)
+})
+let b := perform spawn(() => first(&d) + Vec::len(&d))
+show(&Task::join(a))
+show(&Task::join(b))
+```
+stdout = ```
+5
+11
+```

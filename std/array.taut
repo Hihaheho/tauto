@@ -58,7 +58,10 @@ pub fn Array::get_or<A: Shared>(a: Array(A), i: Nat, d: A): A {
   }
 }
 
-pub theorem Array::get_of_list<A>(l: List(A), i: Nat): Array::get(Array::of_list(l), i) = List::nth(l, i) {
+pub theorem Array::get_of_list<A>(
+  l: List(A),
+  i: Nat
+): Array::get(Array::of_list(l), i) = List::nth(l, i) {
   Refl
 }
 

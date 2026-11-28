@@ -229,8 +229,8 @@ mutual {
         }
         StFn(f) => {
           let scheme := ck_signature(&mut c, f)
-          ck_bind_local(&mut c, &mut env, f.name, scheme_local_type(scheme), false, f.body.start)
-          ck_check_fn_in(j, &mut c, f, scheme, env.items)
+          ck_bind_function(&mut c, &mut env, f, scheme)
+          ck_check_fn_in(j, &mut c, f, local_body_scheme(f, scheme), env.items)
           TyUnit
         }
         StEffect(e) => {
@@ -507,7 +507,7 @@ mutual {
             ck_expect(&mut c, b, r, span_of(body), what_function_result_message())
             set_to(
               &mut c.closure_results,
-              Cons(TyClosure { ty: r, start: body.start, end: body.end, cap: cap }, c.closure_results)
+              Cons(TyClosure { result: Some(r), start: body.start, end: body.end, cap: cap }, c.closure_results)
             )
             TyFn(ps, r, captures_kind(cap))
           }

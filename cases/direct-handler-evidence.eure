@@ -104,8 +104,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with 
 // its value, `ref_new` is answered in place by the handlers of the code that
 // runs the computation, as a `direct` operation is.
 source = ```tauto
-import std::builtin::par { Ref, ref_get, ref_new }
-import std::builtin::os { stdout }
+import std::builtin::host { Ref, ref_get, ref_new, stdout }
 
 effect pick(): Nat resume ω
 

@@ -1,5 +1,5 @@
 import "kernel.taut" { KTm, Kinst, Klift, Kren, Ksingle, Ksubst, Kup }
-import "renaming.taut" { upR, upR_pw }
+import "renaming.taut" { rr_up, upR, upR_pw }
 import std::calc { calc }
 
 // The algebra of renaming and substitution for lean/Proto/Kernel/Syntax.lean.
@@ -117,28 +117,6 @@ pub theorem subst_pw(
       subst_pw(n, sigma, tau, h)
     )
   }
-}
-
-pub theorem rr_up_at(
-  xi: (Nat) -> Nat,
-  zeta: (Nat) -> Nat,
-  rho: (Nat) -> Nat,
-  h: ∀ i: Nat. rho(i) = xi(zeta(i)),
-  i: Nat
-): upR(rho, i) = upR(xi, upR(zeta, i)) {
-  match i {
-    Zero => Refl
-    Succ(m) => Eq::congr(Succ, h(m))
-  }
-}
-
-pub theorem rr_up(
-  xi: (Nat) -> Nat,
-  zeta: (Nat) -> Nat,
-  rho: (Nat) -> Nat,
-  h: ∀ i: Nat. rho(i) = xi(zeta(i))
-): ∀ i: Nat. upR(rho, i) = upR(xi, upR(zeta, i)) {
-  i => rr_up_at(xi, zeta, rho, h, i)
 }
 
 pub theorem sr_up_at(

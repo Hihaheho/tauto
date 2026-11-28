@@ -24,7 +24,7 @@ source = ```tauto
 import std::iterator { ListSource, iterator_ready, IteratorReady }
 import std::finite_iteration { fold_finite, IterationControl }
 import std::os
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 
 fn example(): Nat ! {stdout} {
   var seen: Nat := Zero

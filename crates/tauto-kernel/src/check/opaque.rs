@@ -120,6 +120,7 @@ impl Kernel {
                 .zip(f.param_types.iter().flatten().cloned()),
         );
         let eq = TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: f.vis,
             decreasing_by: None,

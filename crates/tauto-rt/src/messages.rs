@@ -6,6 +6,10 @@
 pub const TOO_LARGE: &str = "the number is too large";
 pub const DIVISION_BY_ZERO: &str = "division by zero";
 pub const NO_ARM: &str = "no arm of the match fits";
+/// What an extracted program says when it reaches a `match` that extraction wrote with no
+/// arms (`extract_internal_error` of the prelude): a bug in extraction, stopped at once.
+pub const EXTRACT_INTERNAL_ERROR: &str =
+    "internal error: the extracted program reached a match with no arm (a bug in extraction)";
 /// The host's step limit ran out, outside any `budget`.
 pub const STEP_LIMIT: &str = "interrupted: the step limit ran out";
 /// [`STEP_LIMIT`] in Japanese; `eval-step-limit` of the toolchain's messages
@@ -54,6 +58,7 @@ pub fn nothing_handles(effect: &str) -> String {
     match effect {
         "overflow" => TOO_LARGE.into(),
         "divzero" => DIVISION_BY_ZERO.into(),
+        "extract_internal_error" => EXTRACT_INTERNAL_ERROR.into(),
         _ => format!("nothing handles {effect}"),
     }
 }

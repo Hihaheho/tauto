@@ -1,0 +1,64 @@
+description = "Two enums may have constructors of one name, and a variant may share its name with a struct: a function that builds one of them, where a function with effects reaches it, checks and runs with the constructor its type selects."
+
+// `Batch` is a constructor of `SchedStep` and of `SpecStep`; `Wave` is a
+// struct and a constructor of `SpecStep`. `sched` and `spec` are checked by
+// the kernel, which reads their `if` as a `match`; the program that runs them
+// is extracted with the constructor the kernel selected at each occurrence.
+@ cases.reached-from-a-function-with-effects
+source = ```tauto
+pub(open) struct Wave { n: i64 }
+pub(open) enum SchedStep { Batch(List(i64)), Chain(List(i64)) }
+pub(open) enum SpecStep { Batch(List(i64)), Wave(Wave) }
+
+fn sched(b: List(i64), wide: Bool): List(SchedStep) {
+  if wide { Cons(Batch(b), Nil) } else { Cons(Chain(b), Nil) }
+}
+
+fn spec(n: i64, wide: Bool): SpecStep {
+  if wide { Wave(Wave { n: n }) } else { Batch(Nil) }
+}
+
+fn wake(tick: i64): Bool ! {} {
+  handle { mod(tick, 2) == 0 } with {
+    divzero() => false
+    return v => v
+  }
+}
+
+fn steps(tick: i64): List(SchedStep) ! {} {
+  if wake(tick) { sched(Cons(tick, Nil), true) } else { sched(Nil, false) }
+}
+
+fn spec_at(tick: i64): SpecStep ! {} {
+  if wake(tick) { spec(tick, true) } else { spec(tick, false) }
+}
+
+fn describe(s: List(SchedStep)): i64 {
+  match s {
+    Cons(Batch(_), _) => 1
+    Cons(Chain(_), _) => 2
+    Nil => 0
+  }
+}
+
+fn width(s: SpecStep): i64 {
+  match s {
+    Wave(w) => w.n
+    Batch(_) => -1
+  }
+}
+
+show(&describe(steps(2)))
+show(&describe(steps(3)))
+show(&width(spec_at(4)))
+show(&width(spec_at(5)))
+```
+types = "ok"
+checks."sched" = "checked"
+checks."spec" = "checked"
+stdout = ```
+1
+2
+4
+-1
+```

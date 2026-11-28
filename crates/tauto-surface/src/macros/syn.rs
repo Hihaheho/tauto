@@ -2206,6 +2206,7 @@ impl Lower<'_> {
             unused_params.clear();
         }
         Ok(TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: crate::surface::Vis::Open,
             decreasing_by: None,
@@ -2291,6 +2292,7 @@ impl Lower<'_> {
             generics,
             unused_generics: self.unused_spans_of(n, "unused_generics")?,
             unused_fields: Vec::new(),
+            no_borrow: Vec::new(),
             rows,
             constructors,
             host: false,

@@ -1,0 +1,28 @@
+description = "A `macro fn` runs on the collections of the standard library whose models the kernel checks (`IndexedMap` over `VecModel` and `SlotsModel`): the library the macro runs in writes each of their operations once, as a program's extraction does."
+
+@ cases.a-macro-function-may-use-an-indexed-map
+files."lib.taut" = ````tauto
+import std::builtin::macro
+import std::indexed_map { IndexedMap }
+import std::hash { SipSeed }
+
+pub fn total(): u64 ! {div} {
+  var m: IndexedMap(Nat, u64) := IndexedMap::with_seed(SipSeed::of(1, 2))
+  let _a := IndexedMap::insert(&mut m, 7, 1)
+  let _b := IndexedMap::insert(&mut m, 8, 2)
+  let _c := IndexedMap::insert(&mut m, 7, 3)
+  Vec::len(&IndexedMap::into_vec(m))
+}
+
+pub macro fn entries(value: SynExpr): SynExpr ! {div} {
+  if total() == 2 { quote { concat($value, " has two entries") } } else { value }
+}
+````
+files."main.taut" = ````tauto
+import "lib.taut"
+show(&(entries!("the map")))
+````
+entry = "main.taut"
+stdout = ```
+"the map has two entries"
+```

@@ -269,7 +269,7 @@ fn run_offer(project: &Path, manifest: &Manifest, offer: &Offer, args: &[String]
             return ExitCode::from(2);
         }
     };
-    let needed: BTreeSet<&str> = tauto::host::permissions(rows.host_effects.iter());
+    let needed: BTreeSet<&str> = tauto::host::permissions(rows.used_host_effects());
     let missing = permissions.missing(needed);
     if !missing.is_empty() {
         eprintln!(

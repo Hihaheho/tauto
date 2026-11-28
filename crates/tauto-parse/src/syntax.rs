@@ -187,6 +187,7 @@ fn read_tables_at(key: &str, sha: &str) -> Result<Tables, Message> {
 /// The `=> struct Eqn, …` clause of `syntax name` (or `inductive syntax name`) with `tables`: the
 /// list of what it makes.
 pub fn generated_clause(name: &str, tables: &Tables, inductive: bool) -> String {
+    crate::install();
     let span = Span::default();
     let mut out = type_decls(name, tables, span);
     out.extend(parse_fn(name, tables, span));
@@ -995,6 +996,7 @@ fn type_decls(syntax: &str, tables: &Tables, span: Span) -> Vec<Stmt> {
                     generics: Vec::new(),
                     unused_generics: Vec::new(),
                     unused_fields: Vec::new(),
+                    no_borrow: Vec::new(),
                     rows: Vec::new(),
                     constructors: vec![DataConstructor {
                         name: tauto_surface::identity::Name::Spelled(name),
@@ -1013,6 +1015,7 @@ fn type_decls(syntax: &str, tables: &Tables, span: Span) -> Vec<Stmt> {
                 generics: Vec::new(),
                 unused_generics: Vec::new(),
                 unused_fields: Vec::new(),
+                no_borrow: Vec::new(),
                 rows: Vec::new(),
                 constructors: ctors
                     .iter()

@@ -21,7 +21,7 @@ fn total(l: &List(Option(u64))): i64 ! {div, overflow} { count(&l) }
 show(&total(&found))
 ```
 nir.fns.spaces = ```nir
-fn spaces@1(t#5: Text, i#6: u64, found#7: List(Option(u64))): List(Option(u64)) A = match builtin Text::byte(clone t#5, copy i#6): Option(u8) {
+fn spaces@1(t#5: Text, i#6: u64, found#7: List(Option(u64))): List(Option(u64)) A = match builtin Text::byte(&t#5, copy i#6): Option(u8) {
   Option::None => move found#7,
   Option::Some(b#8: u8) => spaces@1(move t#5, add<u64>(copy i#6, 1u64), List::Cons(if eq(copy b#8, 32u8) then Option::Some(copy i#6): Option(u64) else Option::None: Option(u64), move found#7): List(Option(u64))) tier A tick host recur: List(Option(u64)),
 }

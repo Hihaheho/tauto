@@ -1,0 +1,194 @@
+// A field of a struct the kernel reads as a family (with `inductive` or
+// without) is a parameter of its constructor: a later field's type may name an earlier field, and a field may
+// be a proof. A proof field is not part of the value that runs and two values
+// that differ only in it are equal, as with a proof argument of an
+// `inductive`'s constructor.
+
+@ cases.inductive-struct-proof-field-names-an-earlier-field
+description = "`ok: Small(n)` names the field `n`; the struct is built, matched and read, `b.ok` is a proof of `Small(b.n)`, and the proof is not run."
+source = ```tauto
+inductive Small(n: Nat): Prop {
+  Mk(h: n < 10 = true): Small(n)
+}
+
+inductive struct Box { n: Nat, ok: Small(n) }
+
+fn three(): Box { Box { n: 3, ok: Small::Mk(Refl) } }
+
+fn get(b: Box): Nat { match b { Box { n, ok } => n } }
+
+fn read(b: Box): Nat { b.n }
+
+theorem get_three(): get(three()) = 3 { Refl }
+
+theorem small_of(b: Box): Small(b.n) { b.ok }
+
+theorem same_box(n: Nat, h1: Small(n), h2: Small(n)): Box::Mk(n, h1) = Box::Mk(n, h2) { Refl }
+
+show(&(get(three()) + read(three())))
+```
+checks."get_three" = "ok"
+checks."small_of" = "ok"
+checks."same_box" = "ok"
+stdout = "6\n"
+
+@ cases.inductive-struct-equation-field
+description = "A field may be an equation of earlier fields (`eq: n < 10 = true`); it is read in a proof and not run."
+source = ```tauto
+inductive struct Lit { n: Nat, eq: n < 10 = true }
+
+fn four(): Lit { Lit { n: 4, eq: Refl } }
+
+fn get(l: Lit): Nat { l.n }
+
+theorem lt_of(l: Lit): l.n < 10 = true { l.eq }
+
+show(&get(four()))
+```
+checks."lt_of" = "ok"
+stdout = "4\n"
+
+@ cases.inductive-struct-proof-field-borrows-an-earlier-field
+description = "A proof field's type may take an earlier field by `&orig f` or lend it by `&f`."
+source = ```tauto
+fn size(xs: &List(Nat)): Nat {
+  match xs {
+    Nil => 0
+    Cons(x, rest) => 1 + size(rest)
+  }
+}
+
+inductive Short(xs: &orig List(Nat)): Prop {
+  Mk(h: size(xs) < 3 = true): Short(xs)
+}
+
+inductive struct Few {
+  items: List(Nat),
+  ok: Short(&orig items),
+  lent: size(&items) < 3 = true
+}
+
+fn two(): Few { Few { items: Cons(1, Cons(2, Nil)), ok: Short::Mk(Refl), lent: Refl } }
+
+fn count(f: Few): Nat { size(&f.items) }
+
+theorem count_two(): count(two()) = 2 { Refl }
+
+show(&count(two()))
+```
+checks."count_two" = "ok"
+stdout = "2\n"
+
+@ cases.inductive-struct-proof-field-not-given-by-unchecked-code
+description = "Code the kernel does not check cannot give a proof field: the proof would be erased unchecked."
+extract = true
+entry = "main.taut"
+files."main.taut" = ```tauto
+inductive struct Lit { n: Nat, eq: n < 10 = true }
+
+fn get(l: Lit): Nat { l.n }
+
+let l := Lit { n: 4, eq: Refl }
+show(&get(l))
+```
+load_error = "`Lit::Mk` has a proof field, which code the kernel does not check cannot give; use it in a function the kernel checks"
+
+@ cases.inductive-lent-struct-proof-field
+description = "A field of `struct &T` may be a proof: it is read in a proof, and two values that differ only in it are equal."
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::lend { Lend }
+inductive struct Bag { items: List(Nat), n: Nat }
+
+inductive struct &Bag { n: Nat, small: n < 10 = true }
+
+fn lent(n: Nat, h: n < 10 = true): &Bag { &Bag { n: n, small: h } }
+
+instance Lend(Bag) {
+  fn lend(owned: &orig Bag): &Bag { lent(3, Refl) }
+}
+
+theorem small(b: &Bag): b.n < 10 = true { b.small }
+
+theorem same(h1: 3 < 10 = true, h2: 3 < 10 = true): lent(3, h1) = lent(3, h2) { Refl }
+```
+checks."small" = "ok"
+checks."same" = "ok"
+
+@ cases.inductive-lent-struct-fields-are-proofs-duplicable-or-borrows
+description = "A field of an `inductive struct &T` that is neither a proof, duplicable nor a borrow is an error."
+files."main.nib" = ```nib
+import std::lend { Lend }
+struct(affine) F {}
+inductive struct Bag { f: F }
+inductive struct &Bag { f: F }
+instance Lend(Bag) {
+  fn lend(owned: &orig Bag): &Bag { &Bag { f: F {} } }
+}
+```
+types = "error: field f of struct &Bag is neither duplicable nor a borrow"
+
+@ cases.inductive-struct-proof-field-elaborates-as-the-host
+description = "The self-hosted elaborator reads a proof field that names an earlier field, and a field taken in a proof, as the host does."
+source = ```tauto
+inductive Small(n: Nat): Prop {
+  Mk(h: n < 10 = true): Small(n)
+}
+
+inductive struct Box { n: Nat, ok: Small(n) }
+
+fn three(): Box { Box { n: 3, ok: Small::Mk(Refl) } }
+
+theorem small_of(b: Box): Small(b.n) { b.ok }
+```
+differential = "elaborator"
+
+@ cases.lend-gives-a-proof-field
+description = "`lend` gives the proof field of `&T` itself: `Lend` is a class the kernel checks, so its instance's `Refl` is a proof every backend runs as written."
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::lend { Lend }
+inductive struct Bag { items: List(Nat), n: Nat }
+
+inductive struct &Bag { n: Nat, small: n < 10 = true }
+
+instance Lend(Bag) {
+  fn lend(owned: &orig Bag): &Bag { &Bag { n: 3, small: Refl } }
+}
+
+fn count(b: &Bag): Nat { b.n }
+
+let b := Bag { items: Nil, n: 3 }
+show(&count(&b))
+```
+stdout = "3\n"
+
+@ cases.struct-proof-field-without-inductive
+description = "Without `inductive`, a struct the kernel can read has the same proof fields: `inductive` only makes it an error when the kernel cannot read it."
+source = ```tauto
+inductive Small(n: Nat): Prop {
+  Mk(h: n < 10 = true): Small(n)
+}
+
+struct Box { n: Nat, ok: Small(n) }
+
+struct Lit { n: Nat, eq: n < 10 = true }
+
+fn three(): Box { Box { n: 3, ok: Small::Mk(Refl) } }
+
+fn four(): Lit { Lit { n: 4, eq: Refl } }
+
+fn get(b: Box): Nat { match b { Box { n, ok } => n } }
+
+theorem small_of(b: Box): Small(b.n) { b.ok }
+
+theorem lt_of(l: Lit): l.n < 10 = true { l.eq }
+
+theorem same_box(n: Nat, h1: Small(n), h2: Small(n)): Box::Mk(n, h1) = Box::Mk(n, h2) { Refl }
+
+show(&(get(three()) + four().n))
+```
+checks."small_of" = "ok"
+checks."lt_of" = "ok"
+checks."same_box" = "ok"
+stdout = "7\n"

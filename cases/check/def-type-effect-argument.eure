@@ -1,0 +1,79 @@
+// A `def` that names a type (`def Pos(): Type := { x: i64, y: i64 }`) is the
+// type it names where an effect is given a type too: in a row's entry
+// (`! {pick(Pos())}`), at a `perform` (`perform pick(<T: Pos()>)`) and at an
+// arm (`pick<Pos()>()`), as it already is in the type of a parameter. Each is
+// the same instance as when the record is written out.
+
+@ cases.a-def-type-given-to-a-perform-has-the-fields-of-the-record
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Pos(): Type := { x: i64, y: i64 }
+pub(open) effect pick<T: Shared>(): T
+pub fn read(): i64 ! {pick(Pos())} { perform pick(<T: Pos()>).x }
+#()
+```
+types = "ok"
+rows = "ok"
+
+@ cases.a-def-type-in-the-row-is-the-instance-the-perform-names
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Pos(): Type := { x: i64, y: i64 }
+pub(open) effect pick<T: Shared>(): T
+pub fn count(): i64 ! {pick(Pos())} { match perform pick(<T: Pos()>) { _ => 1 } }
+#()
+```
+types = "ok"
+rows = "ok"
+
+// A `def` written without `()`, and the record written out, on either side.
+@ cases.a-def-type-and-the-record-it-names-are-one-instance
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Pos(): Type := { x: i64, y: i64 }
+pub(open) effect pick<T: Shared>(): T
+pub fn a(): i64 ! {pick(Pos)} { perform pick(<T: Pos()>).x }
+pub fn b(): i64 ! {pick(Pos())} { perform pick(<T: { x: i64, y: i64 }>).x }
+pub fn c(): i64 ! {pick({ x: i64, y: i64 })} { perform pick(<T: Pos>).y }
+#()
+```
+types = "ok"
+rows = "ok"
+
+// A `def` that takes types is unfolded with the types it is given.
+@ cases.a-def-type-that-takes-a-type-is-unfolded-in-the-row-and-at-the-arm
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::builtin::host { print }
+pub def Pos(): Type := { x: i64, y: i64 }
+pub def Two(A: Type): Type := { a: A, b: A }
+pub(open) effect pick<T: Shared>(): T
+fn read(): i64 ! {pick(Pos())} { perform pick(<T: Pos()>).x }
+fn second(): i64 ! {pick(Two(i64))} { perform pick(<T: Two(i64)>).b }
+perform main(() => {
+  handle { print(Text::of_i64(read())) } with { pick<Pos()>(), k => k(#{ x: 4, y: 5 }) }
+  handle { print(Text::of_i64(second())) } with { pick<{ a: i64, b: i64 }>(), k => k(#{ a: 1, b: 2 }) }
+})
+```
+types = "ok"
+rows = "ok"
+stdout = "42"
+
+// The row that leaves the instance out is told it, and the help to write
+// it, as a row writes it: the record, not the internal label of the
+// instance (`pick@…`), which no row can write.
+@ cases.a-missing-instance-of-a-record-is-written-as-the-record
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Pos(): Type := { x: i64, y: i64 }
+pub(open) effect pick<T: Shared>(): T
+pub fn count(): i64 ! {pick(i64)} { match perform pick(<T: Pos>) { _ => 1 } }
+#()
+```
+rows = "error: `count` may perform pick({ x: i64, y: i64 }) but its row is {pick(i64)}"
+@ cases.a-missing-instance-of-a-record-is-written-as-the-record.diagnostics[]
+stage = "rows"
+file = "main.taut"
+message = "`count` may perform pick({ x: i64, y: i64 }) but its row is {pick(i64)}"
+fix = ", pick({ x: i64, y: i64 })"
+fix_span = ""

@@ -1,0 +1,11 @@
+package {
+  name = "main-thread-deep"
+  version = "0.1.0"
+}
+
+// `main` runs on the process's main thread, and still recurses as deep as on
+// a thread of its own: the main thread switches to a stack of `stack-mb`.
+rust {
+  main-thread = true
+  executor = "threads"
+}

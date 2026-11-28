@@ -15,7 +15,7 @@
 import "../../surface/src/surface.taut"
 import "../../text/src/text.taut"
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 pub(open) struct IcState {
   // The directory of the file, and the tote it may read in.
@@ -345,7 +345,8 @@ pub fn ic_data(st: &mut IcState, d: SurfaceData): SurfaceData ! {div, fs_canonic
     coerce_field: d.coerce_field,
     visibility: d.visibility,
   unused_generics: Nil,
-  rows: d.rows
+  rows: d.rows,
+  bounds: d.bounds
   }
 }
 

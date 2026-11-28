@@ -23,7 +23,8 @@ import "unify_sound.taut"
 import "../../surface/src/surface.taut"
 import "../../text/src/text.taut"
 
-pub fn leaf_local_ty(l: Local): Ty { l.ty }
+pub fn leaf_local_scheme(l: Local): Scheme { l.scheme }
+pub fn leaf_local_ty(l: Local): Ty { l.scheme.ty }
 pub fn leaf_functions(c: Checker): Ordmap(Text, Scheme) { c.fns }
 pub fn leaf_constructor_ty(d: Text, args: List(Ty), fields: List(DataField)): Ty {
   match fields { Nil => TyNamed(NameSpelled(d), args)
@@ -460,6 +461,19 @@ pub theorem leaf_lookup_function_frame(
   }
 }
 
+pub fn ck_local_instance(
+  c: Checker,
+  name: Text,
+  scheme: Scheme,
+  span: TySpan,
+  gs: List(Text × Kind)
+): Mut1(Ty, Checker) {
+  match gs {
+    Nil => mut1(instantiation_scheme_ty(scheme), c)
+    Cons(^first, ^rest) => ck_rewrap1(ck_instantiate_scheme(c, name, scheme, span))
+  }
+}
+
 pub fn leaf_lookup(
   c: Checker,
   name: Text,
@@ -469,7 +483,7 @@ pub fn leaf_lookup(
   found: Option(Local)
 ): Mut1(Ty, Checker) {
   match found {
-    Some(l) => mut1(leaf_local_ty(l), c)
+    Some(l) => ck_local_instance(c, name, leaf_local_scheme(l), span, instantiation_scheme_generics(leaf_local_scheme(l)))
     None => leaf_lookup_function(
       c,
       name,
@@ -477,6 +491,23 @@ pub fn leaf_lookup(
       span,
       occurrence,
       Ordmap::get(leaf_functions(c), name, Ordmap::compare_text)
+    )
+  }
+}
+
+pub theorem local_instance_frame(
+  c: Checker,
+  name: Text,
+  scheme: Scheme,
+  span: TySpan,
+  gs: List(Text × Kind)
+): CkReadFrame(c, ck_local_instance(c, name, scheme, span, gs)) {
+  match gs {
+    Nil => Refl
+    Cons(^first, ^rest) => frame_rewrap(
+      c,
+      ck_instantiate_scheme(c, name, scheme, span),
+      ck_instantiate_scheme_frame(c, name, scheme, span)
     )
   }
 }
@@ -490,7 +521,7 @@ pub theorem leaf_lookup_frame(
   found: Option(Local)
 ): CkReadFrame(c, leaf_lookup(c, name, env, span, occurrence, found)) {
   match found {
-    Some(l) => Refl
+    Some(l) => local_instance_frame(c, name, leaf_local_scheme(l), span, instantiation_scheme_generics(leaf_local_scheme(l)))
     None => leaf_lookup_function_frame(
       c,
       name,

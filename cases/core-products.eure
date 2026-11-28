@@ -166,7 +166,7 @@ stdout = ```
 
 @ cases.members-are-evaluated-in-the-order-written
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn t(name: Text, v: i64): i64 ! {stdout, stdout_flush} { show(&v)
   v }
 let p := #(@y t("first", 1), @x t("second", 2))
@@ -331,7 +331,7 @@ checks_all = "checked"
 
 @ cases.a-local-function-uses-the-outer-debug
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn outer<A: Shared>(value: A): i64 ! {stdout, stdout_flush} where Debug(A) {
   fn inner<B: Shared>(other: B): i64 ! {stdout, stdout_flush} where Debug(B) {
     show(&value)

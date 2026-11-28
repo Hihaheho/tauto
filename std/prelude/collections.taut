@@ -136,22 +136,42 @@ extern {
 extern {
   // `cap` slots, each marked `m0`, in the state `s0`.
   pub fn Slots::new<S: Copy, M: Copy, A: Linear>(cap: uhost, s0: S, m0: M): Slots(S, M, A)
+  // The number of slots `r` lends: all of them, or those of a `part`.
   pub fn Slots::cap<S: Copy, M: Copy, A: Linear>(r: &Slots(S, M, A)): uhost
   pub fn Slots::state<S: Copy, M: Copy, A: Linear>(r: &Slots(S, M, A)): S
   pub fn Slots::mark<S: Copy, M: Copy, A: Linear>(r: &Slots(S, M, A), i: uhost): M
-  // The element of a filled slot.
+  // The element of a filled slot of those `r` lends.
   pub fn Slots::get<S: Copy, M: Copy, A: Linear>(r: &Slots(S, M, A), i: uhost): &A
   pub fn Slots::get_mut<S: Copy, M: Copy, A: Linear>(r: &mut Slots(S, M, A), i: uhost): &mut A
-  // A new slots of the capacity of `r`, with the elements of `r` copied, every
-  // mark `m0`, in the state `s0`.
+  // The `n` slots from `lo` of the slots `r` lends, lent: the same slots,
+  // nothing copied. Through it, `cap` is `n` and slot `i` is slot `lo + i` of
+  // `r`. The range is within the slots `r` lends.
+  pub fn Slots::part<S: Copy, M: Copy, A: Linear>(
+    r: &Slots(S, M, A),
+    lo: uhost,
+    n: uhost
+  ): &Slots(S, M, A)
+  // A new slots of as many slots as `r` lends, with the elements of those
+  // copied, every mark `m0`, in the state `s0`.
   pub fn Slots::copy<S: Copy, M: Copy, A: Copy>(r: &Slots(S, M, A), s0: S, m0: M): Slots(S, M, A)
   // Fills the empty slot `i` with `x`, marked `m`, and sets the state to `t`.
-  pub fn Slots::put<S: Copy, M: Copy, A: Linear>(r: &mut Slots(S, M, A), i: uhost, m: M, x: A, t: S): Unit
+  pub fn Slots::put<S: Copy, M: Copy, A: Linear>(
+    r: &mut Slots(S, M, A),
+    i: uhost,
+    m: M,
+    x: A,
+    t: S
+  ): Unit
   // Empties the filled slot `i`, marked `m` from then on, and sets the state to `t`.
   pub fn Slots::take<S: Copy, M: Copy, A: Linear>(r: &mut Slots(S, M, A), i: uhost, m: M, t: S): A
   // `cap` slots, those of `i` below the old capacity as they are, the new
   // ones marked `m0`, in the state `t`.
-  pub fn Slots::resize<S: Copy, M: Copy, A: Linear>(r: &mut Slots(S, M, A), cap: uhost, m0: M, t: S): Unit
+  pub fn Slots::resize<S: Copy, M: Copy, A: Linear>(
+    r: &mut Slots(S, M, A),
+    cap: uhost,
+    m0: M,
+    t: S
+  ): Unit
 }
 
 extern {
@@ -203,33 +223,26 @@ pub fn Vec::swap<A: Linear>(v: &mut Vec(A), i: u64, j: u64): Unit ! {out_of_boun
 }
 
 pub fn Vec::each<A: Linear, !e>(v: &Vec(A), f: &((x: &A) -> Unit ! e)): Unit ! e {
-  handle {
-    Vec::each_from(&v, &f, 0, Vec::len(&v))
-  } with {
-    out_of_bounds() => #()
-  }
+  Vec::each_from(&v, &f, 0, Nat::of_u64(Vec::len(&v)))
 }
 
-// `f` on the `left` elements from `i` on: `left` shrinks at each call, so
-// the recursion ends without `div`.
+// `i + left` equals the length observed at entry.
 fn Vec::each_from<A: Linear, !e>(
   v: &Vec(A),
   f: &((x: &A) -> Unit ! e),
   i: u64,
-  left: u64
-): Unit ! {div, out_of_bounds} ∪ e {
+  left: nat
+): Unit ! e {
   if left == 0 {
     #()
   } else {
-    let x := Vec::index(&v, i)
-    f(&x)
-    // `i < i + left <= Vec::len(&v)`, so neither step leaves `u64`.
-    Vec::each_from(
-      &v,
-      &f,
-      handle { i + 1 } with { overflow() => i },
-      handle { left - 1 } with { overflow() => 0 }
-    )
+    match Vec::get(&v, i) {
+      None => #()
+      Some(x) => {
+        f(&x)
+        Vec::each_from(&v, &f, U64::wrapping_add(i, 1), left - 1)
+      }
+    }
   }
 }
 
@@ -238,24 +251,50 @@ pub fn Vec::consume<A, !e: <=1>(v: Vec(A), f: &((x: A) -> Unit ! e)): Unit ! e {
 }
 
 // Insertion sort in place: the elements stay in `v`, so none is held
-// across the loops.
-pub fn Vec::sort_by<A: Linear>(v: &mut Vec(A), lt: &((a: &A, b: &A) -> Bool)): Unit ! {div, overflow} {
-  var i: u64 := 1
-  while i < Vec::len(&v) {
-    var j: u64 := i
-    while 0 < j {
-      if Vec::before(&v, j, &lt) {
-        handle { Vec::swap(&mut v, j - 1, j) } with { out_of_bounds() => #() }
-        j := j - 1
-      } else {
-        j := 0
-      }
-    }
-    i := i + 1
+// across the passes. Each pass and each sinking recurses on a strict part
+// of a count, so the sort ends.
+pub fn Vec::sort_by<A: Linear>(v: &mut Vec(A), lt: &((a: &A, b: &A) -> Bool)): Unit ! {overflow} {
+  let n := Vec::len(&v)
+  if n == 0 { #() } else { Vec::sort_passes(&mut v, &lt, 1, n - 1) }
+}
+
+// The passes from the `i`th element on, `left` of them: each sinks its
+// element into the sorted ones before it.
+pub fn Vec::sort_passes<A: Linear>(
+  v: &mut Vec(A),
+  lt: &((a: &A, b: &A) -> Bool),
+  i: u64,
+  left: u64
+): Unit ! {overflow} {
+  if left == 0 {
+    #()
+  } else {
+    Vec::sink(&mut v, &lt, i)
+    Vec::sort_passes(&mut v, &lt, i + 1, left - 1)
   }
 }
 
-pub fn Vec::before<A: Linear>(v: &Vec(A), j: u64, lt: &((a: &A, b: &A) -> Bool)): Bool ! {overflow} {
+// The `j`th element moved down while it is before the one ahead of it.
+pub fn Vec::sink<A: Linear>(
+  v: &mut Vec(A),
+  lt: &((a: &A, b: &A) -> Bool),
+  j: u64
+): Unit ! {overflow} {
+  if j == 0 {
+    #()
+  } else if Vec::before(&v, j, &lt) {
+    handle { Vec::swap(&mut v, j - 1, j) } with { out_of_bounds() => #() }
+    Vec::sink(&mut v, &lt, j - 1)
+  } else {
+    #()
+  }
+}
+
+pub fn Vec::before<A: Linear>(
+  v: &Vec(A),
+  j: u64,
+  lt: &((a: &A, b: &A) -> Bool)
+): Bool ! {overflow} {
   handle {
     let a := Vec::index(&v, j)
     let b := Vec::index(&v, j - 1)

@@ -1,6 +1,12 @@
 @ cases.a-text-read-by-an-inductive-syntax-is-run-as-the-tree-says-0
 source = path`../../examples/calc/proof/calc.taut`
 checks_all = "ok"
+checks."Debug::debug@arith::Prod_Rep1" = "skipped"
+checks."Debug::debug@arith::Prod" = "skipped"
+checks."Debug::debug@arith::Paren" = "skipped"
+checks."Debug::debug@arith::Expr_Rep1" = "skipped"
+checks."Debug::debug@arith::Expr" = "skipped"
+checks."Debug::debug@arith::Atom" = "skipped"
 checks."examples/calc/src/calc.taut::arith::parse" = "skipped"
 checks."examples/calc/src/calc.taut::arith::Atom::to_i" = "skipped"
 checks."examples/calc/src/calc.taut::arith::Expr::to_i" = "skipped"

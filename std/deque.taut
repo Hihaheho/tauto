@@ -136,7 +136,9 @@ pub theorem Deque::of_list_to_list<A: Type>(l: List(A)): Deque::to_list(Deque::o
   List::append_nil(l)
 }
 
-pub theorem Deque::len_to_list<A: Type>(d: Deque(A)): Deque::len(d) = List::length(Deque::to_list(d)) {
+pub theorem Deque::len_to_list<A: Type>(
+  d: Deque(A)
+): Deque::len(d) = List::length(Deque::to_list(d)) {
   match d {
     Mk(f, b) => calc!(```
       $(List::length(f) + List::length(b))
@@ -178,7 +180,9 @@ pub theorem Deque::push_back_to_list<A: Type>(
   }
 }
 
-pub theorem Deque::flip_to_list<A: Type>(d: Deque(A)): Deque::to_list(Deque::flip(d)) = List::reverse(Deque::to_list(d)) {
+pub theorem Deque::flip_to_list<A: Type>(
+  d: Deque(A)
+): Deque::to_list(Deque::flip(d)) = List::reverse(Deque::to_list(d)) {
   match d {
     Mk(f, b) => Eq::sym(
       Eq::trans(
@@ -189,7 +193,9 @@ pub theorem Deque::flip_to_list<A: Type>(d: Deque(A)): Deque::to_list(Deque::fli
   }
 }
 
-pub theorem Deque::take_head_list<A: Type>(l: List(A)): Deque::popped_list(Deque::take_head(l)) = Deque::list_uncons(l) {
+pub theorem Deque::take_head_list<A: Type>(
+  l: List(A)
+): Deque::popped_list(Deque::take_head(l)) = Deque::list_uncons(l) {
   match l {
     Nil => Refl
     Cons(x, rest) => Eq::congr(⟦Some(#(x, □))⟧, List::append_nil(rest))
@@ -222,7 +228,9 @@ pub theorem Deque::flip_popped_list<A: Type>(
 // the last one, and the rest reversed back are the elements before it.
 pub theorem Deque::pop_back_list<A: Type>(
   d: Deque(A)
-): Deque::popped_list(Deque::pop_back(d)) = Deque::reverse_rest(Deque::list_uncons(List::reverse(Deque::to_list(d)))) {
+): Deque::popped_list(
+  Deque::pop_back(d)
+) = Deque::reverse_rest(Deque::list_uncons(List::reverse(Deque::to_list(d)))) {
   calc!(```
     $popped_list(flip_popped(pop_front(flip(d))))
     = $reverse_rest(popped_list(pop_front(flip(d)))) from $flip_popped_list(pop_front(flip(d)))

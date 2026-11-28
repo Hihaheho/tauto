@@ -1,6 +1,6 @@
 //! A tote's committed `Cargo.lock` must already hold what the generated crate
 //! depends on. A change to the generated `Cargo.toml` (a new dependency) leaves
-//! the lock stale, and the build then stops with "Cargo.lock is out of date".
+//! the lock stale, and Cargo then refuses the locked build.
 //! This is the fast half of the guard; `scripts/check-tote-locks.taut` resolves
 //! each lock against the real generated workspace.
 use std::fs;

@@ -9,18 +9,21 @@ description = "The run-time library of Rust code generated from tauto: handlers,
 
 [features]
 sync = []
-# `net` of the standard effects (`std/builtin/os.taut`): an HTTP client.
+# `net` of the standard effects (`std/builtin/host.taut`): an HTTP client.
 net = ["dep:reqwest", "dep:url"]
 # The reactor (`src/reactor.rs`): many tasks on each of a few threads.
 reactor = ["sync", "dep:tokio"]
 # TLS over byte streams the program holds, terminated by rustls.
 tls = ["dep:rustls", "dep:rustls-platform-verifier"]
+# The host's step limit is lifted for good: a step outside any `budget` costs
+# nothing. For a binary built with `div` allowed.
+no-step-limit = []
 
 [dependencies]
 tauto-identity = { path = "../tauto-identity" }
 tauto-rt-signal = { path = "../tauto-rt-signal" }
 reqwest = { version = "=0.13.5", optional = true, default-features = false, features = ["blocking", "rustls"] }
-url = { version = "=2.5.8", optional = true }
+url = { version = "=2.5.9", optional = true }
 rustls = { version = "=0.23.46", optional = true, default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-platform-verifier = { version = "=0.7.1", optional = true }
 
@@ -30,9 +33,12 @@ getrandom = "=0.3.4"
 
 # `openat` with `O_NOFOLLOW`, for reads that stay under a root.
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "=1.1.2", default-features = false, features = ["std", "fs", "event", "net"] }
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "event", "net"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+# `rust.main-thread`: the program runs on the main thread, on a stack of
+# `stack_bytes` that the main thread switches to (`run_main`).
+stacker = "=0.1.25"
 tokio = { version = "=1.53.3", optional = true, default-features = false, features = ["rt", "time", "sync", "net"] }
 
 [dev-dependencies]

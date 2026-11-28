@@ -58,7 +58,7 @@ package {
 exports = ["g"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os { hash_seed, HashSeed }
+import std::builtin::host { hash_seed, HashSeed }
 
 effect spawn<A>(f: () -> A ! {hash_seed}): A
 

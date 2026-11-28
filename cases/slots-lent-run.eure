@@ -60,7 +60,7 @@ show(&size(&r))
 show(&(UHost::val(Slots::cap(&orig r)) + 3))
 ```
 
-// `owned` of `&Slots`: a copy of the range of exactly its capacity, with the
+// `Clone::clone` of `&Slots`: a copy of the range of exactly its capacity, with the
 // filled elements copied and the state and marks given. The host builtin
 // `Slots::copy` makes it; the same output on every backend.
 @ cases.slots-lent-copy-run-on-the-host-slots
@@ -116,4 +116,143 @@ show(&copy_cap())
 show(&copy_state())
 show(&copy_mark())
 show(&read_copy())
+```
+
+// `lend_part` lends the slots from `lo` up to `hi` and `lent_part` narrows a
+// lent range: what runs is the owner's slots with the first slot lent and the
+// number lent, so `lent_cap` is the number lent and `lent_get` reads the
+// owner's slot from the first one lent. The same output on every backend.
+@ cases.slots-lent-part-run-on-the-host-slots
+stdout = ```
+2
+5
+6
+1
+6
+4
+```
+source = ```tauto
+import std::uhost { UHost }
+import std::slots_store { Slots }
+
+fn filled(): Slots(Nat, Nat, Nat) {
+  let r1 := Slots::put(Slots::new(UHost::lit(4, Refl), 10, 0), UHost::lit(1, Refl), 5, 5, 11, Refl)
+  Slots::put(r1, UHost::lit(2, Refl), 6, 6, 12, Refl)
+}
+
+fn size(l: &Slots(Nat, Nat, Nat)): Nat {
+  UHost::val(Slots::lent_cap(l))
+}
+
+fn at0(l: &Slots(Nat, Nat, Nat), h: Slots::lent_filled(l, UHost::zero()) = true): Nat {
+  Slots::lent_get(l, UHost::zero(), h)
+}
+
+fn at1(l: &Slots(Nat, Nat, Nat), h: Slots::lent_filled(l, UHost::lit(1, Refl)) = true): Nat {
+  Slots::lent_get(l, UHost::lit(1, Refl), h)
+}
+
+// Slots 1 and 2 of the owner.
+fn middle_size(): Nat {
+  let r := filled()
+  size(Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)))
+}
+
+fn middle_first(): Nat {
+  let r := filled()
+  at0(Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)), Refl)
+}
+
+fn middle_second(): Nat {
+  let r := filled()
+  at1(Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)), Refl)
+}
+
+// Slot 1 of the part, which is slot 2 of the owner.
+fn narrow_size(): Nat {
+  let r := filled()
+  size(
+    Slots::lent_part(
+      Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)),
+      UHost::lit(1, Refl),
+      UHost::lit(2, Refl),
+      AndIntro(Refl, Refl)
+    )
+  )
+}
+
+fn narrow_first(): Nat {
+  let r := filled()
+  at0(
+    Slots::lent_part(
+      Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)),
+      UHost::lit(1, Refl),
+      UHost::lit(2, Refl),
+      AndIntro(Refl, Refl)
+    ),
+    Refl
+  )
+}
+
+show(&middle_size())
+show(&middle_first())
+show(&middle_second())
+show(&narrow_size())
+show(&narrow_first())
+let r := filled()
+show(&UHost::val(Slots::cap(&orig r)))
+```
+
+// `Clone::clone` of a narrowed range copies only the slots lent: the copy's capacity
+// is the number lent, and its slot 0 is the first slot lent.
+@ cases.slots-lent-part-copy-has-the-number-lent
+stdout = ```
+1
+6
+0
+```
+source = ```tauto
+import std::uhost { UHost }
+import std::slots_store { Slots }
+
+fn filled(): Slots(Nat, Nat, Nat) {
+  let r1 := Slots::put(Slots::new(UHost::lit(4, Refl), 10, 0), UHost::lit(1, Refl), 5, 5, 11, Refl)
+  Slots::put(r1, UHost::lit(2, Refl), 6, 6, 12, Refl)
+}
+
+fn narrowed_copy(): Slots(Nat, Nat, Nat) {
+  let r := filled()
+  Slots::own_with(
+    0,
+    0,
+    Slots::lent_part(
+      Slots::lend_part(&orig r, UHost::lit(1, Refl), UHost::lit(3, Refl), AndIntro(Refl, Refl)),
+      UHost::lit(1, Refl),
+      UHost::lit(2, Refl),
+      AndIntro(Refl, Refl)
+    )
+  )
+}
+
+fn first(c: &orig Slots(Nat, Nat, Nat), h: Slots::filled(c, UHost::zero()) = true): Nat {
+  Slots::get(c, UHost::zero(), h)
+}
+
+fn copy_cap(): Nat {
+  let c := narrowed_copy()
+  UHost::val(Slots::cap(&orig c))
+}
+
+fn copy_get(): Nat {
+  first(&orig narrowed_copy(), Refl)
+}
+
+fn copy_state(): Nat {
+  let c := narrowed_copy()
+  Slots::state(&orig c)
+}
+
+show(&copy_cap())
+show(&copy_get())
+show(&copy_state())
 ```

@@ -1,0 +1,21 @@
+// A list of functions that may overflow, each started as a task. The
+// functions sit inside the list's tail, where nothing names their type, so
+// the generated Rust builds each one at the function type it has, not as a
+// bare closure that the list cannot convert.
+@ cases.a-list-of-overflowing-bodies-is-spawned
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+description = "The bodies are in a list literal and their row has `overflow`; each is passed to `spawn` from a recursive function."
+source = ```tauto
+import std::builtin::host
+
+fn launch(bs: List(() -> u64 ! {overflow})): List(Task(u64)) ! {∀ T. spawn(() -> T ! {overflow})} {
+  match bs { Nil => Nil, Cons(f, rest) => { let ts := launch(rest); Cons(perform spawn(f), ts) } }
+}
+fn total(xs: List(u64)): u64 { match xs { Nil => 0, Cons(x, rest) => U64::wrapping_add(x, total(rest)) } }
+fn go(): u64 ! {wait, ∀ T. spawn(() -> T ! {overflow})} {
+  let a: u64 := 3
+  total(Task::join_all(launch([() => a + 1, () => a + 2])))
+}
+show(&handle { go() } with { overflow() => 0 })
+```
+stdout = "9\n"

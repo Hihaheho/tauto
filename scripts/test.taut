@@ -19,7 +19,7 @@ import "lib/sh.taut" {
   sh_status,
   sh_text
 }
-import std::builtin::os {
+import std::builtin::host {
   Child,
   Process,
   argv,

@@ -72,6 +72,53 @@ fn operator_effect_only(message: &Message) -> bool {
     })
 }
 
+/// `stmts` without the top-level functions that nothing kept names. A function is kept when
+/// `roots`, or a statement that is kept, names it. Every other statement is kept: an instance
+/// is found by its class and not by a name, and a statement of another kind is not known to
+/// matter only by the names it declares. A function changes the check of another statement
+/// only where that statement names it, so what is kept checks, and runs, as it does among all
+/// of `stmts`.
+pub fn named_from(stmts: Vec<Stmt>, roots: impl IntoIterator<Item = Name>) -> Vec<Stmt> {
+    let mut functions: HashMap<Name, Vec<usize>> = HashMap::new();
+    for (i, s) in stmts.iter().enumerate() {
+        if let Stmt::Fn(f) = s {
+            functions.entry(f.name.clone()).or_default().push(i);
+        }
+    }
+    let mut kept: Vec<bool> = stmts.iter().map(|s| !matches!(s, Stmt::Fn(_))).collect();
+    let mut todo: Vec<usize> = (0..stmts.len()).filter(|&i| kept[i]).collect();
+    let reach = |name: &Name, kept: &mut Vec<bool>, todo: &mut Vec<usize>| {
+        for &i in functions.get(name).into_iter().flatten() {
+            if !kept[i] {
+                kept[i] = true;
+                todo.push(i);
+            }
+        }
+    };
+    for root in roots {
+        reach(&root, &mut kept, &mut todo);
+    }
+    while let Some(i) = todo.pop() {
+        walk::visit_roots(&stmts[i], &mut |root| {
+            walk::visit(root, &mut |t| {
+                match &*t.kind {
+                    TermKind::Var(n) => reach(n, &mut kept, &mut todo),
+                    TermKind::Declaration(d) => {
+                        reach(&Name::from(d.clone()), &mut kept, &mut todo)
+                    }
+                    _ => {}
+                }
+                true
+            });
+        });
+    }
+    stmts
+        .into_iter()
+        .zip(kept)
+        .filter_map(|(s, kept)| kept.then_some(s))
+        .collect()
+}
+
 /// The names the body of `f` uses that nothing inside it binds: a parameter, a
 /// `let`, a pattern variable, a λ parameter or a handler's variable hides a
 /// function of the same spelling, as it does where the function runs.

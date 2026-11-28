@@ -5,7 +5,7 @@
 // `token T START END`) or `error AT EXPECTED...` (AT `-` at the end).
 import std::stack
 import std::text
-import std::builtin::os
+import std::builtin::host
 import "../../scan/src/scan.taut"
 import "../../llk/src/llk.taut"
 import "lr.taut"

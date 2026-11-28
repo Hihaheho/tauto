@@ -172,9 +172,24 @@ pub fn e_refusal(what: Text): Text {
   Text::concat_all(["the LLVM backend does not write ", what, " yet"])
 }
 
+// `@rt.steps`: the steps left of the host's limit, in a program that has one.
+pub fn e_steps(steps: Option(Nat)): List(llvm::Item::I) {
+  match steps {
+    None => Nil
+    Some(n) => {
+      let left := ll_word(n)
+      ll!(`@rt.steps = internal global i64 $left`)
+    }
+  }
+}
+
 // The module of `pkg`, whose `main` runs the program's top level, or what
 // in the program the backend does not write yet.
-pub fn llvm_emit(pkg: NPackage): Result(llvm::Module::I, Text) ! {div} {
+//
+// `steps` is the host's step limit, written into the module: the program
+// stops at the first round of a `while` or call marked `tick host` past it.
+// With `None` the program has no limit and nothing in it counts.
+pub fn llvm_emit(pkg: NPackage, steps: Option(Nat)): Result(llvm::Module::I, Text) ! {div} {
   match pkg.top {
     None => Err(e_refusal("a package without a top level"))
     Some(top) => {
@@ -189,7 +204,11 @@ pub fn llvm_emit(pkg: NPackage): Result(llvm::Module::I, Text) ! {div} {
           closure_defs: Nil,
           wrappers: Nil,
           calls: Nil,
-          handles_show: e_handles_show(pkg, pkg.ops, 0)
+          handles_show: e_handles_show(pkg, pkg.ops, 0),
+          counts: match steps {
+            None => false
+            Some(^n) => true
+          }
         },
         b: b_new(),
         locals: Ordmap::empty(),
@@ -217,7 +236,7 @@ pub fn llvm_emit(pkg: NPackage): Result(llvm::Module::I, Text) ! {div} {
                 Cons(
                   e_escaped(),
                   f_append(
-                    strings,
+                    f_append(e_steps(steps), strings),
                     f_append(
                       fns,
                       f_append(

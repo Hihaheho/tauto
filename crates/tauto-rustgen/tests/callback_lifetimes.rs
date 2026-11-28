@@ -11,10 +11,7 @@ fn execute_mode(source: &str, tag: &str, expected: &str, sync: bool) {
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     let evaluated = tauto::exec::run(source)
         .unwrap()
-        .outputs
-        .into_iter()
-        .map(|(name, value)| format!("{name} = {value}\n"))
-        .collect::<String>();
+        .stdout;
     assert_eq!(evaluated, expected, "evaluator: {tag}");
     let mut package = tauto::nir::compile(source).unwrap();
     package.sync |= sync;

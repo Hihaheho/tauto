@@ -177,7 +177,8 @@ mutual {
             #(r, cx2) => Some(#(Cons(#(slot, r), binds), cx2))
           }
         }
-        false => Some(#(Cons(#(slot, m_get(ctors, cx, v)), binds), cx))
+        // A borrow `Slots::part` made keeps its range.
+        false => Some(#(Cons(#(slot, m_bound(ctors, cx, v)), binds), cx))
       }
       MpLit(l) => if m_eq(ctors, cx, l, v) { Some(#(binds, cx)) } else { None }
       MpProduct(ps) => match m_get(ctors, cx, v) {
@@ -764,6 +765,8 @@ pub fn m_unhandled(
     MstepError(m_too_large())
   } else if Bool::and(m_text_eq(op, "divzero"), Nat::eq(List::length(args), 0)) {
     MstepError(m_division_by_zero())
+  } else if Bool::and(m_text_eq(op, "extract_internal_error"), Nat::eq(List::length(args), 0)) {
+    MstepError(m_extract_internal_error())
   } else {
     // A task runs outside the handler `Host::run` installs, so the operations on a
     // `Ref`, a `Mutex` or an `Atomic` it performs are answered here by the builtin that

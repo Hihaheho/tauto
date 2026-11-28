@@ -346,6 +346,16 @@ fn go(on: &((i64) -> i64 ! {})): i64 {
 ```
 lin = "error: on is borrowed twice in one call"
 
+@ cases.mutable-function-lent-twice-reports-its-origin-before-its-alias
+source = ```nib
+fn both(first: &mut ((i64) -> i64 ! {}), second: &mut ((i64) -> i64 ! {})): i64 { first(1) + second(2) }
+fn go(on: &mut ((i64) -> i64 ! {})): i64 {
+  let g := on
+  both(g, g)
+}
+```
+lin = "error: on is borrowed twice in one call"
+
 @ cases.borrowed-function-lent-twice-through-its-borrow
 source = ```nib
 fn both(f: &((i64) -> i64 ! {}), g: &((i64) -> i64 ! {})): i64 { f(1) + g(2) }

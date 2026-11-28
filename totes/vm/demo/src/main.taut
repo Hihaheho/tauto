@@ -1,5 +1,5 @@
 import "../../src/vm.taut"
-import std::builtin::os
+import std::builtin::host
 
 // Compiles a program of the language of `src/vm.taut` and runs it. Function 0 is
 // Fibonacci; function 1 swaps the parts of a pair and computes with them; function 2 adds

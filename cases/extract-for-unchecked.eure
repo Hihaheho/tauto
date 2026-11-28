@@ -1,4 +1,4 @@
-description = "A `for` in code the kernel does not check is refused with a diagnostic at the loop; extraction rewrites only what the source writes, never the terms the `for` expansion made."
+description = "A `for` over the standard library's `List`, in code the kernel does not check, calls `for_list`, and that call is checked again for its type, its effect row and its borrows. The generic effect `mark` is what makes `sum` such code: an `i64` function with only `var` and `overflow` is checked by the kernel and is not rewritten. A step that resumes ω is rejected. A type the program declares, even one named `List`, is not rewritten. A step closure that assigns a caller `var` is lent, so a `for` may assign that `var`. Storing the same closure with `&` is rejected. A `for` over another iterator still calls `iterator_ready`, which that code cannot discharge. An instance of a `pub(open)` class in another file still checks. The assembled program is checked as it runs, so a function the kernel checked beside that `for` keeps what the kernel's check gives it: its conversions and operators at a fixed width perform only what its row names."
 
 @ cases.for-over-list-in-an-i64-function
 files_tote = "app"
@@ -6,10 +6,151 @@ files."app/Tauto.eure" = 'package { name = "app"
 version = "0.1.0" }'
 extract = true
 files."app/src/main.taut" = ```tauto
-pub fn sum(xs: List(i64)): i64 {
+effect mark<A>(): A
+pub fn sum(xs: List(i64)): i64 ! {overflow, mark(i64)} {
+  var total: i64 := perform mark()
+  for x in xs { total := total + x }
+  total
+}
+perform main(() => {
+  handle {
+    show(&sum([1, 2, 3]))
+  } with {
+    mark<i64>(), k => k(0)
+  }
+})
+```
+stdout = "6\n"
+
+@ cases.for-over-list-source-in-an-i64-function
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+import std::iterator { ListSource }
+pub fn sum(xs: ListSource(i64)): i64 {
   var total: i64 := 0
   for x in xs { total := total + x }
   total
 }
 ```
 load_error = "`iterator_ready` requires dependent-type constraints that code the kernel does not check cannot verify; use it in a function the kernel checks"
+
+@ cases.for-over-list-beside-an-open-class
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/mark.taut" = ```tauto
+pub(open) class Marker(T: Shared) {
+  fn tag(): i64
+}
+```
+files."app/src/main.taut" = ```tauto
+import "mark.taut"
+effect mark<A>(): A
+instance Marker(i64) {
+  fn tag(): i64 { 7 }
+}
+pub fn sum(xs: List(i64)): i64 ! {overflow, mark(i64)} {
+  var total: i64 := perform mark()
+  for x in xs { total := total + x }
+  let _tag := Marker(i64)::tag()
+  total
+}
+perform main(() => {
+  handle {
+    show(&sum([1, 2, 3]))
+  } with {
+    mark<i64>(), k => k(0)
+  }
+})
+```
+stdout = "6\n"
+
+@ cases.for-over-list-under-a-multishot-handler
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+effect mark<A>(): A
+effect choose(): Bool resume ω
+pub fn sum(xs: List(i64)): i64 ! {overflow, mark(i64), choose} {
+  var total: i64 := perform mark()
+  for x in xs {
+    if perform choose() { total := total + x }
+  }
+  total
+}
+```
+load_error = "choose resumes ω but e is <=1"
+
+@ cases.for-over-a-program-list
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+effect mark<A>(): A
+module boxes {
+  pub struct(affine) List(T: Type) { item: T }
+}
+pub fn sum(xs: boxes::List(i64)): i64 ! {overflow, mark(i64)} {
+  var total: i64 := perform mark()
+  for x in xs { total := total + x }
+  total
+}
+```
+load_error = "`iterator_ready` requires dependent-type constraints that code the kernel does not check cannot verify; use it in a function the kernel checks"
+
+@ cases.for-list-step-stored
+extract = true
+entry = "main.taut"
+files."main.taut" = ```tauto
+import std::iterator { for_list }
+import std::finite_iteration { IterationControl }
+effect mark<A>(): A
+pub fn sum(xs: List(i64)): i64 ! {overflow, mark(i64)} {
+  var total: i64 := perform mark()
+  for x in xs { total := total + x }
+  for_list(xs, total, &((acc, x) => {
+    total := acc + x
+    IterationControl::Continue(total)
+  }))
+}
+```
+check_errors = ["this closure borrows total and cannot be stored"]
+
+@ cases.for-over-list-beside-checked-arithmetic
+llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `overflow` yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+import std::sint
+import std::int
+effect mark<A>(): A
+pub fn sum(xs: List(i64)): i64 ! {overflow, mark(i64)} {
+  var total: i64 := perform mark()
+  for x in xs { total := total + x }
+  total
+}
+fn as_int(x: i64): Int { SInt::val64(x) }
+pub fn checked_sum(xs: List(u8)): u8 ! {overflow} {
+  var total: u8 := 0
+  for x in xs { total := total + x }
+  total
+}
+perform main(() => {
+  handle {
+    show(&as_int(sum([1, 2, 3])))
+  } with {
+    mark<i64>(), k => k(0)
+  }
+  show(&checked_sum([4, 5]))
+})
+```
+stdout = "IntOfNat(6)\n9\n"

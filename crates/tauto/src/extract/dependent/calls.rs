@@ -128,6 +128,45 @@ impl Eraser<'_> {
         if tauto_surface::bindings::is_library(name, "the") {
             return self.expr(args.last().ok_or("empty ascription")?, locals);
         }
+        // An operator the kernel read at a fixed width (`a + b` at `SInt(64)`
+        // is `SInt::add_or_overflow64(a, b)`) is that function, and `-5`
+        // there is that width's numeral.
+        if let Some(callee) = self.width_reading(source.id(), Some(name)) {
+            let operands = crate::extract::explicit_args(args);
+            if let [a] = operands
+                && let TermKind::Nat(v) = &*a.kind
+                && crate::extract::width_literal(self.std.of(&callee))
+            {
+                return self.width_numeral(&callee, &format!("(-{v})"));
+            }
+            if let Some((_, swap, negate)) =
+                tauto_kernel::check::machine_operator(name, operands.len())
+            {
+                let mut operands = operands.to_vec();
+                if swap {
+                    operands.reverse();
+                }
+                let call = self.global(&callee, &operands, locals, source, true)?;
+                return Ok(if negate {
+                    format!("{BOOL}(!TautoErasedGetBool#r0({call}))")
+                } else {
+                    call
+                });
+            }
+        }
+        // `-3` read as an `Int` is `IntNegSucc(2)`, and `-0` is `IntOfNat(0)`.
+        if tauto_surface::bindings::is_library(name, "-")
+            && let [a] = crate::extract::explicit_args(args)
+            && let TermKind::Nat(v) = &*a.kind
+            && let Some(ctor) = self.int_reading(source.id())
+        {
+            let n = if self.std.of(&ctor) == Some("Int::IntNegSucc") {
+                predecessor(v)
+            } else {
+                v.clone()
+            };
+            return self.call(&ctor, &[format!("{NAT}({n})")]);
+        }
         if self.checked.families.contains_key(name)
             || name.sort_symbol().is_some()
             || tauto_surface::bindings::is_library(name, "=")
@@ -204,6 +243,21 @@ impl Eraser<'_> {
             .checked
             .source_call_signature(name)
             .ok_or_else(|| format!("dependent extraction: unknown global {name}"))?;
+        // A call the kernel wrote out (a class expansion) passes the lent types
+        // and `Lent` records the reading of `&` added: they are not extracted.
+        let stripped: Vec<SurfaceTerm>;
+        let args: &[SurfaceTerm] = match self.checked.lent_positions.get(name) {
+            Some(positions) if args.len() == self.arity(name) + positions.len() => {
+                stripped = args
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| !positions.contains(i))
+                    .map(|(_, a)| a.clone())
+                    .collect();
+                &stripped
+            }
+            _ => args,
+        };
         if sig.result != Role::Value {
             return Ok(ERASED.into());
         }
@@ -271,6 +325,62 @@ impl Eraser<'_> {
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(format!("TautoErasedApply#r0({f}, [{}])", values.join(", ")))
         }
+    }
+
+    /// The function of a fixed-width family (`SInt::add_or_overflow64`,
+    /// `UInt::mk8`) that the kernel read the operator or the numeral at
+    /// `occurrence` as. The kernel reads them by the types of the operands
+    /// and by the type expected, which the values here do not carry, so its
+    /// reading is taken from the application it recorded there. `written` is
+    /// the name the source has at the head, which is not a reading.
+    pub(super) fn width_reading(
+        &self,
+        occurrence: crate::surface::TermId,
+        written: Option<&Name>,
+    ) -> Option<Name> {
+        self.checked
+            .sites_at(occurrence)
+            .map(|site| &site.callee)
+            .find(|callee| {
+                Some(*callee) != written
+                    && self
+                        .std
+                        .of(callee)
+                        .is_some_and(crate::extract::width_function)
+            })
+            .cloned()
+    }
+
+    /// The constructor of the standard library's `Int` that the kernel read
+    /// the numeral at `occurrence` as: `IntOfNat` for `3`, `IntNegSucc` for
+    /// `-3`.
+    pub(super) fn int_reading(&self, occurrence: crate::surface::TermId) -> Option<Name> {
+        self.checked
+            .sites_at(occurrence)
+            .map(|site| &site.callee)
+            .find(|callee| {
+                matches!(
+                    self.std.of(callee),
+                    Some("Int::IntOfNat" | "Int::IntNegSucc")
+                )
+            })
+            .cloned()
+    }
+
+    /// The numeral `digits` at the width whose numerals are read as `mk`
+    /// (`SInt::mk64`): the word itself, written as a numeral of Nib at the
+    /// width's type. The kernel checked that it fits.
+    pub(super) fn width_numeral(&mut self, mk: &Name, digits: &str) -> Result<String, Message> {
+        let info = self
+            .checked
+            .boundary_types
+            .get(mk)
+            .and_then(|types| types.last().cloned().flatten())
+            .ok_or_else(|| format!("dependent extraction: the type of a numeral read as {mk}"))?;
+        let (_, pack, _) = self
+            .boundary(&info)?
+            .ok_or_else(|| format!("dependent extraction: the word a numeral read as {mk} is"))?;
+        Ok(pack.replace("$v", digits))
     }
 
     pub(super) fn call(&mut self, name: &Name, values: &[String]) -> Result<String, Message> {
@@ -475,4 +585,20 @@ impl Eraser<'_> {
             &format!("{function}({})", args.join(", ")),
         ))
     }
+}
+
+/// The numeral before the positive numeral `digits`.
+fn predecessor(digits: &str) -> String {
+    let mut out: Vec<u8> = digits.bytes().collect();
+    for d in out.iter_mut().rev() {
+        if *d == b'0' {
+            *d = b'9';
+        } else {
+            *d -= 1;
+            break;
+        }
+    }
+    let text = String::from_utf8(out).expect("decimal digits");
+    let trimmed = text.trim_start_matches('0');
+    if trimmed.is_empty() { "0".into() } else { trimmed.into() }
 }

@@ -90,6 +90,10 @@ witnesses (`local` is this machine) must have seen the revision, a minimum age,
 and how fresh checkpoints and origin checks must be. Under a policy every Git
 dependency names its `project` ID.
 
+The observation and each required witness receipt have independent deadlines.
+The evaluation time must reach the first-seen time of each record plus the
+policy's minimum age. A zero wait still excludes future records.
+
 `add`, `update` and `lock` sync the named indexes and ask `totes/index`
 whether the new commit may be adopted; `update` stays at the locked commit and
 says why when it may not, and `add` and `lock` refuse. Locked commits are not

@@ -29,6 +29,17 @@ show(&(size(&p.a) + p.b))
 ```
 stdout = "5\n"
 
+@ cases.borrow-member-of-product
+source = ```tauto
+
+fn first(n: i64): i64 {
+  let p := #(&n, 2)
+  p.fst
+}
+show(&first(37))
+```
+stdout = "37\n"
+
 @ cases.borrows-in-vector-through-generic-function
 llvm.unimplemented = "generate: the LLVM backend does not write a `Vec` of borrows yet"
 source = ```tauto
@@ -177,3 +188,22 @@ let t: (nat) -> nat := twice
 show(&app(&t, apply))
 ```
 stdout = "2\n"
+
+@ cases.aborting-borrowed-callback-accepts-a-local-view
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+source = ```nib
+effect stop_here(): Never resume 0
+struct(affine) Owner { n: nat }
+struct View { root: &Owner }
+fn call<A>(value: &A, f: &((x: &A) -> nat ! {stop_here})): nat ! {stop_here} { f(value) }
+fn next<A>(value: &A, f: &((x: &A) -> nat ! {stop_here})): nat ! {stop_here} {
+  call(value, (x: &A) => f(x) + 1)
+}
+fn read(v: &View): nat ! {stop_here} {
+  if v.root.n == 0 { perform stop_here() } else { v.root.n }
+}
+let owner := Owner { n: 7 }
+let view := View { root: &owner }
+show(&handle { next(&view, read) } with { stop_here() => 0 })
+```
+stdout = "8\n"

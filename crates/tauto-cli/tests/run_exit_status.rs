@@ -29,8 +29,8 @@ fn tauto(dir: &PathBuf, args: &[&str]) -> (Option<i32>, String) {
 
 /// Programs that fail before they run: a syntax error, a type error.
 const BROKEN: [(&str, &str); 2] = [
-    ("syntax", "import std::builtin::os\n\nprint(1 + )\n"),
-    ("type", "import std::builtin::os\n\nprint(1 + \"a\")\n"),
+    ("syntax", "import std::builtin::host\n\nprint(1 + )\n"),
+    ("type", "import std::builtin::host\n\nprint(1 + \"a\")\n"),
 ];
 
 #[test]
@@ -77,7 +77,7 @@ fn the_status_a_program_exits_with_is_the_status_of_run() {
     let d = dir("exit");
     fs::write(
         d.join("exit.taut"),
-        "import std::builtin::os\n\nperform exit(3)\n",
+        "import std::builtin::host\n\nperform exit(3)\n",
     )
     .unwrap();
     let (code, err) = tauto(&d, &["run", "--backend", "vm", "exit.taut"]);

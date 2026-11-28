@@ -333,8 +333,8 @@ impl Expander<'_> {
         // The earlier files that check as executable code, and this file's
         // declarations so far.
         let mut all: Vec<Stmt> = match &self.lib {
-            Some(lib) => lib.program.stmts.clone(),
-            None => self.done.clone(),
+            Some(lib) if lib.whole => lib.program.stmts.clone(),
+            _ => self.done.clone(),
         };
         all.extend(before.iter().cloned());
         all.push(d.clone());
@@ -818,6 +818,7 @@ impl Expander<'_> {
                             site.call,
                         );
                         let lemma = Stmt::Theorem(crate::surface::TheoremDecl {
+                            copy_generics: Vec::new(),
                             budget: None,
                             vis: Default::default(),
                             decreasing_by: None,
@@ -963,7 +964,7 @@ impl Expander<'_> {
                 }
             }
         }
-        let declarations = self.bindings.declarations();
+        let declarations = self.bindings.declarations_ref();
         for depth in 1..=self.elab_module.len() {
             let module = format!("{}::", self.elab_module[..depth].join("::"));
             for (_, reference) in declarations.bindings() {
@@ -977,6 +978,31 @@ impl Expander<'_> {
             }
         }
         names
+    }
+
+    /// The names [`Self::bind_outside_placed`] does not take for ones a macro
+    /// made: those some file saw before the expansion, and those the files
+    /// before this one that it does not import declare
+    /// (`Limits::unimported_files`).
+    fn known_to_hide(&self) -> std::borrow::Cow<'_, HashSet<String>> {
+        let unimported = match self.opts.unimported_files.get(self.file) {
+            Some(files) if !files.is_empty() => files,
+            _ => return std::borrow::Cow::Borrowed(&self.seen),
+        };
+        let mut known = self.seen.clone();
+        let mut start = 0;
+        for (i, &end) in self.done_ends.iter().enumerate() {
+            if unimported.contains(&i) {
+                for name in tauto_surface::bindings::declared_names(&self.done[start..end]) {
+                    known.insert(match name.as_global() {
+                        Some(reference) => reference.display().to_string(),
+                        None => name.to_string(),
+                    });
+                }
+            }
+            start = end;
+        }
+        std::borrow::Cow::Owned(known)
     }
 
     /// Binds the names of `stmts` in the file's environment, but not in what a
@@ -1014,9 +1040,14 @@ impl Expander<'_> {
             Some(visible) => {
                 // What the files saw before the expansion: a constructor a
                 // macro made since (`syntax!`) is not one of another file the
-                // file does not import.
+                // file does not import. What the files the file does not
+                // import declare is held back too, though no file saw it
+                // then: a constructor `syntax!` made in a dependency the file
+                // does not import (`gram::Item::Unit`) is not the file's
+                // `Unit`.
+                let known = self.known_to_hide();
                 self.file_bindings()
-                    .statements_visible_among(stmts, visible, Some(&self.seen))
+                    .statements_visible_among(stmts, visible, Some(&known))
             }
             None => self.file_bindings().statements(stmts),
         }
@@ -1242,11 +1273,7 @@ impl Expander<'_> {
         host.elab = Some(self.elab_for(id, &atoms));
         // A macro that asks `syn_expand` is run again with the answer, as `call` runs it.
         let ran = loop {
-            let lib = self.lib.as_ref().expect("the library is built");
-            let ran =
-                self.opts
-                    .runner
-                    .call(&lib.program, &lib.report, &info.function, &args, &mut host);
+            let ran = self.run_macro(&info.function, &args, &mut host, false);
             let Err(RunError::NeedExpand(asked)) = ran else {
                 break ran;
             };
@@ -1385,6 +1412,7 @@ impl Expander<'_> {
             .filter_map(|(n, t)| t.clone().map(|t| (n.clone(), t)))
             .collect();
         let lemma = Stmt::Theorem(crate::surface::TheoremDecl {
+            copy_generics: Vec::new(),
             budget: None,
             vis: Default::default(),
             decreasing_by: None,
@@ -1495,18 +1523,11 @@ impl Expander<'_> {
                 return None;
             }
         };
-        let lib = self.lib.as_ref().expect("the library is built");
         let function = self.macros[&site.name].function.clone();
         let mut host = Host::new(self.opts.call_steps, self.opts.allocations);
         host.resolve_global = Some(self.global_resolver(&site.name));
         host.elab = Some(self.elab_for(id, &atoms));
-        let ran = self.opts.runner.call(
-            &lib.program,
-            &lib.report,
-            &info.function,
-            &[code],
-            &mut host,
-        );
+        let ran = self.run_macro(&info.function, &[code], &mut host, false);
         for (m, at, code) in std::mem::take(&mut host.warnings) {
             let span = if at > 0 {
                 Span::new(at as u32, at as u32 + 1)
@@ -1522,19 +1543,6 @@ impl Expander<'_> {
                 return None;
             }
         };
-        self.file_steps += stats.steps;
-        if out.size() > self.opts.output_nodes {
-            self.error(
-                "macro.output_too_large",
-                msg!(
-                    "macro-output-too-large",
-                    name = &site.name,
-                    nodes = self.opts.output_nodes
-                ),
-                site.call,
-            );
-            return None;
-        }
         let names: HashMap<u64, crate::surface::Name> =
             atoms.iter().map(|(n, a)| (*a, n.clone())).collect();
         let mut captures = Vec::new();
@@ -1987,6 +1995,7 @@ pub(super) fn kernel_decl(d: &Stmt) -> Option<crate::surface::TheoremDecl> {
                 params.push((n.clone(), t.clone()?));
             }
             Some(crate::surface::TheoremDecl {
+                copy_generics: Vec::new(),
                 budget: None,
                 vis: Default::default(),
                 decreasing_by: None,

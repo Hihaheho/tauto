@@ -186,7 +186,7 @@ stdout = "42\n"
 @ cases.javascript-secure_random
 llvm.unimplemented = "generate: the LLVM backend does not write a `Secret` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 import std::builtin::secret
 
 show(&(match perform secure_random(32) { Ok(s) => Bytes::len(expose(s)), Err(_) => 0 }))
@@ -357,6 +357,35 @@ bump()
 show(&n)
 ```
 stdout = "2\n"
+
+// A `var` a stored closure captures is lent as `&mut` to a function: what
+// the function writes is the var's value after the call, for the var and for
+// the closure, before and after the closure is made.
+@ cases.shared_var_lent_mut
+llvm.unimplemented = "generate: the LLVM backend does not write a `var` shared with a closure yet"
+source = ```tauto
+struct Counter { n: u64 }
+fn peek(c: &Counter): u64 { c.n }
+fn bump(c: &mut Counter): Unit { c.n := U64::wrapping_add(c.n, 1) }
+fn inc(n: &mut u64): Unit { *n := U64::wrapping_add(n, 1) }
+var c := Counter { n: 0 }
+bump(&mut c)
+let look := () => peek(&c)
+let seen := look()
+bump(&mut c)
+let f := () => bump(&mut c)
+f()
+var n := 0
+let g := () => inc(&mut n)
+inc(&mut n)
+g()
+inc(&mut n)
+show(&seen)
+show(&c.n)
+show(&look())
+show(&n)
+```
+stdout = "1\n3\n3\n3\n"
 
 @ cases.javascript-optional_resume_can_abort
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
@@ -1181,7 +1210,7 @@ true
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `secure_random` yet"
 files."b.txt" = "hello"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 import std::builtin::secret
 
 match perform argv() {

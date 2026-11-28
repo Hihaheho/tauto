@@ -15,7 +15,7 @@ package {
 exports = ["typed"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par { spawn, wait, Task }
+import std::builtin::host { spawn, wait, Task }
 
 fn typed(): u64 ! {spawn(u64), wait} {
   let t := perform spawn(() => 1 + 1)
@@ -38,8 +38,7 @@ package {
 exports = ["f"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os { hash_seed }
-import std::builtin::par { spawn, Task }
+import std::builtin::host { hash_seed, spawn, Task }
 
 fn work(): Bool ! {hash_seed} {
   let s := perform hash_seed()
@@ -66,7 +65,7 @@ package {
 exports = ["f"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::par { spawn, Task, ref_get, ref_new }
+import std::builtin::host { spawn, Task, ref_get, ref_new }
 
 fn work(): u64 ! {ref_new, ref_get} {
   let r := perform ref_new(7)
@@ -93,8 +92,7 @@ package {
 exports = ["f"]
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os { wall_clock }
-import std::builtin::par { spawn, Task }
+import std::builtin::host { wall_clock, spawn, Task }
 
 fn work(): i64 ! {wall_clock} { perform wall_clock() }
 

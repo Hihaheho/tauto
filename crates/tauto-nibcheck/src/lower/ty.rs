@@ -489,6 +489,8 @@ impl<'a> Lowerer<'a> {
                     Use::Clone
                 })
             }
+            // A `&rc T` is shared whatever `T` is: a copy shares the box.
+            Ty::Data(n, _) if *n == rc_box_name() => Some(Use::Clone),
             Ty::Data(n, args) => {
                 let d = &self.datas[*self.data_index.get(n)?];
                 if !d.clone {
@@ -598,10 +600,22 @@ impl<'a> Lowerer<'a> {
             }
         }
         macro_only.retain(|n| !runtime.contains(n));
+        // A prelude struct with no fields is the runtime's own type (`Buf`,
+        // `Signal`), unless its type lowers to a declared data: then it is an
+        // ordinary empty struct that a program builds (`Cancelled {}`).
+        let empty_data: HashSet<Name> = names
+            .iter()
+            .filter(|n| datas.decls[**n].builtin && datas.decls[**n].generics.is_empty())
+            .map(|n| (*n).clone())
+            .collect::<Vec<_>>()
+            .into_iter()
+            .filter(|n| matches!(self.conv(&TTy::Named(n.clone(), Vec::new())), Ty::Data(..)))
+            .collect();
+        let datas: &Datas = &self.types.datas;
         let mut out = Vec::new();
         for name in names {
             let d = &datas.decls[name];
-            if d.builtin {
+            if d.builtin && !empty_data.contains(name) {
                 continue;
             }
             if (tauto_surface::bindings::is_library(&name, "Option")
@@ -818,6 +832,22 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// `plain_borrow` of field type `t` of data `data`. A `struct &T` keeps
+    /// its borrows as borrows: it is a loan of its owner, which is frozen
+    /// while it lives, and a borrow taken out of it (`fn get(l: &T): &A`)
+    /// still points at the owner after the `&T` itself is gone.
+    pub(crate) fn plain_field_borrow(&self, data: &Name, t: &TTy) -> Option<TTy> {
+        if self.is_lent_data(data) {
+            return None;
+        }
+        self.plain_borrow(t)
+    }
+
+    /// Whether `data` is the `struct &T` of some `T`.
+    pub(crate) fn is_lent_data(&self, data: &Name) -> bool {
+        self.types.datas.lent_of.values().any(|l| l == data)
+    }
+
     /// Whether data `name` holds a borrow the backend sees: a field that is
     /// a borrow other than `&A` of a duplicable `A`, or holds such data.
     fn holds_seen_borrow(&self, name: &Name, seen: &mut Vec<Name>) -> bool {
@@ -835,9 +865,16 @@ impl<'a> Lowerer<'a> {
             .constructors
             .iter()
             .flat_map(|c| c.fields.iter())
-            .any(|(_, f)| self.ty_holds_seen_borrow(f, seen));
+            .any(|(_, f)| self.field_holds_seen_borrow(name, f, seen));
         seen.pop();
         found
+    }
+
+    fn field_holds_seen_borrow(&self, data: &Name, t: &TTy, seen: &mut Vec<Name>) -> bool {
+        match t {
+            TTy::Borrow(..) => self.plain_field_borrow(data, t).is_none(),
+            _ => self.ty_holds_seen_borrow(t, seen),
+        }
     }
 
     fn ty_holds_seen_borrow(&self, t: &TTy, seen: &mut Vec<Name>) -> bool {
@@ -885,7 +922,7 @@ impl<'a> Lowerer<'a> {
                 } else {
                     Indirect::None
                 };
-                let mut ty = match self.plain_borrow(f) {
+                let mut ty = match self.plain_field_borrow(&d.name, f) {
                     Some(plain) => self.conv(&plain),
                     None => self.conv(f),
                 };

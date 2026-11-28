@@ -813,7 +813,7 @@ fn compile_checked(
         && rows.entries
         && let Some(wrapped) = crate::host::wrap(program, rows.entries)
     {
-        let permissions: Vec<String> = crate::host::permissions(rows.host_effects.iter())
+        let permissions: Vec<String> = crate::host::permissions(rows.used_host_effects())
             .into_iter()
             .map(str::to_string)
             .collect();
@@ -847,7 +847,7 @@ fn compile_checked(
     )?;
     let mut package = package;
     if !wrapped && target != Target::Llvm {
-        package.permissions = crate::host::permissions(rows.host_effects.iter())
+        package.permissions = crate::host::permissions(rows.used_host_effects())
             .into_iter()
             .map(str::to_string)
             .collect();
@@ -970,18 +970,22 @@ pub fn in_macro_function(program: &Program, e: &crate::rows::RowDiagnostic) -> b
         })
 }
 
-/// The rows of a program, and what the library's functions perform.
-fn add_prelude_rows(program: &Program, mut rows: RowReport) -> RowReport {
-    // The prelude is one of two programs fixed for the process: check its rows once each.
+/// The rows of `prelude`, one of the two preludes a program is checked with.
+/// Each is fixed for the process, so its rows are checked once.
+pub(crate) fn prelude_rows(prelude: &'static Program) -> &'static RowReport {
     static PLAIN: std::sync::OnceLock<RowReport> = std::sync::OnceLock::new();
     static RESOLVED: std::sync::OnceLock<RowReport> = std::sync::OnceLock::new();
-    let prelude = crate::types::prelude_for(program);
     let cell = if std::ptr::eq(prelude, crate::types::prelude()) {
         &PLAIN
     } else {
         &RESOLVED
     };
-    rows.merge_prelude(cell.get_or_init(|| check_program_rows(prelude)).clone());
+    cell.get_or_init(|| crate::rows::check_prelude_rows(prelude))
+}
+
+/// The rows of a program, and what the library's functions perform.
+fn add_prelude_rows(program: &Program, mut rows: RowReport) -> RowReport {
+    rows.merge_prelude(prelude_rows(crate::types::prelude_for(program)).clone());
     if for_expansion() {
         rows.keep_own_calls();
     }
@@ -1199,6 +1203,9 @@ pub(crate) struct Lowerer<'a> {
     pub meta: Vec<InstMeta>,
     pub work: VecDeque<InstId>,
     pub next_local: u32,
+    /// The shared `var`s lent as `&mut` in the expression being lowered:
+    /// (the copy lent, the var, its type). See `Lowerer::expr`.
+    pub write_backs: Vec<(Local, Local, Ty)>,
     pub next_handle: u32,
     /// The result of the `handle` a continuation `k` (by its local's id)
     /// goes on to: what calling `k` gives, at the tier the `handle` holds it.
@@ -1488,6 +1495,7 @@ impl<'a> Lowerer<'a> {
             meta: Vec::new(),
             work: VecDeque::new(),
             next_local: 0,
+            write_backs: Vec::new(),
             next_handle: 0,
             cont_results: HashMap::new(),
             handle_results: Vec::new(),
@@ -2496,7 +2504,12 @@ impl<'a> Lowerer<'a> {
         // holds its functions at (`conv_in`): a closure it returns is made
         // for that tier, as a caller of this instance receives it.
         let ret_ty = self.conv_in(&cx, &ret, decl.result.as_ref());
-        let body = self.expr_expect(&mut cx, &decl.body, &ret)?;
+        let body = match &decl.result {
+            Some(written) if matches!(&ret_ty, Ty::Data(_, _) if ret_ty.has_fn()) => {
+                self.expr_written(&mut cx, &decl.body, &ret, written)?
+            }
+            _ => self.expr_expect(&mut cx, &decl.body, &ret)?,
+        };
         let body = self.coerce(body, &ret_ty);
         let generics = self.meta[id].generics.clone();
         // A cell of shared data is cloned to be taken apart: `Clone` for what
@@ -2757,7 +2770,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Marks `Static` on every type parameter of an instance that builds a
-    /// function value, performs or handles an effect, runs a budget, starts a
+    /// stored function value, performs or handles an effect, runs a budget, starts a
     /// task or calls an extern: what
     /// such an instance carries leaves the reach of a lifetime the host can
     /// name. Its callers then need `Static` of what they pass, through the
@@ -2771,23 +2784,28 @@ impl<'a> Lowerer<'a> {
             }
             let mut carries = false;
             f.body.walk_with_handlers(&mut |e| {
-                carries |= matches!(
-                    e.kind,
-                    ExprKind::Closure(_)
-                        | ExprKind::FnValue { .. }
-                        | ExprKind::FnCast(_)
-                        | ExprKind::Perform(_)
-                        | ExprKind::Handle(_)
-                        | ExprKind::Inject { .. }
-                        | ExprKind::Remap { .. }
-                        | ExprKind::Budget(_)
-                ) || matches!(&e.kind, ExprKind::Call(c) if match &c.callee {
-                    // A task's body runs past the caller, and an extern's
-                    // wrapper takes `'static` of its type parameters.
-                    Callee::Builtin(b) => matches!(b.as_str(), "pending_spawn" | "Os::offload"),
-                    Callee::Extern(_) => true,
+                carries |= match &e.kind {
+                    // A synchronous borrowing closure is passed as a concrete
+                    // `&mut FnMut` and lives only through the call.
+                    ExprKind::Closure(c) => {
+                        !c.borrowed || c.fn_ty.tier >= Tier::O || f.tier >= Tier::O
+                    }
+                    ExprKind::FnValue { .. }
+                    | ExprKind::FnCast(_)
+                    | ExprKind::Perform(_)
+                    | ExprKind::Handle(_)
+                    | ExprKind::Inject { .. }
+                    | ExprKind::Remap { .. }
+                    | ExprKind::Budget(_) => true,
+                    ExprKind::Call(c) => match &c.callee {
+                        // A task runs past the caller. An extern's wrapper
+                        // requires `'static` of its type parameters.
+                        Callee::Builtin(b) => matches!(b.as_str(), "pending_spawn" | "Os::offload"),
+                        Callee::Extern(_) => true,
+                        _ => false,
+                    },
                     _ => false,
-                });
+                };
             });
             if carries {
                 candidates.push(i);

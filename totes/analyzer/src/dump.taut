@@ -260,12 +260,7 @@ pub fn an_dump_ats(t: &SyntaxTables, classes: UnicodeClasses, w: AnWorld, file: 
 pub fn an_dump_positions(text: Text, ats: List(Nat)): List(Text) {
   match ats {
     Nil => Nil
-    Cons(at, rest) => if at < Text::len(text) && Text::byte_value(text, at) >= 128 && Text::byte_value(text, at) < 192 {
-      // Inside a character: not a position.
-      an_dump_positions(text, rest)
-    } else {
-      an_dump_position(text, at, an_dump_positions(text, rest))
-    }
+    Cons(at, rest) => an_dump_position(text, at, an_dump_positions(text, rest))
   }
 }
 

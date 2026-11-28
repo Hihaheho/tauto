@@ -1,8 +1,7 @@
 import std::base
 import std::text
 import std::list
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 import query_flow::codec
 import query_flow::flow
 import query_flow::api

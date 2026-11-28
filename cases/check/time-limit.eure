@@ -122,3 +122,50 @@ theorem p(P: Prop, h: P): P {
 ````
 
 macro_error = "macro.timeout"
+
+// Files declared side by side report what declaring them in turn reports: a
+// file that runs out of time even alone fails, every declaration of the files
+// read after it is skipped, and the files before it check. The files are not
+// all declared again in turn for it.
+@ cases.files-after-one-past-its-limit-are-skipped-as-in-turn
+entry = "input/main.taut"
+files."input/Tauto.eure" = ```eure
+package { name = "input" }
+check {
+  time-limit = 0.000000001
+  slow {
+    "a.taut" = 60
+    "c.taut" = 60
+    "main.taut" = 60
+  }
+}
+```
+files."input/a.taut" = ```tauto
+pub theorem a_two(): 1 + 1 = 2 {
+  Refl
+}
+```
+files."input/b.taut" = ```tauto
+pub theorem b_two(): 1 + 1 = 2 {
+  Refl
+}
+```
+files."input/c.taut" = ```tauto
+pub theorem c_two(): 1 + 1 = 2 {
+  Refl
+}
+```
+files."input/main.taut" = ```tauto
+import "a.taut" { a_two }
+import "b.taut" { b_two }
+import "c.taut" { c_two }
+
+theorem main_two(): 1 + 1 = 2 {
+  Refl
+}
+```
+
+checks."a_two" = "ok"
+checks."b_two" = "error: took more than"
+checks."c_two" = "skipped"
+checks."main_two" = "skipped"

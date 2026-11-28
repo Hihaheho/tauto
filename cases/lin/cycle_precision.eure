@@ -52,7 +52,7 @@ lin = "error: strong reference cycle"
 extract = true
 // The precise reading still follows a storage through the map it is kept in.
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 import std::indexed_map { IndexedMap }
 let m := perform mutex_new(IndexedMap::new())
 var t := Mutex::take(m)
@@ -68,7 +68,7 @@ lin = "error: strong reference cycle"
 // `tauto check` writes each step of the cycle where it is, as it writes the error itself,
 // not as a byte offset.
 files."main.taut" = ```tauto
-import std::builtin::par
+import std::builtin::host
 
 struct Bus { listeners: Ref(List(() -> Unit ! {ref_get})) }
 fn main(): Unit ! {ref_get, ref_new, ref_set} {
@@ -81,3 +81,295 @@ fn main(): Unit ! {ref_get, ref_new, ref_set} {
 ```
 entry = "main.taut"
 check_report = "main.taut:5:"
+
+@ cases.a-recursive-generic-copy-keeps-its-type-arguments
+// `apply_props` calls itself, so it is read for the call `start` makes with
+// `P = i64`, and the call from inside it is that copy again. Read as the
+// shared copy, `value` could be the closure of the `On` variant, which would
+// go into `t.patches` and hold `t` itself.
+source = ```nib
+enum Prop(P: Type) { Static(P), On(() -> Bool ! {ref_get}) }
+struct Tree(P: Type) { patches: Ref(List(P)) }
+fn apply_props<P: Shared + NoBorrow>(t: Tree(P), props: List(Prop(P))): Unit ! {div, ref_get, ref_set} {
+  match props {
+    Nil => #()
+    Cons(prop, rest) => {
+      match prop {
+        Static(value) => perform ref_set(t.patches, Cons(value, perform ref_get(t.patches)))
+        On(_) => #()
+      }
+      apply_props(t, rest)
+    }
+  }
+}
+let t: Tree(i64) := Tree { patches: perform ref_new(Nil) }
+apply_props(t, [On(() => {
+  match perform ref_get(t.patches) {
+    Nil => true
+    Cons(_, _) => false
+  }
+})])
+```
+lin = "ok"
+
+@ cases.a-recursive-generic-that-stores-a-closure-in-its-own-ref-is-a-cycle
+// The closure itself is what goes in: the copy for `P = () -> i64` stores
+// it in `t.patches`, and it reads `t`.
+source = ```nib
+struct Tree(P: Type) { patches: Ref(List(P)) }
+fn add_all<P: Shared + NoBorrow>(t: Tree(P), items: List(P)): Unit ! {div, ref_get, ref_set} {
+  match items {
+    Nil => #()
+    Cons(item, rest) => {
+      perform ref_set(t.patches, Cons(item, perform ref_get(t.patches)))
+      add_all(t, rest)
+    }
+  }
+}
+let t: Tree(() -> i64) := Tree { patches: perform ref_new(Nil) }
+add_all(t, [() => {
+  let u := t
+  0
+}])
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-recursive-generic-over-a-mutex-keeps-its-type-arguments
+source = ```nib
+enum Prop(P: Type) { Static(P), On(() -> Bool ! {ref_get}) }
+fn put_all<P: Shared + NoBorrow>(m: Mutex(List(P)), props: List(Prop(P))): Unit ! {div, mutex_put} {
+  match props {
+    Nil => #()
+    Cons(prop, rest) => {
+      match prop {
+        Static(v) => perform mutex_put(m, Cons(v, Nil))
+        On(_) => #()
+      }
+      put_all(m, rest)
+    }
+  }
+}
+let r := perform ref_new(0)
+let m: Mutex(List(i64)) := perform mutex_new(Nil)
+put_all(m, [On(() => {
+  let x := m
+  perform ref_get(r) == 0
+}), Static(1)])
+```
+lin = "ok"
+
+@ cases.a-closure-holding-a-weak-of-its-own-ref-is-not-a-cycle
+source = ```nib
+let r: Ref(() -> i64) := perform ref_new(() => 0)
+let w := perform weak_of(r)
+perform ref_set(r, () => {
+  let x := w
+  0
+})
+```
+lin = "ok"
+
+@ cases.a-closure-holding-an-upgraded-weak-of-its-own-ref-is-a-cycle
+source = ```nib
+let r: Ref(() -> i64) := perform ref_new(() => 0)
+let w := perform weak_of(r)
+match perform weak_get(w) {
+  None => #()
+  Some(s) => perform ref_set(r, () => {
+    let x := s
+    0
+  })
+}
+```
+lin = "error: strong reference cycle"
+
+@ cases.many-generic-calls-do-not-merge-values-of-different-types
+// `d13` calls `same` through 2^13 nested calls. However many calls a program
+// makes, `same` is read once for each type it is given, so the `Inner` and the
+// `Vec(Inner)` it passes stay apart and `out` does not hold itself.
+source = ```nib
+fn same<A>(x: A): A { x }
+
+fn d0<A>(x: A): A { same(x) }
+fn d1<A>(x: A): A {
+  let y := d0(x)
+  d0(y)
+}
+fn d2<A>(x: A): A {
+  let y := d1(x)
+  d1(y)
+}
+fn d3<A>(x: A): A {
+  let y := d2(x)
+  d2(y)
+}
+fn d4<A>(x: A): A {
+  let y := d3(x)
+  d3(y)
+}
+fn d5<A>(x: A): A {
+  let y := d4(x)
+  d4(y)
+}
+fn d6<A>(x: A): A {
+  let y := d5(x)
+  d5(y)
+}
+fn d7<A>(x: A): A {
+  let y := d6(x)
+  d6(y)
+}
+fn d8<A>(x: A): A {
+  let y := d7(x)
+  d7(y)
+}
+fn d9<A>(x: A): A {
+  let y := d8(x)
+  d8(y)
+}
+fn d10<A>(x: A): A {
+  let y := d9(x)
+  d9(y)
+}
+fn d11<A>(x: A): A {
+  let y := d10(x)
+  d10(y)
+}
+fn d12<A>(x: A): A {
+  let y := d11(x)
+  d11(y)
+}
+fn d13<A>(x: A): A {
+  let y := d12(x)
+  d12(y)
+}
+
+struct Inner { xs: Vec(u64) }
+var xs: Vec(u64) := Vec::new()
+Vec::push(&mut xs, 1)
+let n := d13(0)
+let inner := same(Inner { xs: xs })
+var out: Vec(Inner) := same(Vec::new())
+Vec::push(&mut out, inner)
+```
+lin = "ok"
+
+@ cases.a-pair-taken-apart-keeps-its-members-apart
+// `pushed` gives back the vector and, when it keeps nothing, the element.
+// Read as one set, `#(w, back)` would make `w` hold the inner vector too, so
+// the next push would put an inner vector into itself.
+source = ```nib
+fn pushed<A: NoBorrow>(v: Vec(A), x: A, keep: Bool): Vec(A) × Option(A) {
+  if keep {
+    var w := v
+    Vec::push(&mut w, x)
+    #(w, None)
+  } else {
+    #(v, Some(x))
+  }
+}
+fn row(out: Vec(Vec(u64))): Vec(Vec(u64)) {
+  var inner: Vec(u64) := Vec::new()
+  Vec::push(&mut inner, 1)
+  match pushed(out, inner, true) {
+    #(w, back) => w
+  }
+}
+let vs := row(row(Vec::new()))
+```
+lin = "ok"
+differential = "lin"
+
+@ cases.a-struct-taken-apart-keeps-its-fields-apart
+// `Two { a, b }` binds each field to what that field holds: `b` does not
+// hold the inner vector that `a` holds.
+source = ```nib
+struct Two(A: Type) { a: Vec(A), b: A }
+fn put<A: NoBorrow>(t: Two(A)): Vec(A) {
+  match t {
+    Two { a: v, b: x } => {
+      var w := v
+      Vec::push(&mut w, x)
+      w
+    }
+  }
+}
+fn row(out: Vec(Vec(u64))): Vec(Vec(u64)) {
+  var inner: Vec(u64) := Vec::new()
+  Vec::push(&mut inner, 1)
+  put(Two { a: out, b: inner })
+}
+let vs := row(row(Vec::new()))
+```
+lin = "ok"
+differential = "lin"
+
+@ cases.a-field-of-a-borrowed-element-is-a-part-of-its-vec
+// `&mut k.box` borrows a field of the element `Vec::get_mut` gives: a part
+// of `held`, not what `held` holds. Read as what `held` holds, `b` in `reset`
+// would also be the vec made in `reset`, and writing a new one into it would
+// make that vec hold itself.
+source = ```nib
+struct Box { items: Vec(u64) }
+struct Held { box: Box }
+fn reset(b: &mut Box): Unit {
+  b.items := Vec::new()
+}
+var held: Vec(Held) := Vec::new()
+var b := Box { items: Vec::new() }
+reset(&mut b)
+Vec::push(&mut held, Held { box: b })
+match Vec::get_mut(&mut held, 0) {
+  Some(k) => reset(&mut k.box)
+  None => #()
+}
+```
+lin = "ok"
+
+@ cases.a-loop-rebuilding-a-value-that-shares-the-last-one-is-free
+// Each round makes a new `Root` from the one in `v`: a new vec that holds the
+// first leaf of the last one. `&v.leaves` is a part of `v`, and reading it
+// reads the `&rc` in it, which is the vec `next` made, not `t` of `next`
+// itself: read as the `var`, `Vec::get` would give that vec instead of its
+// leaves, and pushing it into a new `t` would make `t` hold itself. The same
+// rounds written as a recursion read the same.
+source = ```tauto
+struct Leaf { words: &rc Vec(u64) }
+struct Root { leaves: &rc Vec(Leaf) }
+fn next(v: &Root): Root {
+  var t: Vec(Leaf) := Vec::new()
+  match Vec::get(&v.leaves, 0) { Some(c) => { Vec::push(&mut t, Leaf { words: c.words }) }, None => {} }
+  Root { leaves: &rc t }
+}
+fn many(v0: Root): Root ! {div, overflow} {
+  var v := v0
+  var c := 0
+  while c < 3 { v := next(&v); c := c + 1 }
+  v
+}
+fn many_from(v: Root, c: u64): Root ! {div, overflow} {
+  if c >= 3 { v } else { many_from(next(&v), c + 1) }
+}
+```
+lin = "ok"
+differential = "lin"
+
+@ cases.a-field-of-a-var-read-through-its-rc-is-still-a-cycle
+// Reading `&v.cells` reads the `&rc` in `v`, and the element it gives is the
+// `Ref` itself: storing in it a closure over the same vec is still a cycle,
+// `Ref → closure → vec → Ref`.
+source = ```tauto
+import std::builtin::host
+struct Root { cells: &rc Vec(Ref(() -> u64)) }
+fn tie(): Unit ! {ref_new, ref_set} {
+  var t: Vec(Ref(() -> u64)) := Vec::new()
+  Vec::push(&mut t, perform ref_new(() => 0))
+  var v := Root { cells: &rc t }
+  let u := v.cells
+  match Vec::get(&v.cells, 0) {
+    Some(r) => perform ref_set(r, () => { let ^w := Vec::len(&u); 0 })
+    None => #()
+  }
+}
+```
+lin = "error: strong reference cycle"

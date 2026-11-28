@@ -79,7 +79,10 @@ pub fn Bytes::concat(a: Bytes, b: Bytes): Bytes {
 
 // Mapped: whether the two are the same bytes.
 pub fn Bytes::eq(a: Bytes, b: Bytes): Bool {
-  match Bytes::compare(Bytes::values(a), Bytes::values(b)) { Less => false, Equal => true, Greater => false }
+  match Bytes::compare(
+    Bytes::values(a),
+    Bytes::values(b)
+  ) { Less => false, Equal => true, Greater => false }
 }
 
 // `n` as a byte, modulo 256.
@@ -102,7 +105,10 @@ pub theorem Bytes::to_list_of_list(l: List(UInt(8))): Bytes::to_list(Bytes::of_l
   Refl
 }
 
-pub theorem Bytes::get_of_list(l: List(UInt(8)), i: Nat): Bytes::get(Bytes::of_list(l), i) = List::nth(l, i) {
+pub theorem Bytes::get_of_list(
+  l: List(UInt(8)),
+  i: Nat
+): Bytes::get(Bytes::of_list(l), i) = List::nth(l, i) {
   Refl
 }
 
@@ -114,7 +120,11 @@ pub theorem Bytes::find_none_past_the_length(): Bytes::find(Bytes::of_text("a:b:
   Refl
 }
 
-pub theorem Bytes::slice_whole_ab(): Bytes::slice(Bytes::of_text("ab"), 0, 2) = Some(Bytes::of_text("ab")) {
+pub theorem Bytes::slice_whole_ab(): Bytes::slice(
+  Bytes::of_text("ab"),
+  0,
+  2
+) = Some(Bytes::of_text("ab")) {
   Refl
 }
 

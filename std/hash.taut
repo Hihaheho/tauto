@@ -44,7 +44,13 @@ pub fn Sip::start(seed: SipSeed): Sip {
 
 pub fn Sip::step(h: Sip, w: UInt(64)): Sip {
   let m := Sip::round(Sip { v0: h.v0, v1: h.v1, v2: h.v2, v3: UInt::xor64(h.v3, w), n: h.n })
-  Sip { v0: UInt::xor64(m.v0, w), v1: m.v1, v2: m.v2, v3: m.v3, n: UInt::wrapping_add64(h.n, Sip::word(8)) }
+  Sip {
+    v0: UInt::xor64(m.v0, w),
+    v1: m.v1,
+    v2: m.v2,
+    v3: m.v3,
+    n: UInt::wrapping_add64(h.n, Sip::word(8))
+  }
 }
 
 pub fn Sip::finish(h: Sip): UInt(64) {

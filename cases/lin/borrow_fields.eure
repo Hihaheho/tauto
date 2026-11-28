@@ -548,3 +548,55 @@ take(t1)
 let used_later := &w1
 ```
 lin = "error: t1 is frozen by w1"
+
+// A `&` of a field of duplicable values passed to a call freezes the owner as
+// one of affine values does: `found` holds a borrow of `b.jobs`.
+@ cases.borrow-field-of-duplicables-freezes-through-a-call
+source = ```nib
+struct Job { name: Text }
+struct Build { jobs: Vec(Job) }
+fn add(b: &mut Build): Unit { Vec::push(&mut b.jobs, Job { name: "later" }) }
+fn first(): Text {
+  var b := Build { jobs: Vec::new() }
+  add(&mut b)
+  let found := Vec::get(&b.jobs, 0)
+  add(&mut b)
+  match found { Some(j) => j.name, None => "" }
+}
+```
+lin = "error: b is frozen by found"
+
+@ cases.borrow-of-duplicables-freezes-through-a-call
+source = ```nib
+struct Job { name: Text }
+fn first(v: Vec(Job)): Text {
+  var w := v
+  let found := Vec::get(&w, 0)
+  Vec::clear(&mut w)
+  match found { Some(j) => j.name, None => "" }
+}
+```
+lin = "error: w is frozen by found"
+
+// Two fields of one owner are distinct places: a `&` of one and a `&mut` of
+// the other may be live in one call, also through values that hold them.
+@ cases.borrow-two-vec-fields-in-one-call
+description = "Reading one Vec field and writing another of the same struct through held borrows in one call is accepted."
+differential = "lin"
+source = ```nib
+struct State { left: Vec(i64), right: Vec(i64) }
+fn assign(x: &i64, y: &mut i64): Unit { *y := x }
+fn update(s: &mut State): Unit {
+  match #(Vec::get(&s.left, 0), Vec::get_mut(&mut s.right, 0)) {
+    #(Some(x), Some(y)) => assign(x, y)
+    _ => #()
+  }
+}
+var s := State { left: Vec::new(), right: Vec::new() }
+Vec::push(&mut s.left, 7)
+Vec::push(&mut s.right, 0)
+update(&mut s)
+show(&match Vec::get(&s.right, 0) { Some(v) => v, None => 0 })
+```
+lin = "ok"
+stdout = "7\n"

@@ -2,7 +2,7 @@
 // inside a function with effects, as in a pure one, on every backend.
 @ cases.single-constructor-in-effectful-fn
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 inductive ZEntry: Type {
   Zentry(name: Nat, data: Nat): ZEntry

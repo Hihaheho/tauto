@@ -188,7 +188,35 @@ fn target(f: &FnDecl, report: &TypeReport) -> Option<Target> {
         .filter(|(i, _)| !mentions_row_generic(f, *i))
         .map(|(i, _)| i)
         .collect();
-    if dictionaries.is_empty() && closures.is_empty() && !(0..f.generics.len()).any(constructor) {
+    // A generic `K` whose `&K` the function takes or gives is lent as
+    // `struct &T` for a `T` that has one (`docs/design/ownership.md`): the
+    // representation of `&K` is that of the type the call gives, so the
+    // copy is made for that generic, as the kernel reads it, when a call
+    // gives such a type.
+    let lent_generic = |p: &ParamId| {
+        lends_generic(&scheme.ty, p)
+            && report
+                .instantiations
+                .values()
+                .filter_map(|inst| inst.get(p))
+                .any(|t| {
+                    report
+                        .datas
+                        .lent_struct(&Ty::Borrow(Box::new(t.clone()), false))
+                        .is_some()
+                })
+    };
+    let lent: Vec<ParamId> = scheme
+        .generics
+        .iter()
+        .map(|(p, _)| p.id().clone())
+        .filter(|p| lent_generic(p))
+        .collect();
+    if dictionaries.is_empty()
+        && closures.is_empty()
+        && lent.is_empty()
+        && !(0..f.generics.len()).any(constructor)
+    {
         return None;
     }
     // A dictionary's type is in terms of the class's argument, so the copy
@@ -202,7 +230,9 @@ fn target(f: &FnDecl, report: &TypeReport) -> Option<Target> {
         }
         match scheme.generics.iter().find(|(p, _)| p.reference() == g) {
             Some((p, _))
-                if constructor(i) || dictionaries.iter().any(|&d| mentions(&params[d], p.id())) =>
+                if constructor(i)
+                    || lent.contains(p.id())
+                    || dictionaries.iter().any(|&d| mentions(&params[d], p.id())) =>
             {
                 ctors.push((i, p.id().clone()))
             }
@@ -345,6 +375,13 @@ impl Specializer<'_> {
         env: &Env,
         span: tauto_parol::Span,
     ) -> Option<SurfaceTerm> {
+        // The type arguments written by name (`f(<A: T>, …)`) are not
+        // parameters: the copy is made for some of them, and the call of
+        // the copy names only the others.
+        let (implicits, arguments) = match arguments.split_first() {
+            Some((first, rest)) if is_implicits(first) => (Some(first), rest),
+            _ => (None, arguments),
+        };
         let target = &self.targets[f];
         if arguments.len() != target.decl.params.len() {
             self.failed = true;
@@ -436,6 +473,22 @@ impl Specializer<'_> {
             .filter(|(i, _)| !dictionaries.contains(i))
             .map(|(_, a)| a.clone())
             .collect();
+        let mut kept = kept;
+        if let Some(record) = implicits {
+            let target = &self.targets[f];
+            let made: HashSet<String> = target
+                .ctors
+                .iter()
+                .map(|(i, _)| target.decl.generics[*i].to_string())
+                .collect();
+            let mut record = record.clone();
+            if let TermKind::Record { fields, .. } = std::sync::Arc::make_mut(&mut record.kind) {
+                fields.retain(|(name, _)| !made.contains(name.as_str()));
+                if !fields.is_empty() {
+                    kept.insert(0, record);
+                }
+            }
+        }
         Some(SurfaceTerm::new(
             TermKind::App {
                 function: Box::new(SurfaceTerm::new(TermKind::Var(name), function.span)),
@@ -620,6 +673,23 @@ fn mentions(t: &Ty, p: &ParamId) -> bool {
         Ty::Union(ts) | Ty::Named(_, ts) => ts.iter().any(|t| mentions(t, p)),
         Ty::Tagged(_, t) | Ty::Info(t) | Ty::Borrow(t, _) | Ty::Poly(_, t) => mentions(t, p),
         Ty::App(h, x) => mentions(h, p) || mentions(x, p),
+        _ => false,
+    }
+}
+
+/// Whether `t` is the record of type arguments written by name.
+fn is_implicits(t: &SurfaceTerm) -> bool {
+    matches!(&*t.kind, TermKind::Record { name, .. } if name.to_string() == tauto_surface::IMPLICITS)
+}
+
+/// Whether `t` has a shared `&p` of the generic `p` in it.
+fn lends_generic(t: &Ty, p: &ParamId) -> bool {
+    match t {
+        Ty::Borrow(inner, false) if matches!(&**inner, Ty::Param(q, _) if q.id() == p) => true,
+        Ty::Fn(ps, r, _) => ps.iter().any(|t| lends_generic(t, p)) || lends_generic(r, p),
+        Ty::Union(ts) | Ty::Named(_, ts) => ts.iter().any(|t| lends_generic(t, p)),
+        Ty::Tagged(_, t) | Ty::Info(t) | Ty::Borrow(t, _) | Ty::Poly(_, t) => lends_generic(t, p),
+        Ty::App(h, x) => lends_generic(h, p) || lends_generic(x, p),
         _ => false,
     }
 }

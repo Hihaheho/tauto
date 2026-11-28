@@ -52,6 +52,27 @@ data shared struct Map<'K, 'V> clone as "Map" {
   Map::Mk(entries: List(Pair('K, 'V))),
 }
 
+data copy enum Width clone copy {
+  Width::W32,
+  Width::W64,
+}
+
+data shared struct Cancellation clone as "Cancellation" {
+  Cancellation::Mk(source: std CancelSource),
+}
+
+data shared struct CancelToken clone as "CancelToken" {
+  CancelToken::Mk(signal: std Signal),
+}
+
+data shared struct Cancelled clone as "Cancelled" {
+  Cancelled::Mk,
+}
+
+data affine struct Pending<'A> as "Pending" {
+  Pending::Mk(holds: fn() -> 'A shared S),
+}
+
 data shared enum IoError clone {
   IoError::Denied(Text),
   IoError::Failed(Text),
@@ -212,29 +233,8 @@ data affine struct TlsWritten as "TlsWritten" {
   TlsWritten::Mk(stream: TlsStream, result: Result(Unit, IoError)),
 }
 
-data copy enum Width clone copy {
-  Width::W32,
-  Width::W64,
-}
-
 data copy struct HashSeed clone copy as "HashSeed" {
   HashSeed::Mk(k0: u64, k1: u64),
-}
-
-data shared struct Judgement::Use clone as "Judgement::Use" {
-  Judgement::Use::Mk(atom: u64, how: Text),
-}
-
-data shared struct Cancellation clone as "Cancellation" {
-  Cancellation::Mk(source: std CancelSource),
-}
-
-data shared struct CancelToken clone as "CancelToken" {
-  CancelToken::Mk(signal: std Signal),
-}
-
-data affine struct Pending<'A> as "Pending" {
-  Pending::Mk(holds: fn() -> 'A shared S),
 }
 
 data linear struct Task<'A> linear as "Task" {
@@ -270,6 +270,10 @@ data affine enum Received<'A> {
 
 data affine struct Fifo<'A> clone as "Fifo" {
   Fifo::Mk(front: Vec('A), back: Vec('A), closed: Bool),
+}
+
+data shared struct Judgement::Use clone as "Judgement::Use" {
+  Judgement::Use::Mk(atom: u64, how: Text),
 }
 
 data affine struct Placed<'T> clone view as "Placed" {
@@ -328,6 +332,27 @@ data shared struct Map<'K, 'V> clone as "Map" {
   Map::Mk(entries: List(Pair('K, 'V))),
 }
 
+data copy enum Width clone copy {
+  Width::W32,
+  Width::W64,
+}
+
+data shared struct Cancellation clone as "Cancellation" {
+  Cancellation::Mk(source: std CancelSource),
+}
+
+data shared struct CancelToken clone as "CancelToken" {
+  CancelToken::Mk(signal: std Signal),
+}
+
+data shared struct Cancelled clone as "Cancelled" {
+  Cancelled::Mk,
+}
+
+data affine struct Pending<'A> as "Pending" {
+  Pending::Mk(holds: fn() -> 'A shared S),
+}
+
 data shared enum IoError clone {
   IoError::Denied(Text),
   IoError::Failed(Text),
@@ -488,29 +513,8 @@ data affine struct TlsWritten as "TlsWritten" {
   TlsWritten::Mk(stream: TlsStream, result: Result(Unit, IoError)),
 }
 
-data copy enum Width clone copy {
-  Width::W32,
-  Width::W64,
-}
-
 data copy struct HashSeed clone copy as "HashSeed" {
   HashSeed::Mk(k0: u64, k1: u64),
-}
-
-data shared struct Judgement::Use clone as "Judgement::Use" {
-  Judgement::Use::Mk(atom: u64, how: Text),
-}
-
-data shared struct Cancellation clone as "Cancellation" {
-  Cancellation::Mk(source: std CancelSource),
-}
-
-data shared struct CancelToken clone as "CancelToken" {
-  CancelToken::Mk(signal: std Signal),
-}
-
-data affine struct Pending<'A> as "Pending" {
-  Pending::Mk(holds: fn() -> 'A shared S),
 }
 
 data linear struct Task<'A> linear as "Task" {
@@ -546,6 +550,10 @@ data affine enum Received<'A> {
 
 data affine struct Fifo<'A> clone as "Fifo" {
   Fifo::Mk(front: Vec('A), back: Vec('A), closed: Bool),
+}
+
+data shared struct Judgement::Use clone as "Judgement::Use" {
+  Judgement::Use::Mk(atom: u64, how: Text),
 }
 
 data affine struct Placed<'T> clone view as "Placed" {

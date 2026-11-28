@@ -75,7 +75,11 @@ pub theorem Ordmap::list_remove_skip<K: Type, V: Type>(
   k: K,
   cmp: (K, K) -> Ordering,
   e: cmp(k, ek) = o
-): Ordmap::list_remove(Cons(#(ek, ev), rest), k, cmp) = Cons(#(ek, ev), Ordmap::list_remove(rest, k, cmp)) {
+): Ordmap::list_remove(
+  Cons(#(ek, ev), rest),
+  k,
+  cmp
+) = Cons(#(ek, ev), Ordmap::list_remove(rest, k, cmp)) {
   Ordering::cases(
     (x: Ordering) => (⊢ List(K × V) from match x {
       Less => Cons(#(ek, ev), Ordmap::list_remove(rest, k, cmp))
@@ -165,7 +169,10 @@ pub theorem Ordmap::list_remove_keys_none<K: Type, V: Type>(
     Cons(x, rest) => match x {
       #(xk, xv) => Eq::trans(
         Ordmap::list_remove_skip(o, ne, xk, xv, rest, k, cmp, And::left(h)),
-        Eq::congr(⟦Cons(#(xk, xv), □)⟧, Ordmap::list_remove_keys_none(k, o, ne, rest, cmp, And::right(h)))
+        Eq::congr(
+          ⟦Cons(#(xk, xv), □)⟧,
+          Ordmap::list_remove_keys_none(k, o, ne, rest, cmp, And::right(h))
+        )
       )
     }
   }
@@ -369,8 +376,14 @@ pub theorem Ordmap::tree_min_some_node<K: Type, V: Type>(
   ⊢ Ordmap::tree_entries(
     OrdmapNode(l, k, v, r, h),
     Nil
-  ) = Cons(#(mk, mv), Ordmap::tree_entries(Ordmap::tree_remove_min(OrdmapNode(l, k, v, r, h)), Nil)) from match l {
-    OrdmapLeaf => Eq::congr(⟦Cons(□, Ordmap::tree_entries(r, Nil))⟧, Ordmap::some_inj(#(k, v), #(mk, mv), e))
+  ) = Cons(
+    #(mk, mv),
+    Ordmap::tree_entries(Ordmap::tree_remove_min(OrdmapNode(l, k, v, r, h)), Nil)
+  ) from match l {
+    OrdmapLeaf => Eq::congr(
+      ⟦Cons(□, Ordmap::tree_entries(r, Nil))⟧,
+      Ordmap::some_inj(#(k, v), #(mk, mv), e)
+    )
     OrdmapNode(ll, lk, lv, lr, lh) => Eq::trans(
       Ordmap::node_entries(OrdmapNode(ll, lk, lv, lr, lh), k, v, r, h),
       Eq::trans(
@@ -382,7 +395,13 @@ pub theorem Ordmap::tree_min_some_node<K: Type, V: Type>(
           ⟦Cons(#(mk, mv), □)⟧,
           Eq::sym(
             Eq::trans(
-              Ordmap::balance_entries(Ordmap::tree_remove_min(OrdmapNode(ll, lk, lv, lr, lh)), k, v, r, Nil),
+              Ordmap::balance_entries(
+                Ordmap::tree_remove_min(OrdmapNode(ll, lk, lv, lr, lh)),
+                k,
+                v,
+                r,
+                Nil
+              ),
               Ordmap::entries_append(
                 Ordmap::tree_remove_min(OrdmapNode(ll, lk, lv, lr, lh)),
                 Cons(#(k, v), Ordmap::tree_entries(r, Nil))
@@ -400,7 +419,10 @@ pub theorem Ordmap::tree_min_some<K: Type, V: Type>(
   mk: K,
   mv: V,
   e: Ordmap::tree_min(t) = Some(#(mk, mv))
-): Ordmap::tree_entries(t, Nil) = Cons(#(mk, mv), Ordmap::tree_entries(Ordmap::tree_remove_min(t), Nil)) {
+): Ordmap::tree_entries(
+  t,
+  Nil
+) = Cons(#(mk, mv), Ordmap::tree_entries(Ordmap::tree_remove_min(t), Nil)) {
   match t {
     OrdmapLeaf => False::elim(Ordmap::none_ne_some(#(mk, mv), e))
     OrdmapNode(l, k, v, r, h) => Ordmap::tree_min_some_node(l, k, v, r, h, mk, mv, e)
@@ -430,8 +452,14 @@ pub theorem Ordmap::join_some<K: Type, V: Type>(
   Eq::trans(
     Ordmap::balance_entries(l, mk, mv, Ordmap::tree_remove_min(r), Nil),
     Eq::trans(
-      Ordmap::entries_append(l, Cons(#(mk, mv), Ordmap::tree_entries(Ordmap::tree_remove_min(r), Nil))),
-      Eq::congr(⟦List::append(Ordmap::tree_entries(l, Nil), □)⟧, Eq::sym(Ordmap::tree_min_some(r, mk, mv, e)))
+      Ordmap::entries_append(
+        l,
+        Cons(#(mk, mv), Ordmap::tree_entries(Ordmap::tree_remove_min(r), Nil))
+      ),
+      Eq::congr(
+        ⟦List::append(Ordmap::tree_entries(l, Nil), □)⟧,
+        Eq::sym(Ordmap::tree_min_some(r, mk, mv, e))
+      )
     )
   )
 }
@@ -492,7 +520,10 @@ pub theorem Ordmap::tree_remove_entries<K: Type, V: Type>(
   t: OrdmapTree(K, V),
   k: K,
   s: Ordmap::sorted(Ordmap::tree_entries(t, Nil), cmp)
-): Ordmap::tree_entries(Ordmap::tree_remove(t, k, cmp), Nil) = Ordmap::list_remove(Ordmap::tree_entries(t, Nil), k, cmp) {
+): Ordmap::tree_entries(
+  Ordmap::tree_remove(t, k, cmp),
+  Nil
+) = Ordmap::list_remove(Ordmap::tree_entries(t, Nil), k, cmp) {
   ⊢ Ordmap::tree_entries(
     Ordmap::tree_remove(t, k, cmp),
     Nil
@@ -805,7 +836,11 @@ pub theorem Ordmap::remove_entries<K: Type, V: Type>(
   ) = Ordmap::list_remove(Ordmap::entries(m), k, cmp) from match Ordmap::contains(m, k, cmp) eqn q {
     true => ⊢ Ordmap::entries(
       Ordmap::Mk(Ordmap::tree_remove(Ordmap::tree(m), k, cmp), Nat::pred(Ordmap::size(m)))
-    ) = Ordmap::list_remove(Ordmap::entries(m), k, cmp) from Ordmap::tree_remove_entries(cmp, w, Ordmap::tree(m), k, s)
+    ) = Ordmap::list_remove(
+      Ordmap::entries(m),
+      k,
+      cmp
+    ) from Ordmap::tree_remove_entries(cmp, w, Ordmap::tree(m), k, s)
     false => ⊢ Ordmap::entries(m) = Ordmap::list_remove(
       Ordmap::entries(m),
       k,
@@ -815,7 +850,10 @@ pub theorem Ordmap::remove_entries<K: Type, V: Type>(
         Ordmap::entries(m),
         k,
         cmp,
-        Eq::trans(Eq::sym(Ordmap::tree_get_entries(cmp, w, Ordmap::tree(m), k, s)), Ordmap::contains_false(m, k, cmp, q))
+        Eq::trans(
+          Eq::sym(Ordmap::tree_get_entries(cmp, w, Ordmap::tree(m), k, s)),
+          Ordmap::contains_false(m, k, cmp, q)
+        )
       )
     )
   }
@@ -843,7 +881,13 @@ pub theorem Ordmap::get_remove_same<K: Type, V: Type>(
   s: Ordmap::ordered(m, cmp)
 ): Ordmap::get(Ordmap::remove(m, k, cmp), k, cmp) = None {
   Eq::trans(
-    Ordmap::tree_get_entries(cmp, w, Ordmap::tree(Ordmap::remove(m, k, cmp)), k, Ordmap::remove_ordered(cmp, w, m, k, s)),
+    Ordmap::tree_get_entries(
+      cmp,
+      w,
+      Ordmap::tree(Ordmap::remove(m, k, cmp)),
+      k,
+      Ordmap::remove_ordered(cmp, w, m, k, s)
+    ),
     Eq::trans(
       Eq::congr(⟦Ordmap::list_get(□, k, cmp)⟧, Ordmap::remove_entries(cmp, w, m, k, s)),
       Ordmap::list_get_remove_same(Ordmap::entries(m), k, cmp)
@@ -863,7 +907,13 @@ pub theorem Ordmap::get_remove_other<K: Type, V: Type>(
   s: Ordmap::ordered(m, cmp)
 ): Ordmap::get(Ordmap::remove(m, k, cmp), j, cmp) = Ordmap::get(m, j, cmp) {
   Eq::trans(
-    Ordmap::tree_get_entries(cmp, w, Ordmap::tree(Ordmap::remove(m, k, cmp)), j, Ordmap::remove_ordered(cmp, w, m, k, s)),
+    Ordmap::tree_get_entries(
+      cmp,
+      w,
+      Ordmap::tree(Ordmap::remove(m, k, cmp)),
+      j,
+      Ordmap::remove_ordered(cmp, w, m, k, s)
+    ),
     Eq::trans(
       Eq::congr(⟦Ordmap::list_get(□, j, cmp)⟧, Ordmap::remove_entries(cmp, w, m, k, s)),
       Eq::trans(
@@ -930,7 +980,12 @@ pub theorem Ordmap::list_floor_equal<K: Type, V: Type>(
   best: Option(K × V),
   cmp: (K, K) -> Ordering,
   e: cmp(k, ek) = Equal
-): Ordmap::list_floor(Cons(#(ek, ev), rest), k, best, cmp) = Ordmap::list_floor(rest, k, Some(#(ek, ev)), cmp) {
+): Ordmap::list_floor(
+  Cons(#(ek, ev), rest),
+  k,
+  best,
+  cmp
+) = Ordmap::list_floor(rest, k, Some(#(ek, ev)), cmp) {
   Eq::congr(⟦Ordmap::list_floor_step(ek, ev, rest, k, best, cmp, □)⟧, e)
 }
 
@@ -942,7 +997,12 @@ pub theorem Ordmap::list_floor_greater<K: Type, V: Type>(
   best: Option(K × V),
   cmp: (K, K) -> Ordering,
   e: cmp(k, ek) = Greater
-): Ordmap::list_floor(Cons(#(ek, ev), rest), k, best, cmp) = Ordmap::list_floor(rest, k, Some(#(ek, ev)), cmp) {
+): Ordmap::list_floor(
+  Cons(#(ek, ev), rest),
+  k,
+  best,
+  cmp
+) = Ordmap::list_floor(rest, k, Some(#(ek, ev)), cmp) {
   Eq::congr(⟦Ordmap::list_floor_step(ek, ev, rest, k, best, cmp, □)⟧, e)
 }
 
@@ -1010,7 +1070,12 @@ pub theorem Ordmap::tree_floor_entries<K: Type, V: Type>(
   k: K,
   best: Option(K × V),
   s: Ordmap::sorted(Ordmap::tree_entries(t, Nil), cmp)
-): Ordmap::tree_floor(t, k, best, cmp) = Ordmap::list_floor(Ordmap::tree_entries(t, Nil), k, best, cmp) {
+): Ordmap::tree_floor(
+  t,
+  k,
+  best,
+  cmp
+) = Ordmap::list_floor(Ordmap::tree_entries(t, Nil), k, best, cmp) {
   match t {
     OrdmapLeaf => Refl
     OrdmapNode(l, nk, nv, r, h) => Eq::trans(

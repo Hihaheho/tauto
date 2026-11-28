@@ -27,7 +27,7 @@ package {
 }
 ```
 files."game/src/systems.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 pub fn step(x: i64): i64 ! {overflow} { x + 1 }
 pub fn report(x: i64): i64 ! {stdout} { print("tick\n"); x }
 fn hidden(x: i64): i64 ! {overflow} { x + 2 }
@@ -36,8 +36,8 @@ pub fn keep<A>(a: A): A { a }
 nir.target = "llvm"
 nir.exports = ```nir
 export "game::systems::step" = step@1 row("overflow") foreign_row("overflow") pure_borrow_callbacks()
-export "game::systems::report" = report@2 row("stdout") foreign_row() pure_borrow_callbacks()
-export "app::main::double" = double@3 row("overflow") foreign_row("overflow") pure_borrow_callbacks()
+export "game::systems::report" = report@3 row("stdout") foreign_row() pure_borrow_callbacks()
+export "app::main::double" = double@2 row("overflow") foreign_row("overflow") pure_borrow_callbacks()
 ```
 
 @ cases.an-unknown-export-is-an-error
@@ -115,7 +115,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import fire_systems::lib { steer }
 fn go(): Unit ! {stdout} { perform stdout(steer()) }
 perform main(() => go())
@@ -162,7 +162,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import fire_systems::lib { steer }
 fn go(): Unit ! {stdout} { perform stdout(steer()) }
 perform main(() => go())
@@ -196,7 +196,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import fire_systems::lib { steer }
 fn go(): Unit ! {stdout} { perform stdout(steer()) }
 perform main(() => go())
@@ -216,7 +216,7 @@ package {
 exports = ["lonely"]
 ```
 files."app/src/u.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 pub fn lonely(): Text { "lonely" }
 fn go(): Unit ! {stdout} { perform stdout("hi\n") }
 perform main(() => go())
@@ -232,7 +232,7 @@ export "app::u::lonely" = lonely@2 row() foreign_row() pure_borrow_callbacks()
 // it is named: extraction keeps it.
 @ cases.file-entry-exports-uncalled-imported-functions
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "a.taut" { steer, burner }
 pub fn lonely(): Text { "lonely" }
 fn go(): Unit ! {stdout} { perform stdout(steer()) }
@@ -269,7 +269,7 @@ pub macro fn gen(_e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error} {
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "gen.taut" { gen }
 
 @gen!() => replace fn tick, fn tick_runs
@@ -291,7 +291,7 @@ export "main::tick_runs" = tick_runs@3 row() foreign_row() pure_borrow_callbacks
 // lists the names that do; the name with its file does.
 @ cases.a-name-two-files-declare-is-ambiguous
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "a.taut"
 import "b.taut"
 fn go(): Unit ! {stdout} { perform stdout("x") }
@@ -311,7 +311,7 @@ nir.error = "write one of a::steer, b::steer"
 
 @ cases.a-name-with-its-file-is-exported-when-two-files-declare-it
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "a.taut"
 import "b.taut"
 fn go(): Unit ! {stdout} { perform stdout("x") }
@@ -335,7 +335,7 @@ export "b::steer" = b::steer@3 row() foreign_row() pure_borrow_callbacks()
 // An export names a function whether or not it is `pub`.
 @ cases.a-function-without-pub-is-exported-by-name
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn secret(): Text { "s" }
 fn go(): Unit ! {stdout} { perform stdout("x") }
 perform main(() => go())
@@ -382,7 +382,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import fire_systems::lib { steer }
 import other::lib { only_other }
 fn go(): Unit ! {stdout} { perform stdout(steer()) }
@@ -401,7 +401,7 @@ export "other::lib::only_other" = only_other@5 row() foreign_row() pure_borrow_c
 
 @ cases.an-export-name-is-the-same-when-the-standard-library-declares-the-name
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 fn secret(): Text { "z" }
 fn go(): Unit ! {stdout} { perform stdout("x") }
 perform main(() => go())
@@ -470,7 +470,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import shapes::lib { plain, uses_circle }
 
 fn go(): Unit ! {stdout} {
@@ -520,7 +520,7 @@ dependencies {
 }
 ```
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import shapes::lib { plain }
 fn go(): Unit ! {stdout} { perform stdout(plain()) }
 perform main(() => go())
@@ -530,8 +530,8 @@ extract = true
 nir.target = "llvm"
 nir.export = ["shapes::*"]
 nir.exports = ```nir
-export "shapes::lib::instance shapes::mk::Size(shapes::lib::Point)::size" = $"Size::size@Point"@2 row() foreign_row() pure_borrow_callbacks()
 export "shapes::lib::plain" = plain@3 row() foreign_row() pure_borrow_callbacks()
+export "shapes::mk::instance shapes::mk::Size(shapes::lib::Point)::size" = $"Size::size@Point"@2 row() foreign_row() pure_borrow_callbacks()
 ```
 
 // A function extraction writes out anew (here one that returns a `Text`, with
@@ -545,7 +545,7 @@ package {
 }
 ```
 files."a/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import std::map
 import "lib.taut" { count }
 fn go(): Unit ! {stdout} { perform stdout("x") }

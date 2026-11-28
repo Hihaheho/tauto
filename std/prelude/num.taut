@@ -9,6 +9,24 @@ pub(open) effect overflow(): Never resume 0
 // takes a proof that the divisor is not 0 (`Float::div`, `Nat::div_nz`, …).
 pub(open) effect divzero(): Never resume 0
 
+// The word of the machine the program runs on, which `uhost` holds
+// (`docs/design/host-effects.md`): `a + b`, `a - b` and `a * b` of two
+// `uhost`s perform these. The host computes in the target's word, 32 bits on
+// JavaScript and 64 elsewhere, and a result that does not fit ends the run
+// without resuming. A handler may answer them with its own arithmetic.
+pub(open) effect uhost_add(a: uhost, b: uhost): uhost
+pub(open) effect uhost_sub(a: uhost, b: uhost): uhost
+pub(open) effect uhost_mul(a: uhost, b: uhost): uhost
+// `x` as a `uhost`; the run ends when it does not fit the target's word.
+pub(open) effect uhost_of_u64(x: u64): uhost
+// The width of the target's word, for `checked_*`, which answer `None` where
+// the host would stop.
+pub(open) inductive enum Width {
+  W32
+  W64
+}
+pub(open) effect host_width(): Width direct
+
 // Explicit changes of an integer's width (`docs/design/self-host.md`). A number
 // that does not fit is the run error "the number is too large".
 
@@ -28,7 +46,7 @@ extern {
 
 // The operations of `uhost` whose proof is in the Tauto side: the result fits,
 // so each is one machine operation with no check. `a + b`, `a - b` and `a * b`
-// of two `uhost`s are the host's effects (`std/builtin/os.taut`).
+// of two `uhost`s are the host's effects (above).
 extern {
   pub fn UHost::succ_below(a: uhost): uhost
   pub fn UHost::pred_nz(a: uhost): uhost

@@ -80,8 +80,12 @@ fn private_cursor_rebinds_reference_and_keeps_while_tick() {
             && r.borrowed_parameters == vec![0]),
         "{reports:#?}"
     );
-    let private = rust.split("fn __tauto_budget_borrow_").nth(1).unwrap();
-    assert!(private.contains("while"));
+    // The private copy of `all_matches`; `matches`, which it calls, has one too.
+    let private = rust
+        .split("fn __tauto_budget_borrow_")
+        .skip(1)
+        .find(|f| f.contains("__tauto_fuel.tick()?") && f.contains("while"))
+        .unwrap_or_else(|| panic!("no private copy with the `while` loop:\n{rust}"));
     assert!(private.contains("__tauto_fuel.tick()?"));
     assert!(private.contains(": &List<Condition>"));
     assert!(!private.contains("unrc("));

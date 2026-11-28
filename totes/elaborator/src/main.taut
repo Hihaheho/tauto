@@ -1,3 +1,4 @@
+import nibcheck::indices
 import "../../surface/src/superclasses.taut"
 import "elaborate.taut"
 import "program.taut"
@@ -20,7 +21,7 @@ import "../../text/src/text.taut"
 import "../../unicode/src/classes.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 import surface::dump
 pub fn elab_source(k: Nat, lib: ElabRoots, path: Text, source: Text): ElabResult(List(ElabItem)) ! {div, fs_canonicalize, fs_read, fs_stat} {
   match syntax_tables() {
@@ -60,7 +61,7 @@ pub fn elab_source(k: Nat, lib: ElabRoots, path: Text, source: Text): ElabResult
             let base := elab_explicit_prelude_instances(tables) + dq_instance_count(core, generated)
             let counted := Cons(ElabBinding::Mk("#instance-base", KernelLit(base), KernelLit(0)), derived)
             let base_core := core
-            match elab_load(4096, k, &mut core, tables, lib, elab_dir_of(path), elab_import_paths(stmts), ElabImports { files: Nil, bindings: counted, classes: Nil, effects: Nil, visible: Nil }) {
+            match elab_load(4096, k, &mut core, tables, lib, elab_dir_of(path), elab_file_imports(lib, path, stmts), ElabImports { source: Nil, files: Nil, bindings: counted, classes: Nil, effects: Nil, visible: Nil }) {
               Err(e) => ElabErr(e)
               Ok(r) => {
                 let prelude := elab_std_prelude_names(tables, lib)
@@ -79,7 +80,10 @@ pub fn elab_source(k: Nat, lib: ElabRoots, path: Text, source: Text): ElabResult
                     let current := ElabBinding::Mk("#current-tote", KernelConst(root), KernelLit(0))
                     let owners := cls_type_bindings(inherited.fst, root)
                     let context := Cons(current, List::append(owners, r.bindings))
-                    elab_program_with_effects(elab_expand_classes(k, inherited.fst, context), k, &mut core, Cons(ElabBinding::Mk("#module", KernelConst(m), KernelLit(0)), elab_alias_bindings(elab_declared_runtime(flat), m, context)), r.effects)
+                    match ix_contested_error(r.source, inherited.fst) {
+                      Some(why) => ElabErr(why)
+                      None => elab_program_with_effects(elab_expand_classes(k, inherited.fst, context), k, &mut core, Cons(ElabBinding::Mk("#module", KernelConst(m), KernelLit(0)), elab_alias_bindings(elab_declared_runtime(flat), m, context)), r.effects)
+                    }
                   }
                   Cons(error, ^more) => ElabErr(error.message)
                 }

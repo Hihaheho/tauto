@@ -154,7 +154,10 @@ pub theorem Bytes::unsplit_step(
   }
 }
 
-pub theorem Bytes::split_unsplit(bs: List(Nat), sep: Nat): Bytes::unsplit([sep], Bytes::split(bs, sep)) = bs {
+pub theorem Bytes::split_unsplit(
+  bs: List(Nat),
+  sep: Nat
+): Bytes::unsplit([sep], Bytes::split(bs, sep)) = bs {
   match bs {
     Nil => Refl
     Cons(h, t) => Eq::trans(
@@ -163,7 +166,6 @@ pub theorem Bytes::split_unsplit(bs: List(Nat), sep: Nat): Bytes::unsplit([sep],
     )
   }
 }
-
 
 pub fn Text::is_empty(t: Text): Bool {
   match Text::bytes(t) {
@@ -252,7 +254,10 @@ pub theorem Text::len_concat(
   List::length_append(Text::bytes(a), Text::bytes(b))
 }
 
-pub theorem Text::len_repeat(t: Text, n: Nat): Text::len(Text::repeat(t, n)) = Nat::mul(Text::len(t), n) {
+pub theorem Text::len_repeat(
+  t: Text,
+  n: Nat
+): Text::len(Text::repeat(t, n)) = Nat::mul(Text::len(t), n) {
   match n {
     Zero => Refl
     Succ(k) => Eq::trans(
@@ -265,7 +270,10 @@ pub theorem Text::len_repeat(t: Text, n: Nat): Text::len(Text::repeat(t, n)) = N
   }
 }
 
-pub theorem Text::starts_with_concat(a: Text, b: Text): Text::starts_with(Text::concat(a, b), a) = true {
+pub theorem Text::starts_with_concat(
+  a: Text,
+  b: Text
+): Text::starts_with(Text::concat(a, b), a) = true {
   Bytes::starts_with_append(Text::bytes(a), Text::bytes(b))
 }
 
@@ -307,7 +315,10 @@ pub theorem Text::join_pair(
   }
 }
 
-pub theorem Text::split_on_join(t: Text, sep: Nat): Text::join(Text::Mk([sep]), Text::split_on(t, sep)) = t {
+pub theorem Text::split_on_join(
+  t: Text,
+  sep: Nat
+): Text::join(Text::Mk([sep]), Text::split_on(t, sep)) = t {
   match t {
     Mk(bs) => Eq::trans(
       Text::join_pair(Bytes::split(bs, sep), sep),

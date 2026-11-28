@@ -44,7 +44,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 
 use super::{Kernel, T};
-use crate::surface::{MatchArm, Pattern, Stmt, TermKind};
+use crate::surface::{Handler, MatchArm, Pattern, Stmt, TermKind};
 
 /// Whether `name` is the constructor `Mk` of some type: `Mk`, `Text::Mk`, `std::text::Text::Mk`.
 fn is_mk(name: &str) -> bool {
@@ -262,6 +262,21 @@ impl Sugar {
         });
         let record = found.next()?;
         found.next().is_none().then_some(record)
+    }
+
+    /// The family of `struct &T` when `name` names the record of `T`.
+    fn lent_record(&self, name: &Name) -> Option<Name> {
+        let (ctor, _) = self.record(name)?;
+        let owner = self
+            .records
+            .iter()
+            .find(|(_, (c, _))| c == ctor)
+            .map(|(k, _)| k)?;
+        let wanted = match owner.as_str().rsplit_once("::") {
+            Some((module, last)) => format!("{module}::&{last}"),
+            None => format!("&{}", owner.as_str()),
+        };
+        self.records.keys().find(|k| k.as_str() == wanted).cloned()
     }
 
     fn stmt(&self, stmt: &Stmt) -> Stmt {
@@ -642,9 +657,65 @@ impl Sugar {
                 then: Box::new(self.term(then)),
                 otherwise: otherwise.as_ref().map(|o| Box::new(self.term(o))),
             },
+            // `&T { … }` of a type with `struct &T`: the record of that struct,
+            // as the kernel reads it.
+            TermKind::Borrow {
+                mutable: false,
+                orig: false,
+                rc: false,
+                term,
+            } if let TermKind::Record { name, fields, base } = &*term.kind
+                && let Some(lent) = self.lent_record(name) =>
+            {
+                let record = T::new(
+                    TermKind::Record {
+                        name: lent,
+                        fields: fields.clone(),
+                        base: base.clone(),
+                    },
+                    term.span,
+                );
+                return self.term(&record);
+            }
             TermKind::Borrow { mutable, orig, rc, term } => TermKind::Borrow { orig: *orig, rc: *rc,
                 mutable: *mutable,
                 term: Box::new(self.term(term)),
+            },
+            // The arguments of an operation and what a handler holds are terms like any other:
+            // a record written there (`perform read(Item { value: 1 })`) is the constructor
+            // call extraction reads.
+            TermKind::Perform { effect, args } => TermKind::Perform {
+                effect: effect.clone(),
+                args: args.iter().map(|a| self.term(a)).collect(),
+            },
+            TermKind::Handle { body, handlers } => TermKind::Handle {
+                body: Box::new(self.term(body)),
+                handlers: handlers
+                    .iter()
+                    .map(|h| match h {
+                        Handler::Return { pattern, body } => Handler::Return {
+                            pattern: self.pattern(pattern),
+                            body: self.term(body),
+                        },
+                        Handler::Operation {
+                            effect,
+                            instance,
+                            patterns,
+                            cont,
+                            cont_unused,
+                            guard,
+                            body,
+                        } => Handler::Operation {
+                            effect: effect.clone(),
+                            instance: instance.clone(),
+                            patterns: patterns.iter().map(|p| self.pattern(p)).collect(),
+                            cont: cont.clone(),
+                            cont_unused: *cont_unused,
+                            guard: guard.as_ref().map(|g| self.term(g)),
+                            body: self.term(body),
+                        },
+                    })
+                    .collect(),
             },
             other => other.clone(),
         };

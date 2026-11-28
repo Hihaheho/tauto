@@ -4,7 +4,7 @@ import "../../text/src/text.taut"
 import "include.taut"
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 // The dependencies a tote's `Tauto.eure` names, as `import dep::module`
 // reads them: each `name { path = "../dir" }` is `name` and the directory
@@ -120,6 +120,44 @@ pub fn elab_owner_root(path: Text, library: Text): Text ! {fs_canonicalize, fs_r
     ⊢ Text from match elab_tote_root(Text::len(real) + 1, elab_dir_of(real)) {
       Some(root) => root
       None => real
+    }
+  }
+}
+
+// A tote's no-prelude policy applies only to its declared source directories.
+pub fn elab_file_no_prelude(path: Text): Bool ! {fs_read, fs_canonicalize} {
+  let file := ic_canonical(path)
+  match elab_tote_root(Text::len(file) + 1, elab_dir_of(file)) {
+    None => false
+    Some(root) => match read_file(Text::concat(root, "Tauto.eure")) {
+      Err(_) => false
+      Ok(src) => match parse_doc(src) {
+        None => false
+        Some(doc) => match at(doc, ["package", "prelude"]) {
+          None => false
+          Some(setting) => match as_bool(setting) {
+            Some(false) => text_starts_with(file, Text::concat(root, "src/"), 0) || elab_additional_source(root, file, at(doc, ["package", "additional-sources"]))
+            _ => false
+          }
+        }
+      }
+    }
+  }
+}
+
+pub fn elab_additional_source(root: Text, file: Text, dirs: Option(Node)): Bool {
+  match dirs {
+    Some(Node::Mk(Varr(items), _)) => elab_in_source_dirs(items, root, file)
+    _ => false
+  }
+}
+
+pub fn elab_in_source_dirs(items: List(Node), root: Text, file: Text): Bool {
+  match items {
+    Nil => false
+    Cons(item, rest) => match as_text(item) {
+      Some(dir) => dir == "." || text_starts_with(file, Text::concat_all([root, dir, "/"]), 0) || elab_in_source_dirs(rest, root, file)
+      None => elab_in_source_dirs(rest, root, file)
     }
   }
 }

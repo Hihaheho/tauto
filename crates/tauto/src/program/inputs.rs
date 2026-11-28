@@ -34,12 +34,7 @@ impl Inputs {
 
 /// The files of the program of `entry`, in the order they are read.
 pub(super) fn order(entry: &Path, source: &Source<'_>) -> Result<Vec<(PathBuf, String)>, Message> {
-    let mut order = Order {
-        done: Default::default(),
-        stack: Vec::new(),
-        files: Vec::new(),
-        source,
-    };
+    let mut order = Order::new(source);
     order.visit(entry)?;
     Ok(order.files)
 }

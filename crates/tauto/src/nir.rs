@@ -60,6 +60,9 @@ impl LoadedProgram for Loaded {
         &self.instance_methods
     }
     fn declaring_file(&self, name: &Name) -> Option<&Path> {
+        if let Some(path) = self.extracted_from.get(name.as_str()) {
+            return Some(path.as_path());
+        }
         self.files.iter().zip(&self.per_file).find_map(|(file, stmts)| {
             // Extraction rewrites some functions into a file of its own that
             // no tote holds; such a function is declared where it was written.
@@ -69,7 +72,10 @@ impl LoadedProgram for Loaded {
             stmts
                 .iter()
                 .any(|s| matches!(s, Stmt::Fn(f) if f.name == *name))
+                // The compiler's file holds what the program's own files
+                // were extracted to: the function is where its span says.
                 .then_some(file.path.as_path())
+                .filter(|path| *path != Path::new(crate::extract::EXTRACTED_PATH))
         })
     }
 }
@@ -129,17 +135,19 @@ fn compile_target(
 pub const TEXT_ENTRY: &str = "/main.taut";
 
 /// A program given as text is read as the one file it is, as `tauto run`
-/// reads a file: what the file does not import (`std::builtin::par`, …) it
+/// reads a file: what the file does not import (`std::builtin::host`, …) it
 /// does not see, on every backend alike.
 fn load_text(source: &str) -> Result<crate::program::Loaded, CompileError> {
     let entry = std::path::Path::new(TEXT_ENTRY);
-    let loaded = crate::program::load_with_source(entry, &|path: &std::path::Path| {
+    // Read as `tauto run` reads a file: what the kernel checks is extracted,
+    // so the standard library's checked files (`std/uint.taut`) are the
+    // program they extract to, not their proofs.
+    let loaded = crate::program::load_extracted_with_source(entry, &|path: &std::path::Path| {
         (path == entry).then(|| Ok(source.to_string()))
     })
-    .map_err(|e| {
-        CompileError::Front(msg!("nir-syntax-error", error = e.to_string()).to_string())
-    })?;
-    if let Some((message, _)) = loaded.program.errors.first() {
+    .map_err(|e| CompileError::Front(msg!("nir-syntax-error", error = e).to_string()))?;
+    let errors = crate::types::unexpanded_errors(&loaded.program).unwrap_or(&loaded.program.errors);
+    if let Some((message, _)) = errors.first() {
         return Err(CompileError::Front(message.to_string()));
     }
     Ok(loaded)

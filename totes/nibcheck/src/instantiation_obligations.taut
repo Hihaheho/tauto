@@ -95,7 +95,7 @@ pub theorem instance_obligations_after_preds(
             next,
             name,
             ck_use_generics(instantiation_scheme_generics(scheme), instantiation_scheme_ty(scheme), map),
-            span
+            span, instantiation_scheme_plain(scheme)
           )
         ),
         instantiation_scheme_ctors(scheme),

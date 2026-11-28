@@ -6,7 +6,7 @@ import "../../text/src/text.taut"
 import std::base
 import std::map
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 // `source-v1`: a source tree as bytes, and its SHA-256, the source ID
 // (`crates/totebag/src/source.rs`).
@@ -41,7 +41,7 @@ pub fn tb_max_bytes(): u64 {
   536870912
 }
 
-pub fn tb_u64be(n: u64): Bytes {
+pub fn tb_u64be(n: u64): Bytes ! {div, overflow} {
   var out: List(u8) := Nil
   var x := n
   var i: u64 := 0
@@ -54,7 +54,7 @@ pub fn tb_u64be(n: u64): Bytes {
 }
 
 // The pieces of `source-v1` for files already in path order.
-pub fn tb_source_pieces(files: List(TbFile)): List(Bytes) {
+pub fn tb_source_pieces(files: List(TbFile)): List(Bytes) ! {div, overflow} {
   var rev: List(Bytes) := Nil
   var count: u64 := 0
   var rest := files
@@ -78,7 +78,7 @@ pub fn tb_source_pieces(files: List(TbFile)): List(Bytes) {
 
 // `path` in lower case as `str::to_lowercase` folds it (without the final
 // sigma rule).
-pub fn tb_fold(lower: Ordmap(Nat, List(Nat)), path: Text): Text {
+pub fn tb_fold(lower: Ordmap(Nat, List(Nat)), path: Text): Text ! {div} {
   var b := Buf::new()
   var cs := text_code_points(path)
   var going := true
@@ -111,7 +111,7 @@ pub fn tb_fold(lower: Ordmap(Nat, List(Nat)), path: Text): Text {
   Text::of(b)
 }
 
-pub fn tb_has_non_ascii(t: Text): Bool {
+pub fn tb_has_non_ascii(t: Text): Bool ! {div, overflow} {
   var i: u64 := 0
   var found := false
   let b := Bytes::of_text(t)
@@ -130,7 +130,7 @@ pub fn tb_has_non_ascii(t: Text): Bool {
 
 // Checks the files as `Tree::new` does and gives them in path order with the
 // tree's ID, `sha256:` and the hex digest.
-pub fn tb_tree(files: List(TbFile)): Result(List(TbFile) × Text, TbTreeError) {
+pub fn tb_tree(files: List(TbFile)): Result(List(TbFile) × Text, TbTreeError) ! {div, overflow} {
   if List::length(files) > Nat::of_u64(tb_max_files()) {
     return Err(TooManyFiles)
   }
@@ -209,7 +209,7 @@ pub fn tb_join(dir: Text, name: Text): Text {
 // The files under `dir`, as `Tree::read_dir` reads them: regular files and
 // directories, every other kind refused. A link is refused too. A file is
 // executable when its owner may execute it.
-pub fn tb_read_into(dir: Text, prefix: Text, out: &mut List(TbFile), count: &mut u64): Result(Unit, TbTreeError) {
+pub fn tb_read_into(dir: Text, prefix: Text, out: &mut List(TbFile), count: &mut u64): Result(Unit, TbTreeError) ! {div, fs_list_dir, fs_read_bytes, fs_read_link, fs_stat, overflow} {
   let names := match perform fs_list_dir(dir) {
     Ok(ns) => ns
     Err(e) => {
@@ -273,7 +273,7 @@ pub fn tb_read_into(dir: Text, prefix: Text, out: &mut List(TbFile), count: &mut
   Ok(#())
 }
 
-pub fn tb_read_dir(dir: Text): Result(List(TbFile) × Text, TbTreeError) {
+pub fn tb_read_dir(dir: Text): Result(List(TbFile) × Text, TbTreeError) ! {div, fs_list_dir, fs_read_bytes, fs_read_link, fs_stat, overflow} {
   var out: List(TbFile) := Nil
   var count: u64 := 0
   match tb_read_into(dir, "", &mut out, &mut count) {

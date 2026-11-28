@@ -10,22 +10,30 @@ what runs while something is held) ask for a typing.
 
 **What is owned.** A variable whose type is not duplicable, or that is a
 continuation `k` of an operation that resumes at most once (the flags `C`,
-`some lin`, exactly once when `lin`), and the place of an owned value
-(`Tm.fresh`) whose type is not duplicable. Such a place is the value's
-token; a program does not write one, steps make them.
+`some lin`, exactly once when `lin`), and a value of an opaque declaration
+that is not duplicable (`OwnSig.token`, `Item.tok`): a program does not
+write one, a run starts with them in the term, and each is told from the
+others by its constructor. A variable is owned in a program as it is
+written; when it runs, values are put for the variables, and what is owned
+is the opaque values among them.
 
 **The rules.**
 
 * *Use.* A binder checks what it binds: an affine variable is used at most
   once, a linear one exactly once (`Tm.occ` counts the larger branch of an
   `if`, `Tm.occLo` the smaller). A continuation variable is only called.
-* *Closures.* A function value captures nothing owned: the model's
-  functions are `shared`. A function written where it is called at once
-  (`app (lam ps b) args`, a block) may use what it likes.
+* *Closures.* A function value owns what its kind allows: a duplicable one
+  captures nothing owned, and in a strict program one that is not linear
+  captures nothing linear. One that is not duplicable is a value of a type
+  that is not, so it is used, and so called, as that kind allows. A local
+  function captures nothing owned. A function written where it is called at
+  once (`app (lam κ ps b) args`, a block) may use what it likes.
 * *Arms.* A handler's arms capture nothing owned; a guard uses nothing
   owned. What the patterns bind gets its kind from the operation's
   parameter types, and `k` from the operation's quantity.
-* *A `var` holds a duplicable value* (nothing is moved out of a `var`).
+* *A `var` holds a value that is not linear.* When the value is not
+  duplicable its body performs nothing that resumes `ω`; where the body may
+  move the value out is the init check's (`Proto/Nib/Init.lean`).
 * *Control-flow linearity.* While a part of a term runs, what the term
   holds lives across it: the values already computed to its left, and the
   code to its right (the later arguments, the branches of an `if`, the
@@ -40,14 +48,19 @@ once.
 
 namespace Proto.Nib
 
-/-- A variable: what a term may own. -/
+/-- What a term may own: a variable, or a value of an opaque declaration
+(`OwnSig.token`), named by its declaration `d` and constructor `c`. The
+constructor is the value's identity: a run that starts with each at most
+once keeps it so (`owned_unique`). -/
 inductive Item where
   | var (i : Nat)
+  | tok (d c : Nat)
   deriving DecidableEq
 
 /-- The atom under `n` more binders. -/
 def Item.up (n : Nat) : Item → Item
   | .var i => .var (i + n)
+  | .tok d c => .tok d c
 
 @[simp] theorem Item.up_zero (a : Item) : a.up 0 = a := by cases a <;> rfl
 
@@ -67,7 +80,7 @@ mutual
     | .flt _ => 0
     | .flt32 _ => 0
     | .prim _ _ _ => 0
-    | .lam ps b => b.occ (a.up ps.length)
+    | .lam κ ps b => b.occ (a.up ps.length)
     | .app f args => f.occ a + Tms.occ a args
     | .ite c t f => c.occ a + max (t.occ a) (f.occ a)
     | .scope _ i b => i.occ a + b.occ (a.up 1)
@@ -80,7 +93,7 @@ mutual
     | .write b v => b.occ a + v.occ a
     | .ref _ _ _ => 0
     | .tag _ t => t.occ a
-    | .con _ _ _ fs => Tms.occ a fs
+    | .con d _ c fs => (if a = .tok d c then 1 else 0) + Tms.occ a fs
     | .proj _ t => t.occ a
     | .perform _ args => Tms.occ a args
     | .handle b none cs => b.occ a + Clauses.occ a cs
@@ -115,7 +128,7 @@ mutual
     | .flt _ => 0
     | .flt32 _ => 0
     | .prim _ _ _ => 0
-    | .lam ps b => b.occLo (a.up ps.length)
+    | .lam κ ps b => b.occLo (a.up ps.length)
     | .app f args => f.occLo a + Tms.occLo a args
     | .ite c t f => c.occLo a + min (t.occLo a) (f.occLo a)
     | .scope _ i b => i.occLo a + b.occLo (a.up 1)
@@ -128,7 +141,7 @@ mutual
     | .write b v => b.occLo a + v.occLo a
     | .ref _ _ _ => 0
     | .tag _ t => t.occLo a
-    | .con _ _ _ fs => Tms.occLo a fs
+    | .con d _ c fs => (if a = .tok d c then 1 else 0) + Tms.occLo a fs
     | .proj _ t => t.occLo a
     | .perform _ args => Tms.occLo a args
     | .handle b none cs => b.occLo a + Clauses.occLo a cs
@@ -187,6 +200,7 @@ abbrev Flags := List (Option Bool)
 type is not duplicable. -/
 def Owned (os : OwnSig) (Γ : Ctx) (C : Flags) : Item → Prop
   | .var i => (C.getD i none).isSome ∨ ∃ A, Γ[i]? = some A ∧ ¬ (A.kind os).dup
+  | .tok d _ => os.token d ∧ ¬ (os.dataKind d).dup
 
 /-- `t` uses nothing owned from outside `n` binders around it. -/
 def NoOwnedUnder (os : OwnSig) (Γ : Ctx) (C : Flags) (n : Nat) (t : Tm) : Prop :=
@@ -220,11 +234,13 @@ def Quiet (os : OwnSig) (sg : Sig) (Γ : Ctx) (t : Tm) : Prop :=
 
 /-- A value held while something to its right runs: its type is
 duplicable and not a mutable borrow (a copy of the suspended state would
-alias it), and it is not a function that owns something or a
+alias it), and it is not a function that owns something (a function
+written where it is called, or a continuation resumed where it is) or a
 continuation. -/
 def Held (os : OwnSig) (sg : Sig) (Γ : Ctx) (C : Flags) (t : Tm) : Prop :=
   (∃ A ρ, HasType sg Γ t A ρ ∧ (A.kind os).dup ∧ ¬ A.Mv) ∧
-    (∀ ps b, t = .lam ps b → NoOwned os Γ C t) ∧ (∀ i, t = .var i → ¬ Owned os Γ C (.var i))
+    (∀ κ ps b, t = .lam κ ps b ∨ t = .llam ps b → NoOwned os Γ C t) ∧
+    (∀ i, t = .var i → ¬ Owned os Γ C (.var i))
 
 /-- Control-flow linearity for parts that run left to right: while part `i`
 runs, the parts to its left are values held and the parts to its right
@@ -242,6 +258,7 @@ resume once (used when `os.strict`) -/
 variable of a linear type. -/
 def LinOwned (os : OwnSig) (Γ : Ctx) (C : Flags) : Item → Prop
   | .var i => C.getD i none = some true ∨ ∃ A, Γ[i]? = some A ∧ A.kind os = .linear
+  | .tok d _ => os.token d ∧ os.dataKind d = .linear
 
 /-- `t` uses nothing linear from outside `n` binders around it. -/
 def NoLinUnder (os : OwnSig) (Γ : Ctx) (C : Flags) (n : Nat) (t : Tm) : Prop :=
@@ -256,7 +273,8 @@ def Firm (os : OwnSig) (sg : Sig) (Γ : Ctx) (t : Tm) : Prop :=
 /-- A value held while something that is not firm runs: not linear. -/
 def HeldL (os : OwnSig) (sg : Sig) (Γ : Ctx) (C : Flags) (t : Tm) : Prop :=
   (∃ A ρ, HasType sg Γ t A ρ ∧ A.kind os ≠ .linear) ∧
-    (∀ ps b, t = .lam ps b → NoLin os Γ C t) ∧ (∀ i, t = .var i → ¬ LinOwned os Γ C (.var i))
+    (os.strict = true → ∀ κ ps b, t = .lam κ ps b ∨ t = .llam ps b → NoLin os Γ C t) ∧
+    (∀ i, t = .var i → ¬ LinOwned os Γ C (.var i))
 
 /-- The second rule for parts that run left to right. -/
 def SpreadL (os : OwnSig) (sg : Sig) (Γ : Ctx) (C : Flags) (cs : List Tm) : Prop :=
@@ -295,14 +313,21 @@ mutual
     | dec {Γ C q} : Lin os sg Γ C (.dec q)
     | flt {Γ C f} : Lin os sg Γ C (.flt f)
     | flt32 {Γ C f} : Lin os sg Γ C (.flt32 f)
-    | prim {Γ C p T ρ} : (os.strict = true → p ≠ .budget ∧ p ≠ .more ∧ p ≠ .unbounded ∧ p ≠ .budgetDrop) →
+    /-- In a strict program there is no `budget`, and a view function's
+    parameters are not linear: the call drops the arguments it does not
+    give back. -/
+    | prim {Γ C p T ρ} : (os.strict = true → p ≠ .budget ∧ p ≠ .more ∧ p ≠ .unbounded ∧ p ≠ .budgetDrop ∧
+          ∀ d ps, p = .vcall d ps → ∀ q ∈ ps, q.kind os ≠ .linear) →
         Lin os sg Γ C (.prim p T ρ)
-    /-- A function value captures nothing owned. -/
-    | lam {Γ C ps b} :
+    /-- A function value owns what its kind allows: a duplicable one
+    captures nothing owned, and in a strict program one that is not linear
+    captures nothing linear. -/
+    | lam {Γ C κ ps b} :
         Lin os sg (ps ++ Γ) (Flags.byType ps ++ C) b →
         (∀ j, j < ps.length → UseOk os (ps ++ Γ) (Flags.byType ps ++ C) j b) →
-        NoOwned os Γ C (.lam ps b) →
-        Lin os sg Γ C (.lam ps b)
+        (κ.dup → NoOwned os Γ C (.lam κ ps b)) →
+        (os.strict = true → κ ≠ .linear → NoLin os Γ C (.lam κ ps b)) →
+        Lin os sg Γ C (.lam κ ps b)
     /-- A local function value captures nothing owned either: it may be
     called more than once. -/
     | llam {Γ C ps b} :
@@ -317,12 +342,12 @@ mutual
         Lin os sg Γ C (.app f args)
     /-- A call of a function written in place (a block): it may use what it
     likes. -/
-    | block {Γ C ps b args} :
+    | block {Γ C κ ps b args} :
         Lin os sg (ps ++ Γ) (Flags.byType ps ++ C) b →
         (∀ j, j < ps.length → UseOk os (ps ++ Γ) (Flags.byType ps ++ C) j b) →
-        Lins os sg Γ C args → Spread os sg Γ C (.lam ps b :: args) →
-        (os.strict = true → SpreadL os sg Γ C (.lam ps b :: args)) →
-        Lin os sg Γ C (.app (.lam ps b) args)
+        Lins os sg Γ C args → Spread os sg Γ C (.lam κ ps b :: args) →
+        (os.strict = true → SpreadL os sg Γ C (.lam κ ps b :: args)) →
+        Lin os sg Γ C (.app (.lam κ ps b) args)
     /-- A call of a local function written in place: a resumed
     continuation. -/
     | lblock {Γ C ps b args} :
@@ -342,10 +367,14 @@ mutual
         (Quiet os sg Γ c ∨ (NoOwned os Γ C t ∧ NoOwned os Γ C f)) →
         (os.strict = true → Firm os sg Γ c ∨ (NoLin os Γ C t ∧ NoLin os Γ C f)) →
         Lin os sg Γ C (.ite c t f)
-    /-- A `var` holds a duplicable value. The body is code held while
-    `init` runs. -/
+    /-- A `var` holds a value that is not linear. When the value is not
+    duplicable, the body performs nothing that resumes `ω`: a continuation
+    that is copied does not hold the place. The body is code held while
+    `init` runs. Where the body may move the value out is the init check's
+    (`Proto/Nib/Init.lean`). -/
     | scope {Γ C A i b} :
-        Lin os sg Γ C i → (A.kind os).dup →
+        Lin os sg Γ C i → A.kind os ≠ .linear →
+        ((A.kind os).dup ∨ Quiet os sg (.place A :: Γ) b) →
         Lin os sg (.place A :: Γ) (none :: C) b →
         (Value i ∨ Quiet os sg Γ i ∨ NoOwnedUnder os Γ C 1 b) →
         (os.strict = true → Value i ∨ Firm os sg Γ i ∨ NoLinUnder os Γ C 1 b) →
@@ -372,10 +401,19 @@ mutual
     /-- A generic function at types and rows within its variables' bounds. -/
     | ref {Γ C d ts rs} : Inst.Fits os (instOf ts rs) → Lin os sg Γ C (.ref d ts rs)
     | tag {Γ C a t} : Lin os sg Γ C t → Lin os sg Γ C (.tag a t)
+    /-- A constructor. One of an opaque declaration is a value: a program
+    does not write it, so nothing runs inside it. -/
     | con {Γ C d args c fs} :
         Lins os sg Γ C fs → Spread os sg Γ C fs → (os.strict = true → SpreadL os sg Γ C fs) →
+        (os.token d → ∀ f ∈ fs, Value f) →
         Lin os sg Γ C (.con d args c fs)
-    | proj {Γ C i t} : Lin os sg Γ C t → Lin os sg Γ C (.proj i t)
+    /-- A field moved out of a `struct`: the `struct` and its other fields
+    are dropped, so in a strict program neither it nor they are linear. -/
+    | proj {Γ C i t} : Lin os sg Γ C t →
+        (os.strict = true → ∃ d args F ρ, HasType sg Γ t (.data d args) ρ ∧ sg.data d = some [F] ∧
+          os.dataKind d ≠ .linear ∧
+          ∀ (j : Nat) B, j ≠ i → F[j]? = some B → (B.inst (instOf args [])).kind os ≠ .linear) →
+        Lin os sg Γ C (.proj i t)
     | perform {Γ C e args} :
         Lins os sg Γ C args → Spread os sg Γ C args → (os.strict = true → SpreadL os sg Γ C args) →
         Lin os sg Γ C (.perform e args)
@@ -435,9 +473,10 @@ mutual
         LinClause os sg Γ C T ρ (.mk e (pv ++ [pk]) g b)
 end
 
-/-- The definitions' bodies pass the use check. -/
+/-- The definitions' bodies pass the use check, and hold nothing owned: a
+definition is used any number of times. -/
 def DefsLin (os : OwnSig) (sg : Sig) : Prop :=
-  ∀ d A b, sg.defs d = some (A, b) → Lin os sg [] [] b
+  ∀ d A b, sg.defs d = some (A, b) → Lin os sg [] [] b ∧ NoOwned os [] [] b
 
 
 
@@ -494,7 +533,7 @@ mutual
     | .flt _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .flt32 _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .prim _ _ _, _, _, _ => by simp [Tm.ren, Tm.occ]
-    | .lam ps b, ξ, hξ, i => by
+    | .lam κ ps b, ξ, hξ, i => by
         simp only [Tm.ren, Tm.occ, Item.up_var]
         rw [← upRN_add ps.length ξ i]
         exact Tm.occ_ren_inj b _ (upRN_inj hξ ps.length) _
@@ -519,9 +558,9 @@ mutual
     | .write c v, ξ, hξ, i => by simp only [Tm.ren, Tm.occ]; rw [Tm.occ_ren_inj c ξ hξ, Tm.occ_ren_inj v ξ hξ]
     | .ref _ _ _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .tag _ t, ξ, hξ, i => by simp only [Tm.ren, Tm.occ]; exact Tm.occ_ren_inj t ξ hξ i
-    | .con _ _ _ fs, ξ, hξ, i => by simp only [Tm.ren, Tm.occ]; exact Tms.occ_ren_inj fs ξ hξ i
+    | .con _ _ _ fs, ξ, hξ, i => by simp only [Tm.ren, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_ren_inj fs ξ hξ i
     | .proj _ t, ξ, hξ, i => by simp only [Tm.ren, Tm.occ]; exact Tm.occ_ren_inj t ξ hξ i
-    | .perform _ args, ξ, hξ, i => by simp only [Tm.ren, Tm.occ]; exact Tms.occ_ren_inj args ξ hξ i
+    | .perform _ args, ξ, hξ, i => by simp only [Tm.ren, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_ren_inj args ξ hξ i
     | .handle b none cs, ξ, hξ, i => by
         simp only [Tm.ren, Tm.occ]; rw [Tm.occ_ren_inj b ξ hξ, Clauses.occ_ren_inj cs ξ hξ]
     | .handle b (some r) cs, ξ, hξ, i => by
@@ -576,7 +615,7 @@ mutual
     | .flt _, _, _, _ => by simp [Tm.ren, Tm.occLo]
     | .flt32 _, _, _, _ => by simp [Tm.ren, Tm.occLo]
     | .prim _ _ _, _, _, _ => by simp [Tm.ren, Tm.occLo]
-    | .lam ps b, ξ, hξ, i => by
+    | .lam κ ps b, ξ, hξ, i => by
         simp only [Tm.ren, Tm.occLo, Item.up_var]
         rw [← upRN_add ps.length ξ i]
         exact Tm.occLo_ren_inj b _ (upRN_inj hξ ps.length) _
@@ -601,9 +640,9 @@ mutual
     | .write c v, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo]; rw [Tm.occLo_ren_inj c ξ hξ, Tm.occLo_ren_inj v ξ hξ]
     | .ref _ _ _, _, _, _ => by simp [Tm.ren, Tm.occLo]
     | .tag _ t, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo]; exact Tm.occLo_ren_inj t ξ hξ i
-    | .con _ _ _ fs, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo]; exact Tms.occLo_ren_inj fs ξ hξ i
+    | .con _ _ _ fs, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occLo_ren_inj fs ξ hξ i
     | .proj _ t, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo]; exact Tm.occLo_ren_inj t ξ hξ i
-    | .perform _ args, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo]; exact Tms.occLo_ren_inj args ξ hξ i
+    | .perform _ args, ξ, hξ, i => by simp only [Tm.ren, Tm.occLo, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occLo_ren_inj args ξ hξ i
     | .handle b none cs, ξ, hξ, i => by
         simp only [Tm.ren, Tm.occLo]; rw [Tm.occLo_ren_inj b ξ hξ, Clauses.occLo_ren_inj cs ξ hξ]
     | .handle b (some r) cs, ξ, hξ, i => by
@@ -659,7 +698,7 @@ mutual
     | .flt _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .flt32 _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .prim _ _ _, _, _, _ => by simp [Tm.ren, Tm.occ]
-    | .lam ps b, ξ, j, h => by
+    | .lam κ ps b, ξ, j, h => by
         simp only [Tm.ren, Tm.occ, Item.up_var]
         refine Tm.occ_ren_zero b _ _ (fun k hk => ?_)
         rcases upRN_cases ps.length ξ k with ⟨hl, e⟩ | ⟨i, rfl, e⟩
@@ -699,10 +738,10 @@ mutual
         rw [Tm.occ_ren_zero c ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega), Tm.occ_ren_zero v ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)]
     | .ref _ _ _, _, _, _ => by simp [Tm.ren, Tm.occ]
     | .tag _ t, ξ, j, h => by simp only [Tm.ren, Tm.occ]; exact Tm.occ_ren_zero t ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)
-    | .con _ _ _ fs, ξ, j, h => by simp only [Tm.ren, Tm.occ]; exact Tms.occ_ren_zero fs ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)
+    | .con _ _ _ fs, ξ, j, h => by simp only [Tm.ren, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_ren_zero fs ξ j (fun k hk => by have := h k hk; simp only [Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add] at this; omega)
     | .proj _ t, ξ, j, h => by simp only [Tm.ren, Tm.occ]; exact Tm.occ_ren_zero t ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)
     | .perform _ args, ξ, j, h => by
-        simp only [Tm.ren, Tm.occ]; exact Tms.occ_ren_zero args ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)
+        simp only [Tm.ren, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_ren_zero args ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)
     | .handle b none cs, ξ, j, h => by
         simp only [Tm.ren, Tm.occ]
         rw [Tm.occ_ren_zero b ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega), Clauses.occ_ren_zero cs ξ j (fun k hk => by have := h k hk; simp only [Tm.occ] at this; omega)]
@@ -758,6 +797,164 @@ mutual
 end
 
 
+/-! ## Counting uses: opaque values -/
+
+/-- An opaque value, not a variable. -/
+def Item.IsTok : Item → Prop
+  | .tok _ _ => True
+  | .var _ => False
+
+theorem Item.isTok_up {a : Item} {n : Nat} (h : (a.up n).IsTok) : a.IsTok := by
+  cases a with
+  | var i => exact h
+  | tok d c => trivial
+
+theorem Item.up_tok {a : Item} (h : a.IsTok) (n : Nat) : a.up n = a := by
+  cases a with
+  | var i => exact absurd h id
+  | tok d c => rfl
+
+mutual
+  /-- A renaming does not change how often an opaque value occurs. -/
+  theorem Tm.occ_ren_tok (d c : Nat) : ∀ (t : Tm) (ξ : Nat → Nat), (t.ren ξ).occ (.tok d c) = t.occ (.tok d c)
+    | .int _ _, _ => by simp [Tm.ren, Tm.occ]
+    | .bool _, _ => by simp [Tm.ren, Tm.occ]
+    | .unit, _ => by simp [Tm.ren, Tm.occ]
+    | .text _, _ => by simp [Tm.ren, Tm.occ]
+    | .dec _, _ => by simp [Tm.ren, Tm.occ]
+    | .flt _, _ => by simp [Tm.ren, Tm.occ]
+    | .flt32 _, _ => by simp [Tm.ren, Tm.occ]
+    | .prim _ _ _, _ => by simp [Tm.ren, Tm.occ]
+    | .ref _ _ _, _ => by simp [Tm.ren, Tm.occ]
+    | .var _, _ => by simp [Tm.ren, Tm.occ]
+    | .brw _ _, _ => by simp [Tm.ren, Tm.occ]
+    | .mbrw _ _, _ => by simp [Tm.ren, Tm.occ]
+    | .lam κ ps b, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c b]
+    | .llam ps b, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c b]
+    | .app f args, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c f, Tms.occ_ren_tok d c args]
+    | .ite x t f, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c x, Tm.occ_ren_tok d c t, Tm.occ_ren_tok d c f]
+    | .scope _ x b, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c x, Tm.occ_ren_tok d c b]
+    | .tag _ t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .proj _ t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .get t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .field _ t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .run _ _ _ _ t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .info _ _ t, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c t]
+    | .set x v, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c x, Tm.occ_ren_tok d c v]
+    | .write x v, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c x, Tm.occ_ren_tok d c v]
+    | .con _ _ _ fs, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tms.occ_ren_tok d c fs]
+    | .perform _ args, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tms.occ_ren_tok d c args]
+    | .handle b none cs, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c b, Clauses.occ_ren_tok d c cs]
+    | .handle b (some r) cs, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tm.occ_ren_tok d c b, Tm.occ_ren_tok d c r, Clauses.occ_ren_tok d c cs]
+    | .select _ vs k cs, ξ => by
+        simp only [Tm.ren, Tm.occ, Item.up]; rw [Tms.occ_ren_tok d c vs, Tm.occ_ren_tok d c k, Clauses.occ_ren_tok d c cs]
+
+  theorem Tms.occ_ren_tok (d c : Nat) : ∀ (ts : List Tm) (ξ : Nat → Nat),
+      Tms.occ (.tok d c) (ts.map (·.ren ξ)) = Tms.occ (.tok d c) ts
+    | [], _ => rfl
+    | t :: ts, ξ => by simp only [List.map_cons, Tms.occ]; rw [Tm.occ_ren_tok d c t, Tms.occ_ren_tok d c ts]
+
+  theorem Clause.occ_ren_tok (d c : Nat) : ∀ (cl : Clause) (ξ : Nat → Nat), (cl.ren ξ).occ (.tok d c) = cl.occ (.tok d c)
+    | .mk _ ps none b, ξ => by simp only [Clause.ren, Clause.occ, Item.up]; rw [Tm.occ_ren_tok d c b]
+    | .mk _ ps (some g) b, ξ => by simp only [Clause.ren, Clause.occ, Item.up]; rw [Tm.occ_ren_tok d c g, Tm.occ_ren_tok d c b]
+
+  theorem Clauses.occ_ren_tok (d c : Nat) : ∀ (cs : List Clause) (ξ : Nat → Nat),
+      Clauses.occ (.tok d c) (cs.map (·.ren ξ)) = Clauses.occ (.tok d c) cs
+    | [], _ => rfl
+    | cl :: cs, ξ => by simp only [List.map_cons, Clauses.occ]; rw [Clause.occ_ren_tok d c cl, Clauses.occ_ren_tok d c cs]
+end
+
+mutual
+  /-- A renaming does not change how often an opaque value occurs. -/
+  theorem Tm.occLo_ren_tok (d c : Nat) : ∀ (t : Tm) (ξ : Nat → Nat), (t.ren ξ).occLo (.tok d c) = t.occLo (.tok d c)
+    | .int _ _, _ => by simp [Tm.ren, Tm.occLo]
+    | .bool _, _ => by simp [Tm.ren, Tm.occLo]
+    | .unit, _ => by simp [Tm.ren, Tm.occLo]
+    | .text _, _ => by simp [Tm.ren, Tm.occLo]
+    | .dec _, _ => by simp [Tm.ren, Tm.occLo]
+    | .flt _, _ => by simp [Tm.ren, Tm.occLo]
+    | .flt32 _, _ => by simp [Tm.ren, Tm.occLo]
+    | .prim _ _ _, _ => by simp [Tm.ren, Tm.occLo]
+    | .ref _ _ _, _ => by simp [Tm.ren, Tm.occLo]
+    | .var _, _ => by simp [Tm.ren, Tm.occLo]
+    | .brw _ _, _ => by simp [Tm.ren, Tm.occLo]
+    | .mbrw _ _, _ => by simp [Tm.ren, Tm.occLo]
+    | .lam κ ps b, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c b]
+    | .llam ps b, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c b]
+    | .app f args, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c f, Tms.occLo_ren_tok d c args]
+    | .ite x t f, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c x, Tm.occLo_ren_tok d c t, Tm.occLo_ren_tok d c f]
+    | .scope _ x b, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c x, Tm.occLo_ren_tok d c b]
+    | .tag _ t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .proj _ t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .get t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .field _ t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .run _ _ _ _ t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .info _ _ t, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c t]
+    | .set x v, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c x, Tm.occLo_ren_tok d c v]
+    | .write x v, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c x, Tm.occLo_ren_tok d c v]
+    | .con _ _ _ fs, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tms.occLo_ren_tok d c fs]
+    | .perform _ args, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tms.occLo_ren_tok d c args]
+    | .handle b none cs, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c b, Clauses.occLo_ren_tok d c cs]
+    | .handle b (some r) cs, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tm.occLo_ren_tok d c b, Tm.occLo_ren_tok d c r, Clauses.occLo_ren_tok d c cs]
+    | .select _ vs k cs, ξ => by
+        simp only [Tm.ren, Tm.occLo, Item.up]; rw [Tms.occLo_ren_tok d c vs, Tm.occLo_ren_tok d c k, Clauses.occLo_ren_tok d c cs]
+
+  theorem Tms.occLo_ren_tok (d c : Nat) : ∀ (ts : List Tm) (ξ : Nat → Nat),
+      Tms.occLo (.tok d c) (ts.map (·.ren ξ)) = Tms.occLo (.tok d c) ts
+    | [], _ => rfl
+    | t :: ts, ξ => by simp only [List.map_cons, Tms.occLo]; rw [Tm.occLo_ren_tok d c t, Tms.occLo_ren_tok d c ts]
+
+  theorem Clause.occLo_ren_tok (d c : Nat) : ∀ (cl : Clause) (ξ : Nat → Nat), (cl.ren ξ).occLo (.tok d c) = cl.occLo (.tok d c)
+    | .mk _ ps none b, ξ => by simp only [Clause.ren, Clause.occLo, Item.up]; rw [Tm.occLo_ren_tok d c b]
+    | .mk _ ps (some g) b, ξ => by simp only [Clause.ren, Clause.occLo, Item.up]; rw [Tm.occLo_ren_tok d c g, Tm.occLo_ren_tok d c b]
+
+  theorem Clauses.occLo_ren_tok (d c : Nat) : ∀ (cs : List Clause) (ξ : Nat → Nat),
+      Clauses.occLo (.tok d c) (cs.map (·.ren ξ)) = Clauses.occLo (.tok d c) cs
+    | [], _ => rfl
+    | cl :: cs, ξ => by simp only [List.map_cons, Clauses.occLo]; rw [Clause.occLo_ren_tok d c cl, Clauses.occLo_ren_tok d c cs]
+end
+
+theorem Tm.occ_con_zero {a : Item} {d c : Nat} {args : List Ty} {fs : List Tm}
+    (h : (Tm.con d args c fs).occ a = 0) : a ≠ .tok d c ∧ Tms.occ a fs = 0 := by
+  simp only [Tm.occ] at h
+  by_cases e : a = .tok d c
+  · simp [e] at h
+  · simp only [e, if_false, Nat.zero_add] at h; exact ⟨e, h⟩
+
 /-! ## Counting uses: substitution -/
 
 theorem up_occ_var {σ : Nat → Tm} {j : Nat} (h : (∀ i, (σ i).occ (.var j) = if i = j then 1 else 0)) :
@@ -796,7 +993,7 @@ mutual
     | .flt _, _, _, _ => by simp [Tm.subst, Tm.occ]
     | .flt32 _, _, _, _ => by simp [Tm.subst, Tm.occ]
     | .prim _ _ _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .lam ps b, σ, j, h => by
+    | .lam κ ps b, σ, j, h => by
         simp only [Tm.subst, Tm.occ, Item.up_var]
         exact Tm.occ_subst_var b _ _ (upN_occ_var h ps.length)
     | .app f args, σ, j, h => by
@@ -820,9 +1017,9 @@ mutual
         simp only [Tm.subst, Tm.occ]; rw [Tm.occ_subst_var c σ j h, Tm.occ_subst_var v σ j h]
     | .ref _ _ _, _, _, _ => by simp [Tm.subst, Tm.occ]
     | .tag _ t, σ, j, h => by simp only [Tm.subst, Tm.occ]; exact Tm.occ_subst_var t σ j h
-    | .con _ _ _ fs, σ, j, h => by simp only [Tm.subst, Tm.occ]; exact Tms.occ_subst_var fs σ j h
+    | .con _ _ _ fs, σ, j, h => by simp only [Tm.subst, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_subst_var fs σ j h
     | .proj _ t, σ, j, h => by simp only [Tm.subst, Tm.occ]; exact Tm.occ_subst_var t σ j h
-    | .perform _ args, σ, j, h => by simp only [Tm.subst, Tm.occ]; exact Tms.occ_subst_var args σ j h
+    | .perform _ args, σ, j, h => by simp only [Tm.subst, Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occ_subst_var args σ j h
     | .handle b none cs, σ, j, h => by
         simp only [Tm.subst, Tm.occ]; rw [Tm.occ_subst_var b σ j h, Clauses.occ_subst_var cs σ j h]
     | .handle b (some r) cs, σ, j, h => by
@@ -892,7 +1089,7 @@ mutual
     | .flt _, _, _, _ => by simp [Tm.subst, Tm.occLo]
     | .flt32 _, _, _, _ => by simp [Tm.subst, Tm.occLo]
     | .prim _ _ _, _, _, _ => by simp [Tm.subst, Tm.occLo]
-    | .lam ps b, σ, j, h => by
+    | .lam κ ps b, σ, j, h => by
         simp only [Tm.subst, Tm.occLo, Item.up_var]
         exact Tm.occLo_subst_var b _ _ (upN_occLo_var h ps.length)
     | .app f args, σ, j, h => by
@@ -916,9 +1113,9 @@ mutual
         simp only [Tm.subst, Tm.occLo]; rw [Tm.occLo_subst_var c σ j h, Tm.occLo_subst_var v σ j h]
     | .ref _ _ _, _, _, _ => by simp [Tm.subst, Tm.occLo]
     | .tag _ t, σ, j, h => by simp only [Tm.subst, Tm.occLo]; exact Tm.occLo_subst_var t σ j h
-    | .con _ _ _ fs, σ, j, h => by simp only [Tm.subst, Tm.occLo]; exact Tms.occLo_subst_var fs σ j h
+    | .con _ _ _ fs, σ, j, h => by simp only [Tm.subst, Tm.occLo, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occLo_subst_var fs σ j h
     | .proj _ t, σ, j, h => by simp only [Tm.subst, Tm.occLo]; exact Tm.occLo_subst_var t σ j h
-    | .perform _ args, σ, j, h => by simp only [Tm.subst, Tm.occLo]; exact Tms.occLo_subst_var args σ j h
+    | .perform _ args, σ, j, h => by simp only [Tm.subst, Tm.occLo, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact Tms.occLo_subst_var args σ j h
     | .handle b none cs, σ, j, h => by
         simp only [Tm.subst, Tm.occLo]; rw [Tm.occLo_subst_var b σ j h, Clauses.occLo_subst_var cs σ j h]
     | .handle b (some r) cs, σ, j, h => by
@@ -957,10 +1154,12 @@ end
 theorem Tm.occ_ren_succ_up (t : Tm) (a : Item) : (t.ren Nat.succ).occ (a.up 1) = t.occ a := by
   cases a with
   | var j => exact Tm.occ_ren_inj t Nat.succ (fun a b h => Nat.succ.inj h) j
+  | tok d c => exact Tm.occ_ren_tok d c t Nat.succ
 
 theorem up_ne_var_lt {a : Item} {n k : Nat} (h : k < n) : (Tm.var k).occ (a.up n) = 0 := by
   cases a with
   | var j => simp only [Item.up, Tm.occ, Item.var.injEq]; split <;> omega
+  | tok d c => simp [Item.up, Tm.occ]
 
 /-- Under `n` binders, a substitution puts nothing with `a` for a variable
 that `Q` names, if it puts nothing with `a` outside them. -/
@@ -979,82 +1178,88 @@ mutual
   /-- A substitution brings no `a` into a term without `a` if it puts nothing
   with `a` for the variables used. -/
   theorem Tm.occ_subst_zero : ∀ (t : Tm) (σ : Nat → Tm) (a : Item),
-      (∀ i, t.occ (.var i) ≠ 0 → (σ i).occ a = 0) →
+      (∀ i, t.occ (.var i) ≠ 0 → (σ i).occ a = 0) → (a.IsTok → t.occ a = 0) →
       (t.subst σ).occ a = 0
-    | .int _ _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .bool _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .unit, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .text _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .dec _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .flt _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .flt32 _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .prim _ _ _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .ref _ _ _, _, _, _ => by simp [Tm.subst, Tm.occ]
-    | .var k, σ, a, hv => by
+    | .int _ _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .bool _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .unit, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .text _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .dec _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .flt _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .flt32 _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .prim _ _ _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .ref _ _ _, _, _, _, _ => by simp [Tm.subst, Tm.occ]
+    | .var k, σ, a, hv, ht => by
         simp only [Tm.subst]
         by_cases h : (Tm.var k).occ (.var k) = 0
         · simp [Tm.occ] at h
         · exact hv k h
-    | .lam ps b, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b (upN ps.length σ) (a.up ps.length) (upN_zero ps.length σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))))
-    | .app f args, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero f σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tms.occ_subst_zero args σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
-    | .ite c t f, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tm.occ_subst_zero f σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]; rfl
-    | .scope _ x b, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero x σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), show up σ = upN 1 σ from rfl, (Tm.occ_subst_zero b (upN 1 σ) (a.up 1) (upN_zero 1 σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))))]
-    | .llam ps b, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b (upN ps.length σ) (a.up ps.length) (upN_zero ps.length σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))))
-    | .tag _ t, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .proj _ t, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .get t, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .brw _ _, σ, a, hv => by simp [Tm.subst, Tm.occ, Tm.occLo]
-    | .mbrw _ _, σ, a, hv => by simp [Tm.subst, Tm.occ, Tm.occLo]
-    | .field _ t, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .set c v, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tm.occ_subst_zero v σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
-    | .write c v, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tm.occ_subst_zero v σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
-    | .con _ _ _ fs, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tms.occ_subst_zero fs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .perform _ args, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tms.occ_subst_zero args σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .handle b none cs, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
-    | .handle b (some r) cs, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), show up σ = upN 1 σ from rfl, (Tm.occ_subst_zero r (upN 1 σ) (a.up 1) (upN_zero 1 σ a (fun k => r.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))))]
-    | .run _ _ _ _ b, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .info _ _ b, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))
-    | .select _ vs k cs, σ, a, hv => by
-        simp only [Tm.subst, Tm.occ]; rw [(Tms.occ_subst_zero vs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tm.occ_subst_zero k σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
+    | .lam κ ps b, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b (upN ps.length σ) (a.up ps.length) (upN_zero ps.length σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .app f args, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero f σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tms.occ_subst_zero args σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .ite c t f, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero f σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]; rfl
+    | .scope _ x b, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero x σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), show up σ = upN 1 σ from rfl, (Tm.occ_subst_zero b (upN 1 σ) (a.up 1) (upN_zero 1 σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .llam ps b, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b (upN ps.length σ) (a.up ps.length) (upN_zero ps.length σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .tag _ t, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .proj _ t, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .get t, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .brw _ _, σ, a, hv, ht => by simp [Tm.subst, Tm.occ, Tm.occLo]
+    | .mbrw _ _, σ, a, hv, ht => by simp [Tm.subst, Tm.occ, Tm.occLo]
+    | .field _ t, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .set c v, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero v σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .write c v, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero v σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .con _ _ _ fs, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]
+        by_cases e : a.IsTok
+        · have h0 := Tm.occ_con_zero (ht e)
+          rw [if_neg h0.1, Nat.zero_add]
+          exact Tms.occ_subst_zero fs σ a (fun i hi => hv i (by simp only [Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact hi)) (fun _ => h0.2)
+        · rw [if_neg (fun h => e (by rw [h]; trivial)), Nat.zero_add]
+          exact Tms.occ_subst_zero fs σ a (fun i hi => hv i (by simp only [Tm.occ, reduceCtorEq, ↓reduceIte, Nat.zero_add]; exact hi)) (fun h => absurd h e)
+    | .perform _ args, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tms.occ_subst_zero args σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .handle b none cs, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .handle b (some r) cs, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), show up σ = upN 1 σ from rfl, (Tm.occ_subst_zero r (upN 1 σ) (a.up 1) (upN_zero 1 σ a (fun k => r.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
+    | .run _ _ _ _ b, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .info _ _ b, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; exact (Tm.occ_subst_zero b σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .select _ vs k cs, σ, a, hv, ht => by
+        simp only [Tm.subst, Tm.occ]; rw [(Tms.occ_subst_zero vs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero k σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
 
   theorem Tms.occ_subst_zero : ∀ (ts : List Tm) (σ : Nat → Tm) (a : Item),
-      (∀ i, Tms.occ (.var i) ts ≠ 0 → (σ i).occ a = 0) →
+      (∀ i, Tms.occ (.var i) ts ≠ 0 → (σ i).occ a = 0) → (a.IsTok → Tms.occ a ts = 0) →
       Tms.occ a (ts.map (·.subst σ)) = 0
-    | [], _, _, _ => rfl
-    | t :: ts, σ, a, hv => by
-        simp only [List.map_cons, Tms.occ]; rw [(Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega))), (Tms.occ_subst_zero ts σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)))]
+    | [], _, _, _, _ => rfl
+    | t :: ts, σ, a, hv, ht => by
+        simp only [List.map_cons, Tms.occ]; rw [(Tm.occ_subst_zero t σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tms.occ_subst_zero ts σ a (fun i hi => hv i (by simp only [Tm.occ, Tms.occ, Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
 
   theorem Clause.occ_subst_zero : ∀ (c : Clause) (σ : Nat → Tm) (a : Item),
-      (∀ i, Clause.occ (.var i) c ≠ 0 → (σ i).occ a = 0) →
+      (∀ i, Clause.occ (.var i) c ≠ 0 → (σ i).occ a = 0) → (a.IsTok → Clause.occ a c = 0) →
       (c.subst σ).occ a = 0
-    | .mk _ ps none b, σ, a, hv => by
-        simp only [Clause.subst, Clause.occ]; exact (Tm.occ_subst_zero b (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega))))
-    | .mk _ ps (some g) b, σ, a, hv => by
-        simp only [Clause.subst, Clause.occ]; rw [(Tm.occ_subst_zero g (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => g.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega)))), (Tm.occ_subst_zero b (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega))))]
+    | .mk _ ps none b, σ, a, hv, ht => by
+        simp only [Clause.subst, Clause.occ]; exact (Tm.occ_subst_zero b (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))
+    | .mk _ ps (some g) b, σ, a, hv, ht => by
+        simp only [Clause.subst, Clause.occ]; rw [(Tm.occ_subst_zero g (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => g.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Tm.occ_subst_zero b (upN (Pat.count ps) σ) (a.up (Pat.count ps)) (upN_zero (Pat.count ps) σ a (fun k => b.occ (.var k) ≠ 0) (fun i hi => hv i (by simp only [Clause.occ, Tm.occ, Item.up_var]; omega))) (fun e => by have := ht (Item.isTok_up e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
 
   theorem Clauses.occ_subst_zero : ∀ (cs : List Clause) (σ : Nat → Tm) (a : Item),
-      (∀ i, Clauses.occ (.var i) cs ≠ 0 → (σ i).occ a = 0) →
+      (∀ i, Clauses.occ (.var i) cs ≠ 0 → (σ i).occ a = 0) → (a.IsTok → Clauses.occ a cs = 0) →
       Clauses.occ a (cs.map (·.subst σ)) = 0
-    | [], _, _, _ => rfl
-    | c :: cs, σ, a, hv => by
-        simp only [List.map_cons, Clauses.occ]; rw [(Clause.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Clauses.occ]; omega))), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Clauses.occ]; omega)))]
+    | [], _, _, _, _ => rfl
+    | c :: cs, σ, a, hv, ht => by
+        simp only [List.map_cons, Clauses.occ]; rw [(Clause.occ_subst_zero c σ a (fun i hi => hv i (by simp only [Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega)), (Clauses.occ_subst_zero cs σ a (fun i hi => hv i (by simp only [Clauses.occ]; omega)) (fun e => by have := ht (e); simp only [Tm.occ, Tms.occ, Clauses.occ, Clause.occ] at this; omega))]
 end
 
 /-! ## The use check under a renaming -/
@@ -1122,6 +1327,9 @@ theorem NoOwnedUnder.ren {os ξ Γ C Γ' C' n t} (h : RenLin os ξ Γ C Γ' C')
         rcases upRN_cases n ξ k with ⟨hlt, e⟩ | ⟨i, rfl, e⟩
         · omega
         · exact absurd ⟨i, by omega⟩ hj
+  | tok d c =>
+      show (t.ren (upRN n ξ)).occ (.tok d c) = 0
+      rw [Tm.occ_ren_tok]; exact hn (.tok d c) ha
 
 theorem NoOwned.ren {os ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C')
     (hn : NoOwned os Γ C t) : NoOwned os Γ' C' (t.ren ξ) :=
@@ -1134,9 +1342,10 @@ theorem Quiet.ren {os sg ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C') (hq : 
 theorem Held.ren {os sg ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C') (hh : Held os sg Γ C t) :
     Held os sg Γ' C' (t.ren ξ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := hh
-  refine ⟨⟨A, ρ, ht.ren h.renOk, hk⟩, fun ps b e => ?_, fun i e => ?_⟩
+  refine ⟨⟨A, ρ, ht.ren h.renOk, hk⟩, fun κ ps b e => ?_, fun i e => ?_⟩
   · cases t with
-    | lam qs c => exact NoOwned.ren h (hl qs c rfl)
+    | lam κ0 qs c => exact NoOwned.ren h (hl κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoOwned.ren h (hl .shared qs c (Or.inr rfl))
     | handle b r cs => cases r <;> simp [Tm.ren, renRet] at e
     | _ => simp [Tm.ren] at e
   · cases t with
@@ -1180,6 +1389,9 @@ theorem NoLinUnder.ren {os ξ Γ C Γ' C' n t} (h : RenLin os ξ Γ C Γ' C')
         rcases upRN_cases n ξ k with ⟨hlt, e⟩ | ⟨i, rfl, e⟩
         · omega
         · exact absurd ⟨i, by omega⟩ hj
+  | tok d c =>
+      show (t.ren (upRN n ξ)).occ (.tok d c) = 0
+      rw [Tm.occ_ren_tok]; exact hn (.tok d c) ha
 
 theorem NoLin.ren {os ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C')
     (hn : NoLin os Γ C t) : NoLin os Γ' C' (t.ren ξ) :=
@@ -1192,9 +1404,10 @@ theorem Firm.ren {os sg ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C') (hq : F
 theorem HeldL.ren {os sg ξ Γ C Γ' C' t} (h : RenLin os ξ Γ C Γ' C') (hh : HeldL os sg Γ C t) :
     HeldL os sg Γ' C' (t.ren ξ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := hh
-  refine ⟨⟨A, ρ, ht.ren h.renOk, hk⟩, fun ps b e => ?_, fun i e => ?_⟩
+  refine ⟨⟨A, ρ, ht.ren h.renOk, hk⟩, fun hst κ ps b e => ?_, fun i e => ?_⟩
   · cases t with
-    | lam qs c => exact NoLin.ren h (hl qs c rfl)
+    | lam κ0 qs c => exact NoLin.ren h (hl hst κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoLin.ren h (hl hst .shared qs c (Or.inr rfl))
     | handle b r cs => cases r <;> simp [Tm.ren, renRet] at e
     | _ => simp [Tm.ren] at e
   · cases t with
@@ -1264,11 +1477,13 @@ mutual
     | .flt => rw [Tm.ren]; exact .flt
     | .flt32 => rw [Tm.ren]; exact .flt32
     | .prim hp => rw [Tm.ren]; exact .prim hp
-    | .lam (ps := ps) hb hu hn =>
+    | .lam (ps := ps) hb hu hn hnl =>
         have r' := r.upN ps (Flags.byType ps) (Flags.byType_length ps)
         rw [Tm.ren]
-        refine .lam (hb.ren r') (fun j hj => UseOk.ren r' (upRN_lt _ _ _ hj) (by simp; omega) (hu j hj)) ?_
-        have := NoOwned.ren r hn; rwa [Tm.ren] at this
+        refine .lam (hb.ren r') (fun j hj => UseOk.ren r' (upRN_lt _ _ _ hj) (by simp; omega) (hu j hj))
+          (fun hk => ?_) (fun e hk => ?_)
+        · have := NoOwned.ren r (hn hk); rwa [Tm.ren] at this
+        · have := NoLin.ren r (hnl e hk); rwa [Tm.ren] at this
     | .app hf ha hs hsL =>
         rw [Tm.ren]
         exact .app (hf.ren r) (ha.ren r) (by simpa only [List.map_cons] using hs.ren r)
@@ -1300,9 +1515,10 @@ mutual
         exact .ite (hc.ren r) (ht.ren r) (hf.ren r)
           (hq.imp (Quiet.ren r) (fun ⟨a, b⟩ => ⟨NoOwned.ren r a, NoOwned.ren r b⟩))
           (fun e => (hqL e).imp (Firm.ren r) (fun ⟨a, b⟩ => ⟨NoLin.ren r a, NoLin.ren r b⟩))
-    | .scope (A := A) hi hk hb hq hqL =>
+    | .scope (A := A) hi hk hkq hb hq hqL =>
         rw [Tm.ren]
-        exact .scope (hi.ren r) hk (hb.ren (r.up (.place A) none))
+        exact .scope (hi.ren r) hk (hkq.imp_right (Quiet.ren (r.up (.place A) none)))
+          (hb.ren (r.up (.place A) none))
           (hq.imp (fun hv => hv.ren ξ) (Or.imp (Quiet.ren r) (NoOwnedUnder.ren (n := 1) r)))
           (fun e => (hqL e).imp (fun hv => hv.ren ξ) (Or.imp (Firm.ren r) (NoLinUnder.ren (n := 1) r)))
     | .get hi => rw [Tm.ren, Tm.ren]; exact .get (r.2.1 _ _ hi)
@@ -1318,8 +1534,15 @@ mutual
         exact ⟨A, ρ, hA.ren r.renOk, hk⟩
     | .ref hf => rw [Tm.ren]; exact .ref hf
     | .tag ht => rw [Tm.ren]; exact .tag (ht.ren r)
-    | .con hf hs hsL => rw [Tm.ren]; exact .con (hf.ren r) (hs.ren r) (fun e => (hsL e).ren r)
-    | .proj ht => rw [Tm.ren]; exact .proj (ht.ren r)
+    | .con hf hs hsL hvs =>
+        rw [Tm.ren]
+        exact .con (hf.ren r) (hs.ren r) (fun e => (hsL e).ren r)
+          (fun e f m => by obtain ⟨f0, m0, rfl⟩ := List.mem_map.mp m; exact (hvs e f0 m0).ren ξ)
+    | .proj ht hp =>
+        rw [Tm.ren]
+        refine .proj (ht.ren r) (fun e => ?_)
+        obtain ⟨d, args, F, ρ, h1, h2, h3, h4⟩ := hp e
+        exact ⟨d, args, F, ρ, h1.ren r.renOk, h2, h3, h4⟩
     | .perform ha hs hsL => rw [Tm.ren]; exact .perform (ha.ren r) (hs.ren r) (fun e => (hsL e).ren r)
     | .handle hb ht hc =>
         have ht' := ht.ren r.renOk
@@ -1393,7 +1616,7 @@ mutual
     | .prim _ _ _, _ => by simp [Tm.occLo, Tm.occ]
     | .ref _ _ _, _ => by simp [Tm.occLo, Tm.occ]
     | .var _, _ => by simp [Tm.occLo, Tm.occ]
-    | .lam ps b, a => by
+    | .lam κ ps b, a => by
         simp only [Tm.occLo, Tm.occ]; have h0 := Tm.occLo_le_occ b (a.up ps.length); omega
     | .app f args, a => by
         simp only [Tm.occLo, Tm.occ]; have h0 := Tm.occLo_le_occ f a; have h1 := Tms.occLo_le_occ args a; omega
@@ -1486,6 +1709,7 @@ theorem SubstLin.up {os sg σ Γ C Γ' C'} (h : SubstLin os sg σ Γ C Γ' C') (
             cases j with
             | zero => exact absurd (by simpa [Owned] using ha) (by simpa [Owned] using ho)
             | succ j => simp [Nib.up, Tm.occ]
+        | tok d c => simp [Nib.up, Tm.occ]
       · simp only [List.getD_cons_zero] at hf
         exact Or.inl ⟨0, lin, A, rfl, by simp [hf], rfl⟩
       · intro a ha
@@ -1494,6 +1718,7 @@ theorem SubstLin.up {os sg σ Γ C Γ' C'} (h : SubstLin os sg σ Γ C Γ' C') (
             cases j with
             | zero => exact absurd (by simpa [LinOwned] using ha) (by simpa [LinOwned] using ho)
             | succ j => simp [Nib.up, Tm.occ]
+        | tok d c => simp [Nib.up, Tm.occ]
   | succ i =>
       obtain ⟨h1, h2, h3, h4⟩ := h i
       have r := RenLin.succ os Γ' C' A f
@@ -1526,6 +1751,10 @@ theorem NoOwnedUnder.subst {os sg σ Γ C Γ' C' n t} (h : SubstLin os sg σ Γ 
   exact upN_zero n σ a (fun k => t.occ (.var k) ≠ 0) (fun i hi => by
       have ho : ¬ Owned os Γ C (.var i) := fun ho => hi (by simpa using hn (.var i) ho)
       simpa using (h i).2.1 ho a ha)
+  intro e
+  cases a with
+  | var j => exact absurd e id
+  | tok d c => exact hn (.tok d c) ha
 
 theorem NoOwned.subst {os sg σ Γ C Γ' C' t} (h : SubstLin os sg σ Γ C Γ' C')
     (hn : NoOwned os Γ C t) : NoOwned os Γ' C' (t.subst σ) :=
@@ -1538,9 +1767,10 @@ theorem Quiet.subst {os sg σ Γ Γ' t} (h : SubstOk sg σ Γ Γ') (hq : Quiet o
 theorem Held.subst {os sg σ Γ C Γ' C' t} (h : SubstLin os sg σ Γ C Γ' C')
     (hσ : SubstOk sg σ Γ Γ') (hh : Held os sg Γ C t) : Held os sg Γ' C' (t.subst σ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := hh
-  refine ⟨⟨A, ρ, ht.subst hσ, hk⟩, fun ps b e => ?_, fun j e => ?_⟩
+  refine ⟨⟨A, ρ, ht.subst hσ, hk⟩, fun κ ps b e => ?_, fun j e => ?_⟩
   · cases t with
-    | lam qs c => exact NoOwned.subst h (hl qs c rfl)
+    | lam κ0 qs c => exact NoOwned.subst h (hl κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoOwned.subst h (hl .shared qs c (Or.inr rfl))
     | var i => rw [Tm.subst]; exact (h i).2.1 (hv i rfl)
     | handle b r cs => cases r <;> simp [Tm.subst] at e
     | brw n π => simp only [Tm.subst] at e; generalize σ n = u at e; cases u <;> simp [Tm.brwAt] at e
@@ -1581,6 +1811,10 @@ theorem NoLinUnder.subst {os sg σ Γ C Γ' C' n t} (h : SubstLin os sg σ Γ C 
   exact upN_zero n σ a (fun k => t.occ (.var k) ≠ 0) (fun i hi => by
       have ho : ¬ LinOwned os Γ C (.var i) := fun ho => hi (by simpa using hn (.var i) ho)
       simpa using (h i).2.2.2 hs ho a ha)
+  intro e
+  cases a with
+  | var j => exact absurd e id
+  | tok d c => exact hn (.tok d c) ha
 
 theorem NoLin.subst {os sg σ Γ C Γ' C' t} (h : SubstLin os sg σ Γ C Γ' C')
     (hs : os.strict = true) (hn : NoLin os Γ C t) : NoLin os Γ' C' (t.subst σ) :=
@@ -1598,9 +1832,10 @@ theorem HeldL.subst {os sg σ Γ C Γ' C' t} (h : SubstLin os sg σ Γ C Γ' C')
     (hs : os.strict = true) (hσ : SubstOk sg σ Γ Γ') (hh : HeldL os sg Γ C t) :
     HeldL os sg Γ' C' (t.subst σ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := hh
-  refine ⟨⟨A, ρ, ht.subst hσ, hk⟩, fun ps b e => ?_, fun j e => ?_⟩
+  refine ⟨⟨A, ρ, ht.subst hσ, hk⟩, fun hst κ ps b e => ?_, fun j e => ?_⟩
   · cases t with
-    | lam qs c => exact NoLin.subst h hs (hl qs c rfl)
+    | lam κ0 qs c => exact NoLin.subst h hs (hl hst κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoLin.subst h hs (hl hst .shared qs c (Or.inr rfl))
     | var i => rw [Tm.subst]; exact (h i).2.2.2 hs (hv i rfl)
     | handle b r cs => cases r <;> simp [Tm.subst] at e
     | brw n π => simp only [Tm.subst] at e; generalize σ n = u at e; cases u <;> simp [Tm.brwAt] at e
@@ -1699,11 +1934,13 @@ mutual
     | .flt => rw [Tm.subst]; exact .flt
     | .flt32 => rw [Tm.subst]; exact .flt32
     | .prim hp => rw [Tm.subst]; exact .prim hp
-    | .lam (ps := ps) hb hu hn =>
+    | .lam (ps := ps) hb hu hn hnl =>
         have r' := r.upN ps (Flags.byType ps) (Flags.byType_length ps)
         rw [Tm.subst]
-        refine .lam (hb.subst r' (s.upN ps)) (fun j hj => UseOk.subst_low rfl (Flags.byType_length ps) hj (hu j hj)) ?_
-        have := NoOwned.subst r hn; rwa [Tm.subst] at this
+        refine .lam (hb.subst r' (s.upN ps)) (fun j hj => UseOk.subst_low rfl (Flags.byType_length ps) hj (hu j hj))
+          (fun hk => ?_) (fun e hk => ?_)
+        · have := NoOwned.subst r (hn hk); rwa [Tm.subst] at this
+        · have := NoLin.subst r e (hnl e hk); rwa [Tm.subst] at this
     | .llam (ps := ps) hb hu hn =>
         have r' := r.upN ps (Flags.byType ps) (Flags.byType_length ps)
         rw [Tm.subst]
@@ -1742,9 +1979,10 @@ mutual
         exact .ite (hc.subst r s) (ht.subst r s) (hf.subst r s)
           (hq.imp (Quiet.subst s) (fun ⟨a, b⟩ => ⟨NoOwned.subst r a, NoOwned.subst r b⟩))
           (fun e => (hqL e).imp (Firm.subst s) (fun ⟨a, b⟩ => ⟨NoLin.subst r e a, NoLin.subst r e b⟩))
-    | .scope (A := A) hi hk hb hq hqL =>
+    | .scope (A := A) hi hk hkq hb hq hqL =>
         rw [Tm.subst]
-        exact .scope (hi.subst r s) hk (hb.subst (r.up (.place A) none) (s.up (.place A)))
+        exact .scope (hi.subst r s) hk (hkq.imp_right (Quiet.subst (s.up (.place A))))
+          (hb.subst (r.up (.place A) none) (s.up (.place A)))
           (hq.imp (fun hv => hv.subst_any σ) (Or.imp (Quiet.subst s) (NoOwnedUnder.subst (n := 1) r)))
           (fun e => (hqL e).imp (fun hv => hv.subst_any σ) (Or.imp (Firm.subst s) (NoLinUnder.subst (n := 1) r e)))
     | .get (A := A) hi =>
@@ -1769,8 +2007,15 @@ mutual
             exact ⟨by simpa only [List.map_cons, List.map_nil] using h1.subst r e s, A, ρ, hA.subst s, hk⟩)
     | .ref hf => rw [Tm.subst]; exact .ref hf
     | .tag ht => rw [Tm.subst]; exact .tag (ht.subst r s)
-    | .con hf hs hsL => rw [Tm.subst]; exact .con (hf.subst r s) (hs.subst r s) (fun e => (hsL e).subst r e s)
-    | .proj ht => rw [Tm.subst]; exact .proj (ht.subst r s)
+    | .con hf hs hsL hvs =>
+        rw [Tm.subst]
+        exact .con (hf.subst r s) (hs.subst r s) (fun e => (hsL e).subst r e s)
+          (fun e f m => by obtain ⟨f0, m0, rfl⟩ := List.mem_map.mp m; exact (hvs e f0 m0).subst_any _)
+    | .proj ht hp =>
+        rw [Tm.subst]
+        refine .proj (ht.subst r s) (fun e => ?_)
+        obtain ⟨d, args, F, ρ, h1, h2, h3, h4⟩ := hp e
+        exact ⟨d, args, F, ρ, h1.subst s, h2, h3, h4⟩
     | .perform ha hs hsL => rw [Tm.subst]; exact .perform (ha.subst r s) (hs.subst r s) (fun e => (hsL e).subst r e s)
     | .handle hb ht hc =>
         have ht' := ht.subst s
@@ -1852,7 +2097,7 @@ mutual
     | .prim _ _ _, _ => by simp [Tm.inst, Tm.occ]
     | .ref _ _ _, _ => by simp [Tm.inst, Tm.occ]
     | .var _, _ => by simp [Tm.inst, Tm.occ]
-    | .lam ps b, a => by
+    | .lam κ ps b, a => by
         simp only [Tm.inst, Tm.occ, List.length_map]; rw [Tm.occ_inst θ b]
     | .app f args, a => by
         simp only [Tm.inst, Tm.occ, List.length_map]; rw [Tm.occ_inst θ f, Tms.occ_inst θ args]
@@ -1917,7 +2162,7 @@ mutual
     | .prim _ _ _, _ => by simp [Tm.inst, Tm.occLo]
     | .ref _ _ _, _ => by simp [Tm.inst, Tm.occLo]
     | .var _, _ => by simp [Tm.inst, Tm.occLo]
-    | .lam ps b, a => by
+    | .lam κ ps b, a => by
         simp only [Tm.inst, Tm.occLo, List.length_map]; rw [Tm.occLo_inst θ b]
     | .app f args, a => by
         simp only [Tm.inst, Tm.occLo, List.length_map]; rw [Tm.occLo_inst θ f, Tms.occLo_inst θ args]
@@ -1999,6 +2244,7 @@ theorem Owned.of_inst {os : OwnSig} {θ : Inst} (hθ : Inst.Fits os θ) {Γ C a}
       · simp only [List.getElem?_map, Option.map_eq_some_iff] at hA
         obtain ⟨B, hB, rfl⟩ := hA
         exact Or.inr ⟨B, hB, fun hd => hk (Kind.dup_inst hθ hd)⟩
+  | tok d c => exact h
 
 theorem NoOwnedUnder.inst {os : OwnSig} {θ : Inst} (hθ : Inst.Fits os θ) {Γ C n t}
     (h : NoOwnedUnder os Γ C n t) :
@@ -2019,9 +2265,10 @@ theorem Held.inst {os : OwnSig} {sg : Sig} {θ : Inst} (hs : SigOk sg) (hθ : In
     {Γ C t} (h : Held os sg Γ C t) :
     Held os sg (Γ.map (·.inst θ)) C (t.inst θ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := h
-  refine ⟨⟨_, _, ht.inst hs θ hp, Kind.dup_inst hθ hk.1, fun hm => hk.2 ((Ty.mv_inst hθ.2.2.1 _).mp hm)⟩, fun ps b e => ?_, fun j e => ?_⟩
+  refine ⟨⟨_, _, ht.inst hs θ hp, Kind.dup_inst hθ hk.1, fun hm => hk.2 ((Ty.mv_inst hθ.2.2.1 _).mp hm)⟩, fun κ ps b e => ?_, fun j e => ?_⟩
   · cases t with
-    | lam qs c => exact NoOwned.inst hθ (hl qs c rfl)
+    | lam κ0 qs c => exact NoOwned.inst hθ (hl κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoOwned.inst hθ (hl .shared qs c (Or.inr rfl))
     | handle b r cs => cases r <;> simp [Tm.inst] at e
     | _ => simp [Tm.inst] at e
   · cases t with
@@ -2057,6 +2304,7 @@ theorem LinOwned.of_inst {os : OwnSig} {θ : Inst} (hθ : Inst.Fits os θ) {Γ C
       · simp only [List.getElem?_map, Option.map_eq_some_iff] at hA
         obtain ⟨B, hB, rfl⟩ := hA
         exact Or.inr ⟨B, hB, Kind.eq_of_le_linear (Ty.kind_inst os hθ.1 B) hk⟩
+  | tok d c => exact h
 
 theorem Kind.not_linear_inst {os : OwnSig} {θ : Inst} (hθ : Inst.Fits os θ) {A : Ty}
     (h : A.kind os ≠ .linear) : (A.inst θ).kind os ≠ .linear :=
@@ -2081,9 +2329,10 @@ theorem HeldL.inst {os : OwnSig} {sg : Sig} {θ : Inst} (hs : SigOk sg) (hθ : I
     {Γ C t} (h : HeldL os sg Γ C t) :
     HeldL os sg (Γ.map (·.inst θ)) C (t.inst θ) := by
   obtain ⟨⟨A, ρ, ht, hk⟩, hl, hv⟩ := h
-  refine ⟨⟨_, _, ht.inst hs θ hp, Kind.not_linear_inst hθ hk⟩, fun ps b e => ?_, fun j e => ?_⟩
+  refine ⟨⟨_, _, ht.inst hs θ hp, Kind.not_linear_inst hθ hk⟩, fun hst κ ps b e => ?_, fun j e => ?_⟩
   · cases t with
-    | lam qs c => exact NoLin.inst hθ (hl qs c rfl)
+    | lam κ0 qs c => exact NoLin.inst hθ (hl hst κ0 qs c (Or.inl rfl))
+    | llam qs c => exact NoLin.inst hθ (hl hst .shared qs c (Or.inr rfl))
     | handle b r cs => cases r <;> simp [Tm.inst] at e
     | _ => simp [Tm.inst] at e
   · cases t with
@@ -2215,14 +2464,15 @@ mutual
     | .flt => rw [Tm.inst]; exact .flt
     | .flt32 => rw [Tm.inst]; exact .flt32
     | .prim hpr => rw [Tm.inst]; exact .prim hpr
-    | .lam (ps := ps) hb hu hn =>
+    | .lam (ps := ps) hb hu hn hnl =>
         have hb' := hb.inst hs hθ hp hq
         rw [List.map_append, ← Flags.byType_map θ ps] at hb'
         rw [Tm.inst]
-        refine .lam hb' (fun j hj => ?_) ?_
+        refine .lam hb' (fun j hj => ?_) (fun hk => ?_) (fun e hk => ?_)
         · have := (hu j (by simpa using hj)).inst hθ
           rwa [List.map_append, ← Flags.byType_map θ ps] at this
-        · have := NoOwned.inst hθ hn; rwa [Tm.inst] at this
+        · have := NoOwned.inst hθ (hn hk); rwa [Tm.inst] at this
+        · have := NoLin.inst hθ (hnl e hk); rwa [Tm.inst] at this
     | .llam (ps := ps) hb hu hn =>
         have hb' := hb.inst hs hθ hp hq
         rw [List.map_append, ← Flags.byType_map θ ps] at hb'
@@ -2264,9 +2514,10 @@ mutual
         exact .ite (hc.inst hs hθ hp hq) (ht.inst hs hθ hp hq) (hf.inst hs hθ hp hq)
           (hq'.imp (Quiet.inst hs hθ hp hq) (fun ⟨a, b⟩ => ⟨NoOwned.inst hθ a, NoOwned.inst hθ b⟩))
           (fun e => (hqL e).imp (Firm.inst hs hθ hp hq) (fun ⟨a, b⟩ => ⟨NoLin.inst hθ a, NoLin.inst hθ b⟩))
-    | .scope (A := A) hi hk hb hq' hqL =>
+    | .scope (A := A) hi hk hkq hb hq' hqL =>
         rw [Tm.inst]
-        exact .scope (hi.inst hs hθ hp hq) (Kind.dup_inst hθ hk)
+        exact .scope (hi.inst hs hθ hp hq) (Kind.not_linear_inst hθ hk)
+          (hkq.imp (Kind.dup_inst hθ) (fun h => by simpa [Ty.inst] using Quiet.inst hs hθ hp hq h))
           (by simpa [Ty.inst] using hb.inst hs hθ hp hq)
           (hq'.imp (fun hv => hv.inst θ) (Or.imp (Quiet.inst hs hθ hp hq) (NoOwnedUnder.inst hθ)))
           (fun e => (hqL e).imp (fun hv => hv.inst θ) (Or.imp (Firm.inst hs hθ hp hq) (NoLinUnder.inst hθ)))
@@ -2296,9 +2547,18 @@ mutual
               Kind.not_linear_inst hθ hk⟩)
     | .ref hf => rw [Tm.inst]; exact .ref (Inst.Fits.instOf hθ hq hf)
     | .tag ht => rw [Tm.inst]; exact .tag (ht.inst hs hθ hp hq)
-    | .con hf hs' hsL =>
-        rw [Tm.inst]; exact .con (hf.inst hs hθ hp hq) (hs'.inst hs hθ hp hq) (fun e => (hsL e).inst hs hθ hp hq)
-    | .proj ht => rw [Tm.inst]; exact .proj (ht.inst hs hθ hp hq)
+    | .con hf hs' hsL hvs =>
+        rw [Tm.inst]
+        exact .con (hf.inst hs hθ hp hq) (hs'.inst hs hθ hp hq) (fun e => (hsL e).inst hs hθ hp hq)
+          (fun e f m => by obtain ⟨f0, m0, rfl⟩ := List.mem_map.mp m; exact (hvs e f0 m0).inst θ)
+    | .proj ht hpr =>
+        rw [Tm.inst]
+        refine .proj (ht.inst hs hθ hp hq) (fun e => ?_)
+        obtain ⟨d, args, F, ρ, h1, h2, h3, h4⟩ := hpr e
+        have h1' := h1.inst hs θ hp
+        simp only [Ty.inst] at h1'
+        exact ⟨d, _, F, _, h1', h2, h3, fun j B hj hB => by
+          rw [← Ty.inst_instOf]; exact Kind.not_linear_inst hθ (h4 j B hj hB)⟩
     | .perform ha hs' hsL =>
         rw [Tm.inst]; exact .perform (ha.inst hs hθ hp hq) (hs'.inst hs hθ hp hq) (fun e => (hsL e).inst hs hθ hp hq)
     | .handle hb ht hc =>

@@ -24,7 +24,7 @@ stdout = "100\n"
 @ cases.the-second-resume-returns
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect choose(): Bool resume ω
 fn pick(): i64 ! {overflow, stdout, stdout_flush} {
   let r := handle {

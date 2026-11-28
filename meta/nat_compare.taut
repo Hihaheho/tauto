@@ -1,0 +1,44 @@
+// Constructor evaluation of the prelude comparisons on numerals.
+pub fn unfold_eq(a: Nat, b: Nat): Bool {
+  match a {
+    Zero => match b {
+      Zero => true
+      Succ(_) => false
+    }
+    Succ(i) => match b {
+      Zero => false
+      Succ(j) => unfold_eq(i, j)
+    }
+  }
+}
+
+pub fn unfold_lt(a: Nat, b: Nat): Bool {
+  match b {
+    Zero => false
+    Succ(j) => match a {
+      Zero => true
+      Succ(i) => unfold_lt(i, j)
+    }
+  }
+}
+
+pub theorem eq_equal(): unfold_eq(7, 7) = Nat::eq(7, 7) { Refl }
+pub theorem eq_less(): unfold_eq(7, 9) = Nat::eq(7, 9) { Refl }
+pub theorem eq_greater(): unfold_eq(9, 7) = Nat::eq(9, 7) { Refl }
+pub theorem lt_equal(): unfold_lt(7, 7) = Nat::lt(7, 7) { Refl }
+pub theorem lt_less(): unfold_lt(7, 9) = Nat::lt(7, 9) { Refl }
+pub theorem lt_greater(): unfold_lt(9, 7) = Nat::lt(9, 7) { Refl }
+
+pub theorem unfold_eq_correct(a: Nat, b: Nat): unfold_eq(a, b) = Nat::eq(a, b) {
+  match a {
+    Zero => match b { Zero => Refl, Succ(_) => Refl }
+    Succ(i) => match b { Zero => Refl, Succ(j) => unfold_eq_correct(i, j) }
+  }
+}
+
+pub theorem unfold_lt_correct(b: Nat, a: Nat): unfold_lt(a, b) = Nat::lt(a, b) {
+  match b {
+    Zero => Refl
+    Succ(j) => match a { Zero => Refl, Succ(i) => unfold_lt_correct(j, i) }
+  }
+}

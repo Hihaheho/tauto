@@ -45,7 +45,7 @@ pub(open) inductive MonomorphicFunctionTyping(
     ctors: List(Text × Kind),
     start: Nat,
     end: Nat,
-    reference: FunctionReference(env, functions, surface_name_text(name), SchemeMk(Nil, declared, Nil, ctors)),
+    reference: FunctionReference(env, functions, surface_name_text(name), SchemeMk(Nil, declared, Nil, ctors, Nil)),
     converted: TyEqIn(subst, declared, result)
   ): MonomorphicFunctionTyping(
     subst,

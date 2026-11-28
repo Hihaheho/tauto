@@ -7,3 +7,6 @@ import Proto.Macro.Names
 import Proto.Macro.Judgement
 import Proto.Macro.Plug
 import Proto.Macro.Spot
+import Proto.Macro.UseSpot
+import Proto.Macro.HandlerClause
+import Proto.Macro.UseSummary

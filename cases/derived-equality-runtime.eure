@@ -1,6 +1,6 @@
 @ cases.generated-equality-runs-through-a-function-value
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 inductive Color: Type => fn Color::beq, theorem Color::beq_refl, theorem Color::beq_sound, theorem Color::deq {
   Red: Color
@@ -20,7 +20,7 @@ stdout = "ok\n"
 
 @ cases.a-named-test-runs-generated-equality
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 inductive Color: Type => fn Color::beq, theorem Color::beq_refl, theorem Color::beq_sound, theorem Color::deq {
   Red: Color

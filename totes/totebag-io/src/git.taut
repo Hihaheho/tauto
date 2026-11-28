@@ -4,7 +4,7 @@ import totebag::spec
 import std::base
 import std::text
 import std::text_ops
-import std::builtin::os
+import std::builtin::host
 
 // Fetching from Git with the `git` command (`crates/totebag/src/git.rs`):
 // one bare repository per URL under the cache, fetched into without a
@@ -28,7 +28,7 @@ pub fn tb_append(a: List(Text), b: List(Text)): List(Text) {
   }
 }
 
-pub fn tb_trim(t: Text): Text {
+pub fn tb_trim(t: Text): Text ! {div, overflow} {
   let b := Bytes::of_text(t)
   var s: u64 := 0
   var e := Bytes::len(b)
@@ -61,7 +61,7 @@ pub fn tb_trim(t: Text): Text {
 
 // Runs `git` on the repository `dir` (none: outside any) and gives its
 // standard output, or `what` and its standard error.
-pub fn tb_git_run(dir: Option(Text), args: List(Text), stdin: Bytes, what: Text): Result(Bytes, Text) {
+pub fn tb_git_run(dir: Option(Text), args: List(Text), stdin: Bytes, what: Text): Result(Bytes, Text) ! {div, environ, overflow, proc_run} {
   let repo: List(Text) := match dir {
     Some(d) => Cons("--git-dir", Cons(d, Nil))
     None => Nil
@@ -86,7 +86,7 @@ pub fn tb_git_run(dir: Option(Text), args: List(Text), stdin: Bytes, what: Text)
   }
 }
 
-pub fn tb_git(dir: Option(Text), args: List(Text), what: Text): Result(Bytes, Text) {
+pub fn tb_git(dir: Option(Text), args: List(Text), what: Text): Result(Bytes, Text) ! {div, environ, overflow, proc_run} {
   tb_git_run(dir, args, Bytes::of_text(""), what)
 }
 
@@ -98,12 +98,12 @@ pub fn tb_text_of(b: Bytes): Text {
 }
 
 // The lines of a text, without their newlines.
-pub fn tb_lines(t: Text): List(Text) {
+pub fn tb_lines(t: Text): List(Text) ! {div, overflow} {
   tb_split(Bytes::of_text(t), 10)
 }
 
 // The pieces of `b` between the bytes `sep`, the empty ones left out.
-pub fn tb_split(b: Bytes, sep: u64): List(Text) {
+pub fn tb_split(b: Bytes, sep: u64): List(Text) ! {div, overflow} {
   var out: List(Text) := Nil
   var start: u64 := 0
   let n := Bytes::len(b)
@@ -123,7 +123,7 @@ pub fn tb_split(b: Bytes, sep: u64): List(Text) {
 }
 
 // The text before and after the first `sep` byte.
-pub fn tb_split_once(t: Text, sep: u64): Option(Text × Text) {
+pub fn tb_split_once(t: Text, sep: u64): Option(Text × Text) ! {overflow} {
   let b := Bytes::of_text(t)
   let n := Bytes::len(b)
   let at := Bytes::find(b, sep, 0, n)
@@ -157,7 +157,7 @@ pub fn tb_rev_from_git(hex: Text): Result(Text, Text) {
 }
 
 // The hex digits of a commit ID.
-pub fn tb_rev_hex(rev: Text): Text {
+pub fn tb_rev_hex(rev: Text): Text ! {overflow} {
   match tb_split_once(rev, 58) {
     Some(p) => p.snd
     None => rev
@@ -165,7 +165,7 @@ pub fn tb_rev_hex(rev: Text): Text {
 }
 
 // The branch `HEAD` of the repository at `url` points to, as a full ref.
-pub fn tb_default_branch(url: Text): Result(Text, Text) {
+pub fn tb_default_branch(url: Text): Result(Text, Text) ! {div, environ, overflow, proc_run} {
   match tb_check_url(url) {
     Some(_) => {
       return Err("totebag-bad-url")
@@ -207,7 +207,7 @@ pub fn tb_default_branch(url: Text): Result(Text, Text) {
 }
 
 // The bare repository in `dir`, made when it is not there.
-pub fn tb_mirror_open(dir: Text, object_format: Text): Result(Text, Text) {
+pub fn tb_mirror_open(dir: Text, object_format: Text): Result(Text, Text) ! {div, environ, fs_create_dir, fs_stat, overflow, proc_run} {
   match perform fs_stat(tb_join(dir, "HEAD")) {
     Ok(Some(st)) => match st.kind {
       IsFile => {
@@ -231,14 +231,14 @@ pub fn tb_mirror_open(dir: Text, object_format: Text): Result(Text, Text) {
   }
 }
 
-pub fn tb_has_commit(dir: Text, rev: Text): Bool {
+pub fn tb_has_commit(dir: Text, rev: Text): Bool ! {div, environ, overflow, proc_run} {
   match tb_git(Some(dir), Cons("cat-file", Cons("-e", Cons(Text::concat(tb_rev_hex(rev), "^{commit}"), Nil))), "git cat-file") {
     Ok(_) => true
     Err(_) => false
   }
 }
 
-pub fn tb_fetch_head_rev(dir: Text): Result(Text, Text) {
+pub fn tb_fetch_head_rev(dir: Text): Result(Text, Text) ! {div, environ, overflow, proc_run} {
   match tb_git(Some(dir), Cons("rev-parse", Cons("--verify", Cons("FETCH_HEAD^{commit}", Nil))), "git rev-parse") {
     Ok(out) => tb_rev_from_git(tb_trim(tb_text_of(out)))
     Err(e) => Err(e)
@@ -250,7 +250,7 @@ pub fn tb_filter(sparse: Bool, rest: List(Text)): List(Text) {
 }
 
 // Fetches the commit `reference` names now, and gives its ID.
-pub fn tb_fetch_head(dir: Text, url: Text, reference: Text, sparse: Bool): Result(Text, Text) {
+pub fn tb_fetch_head(dir: Text, url: Text, reference: Text, sparse: Bool): Result(Text, Text) ! {div, environ, overflow, proc_run} {
   let args := Cons("fetch", Cons("--quiet", Cons("--no-tags", Cons("--depth=1", tb_filter(sparse, Cons("--", Cons(url, Cons(reference, Nil))))))))
   match tb_git(Some(dir), args, Text::concat("totebag-fetching: ", url)) {
     Ok(_) => tb_fetch_head_rev(dir)
@@ -259,7 +259,7 @@ pub fn tb_fetch_head(dir: Text, url: Text, reference: Text, sparse: Bool): Resul
 }
 
 // Fetches the branch `reference` of `url` with all of its history.
-pub fn tb_fetch_history(dir: Text, url: Text, reference: Text): Result(Text, Text) {
+pub fn tb_fetch_history(dir: Text, url: Text, reference: Text): Result(Text, Text) ! {div, environ, fs_stat, overflow, proc_run} {
   match tb_check_url(url) {
     Some(_) => {
       return Err("totebag-bad-url")
@@ -287,7 +287,7 @@ pub fn tb_fetch_history(dir: Text, url: Text, reference: Text): Result(Text, Tex
 }
 
 // The commit `name` (a ref, or `HEAD`) names here.
-pub fn tb_resolve(dir: Text, name: Text): Result(Text, Text) {
+pub fn tb_resolve(dir: Text, name: Text): Result(Text, Text) ! {div, environ, overflow, proc_run} {
   match tb_git(Some(dir), Cons("rev-parse", Cons("--verify", Cons("--end-of-options", Cons(Text::concat(name, "^{commit}"), Nil)))), Text::concat("totebag-finding: ", name)) {
     Ok(out) => tb_rev_from_git(tb_trim(tb_text_of(out)))
     Err(e) => Err(e)
@@ -295,7 +295,7 @@ pub fn tb_resolve(dir: Text, name: Text): Result(Text, Text) {
 }
 
 // Points `refs/totebag/<name>` at `rev`.
-pub fn tb_keep(dir: Text, name: Text, rev: Text): Result(Unit, Text) {
+pub fn tb_keep(dir: Text, name: Text, rev: Text): Result(Unit, Text) ! {div, environ, overflow, proc_run} {
   match tb_git(Some(dir), Cons("update-ref", Cons(Text::concat("refs/totebag/", name), Cons(tb_rev_hex(rev), Nil))), "git update-ref") {
     Ok(_) => Ok(#())
     Err(e) => Err(e)
@@ -304,7 +304,7 @@ pub fn tb_keep(dir: Text, name: Text, rev: Text): Result(Unit, Text) {
 
 // Makes sure the commit `rev` is here: fetched by its ID, or else through
 // `reference` when the server does not give a commit by ID.
-pub fn tb_fetch_rev(dir: Text, url: Text, reference: Text, sparse: Bool, rev: Text): Result(Unit, Text) {
+pub fn tb_fetch_rev(dir: Text, url: Text, reference: Text, sparse: Bool, rev: Text): Result(Unit, Text) ! {div, environ, overflow, proc_run} {
   if tb_has_commit(dir, rev) {
     return Ok(#())
   }
@@ -328,7 +328,7 @@ pub fn tb_fetch_rev(dir: Text, url: Text, reference: Text, sparse: Bool, rev: Te
 }
 
 // The ID Git gives `bytes` as an object of `kind`.
-pub fn tb_hash_object(dir: Text, kind: Text, bytes: Bytes): Result(Text, Text) {
+pub fn tb_hash_object(dir: Text, kind: Text, bytes: Bytes): Result(Text, Text) ! {div, environ, overflow, proc_run} {
   match tb_git_run(Some(dir), Cons("hash-object", Cons("-t", Cons(kind, Cons("--stdin", Nil)))), bytes, "git hash-object") {
     Ok(out) => Ok(tb_trim(tb_text_of(out)))
     Err(e) => Err(e)
@@ -336,7 +336,7 @@ pub fn tb_hash_object(dir: Text, kind: Text, bytes: Bytes): Result(Text, Text) {
 }
 
 // The payload of the commit `rev`, checked to hash to `rev`.
-pub fn tb_commit(dir: Text, rev: Text): Result(Bytes, Text) {
+pub fn tb_commit(dir: Text, rev: Text): Result(Bytes, Text) ! {div, environ, overflow, proc_run} {
   let payload := match tb_git(Some(dir), Cons("cat-file", Cons("commit", Cons(tb_rev_hex(rev), Nil))), Text::concat("totebag-reading-commit: ", rev)) {
     Ok(p) => p
     Err(e) => {
@@ -350,7 +350,7 @@ pub fn tb_commit(dir: Text, rev: Text): Result(Bytes, Text) {
 }
 
 // The mode and ID of the entry `name` at the root of the tree `tree`.
-pub fn tb_root_entry(dir: Text, tree: Text, name: Text): Result(Option(Text × Text), Text) {
+pub fn tb_root_entry(dir: Text, tree: Text, name: Text): Result(Option(Text × Text), Text) ! {div, environ, overflow, proc_run} {
   let out := match tb_git(Some(dir), Cons("ls-tree", Cons("-z", Cons("--full-tree", Cons(tree, Cons("--", Cons(name, Nil)))))), "git ls-tree") {
     Ok(o) => o
     Err(e) => {
@@ -384,7 +384,7 @@ pub fn tb_root_entry(dir: Text, tree: Text, name: Text): Result(Option(Text × T
 }
 
 // The bytes of the blob `oid`, at most `max`, checked to hash to `oid`.
-pub fn tb_blob(dir: Text, oid: Text, max: u64): Result(Bytes, Text) {
+pub fn tb_blob(dir: Text, oid: Text, max: u64): Result(Bytes, Text) ! {div, environ, overflow, proc_run} {
   let size := match tb_git(Some(dir), Cons("cat-file", Cons("-s", Cons(oid, Nil))), "git cat-file -s") {
     Ok(out) => match U64::of_text(tb_trim(tb_text_of(out))) {
       Some(n) => n
@@ -432,7 +432,7 @@ pub fn tb_lines_of(ts: List(Text)): Text {
 }
 
 // The contents of the blobs `oids`, in order, by `cat-file --batch`.
-pub fn tb_blobs(dir: Text, oids: List(Text)): Result(List(Bytes), Text) {
+pub fn tb_blobs(dir: Text, oids: List(Text)): Result(List(Bytes), Text) ! {div, environ, overflow, proc_run} {
   let out := match tb_git_run(Some(dir), Cons("cat-file", Cons("--batch", Nil)), Bytes::of_text(tb_lines_of(oids)), "git cat-file") {
     Ok(o) => o
     Err(e) => {
@@ -480,7 +480,7 @@ pub fn tb_blobs(dir: Text, oids: List(Text)): Result(List(Bytes), Text) {
 }
 
 // Those of `oids` that the commit `rev` reaches and that are not here.
-pub fn tb_missing(dir: Text, rev: Text, oids: List(Text)): Result(List(Text), Text) {
+pub fn tb_missing(dir: Text, rev: Text, oids: List(Text)): Result(List(Text), Text) ! {div, environ, overflow, proc_run} {
   let out := match tb_git(Some(dir), Cons("rev-list", Cons("--objects", Cons("--missing=print", Cons("--no-object-names", Cons(tb_rev_hex(rev), Nil))))), "git rev-list") {
     Ok(o) => o
     Err(e) => {
@@ -516,7 +516,7 @@ pub fn tb_has_text(ts: List(Text), t: Text): Bool {
   }
 }
 
-pub fn tb_take(n: u64, l: List(Text)): List(Text) × List(Text) {
+pub fn tb_take(n: u64, l: List(Text)): List(Text) × List(Text) ! {div, overflow} {
   var taken: List(Text) := Nil
   var rest := l
   var i: u64 := 0
@@ -539,7 +539,7 @@ pub fn tb_take(n: u64, l: List(Text)): List(Text) × List(Text) {
 // Makes sure the blobs `oids` are here: asked for by ID, 256 at a time, and
 // when the server does not give objects by ID, the commit is fetched again
 // with everything in it.
-pub fn tb_have_blobs(dir: Text, url: Text, rev: Text, oids: List(Text)): Result(Unit, Text) {
+pub fn tb_have_blobs(dir: Text, url: Text, rev: Text, oids: List(Text)): Result(Unit, Text) ! {div, environ, overflow, proc_run} {
   let missing := match tb_missing(dir, rev, oids) {
     Ok(m) => m
     Err(e) => {
@@ -574,7 +574,7 @@ pub fn tb_have_blobs(dir: Text, url: Text, rev: Text, oids: List(Text)): Result(
 // The files of the commit `rev`: the whole repository, or when `sparse`
 // only the files under `sdir`, with their paths in the repository; checked
 // as a tree and given with its ID.
-pub fn tb_git_tree(dir: Text, rev: Text, url: Text, sparse: Bool, sdir: Text): Result(List(TbFile) × Text, Text) {
+pub fn tb_git_tree(dir: Text, rev: Text, url: Text, sparse: Bool, sdir: Text): Result(List(TbFile) × Text, Text) ! {div, environ, overflow, proc_run} {
   let base := Cons("ls-tree", Cons("-r", Cons("-z", Cons("--full-tree", Cons(tb_rev_hex(rev), Nil)))))
   let args := if sparse { tb_append(base, Cons("--", Cons(Text::concat(sdir, "/"), Nil))) } else { base }
   let listing := match tb_git(Some(dir), args, "git ls-tree") {

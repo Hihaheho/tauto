@@ -1,0 +1,58 @@
+// A place made of a borrowed parameter and two or more field projections
+// (`&s.f.xs`) is lent to a call on every backend, as one projection is.
+
+@ cases.shared-borrow-of-two-field-projections
+source = ```tauto
+struct In { xs: List(Nat) }
+struct S { f: In }
+fn count(xs: &List(Nat)): Nat { match xs { Nil => 0, Cons(_, rest) => 1 + count(rest) } }
+fn f(s: &S): Nat { count(&s.f.xs) }
+let s := S { f: In { xs: [1, 2] } }
+show(&f(&s))
+```
+stdout = "2\n"
+
+@ cases.shared-borrow-of-parenthesized-projection
+source = ```tauto
+struct In { xs: List(Nat) }
+struct S { f: In }
+fn count(xs: &List(Nat)): Nat { match xs { Nil => 0, Cons(_, rest) => 1 + count(rest) } }
+fn f(s: &S): Nat { count(&(s.f).xs) }
+let s := S { f: In { xs: [1, 2] } }
+show(&f(&s))
+```
+stdout = "2\n"
+
+@ cases.shared-borrow-of-three-field-projections
+source = ```tauto
+struct Leaf { xs: List(Nat) }
+struct In { g: Leaf }
+struct S { f: In }
+fn count(xs: &List(Nat)): Nat { match xs { Nil => 0, Cons(_, rest) => 1 + count(rest) } }
+fn f(s: &S): Nat { count(&s.f.g.xs) }
+let s := S { f: In { g: Leaf { xs: [1, 2, 3] } } }
+show(&f(&s))
+```
+stdout = "3\n"
+
+@ cases.shared-borrow-through-let-of-inner-field
+source = ```tauto
+struct In { xs: List(Nat) }
+struct S { f: In }
+fn count(xs: &List(Nat)): Nat { match xs { Nil => 0, Cons(_, rest) => 1 + count(rest) } }
+fn f(s: &S): Nat { let i := &s.f; count(&i.xs) }
+let s := S { f: In { xs: [1, 2] } }
+show(&f(&s))
+```
+stdout = "2\n"
+
+@ cases.mutable-borrow-of-two-field-projections
+source = ```tauto
+struct In { xs: List(Nat) }
+struct S { f: In }
+fn count(xs: &List(Nat)): Nat { match xs { Nil => 0, Cons(_, rest) => 1 + count(rest) } }
+fn f(s: &mut S): Nat { count(&s.f.xs) }
+var t := S { f: In { xs: [1, 2] } }
+show(&f(&mut t))
+```
+stdout = "2\n"

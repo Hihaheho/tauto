@@ -318,3 +318,46 @@ fn show_it(): Bool { true }
 fn g(): Unit ! {∀ A. show_it(A)} { () }
 ```
 differential = "rows"
+
+@ cases.zero-in-an-unsigned-recursive-decrement-never-proves-progress
+source = ```tauto
+fn stuck(n: u64): u64 ! {overflow} {
+  if n == 0 { 0 } else { stuck(n - 0_00) }
+}
+```
+rows = "error: `stuck` may perform div but its row is {overflow}"
+inferred_rows.stuck = ["div", "overflow"]
+differential = "rows"
+
+@ cases.a-padded-zero-guard-proves-an-unsigned-countdown-decreases
+source = ```tauto
+fn down(n: u64): u64 ! {overflow} {
+  if 00 == n { 0 } else { down(n - 01) }
+}
+```
+rows = "ok"
+inferred_rows.down = ["overflow"]
+differential = "rows"
+
+@ cases.a-struct-that-takes-itself-through-a-function-without-div-matches
+source = ```tauto
+struct W { f: (W) -> i64 }
+fn app(w: W): i64 { (w.f)(w) }
+```
+rows = "error: `W` reaches itself through the parameter of a function type without `div`"
+differential = "rows"
+
+@ cases.a-type-argument-in-a-parameter-position-matches
+source = ```tauto
+struct Bx(A: Type) { f: (A) -> i64 }
+struct W { b: Bx(W) }
+```
+rows = "error: `W` reaches itself through the parameter of a function type without `div`"
+differential = "rows"
+
+@ cases.an-effect-answering-a-function-that-performs-it-matches
+source = ```tauto
+effect ask(): (Unit) -> i64 ! {ask}
+```
+rows = "error: `ask` reaches itself through the parameter of a function type without `div`"
+differential = "rows"

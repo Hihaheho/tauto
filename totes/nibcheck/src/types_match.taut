@@ -1,8 +1,10 @@
+import std::base
 import "messages.taut"
 import "types_decl.taut"
 import "types_decl_head.taut"
 import "direct.taut"
 import "../../surface/src/surface.taut"
+import std::list
 import std::map
 import std::text
 import std::text_ops
@@ -36,6 +38,23 @@ pub fn env_has(env: List(Local), name: Text): Bool {
   }
 }
 
+pub fn ck_bind_scheme(
+  c: &mut Checker,
+  env: &mut Scope,
+  name: Text,
+  scheme: Scheme,
+  mutable: Bool,
+  site: Nat
+): Unit {
+  set_to(
+    &mut c.locals,
+    Ordmap::insert(c.locals, LocalKey { name: name, site: site }, scheme.ty, local_key_compare)
+  )
+  *env := Scope {
+    items: Cons(Local { name: name, scheme: scheme, mutable: mutable, view: false }, env.items)
+  }
+}
+
 pub fn ck_bind_local(
   c: &mut Checker,
   env: &mut Scope,
@@ -44,13 +63,7 @@ pub fn ck_bind_local(
   mutable: Bool,
   site: Nat
 ): Unit {
-  set_to(
-    &mut c.locals,
-    Ordmap::insert(c.locals, LocalKey { name: name, site: site }, ty, local_key_compare)
-  )
-  *env := Scope {
-    items: Cons(Local { name: name, ty: ty, mutable: mutable, view: false }, env.items)
-  }
+  ck_bind_scheme(&mut c, &mut env, name, SchemeMk(Nil, ty, Nil, Nil, Nil), mutable, site)
 }
 
 pub fn ck_bind_params(
@@ -1154,21 +1167,62 @@ pub fn ck_handle_sig(
   }
 }
 
+pub fn local_param_map(gs: List(Text × Kind), site: Text, map: Ordmap(Text, Ty)): Ordmap(Text, Ty) {
+  match gs {
+    Nil => map
+    Cons(g, rest) => local_param_map(rest, site,
+      Ordmap::insert(map, g.fst, TyParam(local_param_name(g.fst, site), g.snd), Ordmap::compare_text))
+  }
+}
+
+pub fn local_param_kinds(gs: List(Text × Kind), site: Text): List(Text × Kind) {
+  match gs {
+    Nil => Nil
+    Cons(g, rest) => Cons(#(local_param_name(g.fst, site), g.snd), local_param_kinds(rest, site))
+  }
+}
+
+pub fn local_param_preds(ps: List(Text × Text), site: Text): List(Text × Text) {
+  match ps {
+    Nil => Nil
+    Cons(p, rest) => Cons(#(p.fst, local_param_name(p.snd, site)), local_param_preds(rest, site))
+  }
+}
+
+// Each reference instantiates the declared scheme. In the function body its
+// own parameters are rigid and distinct from parameters of enclosing functions.
+pub fn local_body_scheme(f: SurfaceFn, scheme: Scheme): Scheme {
+  let site := local_param_site(f.body)
+  match scheme.generics {
+    Nil => scheme
+    Cons(g, rest) => Scheme {
+      generics: local_param_kinds(Cons(g, rest), site),
+      ty: ty_substitute(scheme.ty, local_param_map(Cons(g, rest), site, Ordmap::empty())),
+      preds: local_param_preds(scheme.preds, site),
+      ctors: local_param_kinds(scheme.ctors, site),
+      plain: local_param_names(scheme.plain, site)
+    }
+  }
+}
+
 pub fn scheme_type_names(gs: List(Text × Kind)): List(TypeName) {
   match gs {
     Nil => Nil
-    Cons(g, rest) => Cons(TypeNameMk(g.fst, g.fst, g.snd), scheme_type_names(rest))
+    Cons(g, rest) => Cons(TypeNameMk(ty_param_shown(g.fst), g.fst, g.snd), scheme_type_names(rest))
   }
 }
 
 // A function's body is checked with its `where` assumed and its generics
 // in scope; after it, the outer ones are back.
 pub fn ck_enter_fn(c: &mut Checker, scheme: Scheme): Unit {
+  let bounds := List::append(scheme.plain, ck_borrow_bounds(c))
+  set_to(&mut c.borrow_frames, Cons(bounds, c.borrow_frames))
   set_to(&mut c.assume, scheme.preds)
-  set_to(&mut c.type_params, scheme_type_names(scheme.generics))
+  set_to(&mut c.type_params, List::append(scheme_type_names(scheme.generics), c.type_params))
 }
 
 pub fn ck_leave_fn(c: &mut Checker, assume: List(Text × Text), types: List(TypeName)): Unit {
+  set_to(&mut c.borrow_frames, List::tail(c.borrow_frames))
   set_to(&mut c.type_params, types)
   set_to(&mut c.assume, assume)
 }
@@ -1574,7 +1628,7 @@ pub fn rigid_param_names(gs: List(Text), rigid: Ordmap(Text, Ty)): List(Text) {
 pub fn ck_mentions_locals(c: &Checker, ns: List(Text), env: List(Local)): Bool {
   match env {
     Nil => false
-    Cons(l, rest) => ck_mentions_in(c.steps, &c, ns, l.ty) || ck_mentions_locals(&c, ns, rest)
+    Cons(l, rest) => ck_mentions_in(c.steps, &c, ns, l.scheme.ty) || ck_mentions_locals(&c, ns, rest)
   }
 }
 

@@ -26,7 +26,7 @@ fn build(dir: &Path, args: &[&str]) -> Output {
         .unwrap()
 }
 
-const PROGRAM: &str = r#"import std::builtin::os
+const PROGRAM: &str = r#"import std::builtin::host
 
 print("hello\n")
 let c := read_file("data.txt")
@@ -134,7 +134,7 @@ fn what_wasm32_lacks_is_refused_before_cargo_runs() {
     let d = temp("refused");
     fs::write(
         d.join("main.taut"),
-        "import std::builtin::os\n\nshow(&http_get(\"https://example.com/\"))\n",
+        "import std::builtin::host\n\nshow(&http_get(\"https://example.com/\"))\n",
     )
     .unwrap();
     let out = build(

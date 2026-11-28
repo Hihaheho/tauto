@@ -84,6 +84,29 @@ pub fn for_ready<I, S, B, !e>(
   }
 }
 
+// A list walked from code the kernel does not check. The traversal is the
+// list eliminator: the caller passes the list, the initial value and the
+// step, and no Iterator dictionary or proof. The step is borrowed, so it may
+// assign a `var` of the caller. The tail stays live across the step, so the
+// step's row resumes at most once. The kernel checks this function. The loop
+// does not add `div`.
+pub fn for_list<T, B, !e: <=1>(
+  source: List(T),
+  init: B,
+  step: &((B, T) -> IterationControl(B) ! e)
+): B ! e {
+  match source {
+    Nil => init
+    Cons(item, rest) => {
+      let control: IterationControl(B) := step(init, item)
+      match control {
+        Continue(value) => for_list(rest, value, step)
+        Break(value) => value
+      }
+    }
+  }
+}
+
 // A shared step may lend the source. The old cursor is consumed and its
 // successor is returned as a separate field of the step.
 pub(open) inductive class SharedIterator(A: Type, I: Type, S: Type) {

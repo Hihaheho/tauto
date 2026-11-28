@@ -53,6 +53,10 @@ def ren (ξ : Nat → Nat) : Tm → Tm
   | .ff => .ff
   | .ite c t e => .ite (ren ξ c) (ren ξ t) (ren ξ e)
 
+theorem ren_ren (t : Tm) (ξ ζ : Nat → Nat) :
+    ren ξ (ren ζ t) = ren (ξ ∘ ζ) t := by
+  induction t generalizing ξ ζ <;> simp [ren, Proto.upR_comp, *]
+
 def up (σ : Nat → Tm) : Nat → Tm
   | 0 => .var 0
   | n + 1 => ren Nat.succ (σ n)
@@ -177,6 +181,103 @@ inductive Step : Tm → Tm → Prop where
   | iteT {t e} : Step (.ite .tt t e) t
   | iteF {t e} : Step (.ite .ff t e) e
 
+/-- The call-by-value contexts inspect values even in open, ill-typed terms. -/
+def isValue : Tm → Bool
+  | .lam .. | .tt | .ff | .zero => true
+  | .succ n => isValue n
+  | _ => false
+
+theorem isValue_iff {t : Tm} : isValue t = true ↔ Value t := by
+  constructor
+  · induction t <;> simp only [isValue] <;> intro h <;>
+      first | contradiction | exact .succ (by solve_by_elim) | constructor
+  · intro h
+    induction h <;> simp_all [isValue]
+
+def next? : Tm → Option Tm
+  | .app f a =>
+    if isValue f then
+      if isValue a then
+        match f with
+        | .lam _ b => some (subst (single a) b)
+        | _ => none
+      else (next? a).map (.app f)
+    else (next? f).map (fun g => .app g a)
+  | .succ n => (next? n).map .succ
+  | .natRec A z s n =>
+    if isValue n then
+      match n with
+      | .zero => some z
+      | .succ m => some (.app (.app s m) (.natRec A z s m))
+      | _ => none
+    else (next? n).map (.natRec A z s)
+  | .ite c t e =>
+    match c with
+    | .tt => some t
+    | .ff => some e
+    | _ => (next? c).map (fun d => .ite d t e)
+  | _ => none
+
+theorem Value.no_step {t u} (v : Value t) : ¬ Step t u := by
+  induction v generalizing u with
+  | succ _ ih => intro h; cases h with | succ h => exact ih h
+  | _ => intro h; cases h
+
+theorem Step.next {t u} (s : Step t u) : next? t = some u := by
+  have moving {a b} (r : Step a b) : isValue a = false := by
+    cases h : isValue a
+    · rfl
+    · exact ((isValue_iff.mp h).no_step r).elim
+  induction s with
+  | appL s ih => simp [next?, moving s, ih]
+  | appR v s ih => simp [next?, isValue_iff.mpr v, moving s, ih]
+  | beta v => simp [next?, isValue, isValue_iff.mpr v]
+  | succ _ ih => simp [next?, ih]
+  | recN s ih => simp [next?, moving s, ih]
+  | recZ => rfl
+  | recS v => simp [next?, isValue, isValue_iff.mpr v]
+  | @iteC c d t e s ih =>
+    cases c <;> simp_all [next?] <;> cases s
+  | iteT | iteF => rfl
+
+theorem next_is_step {t u} (h : next? t = some u) : Step t u := by
+  induction t generalizing u with
+  | app f a ihf iha =>
+    simp only [next?] at h
+    split at h
+    · rename_i vf
+      split at h
+      · rename_i va
+        split at h <;> cases h
+        exact .beta (isValue_iff.mp va)
+      · obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+        exact .appR (isValue_iff.mp vf) (iha hv)
+    · obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact .appL (ihf hv)
+  | succ n ih =>
+    obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact .succ (ih hv)
+  | natRec A z s n _ _ ih =>
+    simp only [next?] at h
+    split at h
+    · rename_i vn
+      split at h <;> cases h
+      · exact .recZ
+      · exact .recS (isValue_iff.mp vn)
+    · obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact .recN (ih hv)
+  | ite c t e ih _ _ =>
+    simp only [next?] at h
+    split at h
+    · cases h; exact .iteT
+    · cases h; exact .iteF
+    · obtain ⟨v, hv, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact .iteC (ih hv)
+  | _ => cases h
+
+theorem Step.deterministic {t a b} (ha : Step t a) (hb : Step t b) : a = b :=
+  Option.some.inj (ha.next.symm.trans hb.next)
+
 /-! ## Preservation and progress -/
 
 theorem preservation {Γ t t' A} (h : HasType Γ t A) (s : Step t t') : HasType Γ t' A := by
@@ -288,5 +389,56 @@ theorem type_safety {t t' A} (h : HasType [] t A) (s : Step t t') :
     HasType [] t' A ∧ (Value t' ∨ ∃ t'', Step t' t'') :=
   let h' := preservation h s
   ⟨h', progress h'⟩
+
+/-- The remaining term after at most the supplied number of evaluation steps. -/
+def runFor : Nat → Tm → Tm
+  | 0, t => t
+  | fuel + 1, t =>
+    match next? t with
+    | none => t
+    | some u => runFor fuel u
+
+theorem runFor_stopped {t : Tm} (stopped : next? t = none) (fuel : Nat) :
+    runFor fuel t = t := by
+  cases fuel <;> simp [runFor, stopped]
+
+theorem runFor_add (n m : Nat) (t : Tm) : runFor (n + m) t = runFor m (runFor n t) := by
+  induction n generalizing t with
+  | zero => simp [runFor]
+  | succ n ih =>
+    cases h : next? t with
+    | none => simp [Nat.succ_add, runFor, h, runFor_stopped h]
+    | some u => simpa [Nat.succ_add, runFor, h] using ih u
+
+/-- Runs that finish agree even when they are given different amounts of fuel. -/
+theorem stopped_runs_agree {t : Tm} {n m : Nat}
+    (hn : next? (runFor n t) = none) (hm : next? (runFor m t) = none) :
+    runFor n t = runFor m t := by
+  calc
+    runFor n t = runFor (n + m) t := by rw [runFor_add, runFor_stopped hn]
+    _ = runFor (m + n) t := by rw [Nat.add_comm]
+    _ = runFor m t := by rw [runFor_add, runFor_stopped hm]
+
+theorem runFor_typed {Γ t A} (h : HasType Γ t A) (fuel : Nat) :
+    HasType Γ (runFor fuel t) A := by
+  induction fuel generalizing t with
+  | zero => exact h
+  | succ fuel ih =>
+    simp only [runFor]
+    split
+    · exact h
+    · exact ih (preservation h (next_is_step ‹_›))
+
+theorem stopped_iff_value {t A} (h : HasType [] t A) : next? t = none ↔ Value t := by
+  constructor
+  · intro stopped
+    obtain v | ⟨u, step⟩ := progress h
+    · exact v
+    · have taken := step.next
+      simp [stopped] at taken
+  · intro v
+    cases hn : next? t with
+    | none => rfl
+    | some u => exact (v.no_step (next_is_step hn)).elim
 
 end Proto.Core

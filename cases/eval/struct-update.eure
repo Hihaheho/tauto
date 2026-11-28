@@ -21,7 +21,7 @@ stdout = ```
 
 @ cases.a-base-that-is-not-a-name-runs-once
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 struct Bundle { name: Text, revision: i64, size: i64 }
 fn made(n: i64): Bundle ! {stdout, stdout_flush} {
   show(&n)

@@ -17,6 +17,7 @@ Vec::truncate
 Vec::swap_within
 Slots::new
 Slots::copy
+Slots::part
 Slots::state
 Slots::cap
 Slots::mark

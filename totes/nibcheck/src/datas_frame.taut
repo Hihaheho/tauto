@@ -415,6 +415,7 @@ pub fn frame_set_constructor_position(c: Checker, b: Bool): Checker {
     arm_hint: c.arm_hint,
     under_borrow: c.under_borrow,
     type_params: c.type_params,
+    borrow_frames: c.borrow_frames,
     widen_products: c.widen_products,
     steps: c.steps,
     decl_table: c.decl_table
@@ -459,6 +460,7 @@ pub fn frame_set_under_borrow(c: Checker, b: Bool): Checker {
     arm_hint: c.arm_hint,
     under_borrow: b,
     type_params: c.type_params,
+    borrow_frames: c.borrow_frames,
     widen_products: c.widen_products,
     steps: c.steps,
     decl_table: c.decl_table

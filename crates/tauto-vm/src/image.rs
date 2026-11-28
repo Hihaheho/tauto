@@ -447,6 +447,11 @@ impl W {
                 self.u(2);
                 self.len(*i);
             }
+            Step::Part(lo, n) => {
+                self.u(3);
+                self.len(*lo);
+                self.len(*n);
+            }
         }
     }
     fn pat(&mut self, p: &Pat) -> Rs<()> {
@@ -760,6 +765,7 @@ impl<'a> R<'a> {
             0 => Step::Index(self.len()?),
             1 => Step::Name(Rc::from(self.str()?)),
             2 => Step::Item(self.len()?),
+            3 => Step::Part(self.len()?, self.len()?),
             n => return Err(format!("step {n}")),
         })
     }

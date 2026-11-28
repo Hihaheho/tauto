@@ -87,25 +87,48 @@ It runs at the end of `lin::check`, so on every entry (NIR, macros).
   `Slots::new`, each host function's state) and stands for all storage created there.
 - Values are flattened to sets of atoms (storage references, borrowed places,
   closures, `Unknown`), ignoring positions in lists, enums and closure
-  environments. Struct literals keep fields apart (`u.lift` holds only what
-  `lift` holds) until destructured, written through a place (`&mut x.f`) or
-  passed to an untyped extern or host. Sets are the least solution of inclusion
+  environments. Struct literals and pairs `#(a, b)` keep fields apart (`u.lift`
+  holds only what `lift` holds, and `#(w, back)` binds `w` to the first member
+  only) until written through a place (`&mut x.f`) or passed to an untyped
+  extern or host; a struct or pair pattern reads each field, and any other
+  pattern takes the value apart. Sets are the least solution of inclusion
   constraints over the whole program, prelude included; higher-order calls are
   solved through closure sets.
-- Generic top-level functions are re-read per direct call (otherwise every
-  `Mutex` passed to `Mutex::lock` would mix); recursion, use as a value, or more
-  than 4096 copies fall back to a shared copy.
+- Generic top-level functions are re-read once for each list of type arguments a
+  direct call gives them (otherwise every `Mutex` passed to `Mutex::lock` would
+  mix); calls with the same type arguments read the same copy, so values of one
+  type that different callers pass meet there, and how many copies there are does
+  not depend on how many calls the program makes. Recursion for other type
+  arguments and use as a value fall back to a shared copy.
 - A typed term's value drops storage kinds its type cannot hold (a
   `Vec(A)` is never a `Ref`), found by walking the type to the first
   `Ref`/`Mutex`/`Vec`/`Slots`, stopping (keeping everything) at function
-  types, type parameters and unknown types. Site kinds come from the creating
-  extern; `var` and host state are never dropped. This relies on type checking, outside the
-  Lean proof.
+  types, type parameters and unknown types. A re-read copy of a generic function reads
+  each type parameter as the type its call gives it, so a `P` that the call makes an
+  integer holds no storage and a closure in a sibling variant of the same enum does not
+  reach it. A call of the function from inside its own copy, for the same type arguments, is that copy again (a recursive function stays precise); a call for other type arguments, and any use as a value, reads the shared copy, which has no call and keeps a parameter as any type. Site kinds come
+  from the creating extern; `var` and host state are never dropped. This relies on type
+  checking, outside the Lean proof.
 - Each site's frontier gives a graph over sites; a cycle is rejected, otherwise
   its topological order is the level assignment
   (`sites_acyclic_implies_acyclic`). Structures linking storage of one site
   (e.g. a `Ref` linked list) are rejected even when acyclic at runtime.
   `Unknown` in a frontier is an error.
+- A component of the site graph is not a cycle when every site in it is
+  **owned** storage (`var`, `Vec::new`, `Slots::new`, `Slots::copy`) and no
+  member reaches a member through a closure or continuation. Owned storage is
+  affine: while it can be written it has one owner, reached by `&mut` through
+  owned places from a root, and in a `&rc` box it is only read
+  ([`ownership.md`](ownership.md)). A value written into it is moved in or
+  built before the write, so it cannot already hold it (that would be a second
+  owner), and immutable nodes only point at older ones (**I**). Taking the edge
+  of a runtime cycle created last, either case is a contradiction, so a cycle
+  needs shared storage (`Ref`, `Mutex`, host state) or a closure over a `var`
+  cell, which stay read by site. Recursive trees of `&rc Vec` nodes, records
+  of vecs written through `&mut` or kept in enums, and path copies through
+  flattened fields are therefore accepted (`cases/lin/cycle_owned.eure`).
+  Levels for such a component are one level for all its sites. This relies on
+  the affine type check, outside the Lean proof, as type filtering does.
 - A handler's continuation `k` is a closure whose environment is: everything the
   body evaluates and binds; the frames of functions and closures called from it
   (nodes solved with call resolution), except **finished calls**, whose row is
@@ -115,7 +138,9 @@ It runs at the end of `lin::check`, so on every entry (NIR, macros).
   variables, `?` or through function values are kept; with row errors, all
   are. `lean/Proto/Nib/KeptFrames.lean` (`running_call_performs`,
   `capture_covered`) shows captured frames belong to calls whose rows contain
-  the captured effect.
+  the captured effect. Given coverage of the live frames and a solved store
+  constraint, `capture_store_acyclic` proves that storing their continuation
+  preserves strong-reference acyclicity when the site graph is acyclic.
 - Hence programs storing continuations in storage are rejected only when truly
   cyclic, e.g. an arm storing `k` in storage the handler can see. External
   generators return `k` from the arm and store it outside the `handle`

@@ -173,7 +173,7 @@ extern {
 }
 show(&bad())
 ```
-check_errors = ["Bool does not fit i64"]
+check_errors = ["type mismatch: expected `i64`, found `Bool`"]
 
 @ cases.replaceable-cell-javascript-host
 description = "The same Cell program runs on JavaScript with a host box representation, and on Rust/VM with the Tauto fallback."

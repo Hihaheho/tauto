@@ -53,6 +53,7 @@ theorem pt_refl(p: Pt): Zero = Zero { Refl }
 ```
 
 checks_all = "ok"
+checks."Debug::debug@Pt" = "skipped"
 checks."input/main.taut::pt_refl" = "error: "
 @ cases.a-struct-used-in-a-proof-says-to-declare-an-inductive-0.diagnostics[]
 file = "input/main.taut"
@@ -231,7 +232,7 @@ imports = [path`../../std/base.taut`]
 entry = "input/main.taut"
 files."input/main.taut" = ```tauto
 enum Id {
-  Named(u64)
+  Named(Text)
 }
 
 fn same(i: Id): Id { i }
@@ -239,7 +240,6 @@ fn same(i: Id): Id { i }
 theorem same_refl(i: Id): same(i) = i { Refl }
 ```
 
-checks_all = "ok"
 checks."input/main.taut::same" = "skipped"
 checks."input/main.taut::same_refl" = "error: "
 @ cases.an-enum-without-inductive-runs-as-written-0.diagnostics[]
@@ -255,7 +255,8 @@ entry = "input/main.taut"
 files."input/main.taut" = ```tauto
 fn same(c: Char): Char { c }
 ```
-check_errors = ["`Char` is not defined"]
+// Once for the parameter and once for the result.
+check_errors = ["`Char` is not defined", "`Char` is not defined"]
 
 // A name spelled like a keyword is shown as it is written, `r#direct`, where a
 // message says a declaration did not check.

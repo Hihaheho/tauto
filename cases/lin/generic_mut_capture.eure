@@ -213,3 +213,300 @@ take(a)
 let used_later := &v
 ```
 lin = "error: a is frozen by v"
+
+@ cases.reborrow-chain-writes-to-the-owner
+description = "A value stored through two local reborrows is still in the vector after both aliases leave scope."
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+var v := Vec::new()
+let a := F {}
+{
+  let r := &mut v
+  let s := &mut r
+  Vec::push(&mut s, &a)
+}
+take(a)
+let used_later := &v
+```
+differential = "lin"
+lin = "error: a is frozen by v"
+
+@ cases.reborrow-chain-last-use-releases-the-source
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+var v := Vec::new()
+let a := F {}
+{
+  let r := &mut v
+  let s := &mut r
+  Vec::push(&mut s, &a)
+}
+let last_use := &v
+take(a)
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.write-through-a-reborrow-retains-the-source
+source = ```nib
+struct(affine) F {}
+struct Holder { r: &F }
+fn take(f: F): i64 { 1 }
+let original := F {}
+let a := F {}
+var dst := Holder { r: &original }
+{
+  let r := &mut dst
+  *r := Holder { r: &a }
+}
+take(a)
+let used_later := &dst
+```
+differential = "lin"
+lin = "error: a is frozen by dst"
+
+@ cases.reborrow-chain-keeps-the-source-while-an-alias-is-used
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+var v := Vec::new()
+let a := F {}
+let r := &mut v
+{
+  let s := &mut r
+  Vec::push(&mut s, &a)
+}
+take(a)
+let used_later := Vec::len(&r)
+```
+differential = "lin"
+lin = "error: a is frozen by r"
+
+@ cases.stored-mutable-loans-do-not-become-write-destinations
+description = "Writing a second mutable borrow into a vector leaves the first referent independent of the second."
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+var v := Vec::new()
+var a := F {}
+var b := F {}
+{
+  let r := &mut v
+  Vec::push(&mut r, &mut a)
+  Vec::push(&mut r, &mut b)
+}
+take(b)
+let used_later := &a
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.explicitly-matched-reborrow-writes-to-the-owner
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+var v := Vec::new()
+let a := F {}
+match &mut v { r => Vec::push(&mut r, &a) }
+take(a)
+let used_later := &v
+```
+differential = "lin"
+lin = "error: a is frozen by v"
+
+@ cases.no-borrow-mutable-parameter-cannot-retain-the-callback-key
+source = ```nib
+struct(affine) Key {}
+fn visit<V: Linear + NoBorrow>(value: &mut V, callback: &((&Key, &mut V) -> Unit)): Unit {
+  let key := Key {}
+  callback(&key, value)
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.an-unbounded-mutable-parameter-may-retain-the-callback-key
+source = ```nib
+struct(affine) Key {}
+fn visit<V: Linear>(value: &mut V, callback: &((&Key, &mut V) -> Unit)): Unit {
+  let key := Key {}
+  callback(&key, value)
+}
+```
+differential = "lin"
+lin = "error: key does not live as long as value"
+
+@ cases.a-borrow-field-can-retain-the-key-with-a-no-borrow-argument
+source = ```nib
+struct(affine) Key {}
+struct View(V: Linear) { key: &Key, v: V }
+fn visit<V: Linear + NoBorrow>(value: &mut View(V), callback: &((&Key, &mut View(V)) -> Unit)): Unit {
+  let key := Key {}
+  callback(&key, value)
+}
+```
+differential = "lin"
+lin = "error: key does not live as long as value"
+
+@ cases.returned-mutable-receiver-retains-the-inserted-borrow
+source = ```nib
+struct(affine) F {}
+fn slot(xs: &mut Vec(&F)): &mut Vec(&F) borrows(xs) { xs }
+fn take(f: F): i64 { 1 }
+fn probe(): Unit {
+  var v := Vec::new()
+  let a := F {}
+  Vec::push(slot(&mut v), &a)
+  take(a)
+  let used_later := &v
+}
+```
+differential = "lin"
+lin = "error: a is frozen by v"
+
+@ cases.field-of-a-returned-mutable-receiver-retains-the-inserted-borrow
+source = ```nib
+struct(affine) F {}
+struct Buckets { left: Vec(&F), right: Vec(&F) }
+fn loan(pair: &mut Buckets): &mut Buckets borrows(pair) { pair }
+fn take(f: F): i64 { 1 }
+fn probe(): Unit {
+  var p := Buckets { left: Vec::new(), right: Vec::new() }
+  let a := F {}
+  Vec::push(loan(&mut p).left, &a)
+  take(a)
+  let used_later := &p.left
+}
+```
+differential = "lin"
+lin = "error: a is frozen by p"
+
+@ cases.each-possible-mutable-return-origin-retains-the-inserted-borrow
+source = ```nib
+struct(affine) F {}
+fn select_slot(left: &mut Vec(&F), right: &mut Vec(&F), flag: Bool): &mut Vec(&F) borrows(left, right) { if flag { left } else { right } }
+fn take(f: F): i64 { 1 }
+fn probe(flag: Bool): Unit {
+  var first := Vec::new()
+  var second := Vec::new()
+  let a := F {}
+  Vec::push(select_slot(&mut first, &mut second, flag), &a)
+  take(a)
+  let used_later := &second
+}
+```
+differential = "lin"
+lin = "error: a is frozen by second"
+
+@ cases.a-return-origin-excludes-the-other-mutable-argument
+source = ```nib
+struct(affine) F {}
+fn select_slot(left: &mut Vec(&F), right: &mut Vec(&F), flag: Bool): &mut Vec(&F) borrows(left) { left }
+fn take(f: F): i64 { 1 }
+fn probe(flag: Bool): Unit {
+  var first := Vec::new()
+  var second := Vec::new()
+  let a := F {}
+  Vec::push(select_slot(&mut first, &mut second, flag), &a)
+  take(a)
+  let used_later := &second
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-projected-returned-borrow-overlaps-the-same-field
+source = ```nib
+struct Buckets { left: Vec(i64), right: Vec(i64) }
+fn loan(pair: &mut Buckets): &mut Buckets borrows(pair) { pair }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var p := Buckets { left: Vec::new(), right: Vec::new() }
+  write_both(loan(&mut p).left, &mut p.left)
+}
+```
+differential = "lin"
+lin = "error: p is borrowed twice in one call"
+
+@ cases.a-projected-returned-borrow-leaves-its-sibling-field-free
+source = ```nib
+struct Buckets { left: Vec(i64), right: Vec(i64) }
+fn loan(pair: &mut Buckets): &mut Buckets borrows(pair) { pair }
+fn write_both(x: &mut Vec(i64), y: &mut Vec(i64)): Unit { Vec::push(&mut x, 1); Vec::push(&mut y, 2) }
+fn probe(): Unit {
+  var p := Buckets { left: Vec::new(), right: Vec::new() }
+  write_both(loan(&mut p).left, &mut p.right)
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-conditional-reborrow-writes-only-to-its-referent
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+fn probe(flag: Bool): Unit {
+  var v := Vec::new()
+  var a := F {}
+  var b := F {}
+  {
+    let r := &mut v
+    Vec::push(&mut r, &mut a)
+    Vec::push(if flag { r } else { r }, &mut b)
+  }
+  take(b)
+  let used_later := &a
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.a-conditional-reborrow-keeps-its-live-alias
+source = ```nib
+struct(affine) F {}
+fn take(f: F): i64 { 1 }
+fn probe(flag: Bool): Unit {
+  var v := Vec::new()
+  var a := F {}
+  var b := F {}
+  {
+    let r := &mut v
+    Vec::push(&mut r, &mut a)
+    Vec::push(if flag { r } else { r }, &mut b)
+    take(b)
+    let used_later := Vec::len(&r)
+  }
+}
+```
+differential = "lin"
+lin = "error: b is frozen by r"
+
+@ cases.nested-no-borrow-receiver-cannot-retain-the-key
+source = ```nib
+struct(affine) Key {}
+fn outer<V: Linear>(previous: V): V {
+  fn visit<V: Linear + NoBorrow>(value: &mut V, callback: &((&Key, &mut V) -> Unit)): Unit {
+    let key := Key {}
+    callback(&key, value)
+  }
+  previous
+}
+```
+differential = "lin"
+lin = "ok"
+
+@ cases.nested-unbounded-receiver-can-retain-the-key
+source = ```nib
+struct(affine) Key {}
+fn outer<V: Linear + NoBorrow>(previous: V): V {
+  fn visit<V: Linear>(value: &mut V, callback: &((&Key, &mut V) -> Unit)): Unit {
+    let key := Key {}
+    callback(&key, value)
+  }
+  previous
+}
+```
+differential = "lin"
+lin = "error: key does not live as long as value"

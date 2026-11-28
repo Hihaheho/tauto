@@ -20,6 +20,8 @@ pub(crate) const CLANG_FLAGS: &[&str] =
     &["-O2", "-g0", "-Wno-override-module", "-Wl,--build-id=none"];
 
 pub(crate) fn command(args: &[String]) -> ExitCode {
+    // Every build reads the prelude's checks: they are made while the tote is read.
+    tauto::program::prepare_prelude();
     // `--emit llvm` writes the module instead of the program, and `--emit nir`
     // the package the backend reads, as NIR text (what `totes/llvm` reads);
     // `-o` names the
@@ -29,6 +31,9 @@ pub(crate) fn command(args: &[String]) -> ExitCode {
     // `--export NAME`: entries added to the tote's `exports`.
     let mut added_exports: Vec<String> = Vec::new();
     let mut out: Option<String> = None;
+    // `--allow-div`: the program is built with no step limit, as a program
+    // of the Rust backend built with `div` allowed is.
+    let mut allow_div = false;
     let mut rest = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -46,6 +51,7 @@ pub(crate) fn command(args: &[String]) -> ExitCode {
                 Some(o) => out = Some(o.clone()),
                 None => return super::usage(),
             },
+            "--allow-div" => allow_div = true,
             _ => rest.push(a.clone()),
         }
     }
@@ -53,9 +59,19 @@ pub(crate) fn command(args: &[String]) -> ExitCode {
         Ok(run) => run,
         Err(code) => return code,
     };
-    if run.check_ownership || run.steps.is_some() || run.yes || !run.program_args.is_empty() {
+    if run.check_ownership
+        || run.yes
+        || !run.program_args.is_empty()
+        || (allow_div && run.steps.is_some())
+    {
         return super::usage();
     }
+    // The limit the program is built with: `--steps N`, none with
+    // `--allow-div`, else the host's default.
+    let steps = match (allow_div, run.steps) {
+        (true, _) => None,
+        (false, n) => Some(n.unwrap_or(tauto_rt::DEFAULT_STEP_LIMIT)),
+    };
     let loaded = match run.load_exporting(&added_exports) {
         Ok(loaded) => loaded,
         Err(code) => return code,
@@ -143,7 +159,22 @@ pub(crate) fn command(args: &[String]) -> ExitCode {
             eprintln!("{}", super::locate_front(&loaded, &entry, &m));
             return ExitCode::FAILURE;
         }
-        Err(e) => return refused(&entry, &format!("{e:?}")),
+        Err(tauto_nibcheck::lower::CompileError::Unsupported(u)) => {
+            // Where the lowering stopped: the source place, or the prelude
+            // the program was built with when the span is in it.
+            let place = u.span.map_or_else(
+                || entry.clone(),
+                |span| match loaded.locate(span.start) {
+                    Some((file, line, col)) => format!("{}:{line}:{col}", file.display()),
+                    None if span.start >= tauto::surface::PRELUDE_BASE => {
+                        format!("{entry} (prelude)")
+                    }
+                    None => entry.clone(),
+                },
+            );
+            return refused(&place, &u.what.to_string());
+        }
+        Err(e) => return refused(&entry, &e.to_string()),
     };
     // A host finds an export by its tote, module and name, whatever else the
     // program declares.
@@ -173,7 +204,7 @@ pub(crate) fn command(args: &[String]) -> ExitCode {
             }
         };
     }
-    let module = match tauto_llvm::emit_on(&pkg, tauto_llvm::Sys::host()) {
+    let module = match tauto_llvm::emit_on(&pkg, tauto_llvm::Sys::host(), steps) {
         Ok(m) => m,
         Err(e) => return refused(&entry, &e.0),
     };

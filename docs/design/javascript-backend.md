@@ -141,6 +141,14 @@ to members of the same block.
   pairs, `type(borrow)` values such as iterators) keep their inputs'
   allocations and loans; borrowed JavaScript values are placed in stable Wasm
   allocations and written back when views expire.
+- The bridge's `src/lib.rs` denies `unsafe_code`. Unsafe code is in the
+  arena (`mod abi`, `wasm_runtime.rs`, tested under Miri by
+  `javascript_wasm_memory.rs`) and in `mod erase`, which erases the lifetime
+  of `type(borrow)` values. Codecs reach Wasm memory only through a
+  `Frame<'b>`, which exists only inside `Frame::with` (or `with_scoped`, whose
+  `'b` is within the lifetime of a callback's arguments): `read`, `write` and
+  `slice` hand out `&'b` references under the frame's loans, and the safe
+  `view`/`view_mut` take only such references.
 - Callbacks are registered; owned ones may be kept by Rust; Rust function
   results become Nib values. Stack-borrowed callback arguments expire when
   the callback returns.

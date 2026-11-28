@@ -1,0 +1,66 @@
+// A borrow inside a type argument is part of the type: a generic's argument
+// inferred from a value keeps the borrows of its parts, and two instances of
+// an indexed effect that differ only in what they borrow are two instances,
+// each with its own name.
+
+@ cases.inferred-argument-keeps-a-record-field-borrow
+source = ```tauto
+fn first<A: Shared>(xs: List(A), d: A): A { match xs { Cons(x, _) => x, Nil => d } }
+fn get(n: &i64): i64 {
+  let xs: List({ r: &i64 }) := [#{ r: n }]
+  let x: { r: &i64 } := first(xs, #{ r: n })
+  x.r
+}
+show(&get(&7))
+```
+types = "ok"
+stdout = "7\n"
+
+@ cases.inferred-argument-keeps-a-borrow-in-a-generic-struct
+source = ```tauto
+struct B(A: Shared) { a: A }
+fn un<A: Shared>(b: B(A)): A { b.a }
+fn get(n: &i64): i64 {
+  let b: B(B(&i64)) := B { a: B { a: n } }
+  let x: B(&i64) := un(b)
+  x.a
+}
+show(&get(&3))
+```
+differential = "types"
+types = "ok"
+stdout = "3\n"
+
+@ cases.monomorphized-generic-keeps-a-record-field-borrow
+source = ```tauto
+fn len<A: Shared>(xs: List(A)): i64 ! {overflow} { match xs { Nil => 0, Cons(_, rest) => len(rest) + 1 } }
+fn get(n: &i64): i64 ! {overflow} {
+  let xs: List({ r: &i64 }) := [#{ r: n }, #{ r: n }]
+  len(xs)
+}
+show(&get(&5))
+```
+types = "ok"
+stdout = "2\n"
+
+@ cases.written-type-argument-picks-one-of-two-borrowing-instances
+source = ```tauto
+effect e<T: Shared>(): T
+fn get(): Unit ! {e({ a: &i64 }), e({ b: &Bool })} {
+  match perform e(<T: { a: &i64 }>) { _ => #() }
+}
+```
+types = "ok"
+
+@ cases.borrowing-instances-get-two-names
+source = ```tauto
+effect e<T: Shared>(): T
+fn f(): Unit ! {e({ a: &i64 })} { match perform e(<T: { a: &i64 }>) { _ => #() } }
+fn g(): Unit ! {e({ a: &Bool })} { match perform e(<T: { a: &Bool }>) { _ => #() } }
+let n := 1
+let b := true
+handle { f() } with { e<{ a: &i64 }>(), k => k(#{ a: &n }) }
+handle { g() } with { e<{ a: &Bool }>(), k => k(#{ a: &b }) }
+```
+types = "ok"
+rust.unimplemented = "build: internal error: rustc rejected the generated code"

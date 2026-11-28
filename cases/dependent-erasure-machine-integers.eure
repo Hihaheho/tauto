@@ -1,0 +1,156 @@
+description = "Numerals and operators at `Int`, `SInt(w)` and `UInt(w)` in a function whose values are carried in the private representation of dependent data. A `for` the kernel checks makes each function here such a function. The numeral is the word the kernel read it as, and the operator is the function of the family the kernel read it as, which performs `overflow` and `divzero` as a request a handler around the call answers."
+
+@ cases.sum-of-an-i64-list
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+pub fn sum(xs: List(i64)): i64 ! {overflow} {
+  var total: i64 := 0
+  for x in xs { total := total + x }
+  total
+}
+perform main(() => {
+  show(&sum([1, 2, 3]))
+  show(&sum([]))
+  handle { show(&sum([9223372036854775807, 1])) } with { overflow() => show(&"overflow") }
+})
+```
+stdout = "6\n0\n\"overflow\"\n"
+
+@ cases.operators-at-signed-widths
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+pub fn classify(xs: List(i64)): i64 ! {overflow} {
+  var n: i64 := 0
+  for x in xs {
+    if x < 0 { n := n - 1 }
+    if x <= -5 { n := n - 10 }
+    if x > 100 { n := n + 1000 }
+    if x >= 200 { n := n * 2 }
+    if x != 3 { n := n + 1 }
+    if x == -7 { n := -n }
+  }
+  n
+}
+pub fn narrow(xs: List(i32)): i32 ! {overflow} {
+  var n: i32 := -2
+  for x in xs { n := n * x + 1 }
+  n
+}
+pub fn quot(xs: List(i64)): i64 ! {overflow, divzero} {
+  var n: i64 := 1000
+  for x in xs { n := div(n, x) + mod(n, x) }
+  n
+}
+fn bump(x: i64): i64 ! {overflow} { x + 1 }
+pub fn calls(xs: List(i64)): i64 ! {overflow} {
+  var n: i64 := 0
+  for x in xs { n := bump(n) + bump(-3) + x }
+  n
+}
+perform main(() => {
+  show(&classify([-1, -7, 200, 3]))
+  show(&narrow([3, -4]))
+  show(&quot([7, -3]))
+  show(&calls([10, 20]))
+  handle { show(&narrow([1073741824, 4])) } with { overflow() => show(&"overflow") }
+  handle { show(&quot([0])) } with { divzero() => show(&"divzero") }
+})
+```
+stdout = "2021\n21\n-48\n28\n\"overflow\"\n\"divzero\"\n"
+
+@ cases.operators-at-unsigned-widths
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+pub fn count(xs: List(u64)): u64 ! {overflow} {
+  var n: u64 := 0
+  for x in xs {
+    if x >= 10 { n := n + 1 }
+    if x == 7 { n := n + 100 }
+    if x != 7 { n := n * 2 }
+    if x < 4 { n := n - 0 }
+  }
+  n
+}
+pub fn bytes(xs: List(u8)): u8 ! {overflow} {
+  var n: u8 := 250
+  for x in xs { n := n + x }
+  n
+}
+pub fn halves(xs: List(u8)): u8 ! {divzero} {
+  var n: u8 := 250
+  for x in xs { n := div(n, x) }
+  n
+}
+pub fn below(xs: List(u64)): u64 ! {overflow} {
+  var n: u64 := 5
+  for x in xs { n := n - x }
+  n
+}
+perform main(() => {
+  show(&count([3, 7, 12]))
+  show(&bytes([1, 2]))
+  show(&halves([4, 3]))
+  show(&below([2, 3]))
+  handle { show(&bytes([6, 6])) } with { overflow() => show(&"overflow") }
+  handle { show(&below([6])) } with { overflow() => show(&"overflow") }
+  handle { show(&halves([0])) } with { divzero() => show(&"divzero") }
+})
+```
+stdout = "202\n253\n20\n0\n\"overflow\"\n\"overflow\"\n\"divzero\"\n"
+
+@ cases.numerals-at-int
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+import std::int
+pub fn weigh(xs: List(Int)): Int {
+  var n: Int := -2
+  for x in xs { n := Int::add(n, Int::mul(x, 3)) }
+  Int::add(n, 0)
+}
+perform main(() => {
+  show(&weigh([IntOfNat(5), IntNegSucc(0)]))
+  show(&weigh([]))
+})
+```
+stdout = "IntOfNat(10)\nIntNegSucc(1)\n"
+
+@ cases.checked-functions-of-a-width
+llvm.unimplemented = "generate: the LLVM backend does not write a closure whose body moves what it captured yet"
+files_tote = "app"
+files."app/Tauto.eure" = 'package { name = "app"
+version = "0.1.0" }'
+extract = true
+files."app/src/main.taut" = ```tauto
+import std::sint
+pub fn checked(xs: List(i64)): Option(i64) {
+  var n: Option(i64) := Some(1)
+  for x in xs {
+    n := match n {
+      None => None
+      Some(v) => SInt::checked_add64(v, x)
+    }
+  }
+  n
+}
+perform main(() => {
+  show(&checked([2, 3]))
+  show(&checked([9223372036854775807]))
+})
+```
+stdout = "Some(6)\nNone\n"

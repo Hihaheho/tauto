@@ -1,5 +1,5 @@
 import "wf.taut"
-import std::builtin::os
+import std::builtin::host
 
 pub fn show_list(l: List(nat)): Unit ! {stdout} {
   match l {

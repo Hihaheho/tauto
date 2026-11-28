@@ -90,13 +90,10 @@ pub fn run_source_with(
 ) -> Result<Outcome, RunError> {
     tauto_parse::install();
     let entry = std::path::Path::new(crate::nir::TEXT_ENTRY);
-    let loaded = crate::program::load_with_source(entry, &|path: &std::path::Path| {
+    let loaded = crate::program::load_extracted_with_source(entry, &|path: &std::path::Path| {
         (path == entry).then(|| Ok(source.to_string()))
     })
-    .map_err(|e| RunError::Syntax(e.to_string()))?;
-    if let Some((message, _)) = loaded.program.errors.first() {
-        return Err(RunError::Syntax(message.to_string()));
-    }
+    .map_err(RunError::Syntax)?;
     run_loaded_with(&loaded, budget, options)
 }
 
@@ -107,7 +104,27 @@ pub fn run_loaded_with(
     budget: u64,
     options: RunOptions,
 ) -> Result<Outcome, RunError> {
+    run_loaded_keeping(loaded, budget, options).map_err(|(error, _)| error)
+}
+
+/// Like [`run_loaded_with`], and a run that fails keeps what it wrote before
+/// it failed: the `Outcome` beside the error is empty when the program did not
+/// start, and holds the `stdout` and `stderr` of the part that ran when the
+/// run stopped, as at the step limit.
+pub fn run_loaded_keeping(
+    loaded: &Loaded,
+    budget: u64,
+    options: RunOptions,
+) -> Result<Outcome, (RunError, Box<Outcome>)> {
+    let before = |e: RunError| (e, Box::<Outcome>::default());
     tauto_parse::install();
+    if let Some(errors) = crate::types::unexpanded_errors(&loaded.program) {
+        if let Some((message, _)) = errors.first() {
+            return Err(before(RunError::Type(message.to_string())));
+        }
+    } else if let Some((message, _)) = loaded.program.errors.first() {
+        return Err(before(RunError::Syntax(message.to_string())));
+    }
     let mut resolved = loaded.clone();
     resolved.resolve_runtime();
     // The imported files' top levels never run, and their types are checked
@@ -116,7 +133,7 @@ pub fn run_loaded_with(
     if !resolved.imported_top.is_empty() {
         let report = crate::types::check_program(&resolved.program_with_imports());
         if let Some(error) = report.errors.first() {
-            return Err(RunError::Type(error.to_string()));
+            return Err(before(RunError::Type(error.to_string())));
         }
     }
     let rows = resolved.check_rows(crate::rows::Target::Rust);
@@ -125,7 +142,7 @@ pub fn run_loaded_with(
         .iter()
         .find(|e| !tauto_nibcheck::lower::in_macro_function(&resolved.program, e))
     {
-        return Err(RunError::Type(e.to_string()));
+        return Err(before(RunError::Type(e.to_string())));
     }
     if let Some((m, _)) = errors_before_run(&resolved.program, &rows)
         .into_iter()
@@ -135,17 +152,17 @@ pub fn run_loaded_with(
         let typed = crate::types::check_program(&resolved.program)
             .errors
             .is_empty();
-        return Err(if typed {
+        return Err(before(if typed {
             RunError::Use(m.to_string())
         } else {
             RunError::Type(m.to_string())
-        });
+        }));
     }
-    let needed = crate::host::permissions(rows.host_effects.iter());
+    let needed = crate::host::permissions(rows.used_host_effects());
     let missing = options.permissions.missing(needed);
     if !missing.is_empty() {
-        return Err(RunError::Denied(tauto_rt::permissions::missing_message(
-            &missing,
+        return Err(before(RunError::Denied(
+            tauto_rt::permissions::missing_message(&missing),
         )));
     }
     let package = tauto_nibcheck::lower::compile_loaded_with_observer(
@@ -154,15 +171,15 @@ pub fn run_loaded_with(
         tauto_nir::Target::JavaScript,
         |_| {},
     )
-    .map_err(|e| match e {
+    .map_err(|e| before(match e {
         tauto_nibcheck::lower::CompileError::Front(m)
         | tauto_nibcheck::lower::CompileError::Package(m) => RunError::Type(m),
         tauto_nibcheck::lower::CompileError::Unsupported(u) => {
             RunError::Unsupported(u.what.to_string())
         }
         tauto_nibcheck::lower::CompileError::Build(m) => RunError::Unsupported(m),
-    })?;
-    run_package(&package, budget, options)
+    }))?;
+    run_package_keeping(&package, budget, options)
 }
 
 /// Runs a compiled package's top level on the machine.
@@ -171,7 +188,17 @@ pub fn run_package(
     budget: u64,
     options: RunOptions,
 ) -> Result<Outcome, RunError> {
-    let program = tauto_vm::compile(package).map_err(RunError::Unsupported)?;
+    run_package_keeping(package, budget, options).map_err(|(error, _)| error)
+}
+
+/// [`run_package`], keeping what a failed run wrote (see [`run_loaded_keeping`]).
+pub fn run_package_keeping(
+    package: &tauto_nir::Package,
+    budget: u64,
+    options: RunOptions,
+) -> Result<Outcome, (RunError, Box<Outcome>)> {
+    let program = tauto_vm::compile(package)
+        .map_err(|m| (RunError::Unsupported(m), Box::<Outcome>::default()))?;
     let dropped = Rc::new(RefCell::new(Vec::new()));
     let mut host = Kept {
         outcome: Outcome::default(),
@@ -186,14 +213,17 @@ pub fn run_package(
         tauto_vm::End::Done => {}
         tauto_vm::End::Exit(code) => outcome.exit = Some(code),
         tauto_vm::End::Error(m) if m == tauto_rt::messages::STEP_LIMIT => {
-            return Err(RunError::Interrupted);
+            return Err((RunError::Interrupted, Box::new(outcome)));
         }
         tauto_vm::End::Error(m) if m == tauto_vm::machine::TOO_DEEP => {
-            return Err(RunError::Runtime(
-                msg!("eval-too-deep", depth = tauto_vm::machine::MAX_FRAMES).to_string(),
+            return Err((
+                RunError::Runtime(
+                    msg!("eval-too-deep", depth = tauto_vm::machine::MAX_FRAMES).to_string(),
+                ),
+                Box::new(outcome),
             ));
         }
-        tauto_vm::End::Error(m) => return Err(RunError::Runtime(m)),
+        tauto_vm::End::Error(m) => return Err((RunError::Runtime(m), Box::new(outcome))),
     }
     outcome.probe_drops = dropped.borrow().clone();
     outcome.tests = tauto_rt::entry::report()

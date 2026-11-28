@@ -1,9 +1,9 @@
-import std::builtin::os
+import std::builtin::host
 import "sha256.taut"
 import std::text
 
 // Prints the SHA-256 of each file named in the arguments, one a line.
-fn each(paths: List(Text)) {
+fn each(paths: List(Text)): Unit ! {div, fs_read_bytes, overflow, stdout} {
   match paths {
     Nil => #()
     Cons(p, rest) => {

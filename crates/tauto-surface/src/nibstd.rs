@@ -27,21 +27,21 @@ pub const KERNEL_MODULES: &[&str] = &[
 pub const PRELUDE: &str = concat!(
     include_str!("../../../std/prelude/std.taut"),
     "\n",
+    include_str!("../../../std/prelude/entry.taut"),
+    "\n",
     include_str!("../../../std/prelude/collections.taut"),
     "\n",
     include_str!("../../../std/prelude/text.taut"),
     "\n",
     include_str!("../../../std/prelude/num.taut"),
     "\n",
-    include_str!("../../../std/builtin/os.taut"),
+    include_str!("../../../std/builtin/host.taut"),
     "\n",
     include_str!("../../../std/builtin/macro.taut"),
     "\n",
     include_str!("../../../std/builtin/ord.taut"),
     "\n",
     include_str!("../../../std/builtin/classes.taut"),
-    "\n",
-    include_str!("../../../std/builtin/par.taut"),
     "\n",
     include_str!("../../../std/builtin/secret.taut"),
     "\n",
@@ -60,6 +60,10 @@ pub const PRELUDE_FILES: &[(&str, &str)] = &[
         include_str!("../../../std/prelude/std.taut"),
     ),
     (
+        "std/prelude/entry.taut",
+        include_str!("../../../std/prelude/entry.taut"),
+    ),
+    (
         "std/prelude/collections.taut",
         include_str!("../../../std/prelude/collections.taut"),
     ),
@@ -72,8 +76,8 @@ pub const PRELUDE_FILES: &[(&str, &str)] = &[
         include_str!("../../../std/prelude/num.taut"),
     ),
     (
-        "std/builtin/os.taut",
-        include_str!("../../../std/builtin/os.taut"),
+        "std/builtin/host.taut",
+        include_str!("../../../std/builtin/host.taut"),
     ),
     (
         "std/builtin/macro.taut",
@@ -86,10 +90,6 @@ pub const PRELUDE_FILES: &[(&str, &str)] = &[
     (
         "std/builtin/classes.taut",
         include_str!("../../../std/builtin/classes.taut"),
-    ),
-    (
-        "std/builtin/par.taut",
-        include_str!("../../../std/builtin/par.taut"),
     ),
     (
         "std/builtin/secret.taut",
@@ -111,6 +111,7 @@ pub const PRELUDE_FILES: &[(&str, &str)] = &[
 /// files of `std/prelude/` are seen by importing `std::prelude::<file>`.
 pub const CORE_PRELUDE_FILES: &[&str] = &[
     "std/prelude/std.taut",
+    "std/prelude/entry.taut",
     "std/prelude/collections.taut",
     "std/prelude/text.taut",
     "std/prelude/num.taut",

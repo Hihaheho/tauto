@@ -1,0 +1,174 @@
+// Storage owned by one place (`var`, `Vec`, `Slots`) that the site graph links
+// to itself, without a closure on the way, is not a cycle: a value written
+// into it cannot hold it, and once in a `&rc` box it is only read
+// (`docs/design/shared-levels.md`). Shared storage (`Ref`, `Mutex`, host
+// state) and closures on the way are still read by site.
+//
+// The cases with `&rc` values are not compared with `totes/nibcheck`, whose
+// reader does not read a `&rc` value; each has a variant with owned vecs
+// that is.
+
+@ cases.a-recursive-tree-of-rc-vecs-is-free
+// Each call makes a new vec and puts in it only the tree the call below made.
+source = ```nib
+struct Kids { kids: &rc Vec(Tree) }
+enum Tree { Tip, Node(Kids) }
+fn build(depth: u64): Tree ! {div, overflow} {
+  if depth == 0 { Tip } else {
+    var kids: Vec(Tree) := Vec::new()
+    Vec::push(&mut kids, build(depth - 1))
+    Node(Kids { kids: &rc kids })
+  }
+}
+let t := build(3)
+```
+lin = "ok"
+
+@ cases.a-recursive-tree-of-owned-vecs-is-free
+differential = "lin"
+source = ```nib
+struct Kids { kids: Vec(Tree) }
+enum Tree { Tip, Node(Kids) }
+fn build(depth: u64): Tree ! {div, overflow} {
+  if depth == 0 { Tip } else {
+    var kids: Vec(Tree) := Vec::new()
+    Vec::push(&mut kids, build(depth - 1))
+    Node(Kids { kids: kids })
+  }
+}
+let t := build(3)
+```
+lin = "ok"
+
+@ cases.raising-a-tree-by-one-level-is-free
+// The old root becomes the first child of a new node.
+source = ```nib
+struct Kids { kids: &rc Vec(Tree) }
+enum Tree { Tip, Node(Kids) }
+fn grow(t: Tree, n: u64): Tree ! {div, overflow} {
+  if n == 0 { t } else {
+    var kids: Vec(Tree) := Vec::new()
+    Vec::push(&mut kids, t)
+    grow(Node(Kids { kids: &rc kids }), n - 1)
+  }
+}
+let t := grow(Tip, 3)
+```
+lin = "ok"
+
+@ cases.raising-a-tree-of-owned-vecs-by-one-level-is-free
+differential = "lin"
+source = ```nib
+struct Kids { kids: Vec(Tree) }
+enum Tree { Tip, Node(Kids) }
+fn grow(t: Tree, n: u64): Tree ! {div, overflow} {
+  if n == 0 { t } else {
+    var kids: Vec(Tree) := Vec::new()
+    Vec::push(&mut kids, t)
+    grow(Node(Kids { kids: kids }), n - 1)
+  }
+}
+let t := grow(Tip, 3)
+```
+lin = "ok"
+
+@ cases.copying-the-segments-of-a-chunk-read-from-a-vec-is-free
+// Reading `segments` of a chunk in a vec mixes in `words` and the other
+// chunks' lists; all of them are owned vecs.
+source = ```nib
+struct Segment { at: u64 }
+struct Chunk { words: &rc Vec(u64), segments: &rc Vec(Segment) }
+fn copy_chunks(chunks: &Vec(Chunk)): Vec(Chunk) {
+  var out: Vec(Chunk) := Vec::new()
+  match Vec::get(&chunks, 0) {
+    Some(c) => {
+      var segs: Vec(Segment) := Vec::new()
+      match Vec::get(&c.segments, 0) {
+        Some(s) => Vec::push(&mut segs, Segment { at: s.at })
+        None => #()
+      }
+      Vec::push(&mut out, Chunk { words: c.words, segments: &rc segs })
+    }
+    None => #()
+  }
+  out
+}
+var cs: Vec(Chunk) := Vec::new()
+Vec::push(&mut cs, Chunk { words: &rc Vec::new(), segments: &rc Vec::new() })
+let d := copy_chunks(&cs)
+```
+lin = "ok"
+
+@ cases.writing-vec-fields-of-a-record-through-mut-is-free
+differential = "lin"
+source = ```nib
+struct D { open: Vec(Vec(u64)), done: Vec(Vec(u64)) }
+fn step(d: &mut D): Unit {
+  var v: Vec(u64) := Vec::new()
+  Vec::push(&mut v, 1)
+  Vec::push(&mut d.open, v)
+  var w: Vec(u64) := Vec::new()
+  Vec::push(&mut d.done, w)
+}
+var d := D { open: Vec::new(), done: Vec::new() }
+step(&mut d)
+```
+lin = "ok"
+
+@ cases.a-record-of-vecs-returned-in-an-option-is-free
+source = ```nib
+struct S { a: &rc Vec(u64), b: &rc Vec(S2) }
+struct S2 { s: Option(S) }
+fn make(n: u64): Option(S) ! {div, overflow} {
+  if n == 0 { None } else {
+    var b: Vec(S2) := Vec::new()
+    Vec::push(&mut b, S2 { s: make(n - 1) })
+    Some(S { a: &rc Vec::new(), b: &rc b })
+  }
+}
+let s := make(2)
+```
+lin = "ok"
+
+@ cases.a-record-of-owned-vecs-returned-in-an-option-is-free
+differential = "lin"
+source = ```nib
+struct S { a: Vec(u64), b: Vec(S2) }
+struct S2 { s: Option(S) }
+fn make(n: u64): Option(S) ! {div, overflow} {
+  if n == 0 { None } else {
+    var b: Vec(S2) := Vec::new()
+    Vec::push(&mut b, S2 { s: make(n - 1) })
+    Some(S { a: Vec::new(), b: b })
+  }
+}
+let s := make(2)
+```
+lin = "ok"
+
+@ cases.a-ref-in-a-vec-it-holds-is-still-a-cycle
+// A `Ref` on the way is shared storage: the cycle is real.
+source = ```nib
+import std::builtin::host
+struct N { up: Ref(&rc Vec(N)) }
+let r: Ref(&rc Vec(N)) := perform ref_new(&rc Vec::new())
+var v: Vec(N) := Vec::new()
+Vec::push(&mut v, N { up: r })
+perform ref_set(r, &rc v)
+```
+lin = "error: strong reference cycle"
+
+@ cases.a-vec-of-closures-over-its-mutex-is-still-a-cycle
+// A closure and a `Mutex` on the way: the cycle is real.
+differential = "lin"
+source = ```nib
+import std::builtin::host
+let m := perform mutex_new(Vec::new())
+var v := Mutex::take(m)
+Vec::push(&mut v, () => {
+  let h := Mutex::take(m)
+  0
+})
+perform mutex_put(m, v)
+```
+lin = "error: strong reference cycle"

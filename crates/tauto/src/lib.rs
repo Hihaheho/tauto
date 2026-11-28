@@ -1,6 +1,8 @@
 //! Tauto's Rust implementation. The reference semantics live in `lean/`.
 
 pub mod check {
+    #[cfg(feature = "selfhost")]
+    pub use crate::read::record_file;
     pub(crate) use crate::read::stmt_span;
     pub use crate::read::{
         Checker, KernelStatements, anchor_of, attach_macro_failures, check, check_file,
@@ -39,6 +41,7 @@ pub mod phases;
 pub mod program;
 pub mod project;
 pub mod proof;
+pub mod proof_status;
 pub mod registered;
 pub mod report;
 pub mod stdlib;

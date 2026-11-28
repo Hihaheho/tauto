@@ -1011,8 +1011,9 @@ impl<'a> Lowerer<'a> {
 }
 
 /// Where the type parameters of the host's arms for every instance are
-/// numbered from: past any the checker gives.
-pub(crate) const HOST_SKOLEM_BASE: usize = 1 << 40;
+/// numbered from: past any the checker gives. Kept below `2^31` so the
+/// number fits `usize` on 32-bit targets such as `wasm32`.
+pub(crate) const HOST_SKOLEM_BASE: usize = 1 << 30;
 
 /// The arms of the host's handler: the `handle` that is the body of the
 /// prelude's `Host::run`.

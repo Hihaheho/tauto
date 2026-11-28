@@ -285,6 +285,9 @@ pub struct Data {
     pub view: bool,
     /// The struct's `coerce` field, by its index, and the level written.
     pub coerce: Option<(usize, crate::surface::CoerceLevel)>,
+    /// The generics bounded by `NoBorrow` (`T: Shared + NoBorrow`), aligned
+    /// with `generics`; empty when none is.
+    pub no_borrow: Vec<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -572,6 +575,22 @@ impl Datas {
         };
         visiting.pop();
         found
+    }
+
+    /// Whether a value of this type can hold a borrow, given the parameters
+    /// whose instantiations must be borrow-free.
+    pub(crate) fn may_hold_borrow(&self, t: &Ty, plain: &HashSet<ParamId>) -> bool {
+        match t {
+            Ty::Borrow(..) | Ty::Orig(_) | Ty::Var(_) | Ty::App(..) => true,
+            Ty::Param(p, _) => !plain.contains(p.id()),
+            Ty::Named(n, args) => {
+                self.decls.get(n).is_some_and(|d| d.view)
+                    || args.iter().any(|a| self.may_hold_borrow(a, plain))
+            }
+            Ty::Union(ts) => ts.iter().any(|a| self.may_hold_borrow(a, plain)),
+            Ty::Tagged(_, t) | Ty::Info(t) => self.may_hold_borrow(t, plain),
+            _ => false,
+        }
     }
 
     pub fn view_borrow(&self, t: &Ty) -> Option<bool> {
@@ -1152,6 +1171,8 @@ pub struct TypeReport {
     /// The generics of functions that a handler arm in their body gives a
     /// value to (the `E` of `catch`): what a caller performs fixes them.
     pub effect_generics: HashSet<ParamId>,
+    /// Binder identities whose type arguments must hold no borrow.
+    pub(crate) no_borrow: HashSet<ParamId>,
     pub datas: Datas,
     /// Each operation's resume quantity.
     pub quants: HashMap<Name, Quant>,
@@ -1264,7 +1285,12 @@ pub fn prelude_report() -> &'static TypeReport {
 }
 
 pub fn prelude_report_for(program: &Program) -> &'static TypeReport {
-    let library = prelude_for(program);
+    prelude_report_of(prelude_for(program))
+}
+
+/// [`prelude_report`] of `library`, one of the two preludes a program is
+/// checked with ([`prelude_for`]).
+pub(crate) fn prelude_report_of(library: &'static Program) -> &'static TypeReport {
     if std::ptr::eq(library, prelude()) {
         return prelude_report();
     }
@@ -1717,6 +1743,12 @@ pub fn prelude_for(program: &Program) -> &'static Program {
     if !resolved {
         return prelude();
     }
+    resolved_prelude()
+}
+
+/// [`prelude`] read with the library's references: the prelude of a program
+/// read with them.
+pub fn resolved_prelude() -> &'static Program {
     PRELUDE_RESOLVED.get_or_init(|| {
         let mut program = expand::expand_prelude(
             resolved_prelude_source().clone(),
@@ -2081,6 +2113,16 @@ enum Undo {
     Int(usize),
 }
 
+/// What `fits` did with a `&rc T` where `expect` asked: its contents are
+/// borrowed or copied out (and lent, for a type with `struct &T`), or a `T`
+/// is moved into a new box.
+#[derive(Clone, Copy)]
+enum RcFit {
+    Read { lent: bool },
+    Copied { lent: bool },
+    Boxed,
+}
+
 #[derive(Default)]
 struct Checker {
     /// Whether the program being checked names its declarations by reference.
@@ -2151,6 +2193,10 @@ struct Checker {
     /// An effect's argument: a type variable in its type must be bounded by
     /// `NoBorrow`.
     effect_values: Vec<(Ty, Span)>,
+    /// A type written as an argument of a data type: the data type, the
+    /// argument's index and the argument. One for a generic bounded by
+    /// `NoBorrow` takes no type that holds a borrow.
+    data_arguments: Vec<(Name, usize, Ty, Span)>,
     /// What a `&rc T` holds, written or built: at most affine, and holding
     /// no borrow.
     rc_contents: Vec<(Ty, Span)>,
@@ -2243,6 +2289,8 @@ struct Checker {
     rc_copies: Vec<Span>,
     /// The next `fits` is the one `expect` asks.
     rc_top: bool,
+    /// What that `fits` did with a `&rc T`, for `expect` to write down.
+    rc_fit: Option<RcFit>,
     /// The field being read is the place an assignment writes.
     assigning: bool,
     /// Replaceable `extern` blocks: sealed representation is checked here,
@@ -2473,22 +2521,19 @@ impl Checker {
     }
 
     /// The generics of a `Poly` as types no other is equal to.
+    /// A rigid type of a `NoBorrow` generic is `NoBorrow` too: it stands for
+    /// whatever that generic is given, which holds no borrow.
     fn rigid(&mut self, gs: &[(Param, Kind)]) -> HashMap<ParamId, Ty> {
         gs.iter()
             .map(|(n, k)| {
                 self.rigids += 1;
-                (
-                    n.id.clone(),
-                    Ty::Param(
-                        Param::new(
-                            ParamId::Skolem {
-                                serial: self.rigids,
-                            },
-                            n.name(),
-                        ),
-                        *k,
-                    ),
-                )
+                let id = ParamId::Skolem {
+                    serial: self.rigids,
+                };
+                if self.no_borrow.contains(&n.id) {
+                    self.no_borrow.insert(id.clone());
+                }
+                (n.id.clone(), Ty::Param(Param::new(id, n.name()), *k))
             })
             .collect()
     }
@@ -2650,12 +2695,26 @@ impl Checker {
         // A `&rc T` is read, or a `T` boxed, only where a written type asks
         // for it (`expect`), never inside another type.
         let top = std::mem::take(&mut self.rc_top);
+        // A borrow of a `&rc T` (an element of a `Vec(&rc T)`) is the borrow
+        // it is wherever that fits. Elsewhere it is read as any borrow of a
+        // duplicable value is, as the value: the box.
+        if top && matches!(a, Ty::Borrow(..) | Ty::Orig(_)) && self.rc_given(&a).is_some() {
+            if self.attempt(|c| c.fits(&a, &b)).is_ok() {
+                return Ok(());
+            }
+            self.rc_top = true;
+            return self.fits(&a.unborrowed().clone(), &b);
+        }
         // A value holding only `&` of duplicables is copied where its value
         // is wanted (`Option(&V)` where an `Option(V)` is): `&A → A`.
+        // A wanted type whose instance is still open is not a value wanted:
+        // a generic's argument inferred from the value keeps its borrows
+        // (`List({ c: &C })` for a `List(A)` makes `A` `{ c: &C }`).
         if matches!(a, Ty::Named(..))
             && matches!(b, Ty::Named(..))
             && self.is_view(&a)
             && !self.is_view(&b)
+            && !self.has_vars(&b)
             && let Some(plain) = self.view_value(&a)
         {
             return self.fits(&plain, &b);
@@ -2667,6 +2726,7 @@ impl Checker {
                 if top && self.ints.contains(v) && !self.has_open_vars(y, &HashSet::new()) =>
             {
                 let y = (**y).clone();
+                self.rc_fit = Some(RcFit::Boxed);
                 self.fits(&a, &y)
             }
             // An integer literal where a union is wanted is the union's
@@ -2697,6 +2757,13 @@ impl Checker {
                 if !borrowed && !self.kind(x).dup() {
                     return Err(());
                 }
+                // `&orig T` given as `&T` is lent.
+                let lent = matches!((&**x, &b), (Ty::Named(n, _), Ty::Named(l, _)) if self.datas.lent_of.get(n) == Some(l));
+                self.rc_fit = Some(if borrowed {
+                    RcFit::Read { lent }
+                } else {
+                    RcFit::Copied { lent }
+                });
                 let read = self.rc_read(x);
                 self.fits(&read, &b)
             }
@@ -2704,6 +2771,7 @@ impl Checker {
             // the box's type is known.
             (_, Ty::Rc(y)) if top && !self.has_open_vars(y, &HashSet::new()) => {
                 let y = (**y).clone();
+                self.rc_fit = Some(RcFit::Boxed);
                 self.unify(&a, &y)
             }
             // What is wanted is general: `a` has to be as general. What is
@@ -2747,6 +2815,13 @@ impl Checker {
             (Ty::Borrow(x, ma), Ty::Borrow(y, mb)) if ma == mb || !mb => self.fits(x, y),
             // A borrow used as a value: `lin.rs` says whether it may be.
             (Ty::Borrow(x, _), _) => self.fits(x, &b),
+            // A `struct &T` where `&X` of a variable is wanted: `X` is `T`.
+            (Ty::Named(l, args), Ty::Borrow(y, false))
+                if matches!(self.resolve(y), Ty::Var(_))
+                    && let Some(owner) = self.lent_owner(l) =>
+            {
+                self.unify(y, &Ty::Named(owner, args.clone()))
+            }
             // `&A ≡ A` when `A` is duplicable.
             (_, Ty::Borrow(y, _)) if self.kind(&a).dup() => self.fits(&a, y),
             // A function lent for a call is called, never copied or kept: an
@@ -3004,6 +3079,16 @@ impl Checker {
         true
     }
 
+    /// The contents of the `&rc T` that `t` is or borrows. A box is
+    /// duplicable whatever it holds, and a borrow of a duplicable value is
+    /// read as the value, so what is said of a `&rc T` holds of its borrow.
+    fn rc_given(&self, t: &Ty) -> Option<Ty> {
+        match self.resolve(t).unborrowed() {
+            Ty::Rc(x) => Some((**x).clone()),
+            _ => None,
+        }
+    }
+
     /// What reading a `&rc T` gives: the borrow of its contents.
     fn rc_read(&self, contents: &Ty) -> Ty {
         match contents {
@@ -3041,8 +3126,10 @@ impl Checker {
         }
         let widen = std::mem::replace(&mut self.widen_products, true);
         self.rc_top = true;
+        self.rc_fit = None;
         let mut fitted = self.fits(a, b);
         self.rc_top = false;
+        let rc_fit = self.rc_fit.take().filter(|_| fitted.is_ok());
         // `T` where `@a T` is expected: the value is wrapped (`T` written as `@a T`), which a
         // label, a mark of the type, leaves as it is.
         if fitted.is_err()
@@ -3055,25 +3142,24 @@ impl Checker {
         if fitted.is_err() && self.coerce_fit(a, b, span) {
             fitted = Ok(());
         }
-        if fitted.is_ok() {
-            match (self.resolve(a), self.resolve(b)) {
-                (Ty::Rc(_), Ty::Rc(_)) | (Ty::Never, _) => {}
-                (Ty::Rc(x), want) if self.rc_reads_as(&want) => {
-                    let borrowed =
-                        matches!(want, Ty::Borrow(..) | Ty::Orig(_)) || self.is_lent_struct(&want);
-                    if borrowed {
-                        self.rc_reads.push(span);
-                    } else {
-                        self.rc_copies.push(span);
-                    }
-                    // `&orig T` given as `&T` is lent.
-                    if let (Ty::Named(n, _), Ty::Named(l, _)) = (&*x, &want)
-                        && self.datas.lent_of.get(n) == Some(l)
-                    {
-                        self.orig_lends.push(span)
-                    }
+        match rc_fit {
+            Some(RcFit::Read { lent }) => {
+                self.rc_reads.push(span);
+                if lent {
+                    self.orig_lends.push(span)
                 }
-                (_, Ty::Rc(_)) => self.rc_boxes.push(span),
+            }
+            Some(RcFit::Copied { lent }) => {
+                self.rc_copies.push(span);
+                if lent {
+                    self.orig_lends.push(span)
+                }
+            }
+            Some(RcFit::Boxed) => self.rc_boxes.push(span),
+            None => {}
+        }
+        if fitted.is_ok() && rc_fit.is_none() {
+            match (self.resolve(a), self.resolve(b)) {
                 (Ty::Named(l, _), Ty::Named(o, _)) if self.datas.lent_of.get(&o) == Some(&l) => {
                     self.lent_copies.push(span)
                 }
@@ -3251,19 +3337,47 @@ impl Checker {
         if a == Ty::Never {
             return b;
         }
-        // A borrow of a duplicable value is the value (`&A ≡ A`).
-        match (&a, &b) {
+        if let Some(t) = self.join_dup(&a, &b) {
+            return t;
+        }
+        union(vec![a, b])
+    }
+
+    /// The one type of `a` and `b` that differ only in borrows of duplicable
+    /// values (`&A ≡ A`), also as members of a product or an `Option`, which
+    /// lowering copies out of the borrow.
+    fn join_dup(&mut self, a: &Ty, b: &Ty) -> Option<Ty> {
+        match (a, b) {
             (Ty::Borrow(x, _), y) | (y, Ty::Borrow(x, _))
                 if !matches!(y, Ty::Borrow(..)) && self.kind(x).dup() =>
             {
                 let (x, y) = ((**x).clone(), y.clone());
-                if self.attempt(|c| c.unify(&x, &y)).is_ok() {
-                    return self.resolve(&x);
-                }
+                self.attempt(|c| c.unify(&x, &y)).ok()?;
+                Some(self.resolve(&x))
             }
-            _ => {}
+            (Ty::Named(n, xs), Ty::Named(m, ys))
+                if n == m
+                    && xs.len() == ys.len()
+                    && ["Pair", "Option"]
+                        .iter()
+                        .any(|l| tauto_surface::bindings::is_library(n, l)) =>
+            {
+                let mut args = Vec::new();
+                for (x, y) in xs.iter().zip(ys) {
+                    let (x, y) = (self.resolve(x), self.resolve(y));
+                    let joined = match self.join_dup(&x, &y) {
+                        Some(t) => t,
+                        None => {
+                            self.attempt(|c| c.unify(&x, &y)).ok()?;
+                            self.resolve(&x)
+                        }
+                    };
+                    args.push(joined);
+                }
+                Some(Ty::Named(n.clone(), args))
+            }
+            _ => None,
         }
-        union(vec![a, b])
     }
 
     /// A `quote` fills an expression only with a `SynExpr`, a `SynIdent` or
@@ -3477,6 +3591,20 @@ impl Checker {
                 );
             }
         }
+        for (name, index, t, span) in std::mem::take(&mut self.data_arguments) {
+            let bounded = self
+                .datas
+                .decls
+                .get(&name)
+                .is_some_and(|d| d.no_borrow.get(index).copied().unwrap_or(false));
+            if bounded
+                && self
+                    .datas
+                    .may_hold_borrow(&self.resolve(&t), &self.no_borrow)
+            {
+                self.error(msg!("nibcheck-view-type-argument"), span);
+            }
+        }
         for (t, span) in std::mem::take(&mut self.effect_values) {
             let t = self.resolve(&t);
             if let Some(p) = self.borrowing_param(&t) {
@@ -3487,7 +3615,11 @@ impl Checker {
             }
         }
         for (t, bound, span, plain) in std::mem::take(&mut self.bounds) {
-            if plain && self.is_view(&t) {
+            if plain
+                && self
+                    .datas
+                    .may_hold_borrow(&self.resolve(&t), &self.no_borrow)
+            {
                 self.error(msg!("nibcheck-view-type-argument"), span);
                 continue;
             }
@@ -3753,6 +3885,7 @@ impl Checker {
         }
         report.operation_facts = Some(self.finish_operation_facts());
         report.errors = self.errors;
+        report.no_borrow = self.no_borrow;
         report.datas = self.datas;
         report.quants = self.quants;
         report.effects = self.effects;
@@ -3968,6 +4101,11 @@ impl Checker {
                         })
                         .collect();
                     self.arity(n, args.len(), t.span);
+                    if !self.constructor_position && !t.span.is_empty() {
+                        for (i, a) in args.iter().enumerate() {
+                            self.data_arguments.push((n.clone(), i, a.clone(), t.span));
+                        }
+                    }
                     Ty::Named(n.clone(), args)
                 }
                 _ => {
@@ -4097,17 +4235,23 @@ impl Checker {
     fn declare_effect(&mut self, e: &EffectDecl) {
         let owner = self.effect_owner(&e.name, e.span);
         // A written bound that is a kind (`<A: Shared>`); anything else, or
-        // nothing, leaves the generic linear.
+        // nothing, leaves the generic linear. `NoBorrow` beside that kind is
+        // kept, as it is on a function, before the parameter and result types
+        // are read: `effect take<A: Shared + NoBorrow>(item: Box(A))` gives
+        // `Box` a borrow-free argument.
         let kinds: Vec<Kind> = (0..e.generics.len())
             .map(|i| {
-                e.bounds
-                    .get(i)
-                    .cloned()
-                    .flatten()
-                    .as_deref()
-                    .map(without_no_borrow)
-                    .and_then(|(b, _)| b)
-                    .as_deref()
+                let (kind, plain) = match e.bounds.get(i).cloned().flatten() {
+                    Some(bound) => without_no_borrow(bound.as_ref()),
+                    None => (None, false),
+                };
+                if plain {
+                    if let Some(g) = e.generics.get(i) {
+                        self.no_borrow
+                            .insert(Param::effect(&owner, i, g).id.clone());
+                    }
+                }
+                kind.as_deref()
                     .and_then(Kind::parse)
                     .unwrap_or(Kind::Linear)
             })
@@ -4183,7 +4327,9 @@ impl Checker {
         let owners: Vec<&DataDecl> = stmts
             .iter()
             .filter_map(|s| match s {
-                Stmt::Struct(o) | Stmt::Enum(o) if !o.borrowed && last_segment(o.name.as_str()) == last_segment(&shown) => {
+                Stmt::Struct(o) | Stmt::Enum(o)
+                    if !o.borrowed && last_segment(o.name.as_str()) == last_segment(&shown) =>
+                {
                     Some(o)
                 }
                 _ => None,
@@ -4231,6 +4377,15 @@ impl Checker {
             .lent_of
             .insert(owner.name.clone(), d.name.clone());
         self.lent_decls.push((d.name.clone(), d.span));
+    }
+
+    /// The `T` whose `struct &T` is named `l`.
+    fn lent_owner(&self, l: &Name) -> Option<Name> {
+        self.datas
+            .lent_of
+            .iter()
+            .find(|(_, v)| *v == l)
+            .map(|(k, _)| k.clone())
     }
 
     /// Whether `t` is a `struct &T`.
@@ -4310,6 +4465,11 @@ impl Checker {
                 )
             })
             .collect();
+        for (index, g) in d.generics.iter().enumerate() {
+            if d.no_borrow.get(index).copied().unwrap_or(false) {
+                self.no_borrow.insert(Param::data(&d.name, index, g).id);
+            }
+        }
         let constructors = d
             .constructors
             .iter()
@@ -4359,6 +4519,7 @@ impl Checker {
                 builtin,
                 view,
                 coerce: d.coerce.as_ref().map(|c| (c.field, c.level)),
+                no_borrow: d.no_borrow.clone(),
             },
         );
     }
@@ -4597,7 +4758,11 @@ impl Checker {
         // written `&T` or `&mut T` itself. Without a borrowed parameter the
         // result borrows nothing: the body's check sees to that (an extern,
         // which has no body, is trusted to keep it).
-        let lends = params.iter().any(|p| matches!(p, Ty::Borrow(..)));
+        // A `struct &T` parameter lends too: its fields are borrows of what
+        // the caller lent, so the result may derive from them.
+        let lends = params
+            .iter()
+            .any(|p| matches!(p, Ty::Borrow(..)) || self.is_lent_struct(p));
         let direct = matches!(self.resolve(&result), Ty::Borrow(..));
         if self.is_view(&result) && (lends || direct) {
             let span = f.result.as_ref().map_or(f.span, |r| r.span);
@@ -5949,9 +6114,8 @@ impl Checker {
                 }
                 let t = self.infer(inner, env);
                 let t = match self.resolve(&t) {
-                    // Lending a borrow lends what it borrows, and a borrow of
-                    // a `&rc T` borrows its contents, which are never written.
-                    Ty::Borrow(t, _) | Ty::Orig(t) => *t,
+                    // A borrow of a `&rc T` borrows its contents, which are
+                    // never written.
                     Ty::Rc(t) => {
                         if *mutable {
                             let shown = self.shown(&Ty::Rc(t.clone()));
@@ -5959,6 +6123,12 @@ impl Checker {
                         }
                         *t
                     }
+                    // Lending a borrow lends what it borrows: of a `&rc T`,
+                    // its contents.
+                    Ty::Borrow(t, _) | Ty::Orig(t) => match self.rc_given(&t) {
+                        Some(contents) if !*mutable => contents,
+                        _ => *t,
+                    },
                     t => t,
                 };
                 // `&orig x` of a type with `struct &T` borrows the owner.
@@ -6207,9 +6377,9 @@ impl Checker {
                 let mut resolved = self.resolve(&b);
                 // A field of a `&rc T` is read through the borrow of its
                 // contents.
-                if let Ty::Rc(x) = &resolved {
+                if let Some(x) = self.rc_given(&resolved) {
                     self.rc_reads.push(base.span);
-                    resolved = self.rc_read(x);
+                    resolved = self.rc_read(&x);
                 }
                 if let Ty::Named(data, _) = resolved.unborrowed() {
                     self.refuse_sealed_repr(data, span);
@@ -6832,13 +7002,12 @@ impl Checker {
                 let t = self.infer(a, env);
                 // Operands are duplicable: a borrow of one is the value,
                 // and a `&rc T` is read through the borrow of its contents.
-                match self.resolve(&t) {
-                    Ty::Borrow(t, _) | Ty::Orig(t) => *t,
-                    Ty::Rc(t) => {
+                match self.rc_given(&t) {
+                    Some(contents) => {
                         self.rc_reads.push(a.span);
-                        *t
+                        contents
                     }
-                    t => t,
+                    None => self.resolve(&t).unborrowed().clone(),
                 }
             })
             .collect();
@@ -7400,7 +7569,7 @@ impl Checker {
         let mut s = self.infer(scrutinee, env);
         // A `&rc T` is matched as the borrow of its contents: what a
         // pattern binds of it is borrowed.
-        if let Ty::Rc(x) = self.resolve(&s) {
+        if let Some(x) = self.rc_given(&s) {
             self.rc_reads.push(scrutinee.span);
             s = self.rc_read(&x);
         }
@@ -7986,6 +8155,10 @@ impl Checker {
             return !rows.is_empty();
         };
         let t = t.unborrowed();
+        // `Never` has no value: no arm is needed to cover it.
+        if matches!(t, Ty::Never) {
+            return true;
+        }
         // A labelled column: `@a p` is `p` on the value under the label.
         if let Ty::Tagged(_, under) = t {
             let tys = [vec![(**under).clone()], rest.to_vec()].concat();
@@ -8635,7 +8808,7 @@ fn unborrow_shared(t: &Ty) -> Ty {
     }
 }
 
-fn substitute(t: &Ty, map: &HashMap<ParamId, Ty>) -> Ty {
+pub(crate) fn substitute(t: &Ty, map: &HashMap<ParamId, Ty>) -> Ty {
     match t {
         Ty::Param(n, _) if map.contains_key(n.id()) => map[n.id()].clone(),
         Ty::Named(n, args) => {

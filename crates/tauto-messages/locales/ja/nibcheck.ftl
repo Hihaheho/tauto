@@ -47,7 +47,7 @@ nibcheck-what-handler-arm = ハンドラの腕
 
 nibcheck-mismatch = { $what }: { $found } は { $expected } に合いません
 nibcheck-mismatch-lend = { $what }: { $found } は { $expected } に合いません: `&` で貸してください
-nibcheck-mismatch-number = { $what }: { $expected } のはずですが、別の型の { $found } です。証明からも見える数には `std::{ $module }` の `{ $checked }` を書いてください
+nibcheck-mismatch-number = { $what }: { $expected } のはずですが、別の型の { $found } です。自動では変換されません。機械の整数の型は `std::{ $module }` の `{ $checked }` なので、そのモジュールの変換関数（`of_nat_mod`、`val` など）で変換してください
 nibcheck-mismatch-closure-kind = { $what }: { $expected } のはずのところに { $found } のクロージャがあります
 nibcheck-mismatch-open-product = { $what }: { $found } と { $expected } をメンバーの型で対応づけられるのは、どちらも型パラメータや未知の型を含まないときだけです。メンバーを同じ順に書くか、タグで区別してください
 nibcheck-mismatch-product-clash = { $what }: 直積の二つのメンバーが同じ型 { $member } を持つので、メンバーを型で対応づけられません。メンバーを位置で書くか、タグで区別してください
@@ -310,7 +310,7 @@ nibcheck-index-entry-writes-body-row = `{ $entry }` は本体が行う効果を�
 nibcheck-lent-struct-without-owner = struct &{ $name } には同じモジュールで宣言した型 { $name } が要ります
 nibcheck-lent-struct-generics = struct &{ $name } は { $name } と同じ型引数を取ります
 nibcheck-lent-struct-field = struct &{ $name } のフィールド { $field } は duplicable でも借用でもありません
-nibcheck-lent-struct-without-lend = struct &{ $name } には同じモジュールに Lend({ $name }) の instance が要ります
+nibcheck-lent-struct-without-lend = struct &{ $name } には同じモジュールに Lend({ $name }) の instance が要ります。クラスは std::lend にあります：`import std::lend {"{"} Lend, Clone {"}"}` と書いてください
 nibcheck-export-twice = exports に `{ $name }` が二度ある
 nibcheck-export-unknown = exports の `{ $name }` はプログラムの関数ではない
 nibcheck-export-generic = exports の `{ $name }` はジェネリクスを持つ。ジェネリックな関数には export できる自分のコードがない

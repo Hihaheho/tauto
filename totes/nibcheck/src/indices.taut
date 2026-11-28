@@ -1,3 +1,6 @@
+import surface::occurrence
+import surface::unascribe
+import unicode::classes
 import "messages.taut"
 import "types_run.taut"
 import std::map
@@ -435,9 +438,62 @@ pub fn ix_call_index(
   }
 }
 
+// Distinct written instances of the performed effect in its enclosing row.
+pub fn ix_perform_candidates(
+  entries: List(RowEntry), op: Text, given: List(Text × SurfaceTerm), found: List(RowEntry)
+): List(RowEntry) {
+  match entries {
+    Nil => found
+    Cons(entry, rest) => match entry {
+      EntryApplied(head, args, false, ^forall, ^unused) => {
+        let inst := EntryApplied(head, ix_replace_each(args, given), false, Nil, None)
+        ix_perform_candidates(rest, op, given, if head == op && not(row_entry_in(inst, found)) { Cons(inst, found) } else { found })
+      }
+      _ => ix_perform_candidates(rest, op, given, found)
+    }
+  }
+}
+
+pub fn ix_choice_from_row(why: Text, op: Text, candidates: List(RowEntry)): IxArgs {
+  match candidates {
+    Nil => IxArgsBad(why)
+    Cons(first, rest) => match rest {
+      Nil => IxArgsOk(ix_entry_args(first))
+      Cons(^second, ^others) => IxArgsBad(msg1("nibcheck-row-around-two-instances", marg("effect", op)))
+    }
+  }
+}
+
+pub fn ix_perform_choice(
+  inferred: IxArgs, row: List(RowEntry), op: Text, given: List(Text × SurfaceTerm)
+): IxArgs {
+  match inferred {
+    IxArgsOk(xs) => IxArgsOk(xs)
+    IxArgsBad(why) => ix_choice_from_row(why, op, ix_perform_candidates(row, op, given, Nil))
+  }
+}
+
+pub fn ix_current_row(scopes: List(Option(List(RowEntry)))): List(RowEntry) {
+  match scopes {
+    Cons(Some(row), ^rest) => row
+    _ => Nil
+  }
+}
+
+pub fn ix_next_scopes(site: IxSite, scopes: List(Option(List(RowEntry)))): List(Option(List(RowEntry))) {
+  match site {
+    IxEnterRow(row) => Cons(row, scopes)
+    IxLeaveRow => match scopes {
+      Nil => Nil
+      Cons(^row, rest) => rest
+    }
+    _ => scopes
+  }
+}
+
 pub fn ix_find_sites(
   sites: List(IxSite),
-  all: List(IxSite),
+  scopes: List(Option(List(RowEntry))),
   cx: IxCx,
   own: List(Text),
   given: List(Text × SurfaceTerm),
@@ -447,11 +503,11 @@ pub fn ix_find_sites(
     Nil => acc
     Cons(s, rest) => ix_find_sites(
       rest,
-      all,
+      ix_next_scopes(s, scopes),
       cx,
       own,
       given,
-      ix_find_site(s, all, cx, own, given, acc)
+      ix_find_site(s, ix_current_row(scopes), cx, own, given, acc)
     )
   }
 }
@@ -477,7 +533,7 @@ pub fn ix_found_error(acc: IxFound, message: Text, start: Nat, end: Nat): IxFoun
 
 pub fn ix_find_site(
   s: IxSite,
-  all: List(IxSite),
+  row: List(RowEntry),
   cx: IxCx,
   own: List(Text),
   given: List(Text × SurfaceTerm),
@@ -485,22 +541,13 @@ pub fn ix_find_site(
 ): IxFound {
   match s {
     IxPerformAt(op, start, end, occ, args) => if text_list_has(cx.indexed, op) {
-      ⊢ IxFound from match ix_perform_tys(cx, op, start, end, occ, args) {
-        None => ix_found_error(
-          acc,
-          which_effect_this_is_message(op, index_no_type_found_message()),
-          start,
-          end
-        )
-        Some(tys) => ⊢ IxFound from match ix_arguments(tys, given) {
-          IxArgsBad(why) => ix_found_error(
-            acc,
-            which_effect_this_is_message(op, why),
-            start,
-            end
-          )
-          IxArgsOk(xs) => ix_named(acc, 0, start, end, ix_instance_label(acc.st, cx, op, xs))
-        }
+      let inferred := ⊢ IxArgs from match ix_perform_tys(cx, op, start, end, occ, args) {
+        None => IxArgsBad(index_no_type_found_message())
+        Some(tys) => ix_arguments(tys, given)
+      }
+      ⊢ IxFound from match ix_perform_choice(inferred, row, op, given) {
+        IxArgsBad(why) => ix_found_error(acc, which_effect_this_is_message(op, why), start, end)
+        IxArgsOk(xs) => ix_named(acc, 0, start, end, ix_instance_label(acc.st, cx, op, xs))
       }
     } else {
       acc
@@ -599,7 +646,7 @@ pub fn ix_rewrite(
   let sites := ix_stmt_sites(s)
   let found := ix_find_sites(
     sites,
-    sites,
+    Nil,
     cx,
     own,
     given,
@@ -1522,5 +1569,64 @@ pub fn ix_report_determined(r: TypeReport, prelude: List(SurfaceStmt), program: 
     lending: r.lending,
     lending_mut: r.lending_mut,
     op_sigs: r.op_sigs
+  }
+}
+
+// Performs whose enclosing row leaves more than one choice. A lambda starts
+// its own row, so the containing function's choices do not reach into it.
+pub fn ix_contested_sites(
+  sites: List(IxSite), scopes: List(Option(List(RowEntry)))
+): List(IxSite × List(RowEntry)) {
+  match sites {
+    Nil => Nil
+    Cons(site, rest) => {
+      let more := ix_contested_sites(rest, ix_next_scopes(site, scopes))
+      ⊢ List(IxSite × List(RowEntry)) from match site {
+        IxPerformAt(op, ^start, ^end, ^occ, ^args) => match ix_perform_candidates(ix_current_row(scopes), op, Nil, Nil) {
+          Cons(^one, Cons(^other, ^remaining)) => Cons(#(site, ix_current_row(scopes)), more)
+          _ => more
+        }
+        _ => more
+      }
+    }
+  }
+}
+
+pub fn ix_unknown_contested(sites: List(IxSite × List(RowEntry)), cx: IxCx): Option(Text) {
+  match sites {
+    Nil => None
+    Cons(#(site, row), rest) => match site {
+      IxPerformAt(op, start, end, occ, args) => match ix_perform_tys(cx, op, start, end, occ, args) {
+        Some(tys) => match ix_vars_each(tys, Nil) {
+          Nil => ix_unknown_contested(rest, cx)
+          Cons(^v, ^others) => match ix_perform_choice(IxArgsBad(index_arguments_unknown_message()), row, op, Nil) {
+            IxArgsOk(^args_found) => ix_unknown_contested(rest, cx)
+            IxArgsBad(why) => Some(which_effect_this_is_message(op, why))
+          }
+        }
+        None => ix_unknown_contested(rest, cx)
+      }
+      _ => ix_unknown_contested(rest, cx)
+    }
+  }
+}
+
+// The kernel can omit a function with an unreadable effect row. Check
+// contested performs against Nib's resolved types before making that choice.
+pub fn ix_contested_error(prelude: List(SurfaceStmt), source: List(SurfaceStmt)): Option(Text) {
+  match ix_contested_sites(ix_stmts_sites(source), Nil) {
+    Nil => None
+    Cons(^first, ^others) => {
+      let program := surface_index_program(surface_lower_list_surfacestmt(surface_unascribe(source), Nil, false), 1)
+      let imports := surface_index_program(surface_lower_list_surfacestmt(surface_unascribe(prelude), Nil, false), 0)
+      let report := types_check_with(unicode_lowercase(), imports, program, Nil)
+      match report.errors {
+        Cons(^error, ^others) => None
+        Nil => {
+          let cx := IxCxMk(Nil, ix_effects_in(program, ix_effects_in(imports, Nil)), report.terms, Ordmap::empty(), Nil, Nil, Nil, Nil, false)
+          ix_unknown_contested(ix_contested_sites(ix_stmts_sites(program), Nil), cx)
+        }
+      }
+    }
   }
 }

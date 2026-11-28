@@ -6,7 +6,7 @@
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A worker that waits on a channel for its next request is set aside at each wait, so the spawner goes on, sends, and gets each answer before the worker ends."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let requests := Channel::new(1)
 let answers := Channel::new(1)
@@ -33,7 +33,7 @@ stdout = "[Some(2), Some(40)]\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "A task that takes an empty mutex waits; the spawner's `mutex_put` hands it the content."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m: Mutex(nat) := perform mutex_new(0)
 let first := Mutex::take(m)
@@ -47,7 +47,7 @@ stdout = "42\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "`Task::poll` of a task that waits gives it back as `Running`; once what it waits for comes, `Task::join` gives its result."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m: Mutex(nat) := perform mutex_new(0)
 let empty := Mutex::take(m)
@@ -67,7 +67,7 @@ stdout = "107\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "Places in a mutex's line are handed the content first come, first served."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(Vec::new())
 let held := Mutex::take(m)
@@ -92,7 +92,7 @@ stdout = "Vec[1, 2]\n"
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 description = "When every task waits and no signal can be raised, the run stops with a deadlock."
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(0)
 let empty := Mutex::take(m)

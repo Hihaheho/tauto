@@ -5,6 +5,7 @@ The elaborator (`crates/tauto-kernel/src/check/effects.rs`) reads each as a
 computation tree; the kernel sees only the resulting terms and gains no rules.
 Executed code still runs as written. Examples: `examples/handler-proofs.taut`;
 cases: `cases/check/effect-computations.eure`,
+`cases/check/fixed-width-reading.eure`.
 `cases/check/effect-reading-scope.eure`.
 
 ## Computation trees
@@ -40,20 +41,27 @@ that imports their module (`std::sint` for `i32`, `i64`; `std::uint` for `u8`,
 `u32`, `u64`) the kernel reads each written fixed-width type as its family, in
 effects, signatures and bodies as in data
 ([`program-data.md`](program-data.md)), and extraction maps it back. A
-function that writes a number or an operator (`1`, `a + b`, `a == b`) at such
-a type runs as written, since the kernel has no literals of the family and
-reads the operators on its own types; use the family's functions
-(`SInt::add_or_overflow64`, `SInt::lt64`). Without the import, `i64` runs as
-written and a proof using it is told which module to import (`machine_types`
-in `crates/tauto/src/read/runtime.rs`). Cases:
-`cases/check/effect-computations.eure`.
+number or an operator at such a type is read as the width's function of
+`std/sint.taut` or `std/uint.taut` (`crates/tauto-kernel/src/check/machine.rs`):
+`5` at `SInt(64)` is `SInt::mk64(5, Refl)`, `a + b` is
+`SInt::add_or_overflow64(a, b)`, `a < b` is `SInt::lt64(a, b)`, `div(a, b)` is
+`SInt::tdiv64(a, b)`. The width is found from an operand whose type is
+written, or, for an operator whose value has its operands' type (`+`, `div`),
+from the parameter it is passed to (`x * x` in `n + x * x` with `n: u8`, where
+`x` is a `for`'s item). No rule is added to the kernel: each reading is a call
+of a function std declares, checked as written. `i64` is the same
+type whether or not the file imports `std::sint`; a function the kernel
+rejects runs as written, with its reason (`machine_types` in
+`crates/tauto/src/read/runtime.rs`). Cases:
+`cases/check/effect-computations.eure`,
+`cases/check/fixed-width-reading.eure`.
 
 **Standard effects.** In a file that imports `std::os`, the standard effects
 ([`host-effects.md`](host-effects.md)) are read by the same rule as an effect
 the file declares: each one whose parameter and answer types the kernel has.
 `std/os.taut` declares nothing again; the kernel is given the prelude's own
 declarations (`standard_effects` in `crates/tauto/src/read/runtime.rs`). The
-`enum`s and `struct`s of `std/builtin/os.taut` whose fields the kernel can
+`enum`s and `struct`s of `std/builtin/host.taut` whose fields the kernel can
 read (`IoError`, `FileStat`, `Process`, …) become families of the same shape,
 as a program's data does ([`program-data.md`](program-data.md)), and the
 effects are written with the proof side's families for their types (`u64` is
@@ -175,8 +183,47 @@ machine with bind and handler frames where `perform` captures up to the
 nearest handler, that a program running to `v` has a tree folding to
 `pure v` (no `var`, rows or elaborator in the model). `heap_adequate` shows a
 cell-mutating machine agrees with the state-handler reading of `&mut`,
-assuming `NoAlias`; without it they disagree (`alias_disagrees`). Connecting
-`heap_adequate` to `adequate`'s machine is not done.
+assuming `NoAlias`; without it they disagree (`alias_disagrees`). For the
+`&mut` arguments of a call that a borrow-checked Nib program reaches, the
+assumption is proved (`call_heap_adequate`,
+[`ownership.md`](ownership.md#lean-proofs)). `heap_adequate` is not connected
+to `adequate`'s machine.
+
+### VM handler control
+
+`Proto/HandlerVM.lean` reads a suspended VM program counter as the code that
+consumes its next result. A body with an active handler reads as that code
+under the handler delimiter. The model takes the VM's outermost-first frame
+order and scans from the top for the nearest matching body. Dispatch in this
+fragment simulates the handler machine's `perform` step. Calling the saved
+continuation reinstalls the skipped frames and the matching body above the
+arm's caller. Returning delivers a value to the caller's remaining code.
+`InstrStep` relates running body and arm code, local returns and the delivery
+of a result to a suspended instruction. A suspended arm retains both its
+program counter and its captured continuation, so the same arm can resume
+again after the first call returns. `Run.simulates` maps any finite sequence
+of these transitions to handler-machine steps. `Run.adequate` proves that a
+sequence returning a single value in the root frame produces that value in
+the computation-tree reading.
+
+For a chain of operations under one matching handler, `run_performChain`
+constructs a returning VM trace. Each arm chooses whether to return or call
+its continuation and can use each returned value to choose its next action.
+The result is the fold in which each call evaluates the remaining operations
+from the supplied value and the return clause handles the end of the chain.
+This covers aborting and repeated resumptions for any finite chain and arm
+plan. The trace preserves the outer caller vector and its operand prefix.
+
+Capture saves operand bases relative to the body. Invocation shifts them
+above the caller's operands and puts the answer on top. For a frame base
+within the saved stack, `return_rebased` proves that truncation on return
+preserves the caller's operands and the saved prefix below the frame.
+
+These statements cover ordinary continuation calls and local frame returns
+(`Ret`) on one task. The operation test represents unguarded,
+single-argument arms. The reading of instruction tails and environments is
+an input to the model. Direct arms, environment copying, budgets, host
+dispatch and nonlocal function return are outside the correspondence.
 
 ## Undecided
 

@@ -79,9 +79,24 @@ impl Recorder {
     }
 
     pub fn finish(mut self) -> Replay {
+        Replay::take(&mut self.0)
+    }
+}
+
+impl Replay {
+    /// Record the operations of one declaration pass in its existing environment.
+    pub fn record<T>(kernel: &mut Kernel, f: impl FnOnce(&mut Kernel) -> T) -> (T, Replay) {
+        kernel.core.replay = Some(Vec::new());
+        kernel.core.replay_skipped = 0;
+        kernel.core.replay_time = std::time::Duration::ZERO;
+        let result = f(kernel);
+        (result, Self::take(kernel))
+    }
+
+    fn take(kernel: &mut Kernel) -> Replay {
         let mut input = String::new();
         let mut expected = String::new();
-        for (command, good) in self.0.core.replay.take().unwrap_or_default() {
+        for (command, good) in kernel.core.replay.take().unwrap_or_default() {
             input.push_str(&command);
             input.push('\n');
             expected.push_str(if good { "accepted\n" } else { "rejected\n" });
@@ -89,8 +104,8 @@ impl Recorder {
         Replay {
             input,
             expected,
-            unread: self.0.core.replay_skipped,
-            time: self.0.core.replay_time,
+            unread: kernel.core.replay_skipped,
+            time: kernel.core.replay_time,
         }
     }
 }

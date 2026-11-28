@@ -342,7 +342,7 @@ Err("div0")
 @ cases.a-union-from-a-handler
 llvm.unimplemented = "generate: the LLVM backend does not write a union yet"
 source = ```nib
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 effect stop(): Never resume 0
 fn f(n: i64): (i64 | Text) ! {stop} {
   if n > 2 { perform stop() } else { n }
@@ -1329,7 +1329,6 @@ show(&go(5))
 stdout = "18\n"
 
 @ cases.a-borrowing-closure-performs-an-effect-across-an-await
-llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Nat::of_u64` yet"
 source = ```nib
 
 effect ask(n: nat): nat resume 1
@@ -1551,7 +1550,7 @@ stdout = "35\n"
 
 @ cases.a-local-fn-reads-a-text-and-a-vec
 source = ```nib
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 
 fn go(label: Text): i64 ! {stdout, stdout_flush} {
   var xs := Vec::new()
@@ -1799,7 +1798,7 @@ stdout = "11\n"
 @ cases.tasks-share-an-atomic-and-a-mutex
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn bump(a: Atomic, n: u64): u64 ! {div, overflow, atomic_fetch_add} {
   var i: u64 := 0
@@ -1842,8 +1841,7 @@ stdout = ```
 @ cases.a-task-uses-a-name-its-match-arm-bound
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `pending_spawn` yet"
 source = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 let r: Result(Text, Text) := Ok("hello")
 match r {
@@ -1863,7 +1861,7 @@ stdout = "5\n"
 @ cases.spawn-all-runs-any-number-of-tasks
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn bump(a: Atomic, n: nat): nat ! {div, atomic_fetch_add} {
   var i: nat := 0
@@ -1886,7 +1884,7 @@ stdout = ```
 @ cases.a-bounded-channel-holds-back-a-faster-sender
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 fn produce(ch: Channel(u64), n: u64): u64 ! {div, overflow, wait, mutex_claim, mutex_put, mutex_take_claimed} {
   var i: u64 := 0
   while i < n {
@@ -1922,7 +1920,7 @@ stdout = "5150\n"
 @ cases.a-semaphore-bounds-the-tasks-inside
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn guarded(s: Semaphore, inside: Mutex(u64), most: Mutex(u64)): u64 ! {div, overflow, wait, mutex_claim, mutex_put, mutex_take_claimed} {
   Semaphore::acquire(s)
@@ -1977,8 +1975,7 @@ true
 @ cases.many-tasks-sleep-at-once
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn start(n: u64, done: Atomic): List(Task(u64)) ! {∀ T. spawn(() -> T ! {sleep, atomic_fetch_add}), sleep, overflow} {
   if n == 0 {
@@ -2016,8 +2013,7 @@ stdout = ```
 @ cases.spawn-all-bodies-take-turns-at-a-mutex
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 let m := perform mutex_new(0)
 fn add(m: Mutex(nat), n: nat): nat ! {wait, mutex_claim, mutex_put, mutex_take_claimed} {
@@ -2051,7 +2047,7 @@ true
 @ cases.task-poll-waits-for-nothing
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `pending_spawn` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 fn wait(t: Task(u64), polls: u64): u64 ! {div, overflow} {
   match Task::poll(t) {
@@ -2076,8 +2072,7 @@ stdout = "10000\n"
 @ cases.a-task-spawns-and-timed-waits-give-up-at-the-deadline
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn received(r: Received(u64)): u64 {
   match r {
@@ -2188,7 +2183,7 @@ stdout = ```
 @ cases.a-struct-that-holds-a-ref
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 struct(shared) Slot(T: Shared) { id: i64, cell: Ref(T) }
 let s := Slot { id: 1, cell: perform ref_new(5) }
@@ -2205,7 +2200,7 @@ stdout = ```
 @ cases.a-closure-that-does-not-suspend-passed-where-one-may
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Ref::new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 effect ask(): i64 resume <=1
 struct Job { owner: i64, run: () -> Unit ! {ask, div} }
@@ -2402,7 +2397,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a function that 
 // affine, and the Rust backend copies the handle without cloning the content.
 source = ```nib
 import std::indexed_map { IndexedMap }
-import std::builtin::par
+import std::builtin::host
 
 struct(affine) Body { n: i64 }
 struct Net { requests: Mutex(IndexedMap(u64, Option(Body))) }
@@ -2433,3 +2428,27 @@ stdout = "30\n"
 tote = path`../../examples/rust/main-thread`
 javascript.unimplemented = "unsupported: host extern bindings"
 stdout = "true\n"
+
+// `rust.main-thread = true` with a recursion deeper than the 8 MiB the OS
+// gives the main thread: the main thread runs the program on a stack of
+// `stack-mb`, so it ends as it does on a thread of its own.
+// The text is kept short enough that the JavaScript backend, whose list-based
+// text operations are slow, finishes well within the runner's 60 seconds.
+@ cases.main-thread-recurses-past-the-os-stack
+tote = path`../../examples/rust/main-thread-deep`
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Text::of_utf8` yet"
+stdout = "200000\n16385\n"
+
+// The same program with an 8 MiB stack: the recursion runs past the end of
+// the stack the main thread switched to, and the Rust program says so on the
+// standard error and exits with 1 instead of crashing. Only the Rust backend
+// has a stack of `stack-mb`; the others run the program to its end.
+@ cases.main-thread-runs-out-of-stack
+tote = path`../../examples/rust/main-thread-deep`
+javascript.unimplemented = "runtime: runtime safety limit exceeded"
+llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Text::of_utf8` yet"
+rust_stack_mb = 8
+stdout = "200000\n65537\n"
+rust.stdout = ""
+rust.stderr = "tauto: the program ran out of stack on the main thread (rust.main-thread); give it more with rust.stack-mb in Tauto.eure or TAUTO_STACK_MB\n"
+rust.exit = 1

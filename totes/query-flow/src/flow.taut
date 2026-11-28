@@ -1,7 +1,7 @@
 import std::base
 import std::data
 import std::builtin::ord
-import std::builtin::par
+import std::builtin::host
 import whale::revision
 import whale::graph
 import "codec.taut"

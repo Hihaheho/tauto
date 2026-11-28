@@ -61,9 +61,9 @@ fn main(): i64 {
 ```
 check_errors = []
 
-@ cases.lone-underscore-let-is-refused
+@ cases.lone-underscore-let-is-the-wildcard-pattern
 source = "let _ := 1"
-parses = false
+parses = true
 
 @ cases.caret-underscore-is-refused
 source = "let ^_ := 1"

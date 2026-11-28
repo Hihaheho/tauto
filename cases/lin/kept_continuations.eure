@@ -4,7 +4,7 @@
 @ cases.a-generator-kept-in-a-mutex-runs
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `mutex_new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 effect tick(n: nat): Unit
 enum(affine) S { Done, More(nat, affine (Unit) -> S ! {}) }
@@ -47,7 +47,7 @@ stdout = ```
 @ cases.a-multi-shot-continuation-kept-in-a-mutex-runs
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `mutex_new` yet"
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 
 effect choose(): Bool resume ω
 enum S { Done(i64), More((Bool) -> S ! {}) }
@@ -85,7 +85,7 @@ stdout = ```
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 // What the body performs and does not handle goes to the code that resumes it.
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect tick(): Unit
 enum(affine) S { Done, More(affine (Unit) -> S ! {Show}) }
 fn say(n: i64): Unit ! {Show} { show(&n) }
@@ -123,7 +123,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with 
 // A `direct` handler inside the body is part of the continuation; the one
 // around each resume answers what goes out of it.
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect tick(): Unit
 effect log(n: u64): Unit direct
 enum(affine) S { Done, More(affine (Unit) -> S ! {log}) }
@@ -167,7 +167,7 @@ stdout = ```
 @ cases.a-kept-multi-shot-continuation-shows-each-time
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that keeps its continuation yet"
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect choose(): Bool resume ω
 enum S { Done(i64), More((Bool) -> S ! {Show}) }
 fn pick(): S ! {stdout, stdout_flush} {
@@ -203,7 +203,7 @@ llvm.unimplemented = "unsupported: a function value that performs a direct opera
 // A function value is given its handlers at the call: in a kept
 // continuation, those of the code that resumes it.
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect tick(): Unit
 enum(affine) S { Done, More(affine (Unit) -> S ! {Show}) }
 fn each(f: (i64) -> Unit ! {Show}): Unit ! {Show} { f(1); f(2) }
@@ -230,8 +230,7 @@ llvm.unimplemented = "unsupported: a function value that performs a direct opera
 // The arm hands the body a function value that resumes the body again; the
 // value reads a `Ref` there, which the code that runs it answers.
 source = ```tauto
-import std::builtin::par { Ref, ref_get, ref_new }
-import std::builtin::os { stdout }
+import std::builtin::host { Ref, ref_get, ref_new, stdout }
 
 effect fork(): Option(() -> Nat ! {ref_get}) resume ω
 
@@ -261,7 +260,7 @@ llvm.unimplemented = "unsupported: a function value that performs a direct opera
 // A `direct` handler inside the body answers what a function value called
 // there performs, before the handlers of the code that resumes the body.
 source = ```nib
-import std::builtin::os
+import std::builtin::host
 effect fork(): Option(() -> u64 ! {log}) resume ω
 effect log(n: u64): Unit direct
 fn body(): u64 ! {fork, log} {
@@ -365,12 +364,15 @@ lin = "error: strong reference cycle"
 
 @ cases.a-finished-call-is-not-on-the-stack-of-a-kept-continuation
 // `holder` returned before `tick`, and its row has no effect a kept
-// continuation captures, so its frame is not held.
+// continuation captures, so its frame is not held. `S` takes `div` in its
+// function row: `slot` answers with what holds an `S`, so without `div` the
+// rows checker refuses `S` (it reaches itself through a function), and no
+// call's row would be settled.
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 effect tick(): Unit
 effect slot(): Mutex(S) direct
-enum(affine) S { Done, More(affine (Unit) -> S ! {slot, mutex_put}) }
+enum(affine) S { Done, More(affine (Unit) -> S ! {slot, mutex_put, div}) }
 fn holder(): Unit ! {slot, mutex_put} { perform mutex_put(perform slot(), Done) }
 fn through<!e>(f: () -> Unit ! e): Unit ! e { f() }
 fn body(): S ! {slot, tick, mutex_put} { holder(); perform tick(); Done }
@@ -394,10 +396,10 @@ lin = "ok"
 @ cases.a-call-that-can-suspend-is-on-the-stack-of-a-kept-continuation
 // `body` performs `tick` while it holds `q`, so `k` holds the mutex.
 source = ```nib
-import std::builtin::par
+import std::builtin::host
 effect tick(): Unit
 effect slot(): Mutex(S) direct
-enum(affine) S { Done, More(affine (Unit) -> S ! {slot, mutex_put}) }
+enum(affine) S { Done, More(affine (Unit) -> S ! {slot, mutex_put, div}) }
 fn holder(): Unit ! {slot, mutex_put} { perform mutex_put(perform slot(), Done) }
 fn through<!e>(f: () -> Unit ! e): Unit ! e { f() }
 fn body(): S ! {slot, tick, mutex_put} { let q := perform slot(); perform tick(); perform mutex_put(q, Done); Done }
@@ -465,8 +467,7 @@ llvm.unimplemented = "unsupported: a function value that performs a direct opera
 // the body performs each time, and an operation it does not answer goes to
 // the code that runs the value.
 source = ```tauto
-import std::builtin::par { Ref, ref_get, ref_new }
-import std::builtin::os { stdout }
+import std::builtin::host { Ref, ref_get, ref_new, stdout }
 
 enum Forked { Child, Parent(() -> Nat ! {ref_get}) }
 enum Out(T: Type) { Built(T), Ran(Nat) }
@@ -507,7 +508,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with 
 // under two others: each time, the one around the code that resumes it
 // answers.
 source = ```tauto
-import std::builtin::os { stdout }
+import std::builtin::host { stdout }
 
 enum Kept { Got(Nat), Paused(() -> Nat ! {ask}) }
 effect ask(): Nat direct

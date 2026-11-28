@@ -52,8 +52,11 @@ missing backing file, invalid UTF-8, symlink or escape rejects packaging; the
 output must not already exist.
 
 Manifest selection uses the captured `Tauto.eure` bytes. Dependencies are
-ordered by name, selected source paths are sorted, and the entry package's main
-files come last. Dependency main files are not implicit roots. The selected
+ordered by name, and each package name identifies one directory. Source paths
+are sorted. The entry package also selects its additional source directories
+and places its designated entry last, including an entry outside those
+directories. A dependency contributes its library sources. The standard
+library's prelude and builtin directories stay available for explicit imports. The selected
 roots and all supplied file bytes enter the bundle; no source is printed again,
 stripped, extracted or checked by the host producer. Host-specific backend
 configuration is unsupported rather than replaced with defaults.
@@ -111,15 +114,21 @@ In particular, a resource-audit rejection does not satisfy a shared
 `macro_error` assertion, even when its diagnostic names the same resource.
 
 `tools/selfhost-harness/tests/data/rustgen-inputs.txt` declares the compiler's
-permitted build inputs. The `input_bundle` test compares the Tauto-resolved
-source/resource graph and original bytes with an independent host input oracle;
-the oracle does not construct the tested bundle. A single-file import graph
+permitted build inputs. The `input_bundle` test checks that every path reported
+by the host's `tote_inputs` is bundled with its original bytes. It compares the
+audited source order with imports resolved from the original files. The
+`bootstrap_graph` test compares compiler source order and lengths outside
+`std/` with the host loader. Its graph includes implicit integer imports
+and represents prelude modules with stubs, which change absolute offsets.
+The portable import fixture compares every path and byte range with the
+host loader. A single-file import graph
 does not include all package-selected roots, such as Unicode class tables and
 dependency proof files. Complete input delivery does not establish compiler
 selfcompilation or a stage fixed point.
 
 Run `cargo test --locked --manifest-path tools/selfhost-harness/Cargo.toml --test bootstrap_graph`. It compares
-source order and byte ranges against the host loader, executes emitted
+source order and byte ranges against the Rust parser and import resolver reading
+the same original files, executes emitted
 Rust after removing its input bundle, and submits the original compiler graph
 without removing proof declarations. Acceptance of that graph is not a stage1
 compiler or a stage2 fixed point; unsupported compilation must fail without

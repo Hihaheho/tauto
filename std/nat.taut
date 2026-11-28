@@ -28,14 +28,22 @@ pub theorem Nat::add_comm(a: Nat, b: Nat): Nat::add(a, b) = Nat::add(b, a) {
   }
 }
 
-pub theorem Nat::add_assoc(a: Nat, b: Nat, c: Nat): Nat::add(Nat::add(a, b), c) = Nat::add(a, Nat::add(b, c)) {
+pub theorem Nat::add_assoc(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::add(Nat::add(a, b), c) = Nat::add(a, Nat::add(b, c)) {
   match c {
     Zero => Refl
     Succ(k) => Eq::congr(Succ, Nat::add_assoc(a, b, k))
   }
 }
 
-pub theorem Nat::add_swap(a: Nat, b: Nat, c: Nat): Nat::add(Nat::add(a, b), c) = Nat::add(Nat::add(a, c), b) {
+pub theorem Nat::add_swap(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::add(Nat::add(a, b), c) = Nat::add(Nat::add(a, c), b) {
   Eq::trans(
     Nat::add_assoc(a, b, c),
     Eq::trans(Eq::congr(⟦Nat::add(a, □)⟧, Nat::add_comm(b, c)), Eq::sym(Nat::add_assoc(a, c, b)))
@@ -63,7 +71,10 @@ pub theorem Nat::mul_zero_right(n: Nat): Nat::mul(n, Zero) = Zero {
   Refl
 }
 
-pub theorem Nat::mul_succ_right(a: Nat, b: Nat): Nat::mul(a, Succ(b)) = Nat::add(Nat::mul(a, b), a) {
+pub theorem Nat::mul_succ_right(
+  a: Nat,
+  b: Nat
+): Nat::mul(a, Succ(b)) = Nat::add(Nat::mul(a, b), a) {
   Refl
 }
 
@@ -74,7 +85,10 @@ pub theorem Nat::mul_one_right(n: Nat): Nat::mul(n, Succ(Zero)) = n {
 pub theorem Nat::mul_comm(a: Nat, b: Nat): Nat::mul(a, b) = Nat::mul(b, a) {
   match b {
     Zero => Eq::sym(Nat::mul_zero_left(a))
-    Succ(k) => Eq::trans(Eq::congr(⟦Nat::add(□, a)⟧, Nat::mul_comm(a, k)), Eq::sym(Nat::mul_succ_left(k, a)))
+    Succ(k) => Eq::trans(
+      Eq::congr(⟦Nat::add(□, a)⟧, Nat::mul_comm(a, k)),
+      Eq::sym(Nat::mul_succ_left(k, a))
+    )
   }
 }
 
@@ -99,7 +113,11 @@ pub theorem Nat::mul_one_left(n: Nat): Nat::mul(Succ(Zero), n) = n {
   }
 }
 
-pub theorem Nat::add_swap_left(a: Nat, b: Nat, c: Nat): Nat::add(a, Nat::add(b, c)) = Nat::add(b, Nat::add(a, c)) {
+pub theorem Nat::add_swap_left(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::add(a, Nat::add(b, c)) = Nat::add(b, Nat::add(a, c)) {
   Eq::trans(
     Eq::sym(Nat::add_assoc(a, b, c)),
     Eq::trans(Eq::congr(⟦Nat::add(□, c)⟧, Nat::add_comm(a, b)), Nat::add_assoc(b, a, c))
@@ -114,11 +132,18 @@ pub theorem Nat::add_shuffle(
 ): Nat::add(Nat::add(p, q), Nat::add(r, s)) = Nat::add(Nat::add(p, r), Nat::add(q, s)) {
   Eq::trans(
     Nat::add_assoc(p, q, Nat::add(r, s)),
-    Eq::trans(Eq::congr(⟦Nat::add(p, □)⟧, Nat::add_swap_left(q, r, s)), Eq::sym(Nat::add_assoc(p, r, Nat::add(q, s))))
+    Eq::trans(
+      Eq::congr(⟦Nat::add(p, □)⟧, Nat::add_swap_left(q, r, s)),
+      Eq::sym(Nat::add_assoc(p, r, Nat::add(q, s)))
+    )
   )
 }
 
-pub theorem Nat::mul_assoc(a: Nat, b: Nat, c: Nat): Nat::mul(Nat::mul(a, b), c) = Nat::mul(a, Nat::mul(b, c)) {
+pub theorem Nat::mul_assoc(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::mul(Nat::mul(a, b), c) = Nat::mul(a, Nat::mul(b, c)) {
   match c {
     Zero => Refl
     Succ(k) => Eq::trans(
@@ -128,7 +153,11 @@ pub theorem Nat::mul_assoc(a: Nat, b: Nat, c: Nat): Nat::mul(Nat::mul(a, b), c) 
   }
 }
 
-pub theorem Nat::mul_swap(a: Nat, b: Nat, c: Nat): Nat::mul(a, Nat::mul(b, c)) = Nat::mul(b, Nat::mul(a, c)) {
+pub theorem Nat::mul_swap(
+  a: Nat,
+  b: Nat,
+  c: Nat
+): Nat::mul(a, Nat::mul(b, c)) = Nat::mul(b, Nat::mul(a, c)) {
   Eq::trans(
     Eq::sym(Nat::mul_assoc(a, b, c)),
     Eq::trans(Eq::congr(⟦Nat::mul(□, c)⟧, Nat::mul_comm(a, b)), Nat::mul_assoc(b, a, c))

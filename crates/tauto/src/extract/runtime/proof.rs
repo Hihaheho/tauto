@@ -355,6 +355,7 @@ impl Eraser<'_, '_> {
                 {
                     return Ok(());
                 }
+                let written = instance;
                 let mut instance = instance.clone();
                 instance.laws.clear();
                 instance.bounds = vec![Some("shared".into()); instance.generics.len()];
@@ -381,6 +382,13 @@ impl Eraser<'_, '_> {
                             head.clone(),
                             method.name.to_string(),
                         ))
+                        .or_else(|| {
+                            crate::extract::machine_instance_method(
+                                &self.plan.checked.instance_methods,
+                                written,
+                                &method.name.to_string(),
+                            )
+                        })
                         .ok_or("instance method has no checked declaration")?;
                     let signature = &self.plan.checked.signatures[target];
                     let mut locals: Locals = instance.generics.iter().cloned().collect();
@@ -473,6 +481,7 @@ impl Eraser<'_, '_> {
             .map(|((name, _), _)| name.clone())
             .collect::<Vec<_>>();
         let structure = source.constructors.len() == 1
+            && !self.plan.variants.contains_key(&source.constructors[0].name)
             && self
                 .plan
                 .struct_fields(&source.constructors[0].name)
@@ -482,13 +491,20 @@ impl Eraser<'_, '_> {
         for constructor in &source.constructors {
             let signature = &self.plan.checked.signatures[&constructor.name];
             let mut fields = Vec::new();
+            // A variant written with named fields keeps them (`Rect { w: i64 }`):
+            // the program's own patterns and values name them.
+            let values = (0..constructor.params.len())
+                .filter(|k| signature.params[family.params + k] == Role::Value)
+                .count();
+            let named = crate::extract::variant_names(&self.plan.variants, &constructor.name, values);
             for (index, (name, ty)) in constructor.params.iter().enumerate() {
                 if signature.params[family.params + index] == Role::Value {
                     linear |= self.plan.owns_slots(ty);
-                    fields.push((
-                        structure.then(|| name.to_string()),
-                        self.ty(ty, &HashMap::new())?,
-                    ));
+                    let field = match &named {
+                        Some(names) => Some(names[fields.len()].to_string()),
+                        None => structure.then(|| name.to_string()),
+                    };
+                    fields.push((field, self.ty(ty, &HashMap::new())?));
                 }
             }
             constructors.push(DataConstructor {
@@ -496,11 +512,27 @@ impl Eraser<'_, '_> {
                 fields,
             });
         }
+        // A field that borrows (`&F`) has the kind of what it borrows: writing
+        // `shared` would claim more than an affine `F` gives, so the kind is
+        // left to be read from the fields, as in the program's own text.
+        let mut borrows = false;
+        for c in &mut constructors {
+            for (_, ty) in &mut c.fields {
+                crate::surface::walk::term(ty, &mut |t| {
+                    borrows |= matches!(&*t.kind, TermKind::Borrow { .. });
+                });
+            }
+        }
         let data = DataDecl {
-            kind: Some(if linear { "linear" } else { "shared" }.into()),
+            kind: match self.plan.data_kind(linear, &source.name) {
+                // A field that borrows leaves the kind to the borrow.
+                "shared" if borrows => None,
+                kind => Some(kind.into()),
+            },
             name: source.name.clone(),
             vis: source.vis,
             rows: vec![false; generics.len()],
+            no_borrow: Vec::new(),
             generics,
             unused_generics: Vec::new(),
             unused_fields: Vec::new(),
@@ -989,6 +1021,9 @@ impl Eraser<'_, '_> {
                             deref: *deref,
                         }),
                         Stmt::Expr(value) => kept.push(Stmt::Expr(self.expr(value, &inner)?)),
+                        Stmt::Return(Some(value)) => {
+                            kept.push(Stmt::Return(Some(self.expr(value, &inner)?)))
+                        }
                         _ => return Err(
                             "proof block contains a statement without an executable representation"
                                 .into(),
@@ -1110,6 +1145,37 @@ impl Eraser<'_, '_> {
                     },
                     span,
                 ));
+            }
+            // A record of a family whose constructor takes proofs: the
+            // struct that runs has only the fields that are values.
+            TermKind::Record { name, fields, base } => {
+                let constructor = self
+                    .plan
+                    .checked
+                    .records
+                    .get(name)
+                    .map(|(constructor, _)| constructor)
+                    .unwrap_or(name);
+                if let Some((family, values)) = self.plan.struct_fields(constructor) {
+                    let mut kept = Vec::new();
+                    for (field, value) in fields {
+                        if values.iter().any(|v| v.as_str() == field.as_str()) {
+                            kept.push((field.clone(), self.expr(value, locals)?));
+                        }
+                    }
+                    let base = match base {
+                        Some(b) => Some(Box::new(self.expr(b, locals)?)),
+                        None => None,
+                    };
+                    return Ok(source.with_kind(
+                        TermKind::Record {
+                            name: family,
+                            fields: kept,
+                            base,
+                        },
+                        span,
+                    ));
+                }
             }
             _ => {}
         }
@@ -1424,6 +1490,21 @@ impl Eraser<'_, '_> {
         // A `SlotsModel` operation's policy is emitted separately below.
         let policy_handled = self.plan.std.of(name).is_some_and(|m| m.starts_with("SlotsModel::"))
             && self.plan.std.of(name).and_then(mapped_fn).is_some();
+        // A call the kernel wrote out (a class expansion) passes the lent types
+        // and `Lent` records the reading of `&` added: they are not extracted.
+        let stripped: Vec<SurfaceTerm>;
+        let arguments: &[SurfaceTerm] = match self.plan.checked.lent_positions.get(name) {
+            Some(positions) if arguments.len() == roles.len() + positions.len() => {
+                stripped = arguments
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| !positions.contains(i))
+                    .map(|(_, a)| a.clone())
+                    .collect();
+                &stripped
+            }
+            _ => arguments,
+        };
         let (prefix, written): (Vec<&SurfaceTerm>, &[Role]) = if arguments.len() == roles.len() {
             (Vec::new(), roles.as_slice())
         } else if arguments.len() + signature.implicit == roles.len() {

@@ -39,7 +39,7 @@ fn linger_list<T: Shared>(items: List(T), size: i64): List(T) ! {div, overflow} 
   while index < size { index := index + 1 }
   items
 }
-fn offset(value: u64): u64 { value + 1 }
+fn offset(value: u64): u64 { U64::wrapping_add(value, 1) }
 fn repeat(read: &((u64) -> u64)): u64 ! {div, overflow} {
   var index: u64 := 0
   var total: u64 := 0
@@ -104,7 +104,7 @@ fn alias_named_run(steps: u64): u64 ! {budget} {
 }
 fn alias_literal_run(steps: u64): u64 ! {budget} {
   handle { perform budget(steps, () => {
-    let local_read := (value: u64) => value + 1
+    let local_read := (value: u64) => U64::wrapping_add(value, 1)
     repeat(&local_read)
   }) } with { exceeded(info), k => 0, overflow() => 0 }
 }
@@ -115,7 +115,7 @@ fn owned_named_run(steps: u64): u64 ! {budget} {
 }
 fn error_run(steps: u64, divisor: i64): i64 ! {budget} {
   handle { perform budget(steps, () => { div(linger(12, 1), divisor) }) } with {
-    exceeded(info), k => -1, overflow() => -1
+    exceeded(info), k => -1, overflow() => -1, divzero() => -2
   }
 }
 fn scan(read: &((Text) -> u64), items: List(Text), abort_at: u64): u64 ! {div, overflow, stop} {
@@ -160,7 +160,7 @@ const ENTRIES: &[(&str, bool)] = &[
     ("borrowed_literal", true),
     ("alias_named", false),
     ("alias_literal", false),
-    ("owned_named", false),
+    ("owned_named", true),
     ("error", false),
     ("composed", false),
 ];
@@ -250,7 +250,7 @@ fn main() {
     let token = tauto_rt::budget_contract::TrustedBudgetHost::assert_contract();
     for steps in 0..16 {
         for (name, ordinary, trusted) in [
-            ("text_owned", api::text_owned_run as fn(i64)->tauto_rt::Text, api::text_owned_trusted as fn(&tauto_rt::budget_contract::TrustedBudgetHost, i64)->tauto_rt::Text),
+            ("text_owned", api::text_owned_run as fn(u64)->tauto_rt::Text, api::text_owned_trusted as fn(&tauto_rt::budget_contract::TrustedBudgetHost, u64)->tauto_rt::Text),
             ("text_borrowed", api::text_borrowed_run, api::text_borrowed_trusted),
         ] {
             let a = ordinary(steps); let x = snapshot();
@@ -276,12 +276,12 @@ fn main() {
         assert_eq!(x.ticks, (steps as u64 + 1).min(4));
         check("scalar", steps, x, y, false);
         for (name, ordinary, trusted, expected, ordinary_fast) in [
-            ("list", api::list_run as fn(i64)->u64, api::list_trusted as fn(&tauto_rt::budget_contract::TrustedBudgetHost, i64)->u64, 2, false),
+            ("list", api::list_run as fn(u64)->u64, api::list_trusted as fn(&tauto_rt::budget_contract::TrustedBudgetHost, u64)->u64, 2, false),
             ("borrowed_named", api::borrowed_named_run, api::borrowed_named_trusted, 6, true),
             ("borrowed_literal", api::borrowed_literal_run, api::borrowed_literal_trusted, 6, true),
             ("alias_named", api::alias_named_run, api::alias_named_trusted, 6, false),
             ("alias_literal", api::alias_literal_run, api::alias_literal_trusted, 6, false),
-            ("owned_named", api::owned_named_run, api::owned_named_trusted, 6, false),
+            ("owned_named", api::owned_named_run, api::owned_named_trusted, 6, true),
         ] {
             let a = ordinary(steps); let x = snapshot();
             let b = trusted(&token, steps); let y = snapshot();
@@ -293,7 +293,7 @@ fn main() {
             let a = error_value(|| api::error_run(steps, divisor)); let x = snapshot();
             let b = error_value(|| api::error_trusted(&token, steps, divisor)); let y = snapshot();
             assert_eq!(a, b, "arithmetic result/message/location");
-            assert_eq!(a.is_err(), steps >= 2 && divisor == 0);
+            assert_eq!(a == Ok(-2), steps >= 2 && divisor == 0);
             if steps < 2 { assert_eq!(a, Ok(-1)); }
             assert_eq!(x.ticks, (steps as u64 + 1).min(2));
             check("error", steps, x, y, false);
@@ -461,8 +461,8 @@ fn concrete_trusted_boundaries_execute_both_generated_paths() {
             );
             replace_once(
                 file(&mut generated, "Cargo.toml"),
-                "tauto-rt = { path = \"tauto-rt\" }",
-                "tauto-rt = { path = \"tauto-rt\", features = [\"sync\"] }",
+                "[dependencies]\ntauto-rt = { path = \"tauto-rt\" }",
+                "[dependencies]\ntauto-rt = { path = \"tauto-rt\", features = [\"sync\"] }",
             );
         }
         let binary = generated

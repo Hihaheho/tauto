@@ -467,7 +467,12 @@ pub fn Hmap::insert_all<K: Shared, V: Shared>(
 ): Hmap(K, V) {
   match l {
     Nil => m
-    Cons(#(key, value), rest) => Hmap::insert_all(Hmap::insert(m, key, value, hash, eq), rest, hash, eq)
+    Cons(#(key, value), rest) => Hmap::insert_all(
+      Hmap::insert(m, key, value, hash, eq),
+      rest,
+      hash,
+      eq
+    )
   }
 }
 
@@ -632,12 +637,12 @@ pub theorem Hmap::get_insert_other<K: Type, V: Type>(
   ord: Hmap::ordered(m)
 ): Hmap::get(Hmap::insert(m, k, v, hash, eq), j, hash, eq) = Hmap::get(m, j, hash, eq) {
   Ordering::cases(
-    (c: Ordering) => Hmap::get(Hmap::insert(m, k, v, hash, eq), j, hash, eq) = Hmap::get(
-      m,
+    (c: Ordering) => Hmap::get(
+      Hmap::insert(m, k, v, hash, eq),
       j,
       hash,
       eq
-    ),
+    ) = Hmap::get(m, j, hash, eq),
     Ordmap::compare_nat(hash(j), hash(k)),
     (e: Ordmap::compare_nat(hash(j), hash(k)) = Less) => Eq::congr(
       ⟦bucket_get(Hmap::option_bucket(□), j, eq)⟧,
@@ -716,7 +721,12 @@ pub theorem Hmap::remove_ordered<K: Type, V: Type>(
     false => ⊢ Hmap::ordered(Hmap::remove_cases(m, k, hash, eq, false)) from ord
     true => ⊢ Hmap::ordered(
       Hmap::remove_cases(m, k, hash, eq, true)
-    ) from Hmap::put_bucket_ordered(Hmap::buckets(m), hash(k), bucket_remove(Hmap::bucket(m, hash(k)), k, eq), ord)
+    ) from Hmap::put_bucket_ordered(
+      Hmap::buckets(m),
+      hash(k),
+      bucket_remove(Hmap::bucket(m, hash(k)), k, eq),
+      ord
+    )
   }
 }
 
@@ -747,7 +757,12 @@ pub theorem Hmap::get_remove_same<K: Type, V: Type>(
     ) = None from Eq::trans(
       Eq::congr(
         ⟦bucket_get(□, k, eq)⟧,
-        Hmap::put_bucket_same(Hmap::buckets(m), hash(k), bucket_remove(Hmap::bucket(m, hash(k)), k, eq), ord)
+        Hmap::put_bucket_same(
+          Hmap::buckets(m),
+          hash(k),
+          bucket_remove(Hmap::bucket(m, hash(k)), k, eq),
+          ord
+        )
       ),
       bucket_get_remove_same(eq, Hmap::bucket(m, hash(k)), k)
     )
@@ -779,7 +794,11 @@ pub theorem Hmap::get_put_remove_other<K: Type, V: Type>(
     (c: Ordering) => bucket_get(
       Hmap::option_bucket(
         Ordmap::get(
-          Hmap::put_bucket(Hmap::buckets(m), hash(k), bucket_remove(Hmap::bucket(m, hash(k)), k, eq)),
+          Hmap::put_bucket(
+            Hmap::buckets(m),
+            hash(k),
+            bucket_remove(Hmap::bucket(m, hash(k)), k, eq)
+          ),
           hash(j),
           Ordmap::compare_nat
         )
@@ -805,7 +824,11 @@ pub theorem Hmap::get_put_remove_other<K: Type, V: Type>(
       (g: Nat) => bucket_get(
         Hmap::option_bucket(
           Ordmap::get(
-            Hmap::put_bucket(Hmap::buckets(m), hash(k), bucket_remove(Hmap::bucket(m, hash(k)), k, eq)),
+            Hmap::put_bucket(
+              Hmap::buckets(m),
+              hash(k),
+              bucket_remove(Hmap::bucket(m, hash(k)), k, eq)
+            ),
             g,
             Ordmap::compare_nat
           )
@@ -817,7 +840,12 @@ pub theorem Hmap::get_put_remove_other<K: Type, V: Type>(
       Eq::trans(
         Eq::congr(
           ⟦bucket_get(□, j, eq)⟧,
-          Hmap::put_bucket_same(Hmap::buckets(m), hash(k), bucket_remove(Hmap::bucket(m, hash(k)), k, eq), ord)
+          Hmap::put_bucket_same(
+            Hmap::buckets(m),
+            hash(k),
+            bucket_remove(Hmap::bucket(m, hash(k)), k, eq),
+            ord
+          )
         ),
         bucket_get_remove_other(eq, w, Hmap::bucket(m, hash(k)), k, j, ne)
       )
@@ -962,10 +990,7 @@ pub theorem Hset::contains_remove_other<K: Type>(
   ne: eq(j, k) = false,
   ord: Hset::ordered(s)
 ): Hset::contains(Hset::remove(s, k, hash, eq), j, hash, eq) = Hset::contains(s, j, hash, eq) {
-  Eq::congr(
-    ⟦Ordmap::is_some(□)⟧,
-    Hmap::get_remove_other(eq, w, hash, Hset::map(s), k, j, ne, ord)
-  )
+  Eq::congr(⟦Ordmap::is_some(□)⟧, Hmap::get_remove_other(eq, w, hash, Hset::map(s), k, j, ne, ord))
 }
 
 pub theorem Hset::insert_ordered<K: Type>(

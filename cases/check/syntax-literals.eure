@@ -596,7 +596,7 @@ stdout = ```
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Syn::parse` yet"
 entry = "syntax/main.taut"
 files."syntax/main.taut" = ````tauto
-import std::builtin::os
+import std::builtin::host
 import std::builtin::macro
 
 syntax!(math, ```par
@@ -638,7 +638,7 @@ math::Eqn { span: SynSpan { id: 0 }, sum: math::Sum { span: SynSpan { id: 0 }, t
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Syn::parse` yet"
 entry = "syntax/main.taut"
 files."syntax/main.taut" = ````tauto
-import std::builtin::os
+import std::builtin::host
 import std::builtin::macro
 
 syntax!(math, ```par

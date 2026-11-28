@@ -24,7 +24,12 @@ pub theorem Nat::add_cancel(a: Nat, b: Nat, c: Nat, h: Nat::add(a, c) = Nat::add
   }
 }
 
-pub theorem Nat::mul_cancel(a: Nat, b: Nat, k: Nat, h: Nat::mul(a, Succ(k)) = Nat::mul(b, Succ(k))): a = b {
+pub theorem Nat::mul_cancel(
+  a: Nat,
+  b: Nat,
+  k: Nat,
+  h: Nat::mul(a, Succ(k)) = Nat::mul(b, Succ(k))
+): a = b {
   match a {
     Zero => ⊢ Zero = b from match b {
       Zero => Refl
@@ -190,7 +195,10 @@ pub theorem Int::sub_parts(
 pub theorem Int::add_parts(
   x: Int,
   y: Int
-): Int::add(x, y) = Int::sub_nat(Nat::add(Int::pos(x), Int::pos(y)), Nat::add(Int::negp(x), Int::negp(y))) {
+): Int::add(
+  x,
+  y
+) = Int::sub_nat(Nat::add(Int::pos(x), Int::pos(y)), Nat::add(Int::negp(x), Int::negp(y))) {
   match x {
     IntOfNat(a) => ⊢ Int::add(
       IntOfNat(a),
@@ -284,9 +292,15 @@ pub theorem Int::add_comm(x: Int, y: Int): Int::add(x, y) = Int::add(y, x) {
   Eq::trans(
     Int::add_parts(x, y),
     Eq::trans(
-      Eq::congr(⟦Int::sub_nat(□, Nat::add(Int::negp(x), Int::negp(y)))⟧, Nat::add_comm(Int::pos(x), Int::pos(y))),
+      Eq::congr(
+        ⟦Int::sub_nat(□, Nat::add(Int::negp(x), Int::negp(y)))⟧,
+        Nat::add_comm(Int::pos(x), Int::pos(y))
+      ),
       Eq::trans(
-        Eq::congr(⟦Int::sub_nat(Nat::add(Int::pos(y), Int::pos(x)), □)⟧, Nat::add_comm(Int::negp(x), Int::negp(y))),
+        Eq::congr(
+          ⟦Int::sub_nat(Nat::add(Int::pos(y), Int::pos(x)), □)⟧,
+          Nat::add_comm(Int::negp(x), Int::negp(y))
+        ),
         Eq::sym(Int::add_parts(y, x))
       )
     )
@@ -322,7 +336,11 @@ pub theorem Int::add_assoc_sub(
   )
 }
 
-pub theorem Int::add_assoc(x: Int, y: Int, z: Int): Int::add(Int::add(x, y), z) = Int::add(x, Int::add(y, z)) {
+pub theorem Int::add_assoc(
+  x: Int,
+  y: Int,
+  z: Int
+): Int::add(Int::add(x, y), z) = Int::add(x, Int::add(y, z)) {
   Eq::subst(
     (w: Int) => Int::add(Int::add(w, y), z) = Int::add(w, Int::add(y, z)),
     Eq::sym(Int::parts(x)),
@@ -334,11 +352,24 @@ pub theorem Int::add_assoc(x: Int, y: Int, z: Int): Int::add(Int::add(x, y), z) 
       Eq::sym(Int::parts(y)),
       Eq::subst(
         (w: Int) => Int::add(
-          Int::add(Int::sub_nat(Int::pos(x), Int::negp(x)), Int::sub_nat(Int::pos(y), Int::negp(y))),
+          Int::add(
+            Int::sub_nat(Int::pos(x), Int::negp(x)),
+            Int::sub_nat(Int::pos(y), Int::negp(y))
+          ),
           w
-        ) = Int::add(Int::sub_nat(Int::pos(x), Int::negp(x)), Int::add(Int::sub_nat(Int::pos(y), Int::negp(y)), w)),
+        ) = Int::add(
+          Int::sub_nat(Int::pos(x), Int::negp(x)),
+          Int::add(Int::sub_nat(Int::pos(y), Int::negp(y)), w)
+        ),
         Eq::sym(Int::parts(z)),
-        Int::add_assoc_sub(Int::pos(x), Int::negp(x), Int::pos(y), Int::negp(y), Int::pos(z), Int::negp(z))
+        Int::add_assoc_sub(
+          Int::pos(x),
+          Int::negp(x),
+          Int::pos(y),
+          Int::negp(y),
+          Int::pos(z),
+          Int::negp(z)
+        )
       )
     )
   )
@@ -376,11 +407,17 @@ pub theorem Int::add_neg(x: Int): Int::add(x, Int::neg(x)) = IntOfNat(Zero) {
     (w: Int) => Int::add(w, Int::neg(w)) = IntOfNat(Zero),
     Eq::sym(Int::parts(x)),
     Eq::trans(
-      Eq::congr(⟦Int::add(Int::sub_nat(Int::pos(x), Int::negp(x)), □)⟧, Int::neg_sub(Int::pos(x), Int::negp(x))),
+      Eq::congr(
+        ⟦Int::add(Int::sub_nat(Int::pos(x), Int::negp(x)), □)⟧,
+        Int::neg_sub(Int::pos(x), Int::negp(x))
+      ),
       Eq::trans(
         Int::add_sub(Int::pos(x), Int::negp(x), Int::negp(x), Int::pos(x)),
         Eq::trans(
-          Eq::congr(⟦Int::sub_nat(Nat::add(Int::pos(x), Int::negp(x)), □)⟧, Nat::add_comm(Int::negp(x), Int::pos(x))),
+          Eq::congr(
+            ⟦Int::sub_nat(Nat::add(Int::pos(x), Int::negp(x)), □)⟧,
+            Nat::add_comm(Int::negp(x), Int::pos(x))
+          ),
           Int::sub_self(Nat::add(Int::pos(x), Int::negp(x)))
         )
       )
@@ -515,10 +552,7 @@ pub theorem Int::mul_regroup_left(
   ) := by nat_norm!(): Nat::add(
     Nat::mul(c, Nat::add(a, n)),
     Nat::mul(d, Nat::add(p, b))
-  ) = Nat::add(
-    Nat::add(Nat::mul(a, c), Nat::mul(b, d)),
-    Nat::add(Nat::mul(p, d), Nat::mul(n, c))
-  ) {}
+  ) = Nat::add(Nat::add(Nat::mul(a, c), Nat::mul(b, d)), Nat::add(Nat::mul(p, d), Nat::mul(n, c))) {}
   Eq::trans(
     e1,
     Eq::trans(
@@ -540,7 +574,10 @@ pub theorem Int::mul_sub_right(
 ): Int::sub_nat(
   Nat::add(Nat::mul(p, q), Nat::mul(n, m)),
   Nat::add(Nat::mul(p, m), Nat::mul(n, q))
-) = Int::sub_nat(Nat::add(Nat::mul(p, c), Nat::mul(n, d)), Nat::add(Nat::mul(p, d), Nat::mul(n, c))) {
+) = Int::sub_nat(
+  Nat::add(Nat::mul(p, c), Nat::mul(n, d)),
+  Nat::add(Nat::mul(p, d), Nat::mul(n, c))
+) {
   let r1: Nat::add(
     Nat::add(Nat::mul(p, q), Nat::mul(n, m)),
     Nat::add(Nat::mul(p, d), Nat::mul(n, c))
@@ -550,10 +587,7 @@ pub theorem Int::mul_sub_right(
   ) := by nat_norm!(): Nat::add(
     Nat::add(Nat::mul(p, q), Nat::mul(n, m)),
     Nat::add(Nat::mul(p, d), Nat::mul(n, c))
-  ) = Nat::add(
-    Nat::add(Nat::mul(q, p), Nat::mul(m, n)),
-    Nat::add(Nat::mul(c, n), Nat::mul(d, p))
-  ) {}
+  ) = Nat::add(Nat::add(Nat::mul(q, p), Nat::mul(m, n)), Nat::add(Nat::mul(c, n), Nat::mul(d, p))) {}
   let r2: Nat::add(
     Nat::add(Nat::mul(q, p), Nat::mul(m, n)),
     Nat::add(Nat::mul(c, n), Nat::mul(d, p))
@@ -570,10 +604,7 @@ pub theorem Int::mul_sub_right(
   ) := by nat_norm!(): Nat::add(
     Nat::add(Nat::mul(c, p), Nat::mul(d, n)),
     Nat::add(Nat::mul(q, n), Nat::mul(m, p))
-  ) = Nat::add(
-    Nat::add(Nat::mul(p, c), Nat::mul(n, d)),
-    Nat::add(Nat::mul(p, m), Nat::mul(n, q))
-  ) {}
+  ) = Nat::add(Nat::add(Nat::mul(p, c), Nat::mul(n, d)), Nat::add(Nat::mul(p, m), Nat::mul(n, q))) {}
   Int::sub_eq(
     Nat::add(Nat::mul(p, q), Nat::mul(n, m)),
     Nat::add(Nat::mul(p, m), Nat::mul(n, q)),
@@ -591,7 +622,10 @@ pub theorem Int::mul_sub(
 ): Int::mul(
   Int::sub_nat(a, b),
   Int::sub_nat(c, d)
-) = Int::sub_nat(Nat::add(Nat::mul(a, c), Nat::mul(b, d)), Nat::add(Nat::mul(a, d), Nat::mul(b, c))) {
+) = Int::sub_nat(
+  Nat::add(Nat::mul(a, c), Nat::mul(b, d)),
+  Nat::add(Nat::mul(a, d), Nat::mul(b, c))
+) {
   let p: Nat := Int::pos(Int::sub_nat(a, b))
   let n: Nat := Int::negp(Int::sub_nat(a, b))
   let q: Nat := Int::pos(Int::sub_nat(c, d))
@@ -628,7 +662,10 @@ pub theorem Int::mul_comm_sub(
   b: Nat,
   c: Nat,
   d: Nat
-): Int::mul(Int::sub_nat(a, b), Int::sub_nat(c, d)) = Int::mul(Int::sub_nat(c, d), Int::sub_nat(a, b)) {
+): Int::mul(
+  Int::sub_nat(a, b),
+  Int::sub_nat(c, d)
+) = Int::mul(Int::sub_nat(c, d), Int::sub_nat(a, b)) {
   Eq::trans(
     Int::mul_sub(a, b, c, d),
     Eq::trans(
@@ -660,7 +697,10 @@ pub theorem Int::mul_add_sub(
 ): Int::mul(
   Int::sub_nat(a, b),
   Int::add(Int::sub_nat(c, d), Int::sub_nat(e, f))
-) = Int::add(Int::mul(Int::sub_nat(a, b), Int::sub_nat(c, d)), Int::mul(Int::sub_nat(a, b), Int::sub_nat(e, f))) {
+) = Int::add(
+  Int::mul(Int::sub_nat(a, b), Int::sub_nat(c, d)),
+  Int::mul(Int::sub_nat(a, b), Int::sub_nat(e, f))
+) {
   Eq::trans(
     Eq::congr(⟦Int::mul(Int::sub_nat(a, b), □)⟧, Int::add_sub(c, d, e, f)),
     Eq::trans(
@@ -711,7 +751,10 @@ pub theorem Int::mul_add_sub(
               )⟧,
               Eq::sym(Int::mul_sub(a, b, c, d))
             ),
-            Eq::congr(⟦Int::add(Int::mul(Int::sub_nat(a, b), Int::sub_nat(c, d)), □)⟧, Eq::sym(Int::mul_sub(a, b, e, f)))
+            Eq::congr(
+              ⟦Int::add(Int::mul(Int::sub_nat(a, b), Int::sub_nat(c, d)), □)⟧,
+              Eq::sym(Int::mul_sub(a, b, e, f))
+            )
           )
         )
       )
@@ -820,7 +863,10 @@ pub theorem Int::mul_comm(x: Int, y: Int): Int::mul(x, y) = Int::mul(y, x) {
     (w: Int) => Int::mul(w, y) = Int::mul(y, w),
     Eq::sym(Int::parts(x)),
     Eq::subst(
-      (w: Int) => Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), w) = Int::mul(w, Int::sub_nat(Int::pos(x), Int::negp(x))),
+      (w: Int) => Int::mul(
+        Int::sub_nat(Int::pos(x), Int::negp(x)),
+        w
+      ) = Int::mul(w, Int::sub_nat(Int::pos(x), Int::negp(x))),
       Eq::sym(Int::parts(y)),
       Int::mul_comm_sub(Int::pos(x), Int::negp(x), Int::pos(y), Int::negp(y))
     )
@@ -835,7 +881,11 @@ pub theorem Int::mul_one(x: Int): Int::mul(x, IntOfNat(Succ(Zero))) = x {
   )
 }
 
-pub theorem Int::mul_add(x: Int, y: Int, z: Int): Int::mul(x, Int::add(y, z)) = Int::add(Int::mul(x, y), Int::mul(x, z)) {
+pub theorem Int::mul_add(
+  x: Int,
+  y: Int,
+  z: Int
+): Int::mul(x, Int::add(y, z)) = Int::add(Int::mul(x, y), Int::mul(x, z)) {
   Eq::subst(
     (w: Int) => Int::mul(w, Int::add(y, z)) = Int::add(Int::mul(w, y), Int::mul(w, z)),
     Eq::sym(Int::parts(x)),
@@ -843,24 +893,41 @@ pub theorem Int::mul_add(x: Int, y: Int, z: Int): Int::mul(x, Int::add(y, z)) = 
       (w: Int) => Int::mul(
         Int::sub_nat(Int::pos(x), Int::negp(x)),
         Int::add(w, z)
-      ) = Int::add(Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), w), Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), z)),
+      ) = Int::add(
+        Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), w),
+        Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), z)
+      ),
       Eq::sym(Int::parts(y)),
       Eq::subst(
         (w: Int) => Int::mul(
           Int::sub_nat(Int::pos(x), Int::negp(x)),
           Int::add(Int::sub_nat(Int::pos(y), Int::negp(y)), w)
         ) = Int::add(
-          Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), Int::sub_nat(Int::pos(y), Int::negp(y))),
+          Int::mul(
+            Int::sub_nat(Int::pos(x), Int::negp(x)),
+            Int::sub_nat(Int::pos(y), Int::negp(y))
+          ),
           Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), w)
         ),
         Eq::sym(Int::parts(z)),
-        Int::mul_add_sub(Int::pos(x), Int::negp(x), Int::pos(y), Int::negp(y), Int::pos(z), Int::negp(z))
+        Int::mul_add_sub(
+          Int::pos(x),
+          Int::negp(x),
+          Int::pos(y),
+          Int::negp(y),
+          Int::pos(z),
+          Int::negp(z)
+        )
       )
     )
   )
 }
 
-pub theorem Int::mul_assoc(x: Int, y: Int, z: Int): Int::mul(Int::mul(x, y), z) = Int::mul(x, Int::mul(y, z)) {
+pub theorem Int::mul_assoc(
+  x: Int,
+  y: Int,
+  z: Int
+): Int::mul(Int::mul(x, y), z) = Int::mul(x, Int::mul(y, z)) {
   Eq::subst(
     (w: Int) => Int::mul(Int::mul(w, y), z) = Int::mul(w, Int::mul(y, z)),
     Eq::sym(Int::parts(x)),
@@ -872,11 +939,24 @@ pub theorem Int::mul_assoc(x: Int, y: Int, z: Int): Int::mul(Int::mul(x, y), z) 
       Eq::sym(Int::parts(y)),
       Eq::subst(
         (w: Int) => Int::mul(
-          Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), Int::sub_nat(Int::pos(y), Int::negp(y))),
+          Int::mul(
+            Int::sub_nat(Int::pos(x), Int::negp(x)),
+            Int::sub_nat(Int::pos(y), Int::negp(y))
+          ),
           w
-        ) = Int::mul(Int::sub_nat(Int::pos(x), Int::negp(x)), Int::mul(Int::sub_nat(Int::pos(y), Int::negp(y)), w)),
+        ) = Int::mul(
+          Int::sub_nat(Int::pos(x), Int::negp(x)),
+          Int::mul(Int::sub_nat(Int::pos(y), Int::negp(y)), w)
+        ),
         Eq::sym(Int::parts(z)),
-        Int::mul_assoc_sub(Int::pos(x), Int::negp(x), Int::pos(y), Int::negp(y), Int::pos(z), Int::negp(z))
+        Int::mul_assoc_sub(
+          Int::pos(x),
+          Int::negp(x),
+          Int::pos(y),
+          Int::negp(y),
+          Int::pos(z),
+          Int::negp(z)
+        )
       )
     )
   )
@@ -903,7 +983,12 @@ pub theorem Int::sub_eq_inv(
     Eq::sym(h),
     Int::sub_parts(c, d)
   )
-  Nat::add_cancel(Nat::add(a, d), Nat::add(c, b), n, Int::sub_eq_inv_step(a, b, c, d, p, n, hab, hcd))
+  Nat::add_cancel(
+    Nat::add(a, d),
+    Nat::add(c, b),
+    n,
+    Int::sub_eq_inv_step(a, b, c, d, p, n, hab, hcd)
+  )
 }
 
 pub theorem Int::sub_eq_inv_step(
@@ -948,7 +1033,10 @@ pub theorem Int::sub_eq_inv_step(
   Eq::trans(s1, Eq::trans(s2, Eq::trans(s3, Eq::trans(s4, s5))))
 }
 
-pub theorem Int::of_nat_mul(a: Nat, b: Nat): Int::mul(IntOfNat(a), IntOfNat(b)) = IntOfNat(Nat::mul(a, b)) {
+pub theorem Int::of_nat_mul(
+  a: Nat,
+  b: Nat
+): Int::mul(IntOfNat(a), IntOfNat(b)) = IntOfNat(Nat::mul(a, b)) {
   Refl
 }
 
@@ -958,7 +1046,10 @@ pub theorem Int::mul_cancel_sub(
   c: Nat,
   d: Nat,
   k: Nat,
-  h: Int::mul(Int::sub_nat(a, b), IntOfNat(Succ(k))) = Int::mul(Int::sub_nat(c, d), IntOfNat(Succ(k)))
+  h: Int::mul(
+    Int::sub_nat(a, b),
+    IntOfNat(Succ(k))
+  ) = Int::mul(Int::sub_nat(c, d), IntOfNat(Succ(k)))
 ): Int::sub_nat(a, b) = Int::sub_nat(c, d) {
   let ea: Int::mul(
     Int::sub_nat(a, b),

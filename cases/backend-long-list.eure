@@ -3,7 +3,7 @@
 @ cases.a-long-list-from-bytes-is-dropped
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_text` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 var b := Bytes::of_text("a")
 var i: u64 := 0
@@ -55,7 +55,7 @@ match chain(Bytes::to_list(b), End) {
 @ cases.long-lists-are-compared
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_text` yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 var b := Bytes::of_text("a")
 var i: u64 := 0

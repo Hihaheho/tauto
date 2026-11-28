@@ -758,7 +758,7 @@ mutual {
   // signature; its generics are local.
   pub fn mod_data(d: SurfaceData, s: &mut ModState, path: List(Text)): SurfaceData {
     match d {
-      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, visibility, slot_unused_generics, slot_rows) => {
+      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, visibility, slot_unused_generics, slot_rows, slot_bounds) => {
         let outer := s.locals
         mod_bind_names(generics, &mut s, path, start, end)
         let cs := mod_data_ctors(constructors, &mut s, path)
@@ -774,7 +774,8 @@ mutual {
           coerce_field: coerce_field,
           visibility: visibility,
           unused_generics: slot_unused_generics,
-          rows: slot_rows
+          rows: slot_rows,
+          bounds: slot_bounds
         }
       }
     }

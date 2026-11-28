@@ -4,7 +4,7 @@ description = "The standard effects read in proofs: a file that imports `std::os
 source = ```tauto
 import std::os
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 fn greet(): Unit ! {stdout} {
   perform stdout("hi")
@@ -38,7 +38,7 @@ extract = true
 source = ```tauto
 import std::os
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 fn ask_name(): Unit ! {stdin, stdout} {
   perform stdout("name?")
@@ -101,7 +101,7 @@ source = ```tauto
 import std::os
 import std::sint
 import std::uint
-import std::builtin::os
+import std::builtin::host
 
 fn waited(ms: UInt(64)): SInt(64) ! {monotonic_clock, sleep} {
   perform sleep(ms)
@@ -124,7 +124,7 @@ checks.at_is = "ok"
 extract = true
 source = ```tauto
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 fn greet(): Unit ! {stdout} {
   perform stdout("hi")
@@ -140,7 +140,7 @@ source = ```tauto
 import std::os
 import std::text
 import std::uint
-import std::builtin::os
+import std::builtin::host
 
 fn load(p: Text): Text ! {fs_read} {
   let r := perform fs_read(p)
@@ -194,7 +194,7 @@ extract = true
 source = ```tauto
 import std::os
 import std::text
-import std::builtin::os
+import std::builtin::host
 
 fn save(root: Text, name: Text, body: Text): Bool ! {env, fs_write} {
   let skip := perform env("SKIP")
@@ -242,8 +242,7 @@ extract = true
 source = ```tauto
 import std::os
 import std::sint
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn armed(deadline: SInt(64)): Unit ! {timer} {
   let s := perform timer(deadline)

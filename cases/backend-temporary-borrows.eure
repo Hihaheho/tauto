@@ -81,7 +81,7 @@ rust.unimplemented = "build: error: make has no rust binding (add it to rust.ext
 eval.unimplemented = "extern make: extern is not runnable: make"
 vm.unimplemented = "generate: the extern make, which has no binding on the machine"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 struct(affine) Probe { value: i64 }
 extern {
     fn make(): Probe
@@ -112,7 +112,7 @@ eval.unimplemented = "extern make: extern is not runnable: make"
 rust.unimplemented = "build: error: make has no rust binding (add it to rust.extern in Tauto.eure)"
 vm.unimplemented = "generate: the extern make, which has no binding on the machine"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 struct(affine) Probe { value: i64 }
 extern {
     fn make(): Probe
@@ -139,7 +139,7 @@ eval.unimplemented = "extern make: extern is not runnable: make"
 rust.unimplemented = "build: error: make has no rust binding (add it to rust.extern in Tauto.eure)"
 vm.unimplemented = "generate: the extern make, which has no binding on the machine"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 struct(affine) Probe { value: i64 }
 extern {
     fn make(): Probe
@@ -167,7 +167,7 @@ eval.unimplemented = "extern make: extern is not runnable: make"
 rust.unimplemented = "build: error: make has no rust binding (add it to rust.extern in Tauto.eure)"
 vm.unimplemented = "generate: the extern make, which has no binding on the machine"
 source = ```tauto
-import std::builtin::par
+import std::builtin::host
 struct(affine) Probe { value: i64 }
 extern {
     fn make(): Probe

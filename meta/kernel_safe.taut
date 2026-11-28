@@ -12,6 +12,15 @@ import "kernel.taut" {
   Kup,
   NLe,
   Red1,
+  Reds,
+  Job,
+  WhnfR,
+  accepted,
+  accepted_typing,
+  tc,
+  whnf,
+  whnf_result,
+  reduce_for,
   cv_app,
   cv_pi,
   imax,
@@ -803,4 +812,98 @@ pub theorem subject_reduction<G: List(KTm), t: KTm, A: KTm>(
       }
     }
   }
+}
+
+pub theorem subject_reduction_reds<G: List(KTm), t: KTm, u: KTm, A: KTm>(
+  steps: Reds(t, u),
+  typed: KTyping(G, t, A),
+  wf: KWF(G)
+): KTyping(G, u, A) {
+  match steps {
+    RedsDone(x) => ⊢ KTyping(G, x, A) from typed
+    RedsStep(x, y, z, first, rest) => ⊢ KTyping(
+      G,
+      z,
+      A
+    ) from subject_reduction_reds(rest, subject_reduction(typed, wf, y, first), wf)
+  }
+}
+
+theorem whnf_result_typed<G: List(KTm), t: KTm, A: KTm>(
+  out: WhnfR(t),
+  typed: KTyping(G, t, A),
+  wf: KWF(G)
+): KTyping(G, whnf_result(t, out), A) {
+  match out {
+    Wh(u, steps) => subject_reduction_reds(steps, typed, wf)
+  }
+}
+
+pub theorem checked_whnf(
+  G: List(KTm),
+  t: KTm,
+  A: KTm,
+  check_fuel: Nat,
+  steps: Nat,
+  wf: KWF(G),
+  ok: accepted(Jcheck(G, t, A), tc(check_fuel, Jcheck(G, t, A))) = 1
+): KTyping(G, reduce_for(steps, t), A) {
+  whnf_result_typed(whnf(steps, t), accepted_typing(tc(check_fuel, Jcheck(G, t, A)), ok), wf)
+}
+
+pub theorem inferred_whnf(
+  G: List(KTm),
+  t: KTm,
+  check_fuel: Nat,
+  steps: Nat,
+  wf: KWF(G),
+  ok: accepted(Jinfer(G, t), tc(check_fuel, Jinfer(G, t))) = 1
+): ∃ A: KTm. KTyping(G, t, A) ∧ KTyping(G, reduce_for(steps, t), A) {
+  let typed: ∃ A: KTm. KTyping(G, t, A) := accepted_typing(tc(check_fuel, Jinfer(G, t)), ok)
+  match typed {
+    ExIntro(A, h) => ExIntro(A, AndIntro(h, whnf_result_typed(whnf(steps, t), h, wf)))
+  }
+}
+
+pub theorem app_argument_typed<G: List(KTm), f: KTm, a: KTm, T: KTm>(
+  h: KTyping(G, Kapp(f, a), T)
+): ∃ A: KTm. KTyping(G, a, A) {
+  match h {
+    TyApp(G0, f0, a0, A0, B0, hf, ha) => ExIntro(A0, ha)
+    TySub(inner, hT, sub) => app_argument_typed(inner)
+  }
+}
+
+// A constant function can discard an argument exactly when the argument is typable.
+pub theorem discarded_argument_iff(
+  G: List(KTm),
+  t: KTm,
+  a: KTm,
+  T: KTm,
+  wf: KWF(G)
+): KTyping(G, Kapp(Klam(Klift(t)), a), T) ↔ (KTyping(G, t, T) ∧ (∃ A: KTm. KTyping(G, a, A))) {
+  IffIntro(
+    redex => AndIntro(
+      Eq::subst(
+        u => KTyping(G, u, T),
+        subst_single_lift(t, a),
+        subject_reduction(redex, wf, Kinst(Klift(t), a), R1Beta(Klift(t), a))
+      ),
+      app_argument_typed(redex)
+    ),
+    parts => match parts {
+      AndIntro(body, argument) => match argument {
+        ExIntro(A, typed) => {
+          let formation: SortOf(G, A) := valid(typed, wf)
+          match formation {
+          Mk<s: s1>(domain) => Eq::subst(
+            B => KTyping(G, Kapp(Klam(Klift(t)), a), B),
+            subst_single_lift(T, a),
+            TyApp(TyLam(domain, ty_weaken(A, body)), typed)
+          )
+          }
+        }
+      }
+    }
+  )
 }

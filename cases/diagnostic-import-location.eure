@@ -1,0 +1,15 @@
+@ cases.diagnostic_import_location-type_error_in_an_imported_file_names_its_line
+entry = "probe.taut"
+compile_errors.rust = "front: helper.taut:2:43: an argument: expected u64, found nat, a different type, and neither is converted into the other by itself"
+compile_errors.javascript = "front: helper.taut:2:43: an argument: expected u64, found nat, a different type, and neither is converted into the other by itself"
+compile_errors.vm = "front: helper.taut:2:43: an argument: expected u64, found nat, a different type, and neither is converted into the other by itself"
+compile_errors.llvm = "front: helper.taut:2:43: an argument: expected u64, found nat, a different type, and neither is converted into the other by itself"
+compile_errors.niri = "front: helper.taut:2:43: an argument: expected u64, found nat, a different type, and neither is converted into the other by itself"
+files."helper.taut" = ```tauto
+import std::text
+pub fn size(t: Text): Text { Text::of_u64(Text::len(t)) }
+```
+files."probe.taut" = ```tauto
+import "helper.taut" { size }
+let x := size("x")
+```

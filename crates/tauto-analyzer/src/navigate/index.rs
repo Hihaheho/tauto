@@ -1434,7 +1434,7 @@ impl Walk<'_, '_> {
     }
 
     fn let_decl(&mut self, n: NodeId) {
-        let name = self.all(n, Nt::Ident).first().and_then(|i| self.ident(*i));
+        let name = self.name_of(n);
         let ty = self.ty(n);
         let value = self.first(n, Nt::Expr);
         if let Some(t) = ty {
@@ -1472,7 +1472,9 @@ impl Walk<'_, '_> {
             self.walk(v);
         }
         let site = value.map(|v| self.cst.span(v).start);
-        if self.first(n, Nt::LetPattern).is_none() {
+        if let Some(pattern) = self.first(n, Nt::LetPattern) {
+            self.pattern(pattern, site);
+        } else {
             self.path_pattern(n, site);
         }
     }
@@ -1979,20 +1981,16 @@ impl Walk<'_, '_> {
     /// `∀ x: A.`: opens the scope of `x`; the caller closes it.
     /// `∀ x: A, y: B.`: each name is in scope in the types after it and in the body.
     fn binder(&mut self, n: NodeId) {
-        let idents: Vec<NodeId> = self
-            .kids(n)
-            .into_iter()
-            .filter(|c| self.nt(*c) == Some(Nt::Ident))
-            .collect();
+        let binders = self.all(n, Nt::BindName);
         let tys = self.tys(n);
         let sig = squeeze(&self.header(n, &[Nt::QDot]));
         self.frames.push(HashMap::new());
-        for (k, ident) in idents.into_iter().enumerate() {
+        for (k, binder) in binders.into_iter().enumerate() {
             let ty = tys.get(k).copied();
             if let Some(t) = ty {
                 self.walk(t);
             }
-            if let Some((name, span)) = self.ident(ident) {
+            if let Some((name, span)) = self.name_of(binder) {
                 let declared = ty.map(|t| squeeze(self.text(self.cst.span(t))));
                 let d = self.new_def(&name, Kind::Binder, span, sig.clone());
                 self.idx.defs[d].declared = declared;
@@ -2060,11 +2058,23 @@ impl Walk<'_, '_> {
     }
 
     fn pattern(&mut self, p: NodeId, site: Option<u32>) {
-        for alt in self.all(p, Nt::PatternAlt) {
-            for c in self.kids(alt) {
-                if self.nt(c) == Some(Nt::PathPattern) {
-                    self.path_pattern(c, site);
+        for child in self.kids(p) {
+            match self.nt(child) {
+                Some(Nt::PathPattern) => self.path_pattern(child, site),
+                Some(Nt::ListPatternRest) => {
+                    if let Some((name, span)) = self.name_of(child) {
+                        self.bind_pattern(&name, span, site, None);
+                    }
                 }
+                Some(
+                    Nt::Pattern
+                    | Nt::PatternAlt
+                    | Nt::ProductPattern
+                    | Nt::ListPattern
+                    | Nt::ListPatternItems
+                    | Nt::LabelPattern,
+                ) => self.pattern(child, site),
+                _ => {}
             }
         }
     }
@@ -2094,7 +2104,10 @@ impl Walk<'_, '_> {
     }
 
     fn path_pattern(&mut self, n: NodeId, site: Option<u32>) {
-        let idents = self.path_segments(&self.all(n, Nt::Ident));
+        let idents = self
+            .first(n, Nt::BindName)
+            .map(|name| self.path_segments(&self.all(name, Nt::Ident)))
+            .unwrap_or_default();
         let args = self.first(n, Nt::PatternArgs);
         let mut cur = None;
         if let [(name, span)] = idents.as_slice()
@@ -2129,10 +2142,7 @@ impl Walk<'_, '_> {
                 Some(Nt::Pattern) => self.pattern(c, site),
                 Some(Nt::FieldPatterns) => {
                     for fp in self.list(c, Nt::FieldPattern, Nt::FieldPatternsTail) {
-                        let Some(i) = self.first(fp, Nt::Ident) else {
-                            continue;
-                        };
-                        let Some((name, span)) = self.ident(i) else {
+                        let Some((name, span)) = self.name_of(fp) else {
                             continue;
                         };
                         match self.first(fp, Nt::Pattern) {
@@ -2206,8 +2216,8 @@ impl Walk<'_, '_> {
                 Some(Nt::Pattern) => self.pattern(c, site),
                 Some(Nt::RParen) => after_paren = true,
                 // The continuation: `ask(q), k => …`.
-                Some(Nt::Ident) if after_paren => {
-                    if let Some((name, span)) = self.ident(c) {
+                Some(Nt::BindName) if after_paren => {
+                    if let Some((name, span)) = self.name_of(c) {
                         let d = self.new_def(
                             &name,
                             Kind::Param,

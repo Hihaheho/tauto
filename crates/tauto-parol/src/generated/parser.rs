@@ -1355,31 +1355,31 @@ pub const NON_TERMINALS: &[&str; 687] = &[
 pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     /* 0 - "Amp" */
     LookaheadDFA {
-        prod0: 945,
+        prod0: 946,
         transitions: &[],
         k: 0,
     },
     /* 1 - "AmpAmp" */
     LookaheadDFA {
-        prod0: 943,
+        prod0: 944,
         transitions: &[],
         k: 0,
     },
     /* 2 - "AmpRc" */
     LookaheadDFA {
-        prod0: 944,
+        prod0: 945,
         transitions: &[],
         k: 0,
     },
     /* 3 - "AndSign" */
     LookaheadDFA {
-        prod0: 885,
+        prod0: 886,
         transitions: &[],
         k: 0,
     },
     /* 4 - "AngleExpr" */
     LookaheadDFA {
-        prod0: 381,
+        prod0: 382,
         transitions: &[],
         k: 0,
     },
@@ -1387,15 +1387,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 80, 1, 382),
-            Trans(0, 90, 2, 383),
-            Trans(0, 99, 2, 383),
+            Trans(0, 80, 1, 383),
+            Trans(0, 90, 2, 384),
+            Trans(0, 99, 2, 384),
         ],
         k: 1,
     },
     /* 6 - "AngleType" */
     LookaheadDFA {
-        prod0: 376,
+        prod0: 377,
         transitions: &[],
         k: 0,
     },
@@ -1403,13 +1403,13 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 26, 1, 377),
-            Trans(0, 79, 2, 378),
-            Trans(0, 80, 2, 378),
-            Trans(0, 90, 2, 378),
-            Trans(0, 99, 2, 378),
-            Trans(0, 103, 2, 378),
-            Trans(0, 108, 2, 378),
+            Trans(0, 26, 1, 378),
+            Trans(0, 79, 2, 379),
+            Trans(0, 80, 2, 379),
+            Trans(0, 90, 2, 379),
+            Trans(0, 99, 2, 379),
+            Trans(0, 103, 2, 379),
+            Trans(0, 108, 2, 379),
         ],
         k: 1,
     },
@@ -1417,30 +1417,30 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 79, 1, 379),
-            Trans(0, 80, 2, 380),
-            Trans(0, 90, 2, 380),
-            Trans(0, 99, 2, 380),
-            Trans(0, 103, 2, 380),
-            Trans(0, 108, 2, 380),
+            Trans(0, 79, 1, 380),
+            Trans(0, 80, 2, 381),
+            Trans(0, 90, 2, 381),
+            Trans(0, 99, 2, 381),
+            Trans(0, 103, 2, 381),
+            Trans(0, 108, 2, 381),
         ],
         k: 1,
     },
     /* 9 - "AnonRecord" */
     LookaheadDFA {
-        prod0: 561,
+        prod0: 562,
         transitions: &[],
         k: 0,
     },
     /* 10 - "Arm" */
     LookaheadDFA {
-        prod0: 725,
+        prod0: 726,
         transitions: &[],
         k: 0,
     },
     /* 11 - "ArmBody" */
     LookaheadDFA {
-        prod0: 730,
+        prod0: 731,
         transitions: &[],
         k: 0,
     },
@@ -1448,21 +1448,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 41, 2, 729),
-            Trans(0, 80, 2, 729),
-            Trans(0, 98, 1, 728),
+            Trans(0, 41, 2, 730),
+            Trans(0, 80, 2, 730),
+            Trans(0, 98, 1, 729),
         ],
         k: 1,
     },
     /* 13 - "ArmOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 41, 1, 726), Trans(0, 80, 2, 727)],
+        transitions: &[Trans(0, 41, 1, 727), Trans(0, 80, 2, 728)],
         k: 1,
     },
     /* 14 - "ArmType" */
     LookaheadDFA {
-        prod0: 731,
+        prod0: 732,
         transitions: &[],
         k: 0,
     },
@@ -1470,33 +1470,33 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 26, 1, 732),
-            Trans(0, 41, 2, 733),
-            Trans(0, 79, 1, 732),
-            Trans(0, 80, 2, 733),
-            Trans(0, 92, 2, 733),
+            Trans(0, 26, 1, 733),
+            Trans(0, 41, 2, 734),
+            Trans(0, 79, 1, 733),
+            Trans(0, 80, 2, 734),
+            Trans(0, 92, 2, 734),
         ],
         k: 1,
     },
     /* 16 - "ArmTypeOp" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 26, 1, 736), Trans(0, 79, 2, 737)],
+        transitions: &[Trans(0, 26, 1, 737), Trans(0, 79, 2, 738)],
         k: 1,
     },
     /* 17 - "ArmTypeOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 41, 2, 735),
-            Trans(0, 80, 2, 735),
-            Trans(0, 92, 1, 734),
+            Trans(0, 41, 2, 736),
+            Trans(0, 80, 2, 736),
+            Trans(0, 92, 1, 735),
         ],
         k: 1,
     },
     /* 18 - "Arms" */
     LookaheadDFA {
-        prod0: 713,
+        prod0: 714,
         transitions: &[],
         k: 0,
     },
@@ -1504,23 +1504,23 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 715),
-            Trans(0, 71, 2, 715),
-            Trans(0, 72, 2, 715),
-            Trans(0, 75, 1, 714),
-            Trans(0, 87, 2, 715),
-            Trans(0, 94, 2, 715),
-            Trans(0, 95, 2, 715),
-            Trans(0, 96, 2, 715),
-            Trans(0, 99, 1, 714),
-            Trans(0, 104, 2, 715),
-            Trans(0, 110, 2, 715),
-            Trans(0, 112, 2, 715),
-            Trans(0, 113, 2, 715),
-            Trans(0, 114, 2, 715),
-            Trans(0, 115, 2, 715),
-            Trans(0, 116, 2, 715),
-            Trans(0, 144, 2, 715),
+            Trans(0, 6, 2, 716),
+            Trans(0, 71, 2, 716),
+            Trans(0, 72, 2, 716),
+            Trans(0, 75, 1, 715),
+            Trans(0, 87, 2, 716),
+            Trans(0, 94, 2, 716),
+            Trans(0, 95, 2, 716),
+            Trans(0, 96, 2, 716),
+            Trans(0, 99, 1, 715),
+            Trans(0, 104, 2, 716),
+            Trans(0, 110, 2, 716),
+            Trans(0, 112, 2, 716),
+            Trans(0, 113, 2, 716),
+            Trans(0, 114, 2, 716),
+            Trans(0, 115, 2, 716),
+            Trans(0, 116, 2, 716),
+            Trans(0, 144, 2, 716),
         ],
         k: 1,
     },
@@ -1528,27 +1528,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 716),
-            Trans(0, 71, 1, 716),
-            Trans(0, 72, 1, 716),
-            Trans(0, 87, 1, 716),
-            Trans(0, 94, 1, 716),
-            Trans(0, 95, 1, 716),
-            Trans(0, 96, 1, 716),
-            Trans(0, 104, 1, 716),
-            Trans(0, 110, 1, 716),
-            Trans(0, 112, 2, 717),
-            Trans(0, 113, 1, 716),
-            Trans(0, 114, 1, 716),
-            Trans(0, 115, 1, 716),
-            Trans(0, 116, 1, 716),
-            Trans(0, 144, 1, 716),
+            Trans(0, 6, 1, 717),
+            Trans(0, 71, 1, 717),
+            Trans(0, 72, 1, 717),
+            Trans(0, 87, 1, 717),
+            Trans(0, 94, 1, 717),
+            Trans(0, 95, 1, 717),
+            Trans(0, 96, 1, 717),
+            Trans(0, 104, 1, 717),
+            Trans(0, 110, 1, 717),
+            Trans(0, 112, 2, 718),
+            Trans(0, 113, 1, 717),
+            Trans(0, 114, 1, 717),
+            Trans(0, 115, 1, 717),
+            Trans(0, 116, 1, 717),
+            Trans(0, 144, 1, 717),
         ],
         k: 1,
     },
     /* 21 - "ArmsTail" */
     LookaheadDFA {
-        prod0: 718,
+        prod0: 719,
         transitions: &[],
         k: 0,
     },
@@ -1556,9 +1556,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 719),
-            Trans(0, 99, 1, 719),
-            Trans(0, 112, 2, 724),
+            Trans(0, 75, 1, 720),
+            Trans(0, 99, 1, 720),
+            Trans(0, 112, 2, 725),
         ],
         k: 1,
     },
@@ -1566,21 +1566,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 722),
-            Trans(0, 71, 1, 722),
-            Trans(0, 72, 1, 722),
-            Trans(0, 87, 1, 722),
-            Trans(0, 94, 1, 722),
-            Trans(0, 95, 1, 722),
-            Trans(0, 96, 1, 722),
-            Trans(0, 104, 1, 722),
-            Trans(0, 110, 1, 722),
-            Trans(0, 112, 2, 723),
-            Trans(0, 113, 1, 722),
-            Trans(0, 114, 1, 722),
-            Trans(0, 115, 1, 722),
-            Trans(0, 116, 1, 722),
-            Trans(0, 144, 1, 722),
+            Trans(0, 6, 1, 723),
+            Trans(0, 71, 1, 723),
+            Trans(0, 72, 1, 723),
+            Trans(0, 87, 1, 723),
+            Trans(0, 94, 1, 723),
+            Trans(0, 95, 1, 723),
+            Trans(0, 96, 1, 723),
+            Trans(0, 104, 1, 723),
+            Trans(0, 110, 1, 723),
+            Trans(0, 112, 2, 724),
+            Trans(0, 113, 1, 723),
+            Trans(0, 114, 1, 723),
+            Trans(0, 115, 1, 723),
+            Trans(0, 116, 1, 723),
+            Trans(0, 144, 1, 723),
         ],
         k: 1,
     },
@@ -1588,35 +1588,35 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 721),
-            Trans(0, 71, 2, 721),
-            Trans(0, 72, 2, 721),
-            Trans(0, 75, 1, 720),
-            Trans(0, 87, 2, 721),
-            Trans(0, 94, 2, 721),
-            Trans(0, 95, 2, 721),
-            Trans(0, 96, 2, 721),
-            Trans(0, 99, 1, 720),
-            Trans(0, 104, 2, 721),
-            Trans(0, 110, 2, 721),
-            Trans(0, 112, 2, 721),
-            Trans(0, 113, 2, 721),
-            Trans(0, 114, 2, 721),
-            Trans(0, 115, 2, 721),
-            Trans(0, 116, 2, 721),
-            Trans(0, 144, 2, 721),
+            Trans(0, 6, 2, 722),
+            Trans(0, 71, 2, 722),
+            Trans(0, 72, 2, 722),
+            Trans(0, 75, 1, 721),
+            Trans(0, 87, 2, 722),
+            Trans(0, 94, 2, 722),
+            Trans(0, 95, 2, 722),
+            Trans(0, 96, 2, 722),
+            Trans(0, 99, 1, 721),
+            Trans(0, 104, 2, 722),
+            Trans(0, 110, 2, 722),
+            Trans(0, 112, 2, 722),
+            Trans(0, 113, 2, 722),
+            Trans(0, 114, 2, 722),
+            Trans(0, 115, 2, 722),
+            Trans(0, 116, 2, 722),
+            Trans(0, 144, 2, 722),
         ],
         k: 1,
     },
     /* 25 - "Assign" */
     LookaheadDFA {
-        prod0: 936,
+        prod0: 937,
         transitions: &[],
         k: 0,
     },
     /* 26 - "At" */
     LookaheadDFA {
-        prod0: 952,
+        prod0: 953,
         transitions: &[],
         k: 0,
     },
@@ -1701,25 +1701,25 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 34 - "AxiomDecl" */
     LookaheadDFA {
-        prod0: 1134,
+        prod0: 1135,
         transitions: &[],
         k: 0,
     },
     /* 35 - "AxiomDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 1141), Trans(0, 107, 2, 1142)],
+        transitions: &[Trans(0, 89, 1, 1142), Trans(0, 107, 2, 1143)],
         k: 1,
     },
     /* 36 - "AxiomDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 1135),
-            Trans(0, 87, 1, 1135),
-            Trans(0, 95, 1, 1135),
-            Trans(0, 108, 2, 1140),
-            Trans(0, 144, 1, 1135),
+            Trans(0, 86, 1, 1136),
+            Trans(0, 87, 1, 1136),
+            Trans(0, 95, 1, 1136),
+            Trans(0, 108, 2, 1141),
+            Trans(0, 144, 1, 1136),
         ],
         k: 1,
     },
@@ -1729,66 +1729,66 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 1136),
-            Trans(1, 87, 2, 1136),
-            Trans(1, 95, 2, 1136),
-            Trans(1, 108, 4, 1137),
-            Trans(1, 144, 2, 1136),
-            Trans(3, 98, 4, 1137),
+            Trans(1, 86, 2, 1137),
+            Trans(1, 87, 2, 1137),
+            Trans(1, 95, 2, 1137),
+            Trans(1, 108, 4, 1138),
+            Trans(1, 144, 2, 1137),
+            Trans(3, 98, 4, 1138),
         ],
         k: 2,
     },
     /* 38 - "AxiomDeclOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1138), Trans(0, 108, 2, 1139)],
+        transitions: &[Trans(0, 99, 1, 1139), Trans(0, 108, 2, 1140)],
         k: 1,
     },
     /* 39 - "Bang" */
     LookaheadDFA {
-        prod0: 950,
+        prod0: 951,
         transitions: &[],
         k: 0,
     },
     /* 40 - "BangEq" */
     LookaheadDFA {
-        prod0: 940,
+        prod0: 941,
         transitions: &[],
         k: 0,
     },
     /* 41 - "BindName" */
     LookaheadDFA {
-        prod0: 191,
+        prod0: 192,
         transitions: &[],
         k: 0,
     },
     /* 42 - "BindNameOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 95, 1, 192), Trans(0, 144, 2, 193)],
+        transitions: &[Trans(0, 95, 1, 193), Trans(0, 144, 2, 194)],
         k: 1,
     },
     /* 43 - "Binder" */
     LookaheadDFA {
-        prod0: 404,
+        prod0: 405,
         transitions: &[],
         k: 0,
     },
     /* 44 - "BinderList" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 405), Trans(0, 100, 2, 406)],
+        transitions: &[Trans(0, 99, 1, 406), Trans(0, 100, 2, 407)],
         k: 1,
     },
     /* 45 - "Block" */
     LookaheadDFA {
-        prod0: 557,
+        prod0: 558,
         transitions: &[],
         k: 0,
     },
     /* 46 - "BodyType" */
     LookaheadDFA {
-        prod0: 336,
+        prod0: 337,
         transitions: &[],
         k: 0,
     },
@@ -1796,37 +1796,37 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 13, 2, 338),
-            Trans(0, 17, 2, 338),
-            Trans(0, 20, 2, 338),
-            Trans(0, 26, 1, 337),
-            Trans(0, 27, 1, 337),
-            Trans(0, 28, 1, 337),
-            Trans(0, 29, 1, 337),
-            Trans(0, 50, 2, 338),
-            Trans(0, 54, 2, 338),
-            Trans(0, 64, 2, 338),
-            Trans(0, 75, 2, 338),
-            Trans(0, 79, 1, 337),
-            Trans(0, 80, 2, 338),
-            Trans(0, 81, 1, 337),
-            Trans(0, 82, 1, 337),
-            Trans(0, 83, 1, 337),
-            Trans(0, 84, 1, 337),
-            Trans(0, 85, 1, 337),
-            Trans(0, 88, 1, 337),
-            Trans(0, 89, 1, 337),
-            Trans(0, 90, 1, 337),
-            Trans(0, 91, 1, 337),
-            Trans(0, 92, 2, 338),
-            Trans(0, 93, 1, 337),
-            Trans(0, 99, 2, 338),
-            Trans(0, 103, 1, 337),
-            Trans(0, 104, 1, 337),
-            Trans(0, 105, 1, 337),
-            Trans(0, 106, 1, 337),
-            Trans(0, 111, 2, 338),
-            Trans(0, 112, 2, 338),
+            Trans(0, 13, 2, 339),
+            Trans(0, 17, 2, 339),
+            Trans(0, 20, 2, 339),
+            Trans(0, 26, 1, 338),
+            Trans(0, 27, 1, 338),
+            Trans(0, 28, 1, 338),
+            Trans(0, 29, 1, 338),
+            Trans(0, 50, 2, 339),
+            Trans(0, 54, 2, 339),
+            Trans(0, 64, 2, 339),
+            Trans(0, 75, 2, 339),
+            Trans(0, 79, 1, 338),
+            Trans(0, 80, 2, 339),
+            Trans(0, 81, 1, 338),
+            Trans(0, 82, 1, 338),
+            Trans(0, 83, 1, 338),
+            Trans(0, 84, 1, 338),
+            Trans(0, 85, 1, 338),
+            Trans(0, 88, 1, 338),
+            Trans(0, 89, 1, 338),
+            Trans(0, 90, 1, 338),
+            Trans(0, 91, 1, 338),
+            Trans(0, 92, 2, 339),
+            Trans(0, 93, 1, 338),
+            Trans(0, 99, 2, 339),
+            Trans(0, 103, 1, 338),
+            Trans(0, 104, 1, 338),
+            Trans(0, 105, 1, 338),
+            Trans(0, 106, 1, 338),
+            Trans(0, 111, 2, 339),
+            Trans(0, 112, 2, 339),
         ],
         k: 1,
     },
@@ -1834,88 +1834,88 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 13, 2, 340),
-            Trans(0, 17, 2, 340),
-            Trans(0, 20, 2, 340),
-            Trans(0, 50, 2, 340),
-            Trans(0, 54, 2, 340),
-            Trans(0, 64, 2, 340),
-            Trans(0, 75, 2, 340),
-            Trans(0, 80, 2, 340),
-            Trans(0, 92, 1, 339),
-            Trans(0, 99, 2, 340),
-            Trans(0, 111, 2, 340),
-            Trans(0, 112, 2, 340),
+            Trans(0, 13, 2, 341),
+            Trans(0, 17, 2, 341),
+            Trans(0, 20, 2, 341),
+            Trans(0, 50, 2, 341),
+            Trans(0, 54, 2, 341),
+            Trans(0, 64, 2, 341),
+            Trans(0, 75, 2, 341),
+            Trans(0, 80, 2, 341),
+            Trans(0, 92, 1, 340),
+            Trans(0, 99, 2, 341),
+            Trans(0, 111, 2, 341),
+            Trans(0, 112, 2, 341),
         ],
         k: 1,
     },
     /* 49 - "Borrow" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 86, 2, 186), Trans(0, 87, 1, 185)],
+        transitions: &[Trans(0, 86, 2, 187), Trans(0, 87, 1, 186)],
         k: 1,
     },
     /* 50 - "BorrowMode" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 57, 1, 189), Trans(0, 58, 2, 190)],
+        transitions: &[Trans(0, 57, 1, 190), Trans(0, 58, 2, 191)],
         k: 1,
     },
     /* 51 - "BorrowOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 188),
-            Trans(0, 15, 2, 188),
-            Trans(0, 16, 2, 188),
-            Trans(0, 21, 2, 188),
-            Trans(0, 22, 2, 188),
-            Trans(0, 24, 2, 188),
-            Trans(0, 30, 2, 188),
-            Trans(0, 38, 2, 188),
-            Trans(0, 41, 2, 188),
-            Trans(0, 43, 2, 188),
-            Trans(0, 47, 2, 188),
-            Trans(0, 49, 2, 188),
-            Trans(0, 52, 2, 188),
-            Trans(0, 57, 1, 187),
-            Trans(0, 58, 1, 187),
-            Trans(0, 71, 2, 188),
-            Trans(0, 72, 2, 188),
-            Trans(0, 73, 2, 188),
-            Trans(0, 86, 2, 188),
-            Trans(0, 87, 2, 188),
-            Trans(0, 94, 2, 188),
-            Trans(0, 95, 2, 188),
-            Trans(0, 103, 2, 188),
-            Trans(0, 104, 2, 188),
-            Trans(0, 105, 2, 188),
-            Trans(0, 107, 2, 188),
-            Trans(0, 109, 2, 188),
-            Trans(0, 110, 2, 188),
-            Trans(0, 111, 2, 188),
-            Trans(0, 113, 2, 188),
-            Trans(0, 114, 2, 188),
-            Trans(0, 115, 2, 188),
-            Trans(0, 116, 2, 188),
-            Trans(0, 117, 2, 188),
-            Trans(0, 118, 2, 188),
-            Trans(0, 119, 2, 188),
-            Trans(0, 120, 2, 188),
-            Trans(0, 121, 2, 188),
-            Trans(0, 122, 2, 188),
-            Trans(0, 123, 2, 188),
-            Trans(0, 124, 2, 188),
-            Trans(0, 141, 2, 188),
-            Trans(0, 142, 2, 188),
-            Trans(0, 143, 2, 188),
-            Trans(0, 144, 2, 188),
+            Trans(0, 6, 2, 189),
+            Trans(0, 15, 2, 189),
+            Trans(0, 16, 2, 189),
+            Trans(0, 21, 2, 189),
+            Trans(0, 22, 2, 189),
+            Trans(0, 24, 2, 189),
+            Trans(0, 30, 2, 189),
+            Trans(0, 38, 2, 189),
+            Trans(0, 41, 2, 189),
+            Trans(0, 43, 2, 189),
+            Trans(0, 47, 2, 189),
+            Trans(0, 49, 2, 189),
+            Trans(0, 52, 2, 189),
+            Trans(0, 57, 1, 188),
+            Trans(0, 58, 1, 188),
+            Trans(0, 71, 2, 189),
+            Trans(0, 72, 2, 189),
+            Trans(0, 73, 2, 189),
+            Trans(0, 86, 2, 189),
+            Trans(0, 87, 2, 189),
+            Trans(0, 94, 2, 189),
+            Trans(0, 95, 2, 189),
+            Trans(0, 103, 2, 189),
+            Trans(0, 104, 2, 189),
+            Trans(0, 105, 2, 189),
+            Trans(0, 107, 2, 189),
+            Trans(0, 109, 2, 189),
+            Trans(0, 110, 2, 189),
+            Trans(0, 111, 2, 189),
+            Trans(0, 113, 2, 189),
+            Trans(0, 114, 2, 189),
+            Trans(0, 115, 2, 189),
+            Trans(0, 116, 2, 189),
+            Trans(0, 117, 2, 189),
+            Trans(0, 118, 2, 189),
+            Trans(0, 119, 2, 189),
+            Trans(0, 120, 2, 189),
+            Trans(0, 121, 2, 189),
+            Trans(0, 122, 2, 189),
+            Trans(0, 123, 2, 189),
+            Trans(0, 124, 2, 189),
+            Trans(0, 141, 2, 189),
+            Trans(0, 142, 2, 189),
+            Trans(0, 143, 2, 189),
+            Trans(0, 144, 2, 189),
         ],
         k: 1,
     },
     /* 52 - "BorrowPath" */
     LookaheadDFA {
-        prod0: 133,
+        prod0: 134,
         transitions: &[],
         k: 0,
     },
@@ -1923,10 +1923,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 99, 2, 135),
-            Trans(0, 102, 1, 134),
-            Trans(0, 107, 2, 135),
-            Trans(0, 108, 2, 135),
+            Trans(0, 99, 2, 136),
+            Trans(0, 102, 1, 135),
+            Trans(0, 107, 2, 136),
+            Trans(0, 108, 2, 136),
         ],
         k: 1,
     },
@@ -1934,22 +1934,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 99, 2, 137),
-            Trans(0, 107, 1, 136),
-            Trans(0, 108, 2, 137),
+            Trans(0, 99, 2, 138),
+            Trans(0, 107, 1, 137),
+            Trans(0, 108, 2, 138),
         ],
         k: 1,
     },
     /* 55 - "BoxHole" */
     LookaheadDFA {
-        prod0: 510,
+        prod0: 511,
         transitions: &[],
         k: 0,
     },
     /* 56 - "Brace" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 109, 1, 544), Trans(0, 111, 2, 545)],
+        transitions: &[Trans(0, 109, 1, 545), Trans(0, 111, 2, 546)],
         k: 1,
     },
     /* 57 - "BraceBody" */
@@ -2034,778 +2034,779 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(0, 142, 44, -1),
             Trans(0, 143, 41, -1),
             Trans(0, 144, 5, -1),
-            Trans(1, 6, 2, 546),
-            Trans(1, 7, 2, 546),
-            Trans(1, 8, 2, 546),
-            Trans(1, 9, 2, 546),
-            Trans(1, 10, 2, 546),
-            Trans(1, 11, 2, 546),
-            Trans(1, 12, 2, 546),
-            Trans(1, 13, 2, 546),
-            Trans(1, 15, 2, 546),
-            Trans(1, 16, 2, 546),
-            Trans(1, 18, 2, 546),
-            Trans(1, 19, 2, 546),
-            Trans(1, 21, 2, 546),
-            Trans(1, 22, 2, 546),
-            Trans(1, 24, 2, 546),
-            Trans(1, 25, 2, 546),
-            Trans(1, 30, 2, 546),
-            Trans(1, 31, 2, 546),
-            Trans(1, 32, 2, 546),
-            Trans(1, 33, 2, 546),
-            Trans(1, 34, 2, 546),
-            Trans(1, 35, 2, 546),
-            Trans(1, 36, 2, 546),
-            Trans(1, 38, 2, 546),
-            Trans(1, 39, 2, 546),
-            Trans(1, 40, 2, 546),
-            Trans(1, 41, 2, 546),
-            Trans(1, 43, 2, 546),
-            Trans(1, 44, 2, 546),
-            Trans(1, 45, 2, 546),
-            Trans(1, 46, 2, 546),
-            Trans(1, 47, 2, 546),
-            Trans(1, 49, 2, 546),
-            Trans(1, 52, 2, 546),
-            Trans(1, 59, 2, 546),
-            Trans(1, 60, 2, 546),
-            Trans(1, 61, 2, 546),
-            Trans(1, 62, 2, 546),
-            Trans(1, 63, 2, 546),
-            Trans(1, 65, 2, 546),
-            Trans(1, 66, 2, 546),
-            Trans(1, 68, 2, 546),
-            Trans(1, 71, 2, 546),
-            Trans(1, 72, 2, 546),
-            Trans(1, 73, 2, 546),
-            Trans(1, 75, 2, 546),
-            Trans(1, 77, 2, 546),
-            Trans(1, 86, 2, 546),
-            Trans(1, 87, 2, 546),
-            Trans(1, 94, 2, 546),
-            Trans(1, 95, 2, 546),
-            Trans(1, 103, 2, 546),
-            Trans(1, 104, 2, 546),
-            Trans(1, 105, 2, 546),
-            Trans(1, 107, 2, 546),
-            Trans(1, 109, 2, 546),
-            Trans(1, 110, 2, 546),
-            Trans(1, 111, 2, 546),
-            Trans(1, 112, 2, 546),
-            Trans(1, 113, 2, 546),
-            Trans(1, 114, 2, 546),
-            Trans(1, 115, 2, 546),
-            Trans(1, 116, 2, 546),
-            Trans(1, 117, 2, 546),
-            Trans(1, 118, 2, 546),
-            Trans(1, 119, 2, 546),
-            Trans(1, 120, 2, 546),
-            Trans(1, 121, 2, 546),
-            Trans(1, 122, 2, 546),
-            Trans(1, 123, 2, 546),
-            Trans(1, 124, 2, 546),
-            Trans(1, 138, 2, 546),
-            Trans(1, 139, 2, 546),
-            Trans(1, 140, 2, 546),
-            Trans(1, 141, 2, 546),
-            Trans(1, 142, 2, 546),
-            Trans(1, 143, 2, 546),
-            Trans(1, 144, 2, 546),
-            Trans(3, 95, 6, 547),
-            Trans(3, 107, 6, 547),
-            Trans(3, 144, 6, 547),
-            Trans(4, 144, 6, 547),
-            Trans(5, 26, 45, 549),
-            Trans(5, 27, 45, 549),
-            Trans(5, 28, 45, 549),
-            Trans(5, 29, 45, 549),
-            Trans(5, 75, 45, 549),
-            Trans(5, 77, 45, 549),
-            Trans(5, 78, 45, 549),
-            Trans(5, 79, 45, 549),
-            Trans(5, 80, 45, 549),
-            Trans(5, 81, 45, 549),
-            Trans(5, 82, 45, 549),
-            Trans(5, 83, 45, 549),
-            Trans(5, 84, 45, 549),
-            Trans(5, 85, 45, 549),
-            Trans(5, 88, 45, 549),
-            Trans(5, 89, 45, 549),
-            Trans(5, 90, 45, 549),
-            Trans(5, 91, 45, 549),
-            Trans(5, 92, 45, 549),
-            Trans(5, 93, 45, 549),
-            Trans(5, 97, 45, 549),
-            Trans(5, 98, 6, 547),
-            Trans(5, 102, 45, 549),
-            Trans(5, 103, 45, 549),
-            Trans(5, 104, 45, 549),
-            Trans(5, 105, 45, 549),
-            Trans(5, 106, 45, 549),
-            Trans(5, 107, 45, 549),
-            Trans(5, 111, 45, 549),
-            Trans(5, 112, 45, 549),
-            Trans(7, 6, 8, 548),
-            Trans(7, 7, 8, 548),
-            Trans(7, 8, 8, 548),
-            Trans(7, 9, 8, 548),
-            Trans(7, 10, 8, 548),
-            Trans(7, 11, 8, 548),
-            Trans(7, 12, 8, 548),
-            Trans(7, 13, 8, 548),
-            Trans(7, 15, 8, 548),
-            Trans(7, 16, 8, 548),
-            Trans(7, 18, 8, 548),
-            Trans(7, 19, 8, 548),
-            Trans(7, 21, 8, 548),
-            Trans(7, 22, 8, 548),
-            Trans(7, 24, 8, 548),
-            Trans(7, 25, 8, 548),
-            Trans(7, 30, 8, 548),
-            Trans(7, 31, 8, 548),
-            Trans(7, 32, 8, 548),
-            Trans(7, 33, 8, 548),
-            Trans(7, 34, 8, 548),
-            Trans(7, 35, 8, 548),
-            Trans(7, 36, 8, 548),
-            Trans(7, 38, 8, 548),
-            Trans(7, 39, 8, 548),
-            Trans(7, 40, 8, 548),
-            Trans(7, 41, 8, 548),
-            Trans(7, 43, 8, 548),
-            Trans(7, 44, 8, 548),
-            Trans(7, 45, 8, 548),
-            Trans(7, 46, 8, 548),
-            Trans(7, 47, 8, 548),
-            Trans(7, 49, 8, 548),
-            Trans(7, 52, 8, 548),
-            Trans(7, 60, 8, 548),
-            Trans(7, 61, 8, 548),
-            Trans(7, 62, 8, 548),
-            Trans(7, 63, 8, 548),
-            Trans(7, 65, 8, 548),
-            Trans(7, 66, 8, 548),
-            Trans(7, 68, 8, 548),
-            Trans(7, 71, 8, 548),
-            Trans(7, 72, 8, 548),
-            Trans(7, 73, 8, 548),
-            Trans(7, 75, 8, 548),
-            Trans(7, 77, 8, 548),
-            Trans(7, 86, 8, 548),
-            Trans(7, 87, 8, 548),
-            Trans(7, 94, 8, 548),
-            Trans(7, 103, 8, 548),
-            Trans(7, 104, 8, 548),
-            Trans(7, 105, 8, 548),
-            Trans(7, 107, 8, 548),
-            Trans(7, 109, 8, 548),
-            Trans(7, 110, 8, 548),
-            Trans(7, 111, 8, 548),
-            Trans(7, 112, 8, 548),
-            Trans(7, 113, 8, 548),
-            Trans(7, 114, 8, 548),
-            Trans(7, 115, 8, 548),
-            Trans(7, 116, 8, 548),
-            Trans(7, 117, 8, 548),
-            Trans(7, 118, 8, 548),
-            Trans(7, 119, 8, 548),
-            Trans(7, 120, 8, 548),
-            Trans(7, 121, 8, 548),
-            Trans(7, 122, 8, 548),
-            Trans(7, 123, 8, 548),
-            Trans(7, 124, 8, 548),
-            Trans(7, 138, 8, 548),
-            Trans(7, 139, 8, 548),
-            Trans(7, 140, 8, 548),
-            Trans(7, 141, 8, 548),
-            Trans(7, 142, 8, 548),
-            Trans(7, 143, 8, 548),
-            Trans(7, 144, 8, 548),
-            Trans(9, 5, 45, 549),
-            Trans(9, 6, 45, 549),
-            Trans(9, 15, 45, 549),
-            Trans(9, 16, 45, 549),
-            Trans(9, 21, 45, 549),
-            Trans(9, 22, 45, 549),
-            Trans(9, 24, 45, 549),
-            Trans(9, 25, 45, 549),
-            Trans(9, 30, 45, 549),
-            Trans(9, 38, 45, 549),
-            Trans(9, 41, 45, 549),
-            Trans(9, 43, 45, 549),
-            Trans(9, 47, 45, 549),
-            Trans(9, 49, 45, 549),
-            Trans(9, 52, 45, 549),
-            Trans(9, 71, 45, 549),
-            Trans(9, 72, 45, 549),
-            Trans(9, 73, 45, 549),
-            Trans(9, 86, 45, 549),
-            Trans(9, 87, 45, 549),
-            Trans(9, 94, 45, 549),
-            Trans(9, 101, 45, 549),
-            Trans(9, 103, 45, 549),
-            Trans(9, 104, 45, 549),
-            Trans(9, 105, 45, 549),
-            Trans(9, 107, 45, 549),
-            Trans(9, 109, 45, 549),
-            Trans(9, 110, 45, 549),
-            Trans(9, 111, 45, 549),
-            Trans(9, 113, 45, 549),
-            Trans(9, 114, 45, 549),
-            Trans(9, 115, 45, 549),
-            Trans(9, 116, 45, 549),
-            Trans(9, 117, 45, 549),
-            Trans(9, 118, 45, 549),
-            Trans(9, 119, 45, 549),
-            Trans(9, 120, 45, 549),
-            Trans(9, 121, 45, 549),
-            Trans(9, 122, 45, 549),
-            Trans(9, 123, 45, 549),
-            Trans(9, 124, 45, 549),
-            Trans(9, 141, 45, 549),
-            Trans(9, 142, 45, 549),
-            Trans(9, 143, 45, 549),
-            Trans(9, 144, 45, 549),
-            Trans(10, 95, 45, 549),
-            Trans(10, 144, 45, 549),
-            Trans(11, 116, 45, 549),
-            Trans(11, 144, 45, 549),
-            Trans(12, 111, 45, 549),
-            Trans(13, 44, 45, 549),
-            Trans(13, 45, 45, 549),
-            Trans(13, 65, 45, 549),
-            Trans(13, 144, 45, 549),
-            Trans(14, 75, 45, 549),
-            Trans(14, 77, 45, 549),
-            Trans(14, 112, 45, 549),
-            Trans(15, 33, 45, 549),
-            Trans(16, 141, 45, 549),
-            Trans(17, 6, 45, 549),
-            Trans(17, 15, 45, 549),
-            Trans(17, 16, 45, 549),
-            Trans(17, 21, 45, 549),
-            Trans(17, 22, 45, 549),
-            Trans(17, 24, 45, 549),
-            Trans(17, 25, 45, 549),
-            Trans(17, 30, 45, 549),
-            Trans(17, 38, 45, 549),
-            Trans(17, 41, 45, 549),
-            Trans(17, 43, 45, 549),
-            Trans(17, 47, 45, 549),
-            Trans(17, 49, 45, 549),
-            Trans(17, 52, 45, 549),
-            Trans(17, 71, 45, 549),
-            Trans(17, 72, 45, 549),
-            Trans(17, 73, 45, 549),
-            Trans(17, 86, 45, 549),
-            Trans(17, 87, 45, 549),
-            Trans(17, 94, 45, 549),
-            Trans(17, 103, 45, 549),
-            Trans(17, 104, 45, 549),
-            Trans(17, 105, 45, 549),
-            Trans(17, 107, 45, 549),
-            Trans(17, 109, 45, 549),
-            Trans(17, 110, 45, 549),
-            Trans(17, 111, 45, 549),
-            Trans(17, 113, 45, 549),
-            Trans(17, 114, 45, 549),
-            Trans(17, 115, 45, 549),
-            Trans(17, 116, 45, 549),
-            Trans(17, 117, 45, 549),
-            Trans(17, 118, 45, 549),
-            Trans(17, 119, 45, 549),
-            Trans(17, 120, 45, 549),
-            Trans(17, 121, 45, 549),
-            Trans(17, 122, 45, 549),
-            Trans(17, 123, 45, 549),
-            Trans(17, 124, 45, 549),
-            Trans(17, 141, 45, 549),
-            Trans(17, 142, 45, 549),
-            Trans(17, 143, 45, 549),
-            Trans(17, 144, 45, 549),
-            Trans(18, 26, 45, 549),
-            Trans(18, 27, 45, 549),
-            Trans(18, 28, 45, 549),
-            Trans(18, 29, 45, 549),
-            Trans(18, 75, 45, 549),
-            Trans(18, 77, 45, 549),
-            Trans(18, 78, 45, 549),
-            Trans(18, 79, 45, 549),
-            Trans(18, 80, 45, 549),
-            Trans(18, 81, 45, 549),
-            Trans(18, 82, 45, 549),
-            Trans(18, 83, 45, 549),
-            Trans(18, 84, 45, 549),
-            Trans(18, 85, 45, 549),
-            Trans(18, 88, 45, 549),
-            Trans(18, 89, 45, 549),
-            Trans(18, 90, 45, 549),
-            Trans(18, 91, 45, 549),
-            Trans(18, 92, 45, 549),
-            Trans(18, 93, 45, 549),
-            Trans(18, 97, 45, 549),
-            Trans(18, 102, 45, 549),
-            Trans(18, 103, 45, 549),
-            Trans(18, 104, 45, 549),
-            Trans(18, 105, 45, 549),
-            Trans(18, 106, 45, 549),
-            Trans(18, 107, 45, 549),
-            Trans(18, 112, 45, 549),
-            Trans(19, 6, 45, 549),
-            Trans(19, 15, 45, 549),
-            Trans(19, 16, 45, 549),
-            Trans(19, 21, 45, 549),
-            Trans(19, 22, 45, 549),
-            Trans(19, 24, 45, 549),
-            Trans(19, 30, 45, 549),
-            Trans(19, 38, 45, 549),
-            Trans(19, 41, 45, 549),
-            Trans(19, 43, 45, 549),
-            Trans(19, 47, 45, 549),
-            Trans(19, 49, 45, 549),
-            Trans(19, 52, 45, 549),
-            Trans(19, 71, 45, 549),
-            Trans(19, 72, 45, 549),
-            Trans(19, 73, 45, 549),
-            Trans(19, 86, 45, 549),
-            Trans(19, 87, 45, 549),
-            Trans(19, 94, 45, 549),
-            Trans(19, 103, 45, 549),
-            Trans(19, 104, 45, 549),
-            Trans(19, 105, 45, 549),
-            Trans(19, 107, 45, 549),
-            Trans(19, 109, 45, 549),
-            Trans(19, 110, 45, 549),
-            Trans(19, 111, 45, 549),
-            Trans(19, 113, 45, 549),
-            Trans(19, 114, 45, 549),
-            Trans(19, 115, 45, 549),
-            Trans(19, 116, 45, 549),
-            Trans(19, 117, 45, 549),
-            Trans(19, 118, 45, 549),
-            Trans(19, 119, 45, 549),
-            Trans(19, 120, 45, 549),
-            Trans(19, 121, 45, 549),
-            Trans(19, 122, 45, 549),
-            Trans(19, 123, 45, 549),
-            Trans(19, 124, 45, 549),
-            Trans(19, 141, 45, 549),
-            Trans(19, 142, 45, 549),
-            Trans(19, 143, 45, 549),
-            Trans(19, 144, 45, 549),
-            Trans(20, 6, 45, 549),
-            Trans(20, 94, 45, 549),
-            Trans(20, 95, 45, 549),
-            Trans(20, 107, 45, 549),
-            Trans(20, 110, 45, 549),
-            Trans(20, 144, 45, 549),
-            Trans(21, 95, 45, 549),
-            Trans(21, 107, 45, 549),
-            Trans(21, 144, 45, 549),
-            Trans(22, 6, 45, 549),
-            Trans(22, 15, 45, 549),
-            Trans(22, 16, 45, 549),
-            Trans(22, 21, 45, 549),
-            Trans(22, 22, 45, 549),
-            Trans(22, 24, 45, 549),
-            Trans(22, 25, 45, 549),
-            Trans(22, 30, 45, 549),
-            Trans(22, 38, 45, 549),
-            Trans(22, 41, 45, 549),
-            Trans(22, 43, 45, 549),
-            Trans(22, 47, 45, 549),
-            Trans(22, 49, 45, 549),
-            Trans(22, 52, 45, 549),
-            Trans(22, 71, 45, 549),
-            Trans(22, 72, 45, 549),
-            Trans(22, 73, 45, 549),
-            Trans(22, 75, 45, 549),
-            Trans(22, 77, 45, 549),
-            Trans(22, 86, 45, 549),
-            Trans(22, 87, 45, 549),
-            Trans(22, 94, 45, 549),
-            Trans(22, 103, 45, 549),
-            Trans(22, 104, 45, 549),
-            Trans(22, 105, 45, 549),
-            Trans(22, 107, 45, 549),
-            Trans(22, 109, 45, 549),
-            Trans(22, 110, 45, 549),
-            Trans(22, 111, 45, 549),
-            Trans(22, 112, 45, 549),
-            Trans(22, 113, 45, 549),
-            Trans(22, 114, 45, 549),
-            Trans(22, 115, 45, 549),
-            Trans(22, 116, 45, 549),
-            Trans(22, 117, 45, 549),
-            Trans(22, 118, 45, 549),
-            Trans(22, 119, 45, 549),
-            Trans(22, 120, 45, 549),
-            Trans(22, 121, 45, 549),
-            Trans(22, 122, 45, 549),
-            Trans(22, 123, 45, 549),
-            Trans(22, 124, 45, 549),
-            Trans(22, 141, 45, 549),
-            Trans(22, 142, 45, 549),
-            Trans(22, 143, 45, 549),
-            Trans(22, 144, 45, 549),
-            Trans(23, 6, 45, 549),
-            Trans(23, 71, 45, 549),
-            Trans(23, 72, 45, 549),
-            Trans(23, 87, 45, 549),
-            Trans(23, 94, 45, 549),
-            Trans(23, 95, 45, 549),
-            Trans(23, 96, 45, 549),
-            Trans(23, 104, 45, 549),
-            Trans(23, 110, 45, 549),
-            Trans(23, 113, 45, 549),
-            Trans(23, 114, 45, 549),
-            Trans(23, 115, 45, 549),
-            Trans(23, 116, 45, 549),
-            Trans(23, 144, 45, 549),
-            Trans(24, 87, 45, 549),
-            Trans(24, 107, 45, 549),
-            Trans(24, 144, 45, 549),
-            Trans(25, 107, 45, 549),
-            Trans(25, 144, 45, 549),
-            Trans(26, 144, 45, 549),
-            Trans(27, 6, 45, 549),
-            Trans(27, 7, 45, 549),
-            Trans(27, 8, 45, 549),
-            Trans(27, 9, 45, 549),
-            Trans(27, 10, 45, 549),
-            Trans(27, 11, 45, 549),
-            Trans(27, 12, 45, 549),
-            Trans(27, 13, 45, 549),
-            Trans(27, 15, 45, 549),
-            Trans(27, 16, 45, 549),
-            Trans(27, 18, 45, 549),
-            Trans(27, 19, 45, 549),
-            Trans(27, 21, 45, 549),
-            Trans(27, 22, 45, 549),
-            Trans(27, 24, 45, 549),
-            Trans(27, 25, 45, 549),
-            Trans(27, 30, 45, 549),
-            Trans(27, 31, 45, 549),
-            Trans(27, 32, 45, 549),
-            Trans(27, 33, 45, 549),
-            Trans(27, 34, 45, 549),
-            Trans(27, 35, 45, 549),
-            Trans(27, 36, 45, 549),
-            Trans(27, 38, 45, 549),
-            Trans(27, 39, 45, 549),
-            Trans(27, 40, 45, 549),
-            Trans(27, 41, 45, 549),
-            Trans(27, 43, 45, 549),
-            Trans(27, 44, 45, 549),
-            Trans(27, 45, 45, 549),
-            Trans(27, 46, 45, 549),
-            Trans(27, 47, 45, 549),
-            Trans(27, 49, 45, 549),
-            Trans(27, 52, 45, 549),
-            Trans(27, 63, 45, 549),
-            Trans(27, 65, 45, 549),
-            Trans(27, 66, 45, 549),
-            Trans(27, 68, 45, 549),
-            Trans(27, 71, 45, 549),
-            Trans(27, 72, 45, 549),
-            Trans(27, 73, 45, 549),
-            Trans(27, 86, 45, 549),
-            Trans(27, 87, 45, 549),
-            Trans(27, 94, 45, 549),
-            Trans(27, 103, 45, 549),
-            Trans(27, 104, 45, 549),
-            Trans(27, 105, 45, 549),
-            Trans(27, 107, 45, 549),
-            Trans(27, 109, 45, 549),
-            Trans(27, 110, 45, 549),
-            Trans(27, 111, 45, 549),
-            Trans(27, 113, 45, 549),
-            Trans(27, 114, 45, 549),
-            Trans(27, 115, 45, 549),
-            Trans(27, 116, 45, 549),
-            Trans(27, 117, 45, 549),
-            Trans(27, 118, 45, 549),
-            Trans(27, 119, 45, 549),
-            Trans(27, 120, 45, 549),
-            Trans(27, 121, 45, 549),
-            Trans(27, 122, 45, 549),
-            Trans(27, 123, 45, 549),
-            Trans(27, 124, 45, 549),
-            Trans(27, 138, 45, 549),
-            Trans(27, 139, 45, 549),
-            Trans(27, 140, 45, 549),
-            Trans(27, 141, 45, 549),
-            Trans(27, 142, 45, 549),
-            Trans(27, 143, 45, 549),
-            Trans(27, 144, 45, 549),
-            Trans(28, 89, 45, 549),
-            Trans(28, 144, 45, 549),
-            Trans(29, 6, 45, 549),
-            Trans(29, 15, 45, 549),
-            Trans(29, 16, 45, 549),
-            Trans(29, 21, 45, 549),
-            Trans(29, 22, 45, 549),
-            Trans(29, 24, 45, 549),
-            Trans(29, 30, 45, 549),
-            Trans(29, 38, 45, 549),
-            Trans(29, 41, 45, 549),
-            Trans(29, 43, 45, 549),
-            Trans(29, 47, 45, 549),
-            Trans(29, 49, 45, 549),
-            Trans(29, 52, 45, 549),
-            Trans(29, 57, 45, 549),
-            Trans(29, 58, 45, 549),
-            Trans(29, 71, 45, 549),
-            Trans(29, 72, 45, 549),
-            Trans(29, 73, 45, 549),
-            Trans(29, 86, 45, 549),
-            Trans(29, 87, 45, 549),
-            Trans(29, 94, 45, 549),
-            Trans(29, 103, 45, 549),
-            Trans(29, 104, 45, 549),
-            Trans(29, 105, 45, 549),
-            Trans(29, 107, 45, 549),
-            Trans(29, 109, 45, 549),
-            Trans(29, 110, 45, 549),
-            Trans(29, 111, 45, 549),
-            Trans(29, 113, 45, 549),
-            Trans(29, 114, 45, 549),
-            Trans(29, 115, 45, 549),
-            Trans(29, 116, 45, 549),
-            Trans(29, 117, 45, 549),
-            Trans(29, 118, 45, 549),
-            Trans(29, 119, 45, 549),
-            Trans(29, 120, 45, 549),
-            Trans(29, 121, 45, 549),
-            Trans(29, 122, 45, 549),
-            Trans(29, 123, 45, 549),
-            Trans(29, 124, 45, 549),
-            Trans(29, 141, 45, 549),
-            Trans(29, 142, 45, 549),
-            Trans(29, 143, 45, 549),
-            Trans(29, 144, 45, 549),
-            Trans(30, 141, 45, 549),
-            Trans(30, 144, 45, 549),
-            Trans(31, 6, 45, 549),
-            Trans(31, 15, 45, 549),
-            Trans(31, 16, 45, 549),
-            Trans(31, 21, 45, 549),
-            Trans(31, 22, 45, 549),
-            Trans(31, 24, 45, 549),
-            Trans(31, 25, 45, 549),
-            Trans(31, 30, 45, 549),
-            Trans(31, 38, 45, 549),
-            Trans(31, 41, 45, 549),
-            Trans(31, 43, 45, 549),
-            Trans(31, 47, 45, 549),
-            Trans(31, 49, 45, 549),
-            Trans(31, 52, 45, 549),
-            Trans(31, 71, 45, 549),
-            Trans(31, 72, 45, 549),
-            Trans(31, 73, 45, 549),
-            Trans(31, 86, 45, 549),
-            Trans(31, 87, 45, 549),
-            Trans(31, 92, 45, 549),
-            Trans(31, 94, 45, 549),
-            Trans(31, 95, 45, 549),
-            Trans(31, 96, 45, 549),
-            Trans(31, 103, 45, 549),
-            Trans(31, 104, 45, 549),
-            Trans(31, 105, 45, 549),
-            Trans(31, 107, 45, 549),
-            Trans(31, 108, 45, 549),
-            Trans(31, 109, 45, 549),
-            Trans(31, 110, 45, 549),
-            Trans(31, 111, 45, 549),
-            Trans(31, 113, 45, 549),
-            Trans(31, 114, 45, 549),
-            Trans(31, 115, 45, 549),
-            Trans(31, 116, 45, 549),
-            Trans(31, 117, 45, 549),
-            Trans(31, 118, 45, 549),
-            Trans(31, 119, 45, 549),
-            Trans(31, 120, 45, 549),
-            Trans(31, 121, 45, 549),
-            Trans(31, 122, 45, 549),
-            Trans(31, 123, 45, 549),
-            Trans(31, 124, 45, 549),
-            Trans(31, 141, 45, 549),
-            Trans(31, 142, 45, 549),
-            Trans(31, 143, 45, 549),
-            Trans(31, 144, 45, 549),
-            Trans(32, 75, 45, 549),
-            Trans(32, 144, 45, 549),
-            Trans(33, 6, 45, 549),
-            Trans(33, 7, 45, 549),
-            Trans(33, 8, 45, 549),
-            Trans(33, 9, 45, 549),
-            Trans(33, 10, 45, 549),
-            Trans(33, 11, 45, 549),
-            Trans(33, 12, 45, 549),
-            Trans(33, 13, 45, 549),
-            Trans(33, 15, 45, 549),
-            Trans(33, 16, 45, 549),
-            Trans(33, 18, 45, 549),
-            Trans(33, 19, 45, 549),
-            Trans(33, 21, 45, 549),
-            Trans(33, 22, 45, 549),
-            Trans(33, 24, 45, 549),
-            Trans(33, 25, 45, 549),
-            Trans(33, 30, 45, 549),
-            Trans(33, 31, 45, 549),
-            Trans(33, 32, 45, 549),
-            Trans(33, 33, 45, 549),
-            Trans(33, 34, 45, 549),
-            Trans(33, 35, 45, 549),
-            Trans(33, 36, 45, 549),
-            Trans(33, 38, 45, 549),
-            Trans(33, 39, 45, 549),
-            Trans(33, 40, 45, 549),
-            Trans(33, 41, 45, 549),
-            Trans(33, 43, 45, 549),
-            Trans(33, 44, 45, 549),
-            Trans(33, 45, 45, 549),
-            Trans(33, 46, 45, 549),
-            Trans(33, 47, 45, 549),
-            Trans(33, 49, 45, 549),
-            Trans(33, 52, 45, 549),
-            Trans(33, 59, 45, 549),
-            Trans(33, 60, 45, 549),
-            Trans(33, 61, 45, 549),
-            Trans(33, 62, 45, 549),
-            Trans(33, 63, 45, 549),
-            Trans(33, 65, 45, 549),
-            Trans(33, 66, 45, 549),
-            Trans(33, 68, 45, 549),
-            Trans(33, 71, 45, 549),
-            Trans(33, 72, 45, 549),
-            Trans(33, 73, 45, 549),
-            Trans(33, 75, 45, 549),
-            Trans(33, 77, 45, 549),
-            Trans(33, 86, 45, 549),
-            Trans(33, 87, 45, 549),
-            Trans(33, 94, 45, 549),
-            Trans(33, 95, 45, 549),
-            Trans(33, 103, 45, 549),
-            Trans(33, 104, 45, 549),
-            Trans(33, 105, 45, 549),
-            Trans(33, 107, 45, 549),
-            Trans(33, 109, 45, 549),
-            Trans(33, 110, 45, 549),
-            Trans(33, 111, 45, 549),
-            Trans(33, 112, 45, 549),
-            Trans(33, 113, 45, 549),
-            Trans(33, 114, 45, 549),
-            Trans(33, 115, 45, 549),
-            Trans(33, 116, 45, 549),
-            Trans(33, 117, 45, 549),
-            Trans(33, 118, 45, 549),
-            Trans(33, 119, 45, 549),
-            Trans(33, 120, 45, 549),
-            Trans(33, 121, 45, 549),
-            Trans(33, 122, 45, 549),
-            Trans(33, 123, 45, 549),
-            Trans(33, 124, 45, 549),
-            Trans(33, 138, 45, 549),
-            Trans(33, 139, 45, 549),
-            Trans(33, 140, 45, 549),
-            Trans(33, 141, 45, 549),
-            Trans(33, 142, 45, 549),
-            Trans(33, 143, 45, 549),
-            Trans(33, 144, 45, 549),
-            Trans(34, 125, 45, 549),
-            Trans(34, 128, 45, 549),
-            Trans(34, 137, 45, 549),
-            Trans(35, 126, 45, 549),
-            Trans(35, 128, 45, 549),
-            Trans(35, 137, 45, 549),
-            Trans(36, 127, 45, 549),
-            Trans(36, 128, 45, 549),
-            Trans(36, 137, 45, 549),
-            Trans(37, 129, 45, 549),
-            Trans(37, 130, 45, 549),
-            Trans(37, 137, 45, 549),
-            Trans(38, 131, 45, 549),
-            Trans(38, 132, 45, 549),
-            Trans(38, 137, 45, 549),
-            Trans(39, 133, 45, 549),
-            Trans(39, 134, 45, 549),
-            Trans(39, 137, 45, 549),
-            Trans(40, 135, 45, 549),
-            Trans(40, 136, 45, 549),
-            Trans(40, 137, 45, 549),
-            Trans(41, 107, 45, 549),
-            Trans(42, 18, 45, 549),
-            Trans(42, 19, 45, 549),
-            Trans(42, 33, 45, 549),
-            Trans(43, 107, 45, 549),
-            Trans(43, 117, 45, 549),
-            Trans(43, 118, 45, 549),
-            Trans(43, 119, 45, 549),
-            Trans(43, 120, 45, 549),
-            Trans(43, 121, 45, 549),
-            Trans(43, 122, 45, 549),
-            Trans(43, 123, 45, 549),
-            Trans(43, 124, 45, 549),
-            Trans(44, 111, 45, 549),
-            Trans(44, 144, 45, 549),
-            Trans(46, 0, 47, 550),
-            Trans(46, 5, 47, 550),
-            Trans(46, 13, 47, 550),
-            Trans(46, 17, 47, 550),
-            Trans(46, 20, 47, 550),
-            Trans(46, 23, 47, 550),
-            Trans(46, 25, 47, 550),
-            Trans(46, 26, 47, 550),
-            Trans(46, 27, 47, 550),
-            Trans(46, 28, 47, 550),
-            Trans(46, 29, 47, 550),
-            Trans(46, 41, 47, 550),
-            Trans(46, 50, 47, 550),
-            Trans(46, 54, 47, 550),
-            Trans(46, 55, 47, 550),
-            Trans(46, 56, 47, 550),
-            Trans(46, 59, 47, 550),
-            Trans(46, 64, 47, 550),
-            Trans(46, 75, 47, 550),
-            Trans(46, 77, 47, 550),
-            Trans(46, 78, 47, 550),
-            Trans(46, 79, 47, 550),
-            Trans(46, 80, 47, 550),
-            Trans(46, 81, 47, 550),
-            Trans(46, 82, 47, 550),
-            Trans(46, 83, 47, 550),
-            Trans(46, 84, 47, 550),
-            Trans(46, 85, 47, 550),
-            Trans(46, 88, 47, 550),
-            Trans(46, 89, 47, 550),
-            Trans(46, 90, 47, 550),
-            Trans(46, 91, 47, 550),
-            Trans(46, 92, 47, 550),
-            Trans(46, 93, 47, 550),
-            Trans(46, 95, 47, 550),
-            Trans(46, 97, 47, 550),
-            Trans(46, 98, 47, 550),
-            Trans(46, 99, 47, 550),
-            Trans(46, 100, 47, 550),
-            Trans(46, 101, 47, 550),
-            Trans(46, 102, 47, 550),
-            Trans(46, 103, 47, 550),
-            Trans(46, 104, 47, 550),
-            Trans(46, 105, 47, 550),
-            Trans(46, 106, 47, 550),
-            Trans(46, 107, 47, 550),
-            Trans(46, 108, 47, 550),
-            Trans(46, 111, 47, 550),
-            Trans(46, 112, 47, 550),
-            Trans(46, 144, 47, 550),
+            Trans(1, 6, 2, 547),
+            Trans(1, 7, 2, 547),
+            Trans(1, 8, 2, 547),
+            Trans(1, 9, 2, 547),
+            Trans(1, 10, 2, 547),
+            Trans(1, 11, 2, 547),
+            Trans(1, 12, 2, 547),
+            Trans(1, 13, 2, 547),
+            Trans(1, 15, 2, 547),
+            Trans(1, 16, 2, 547),
+            Trans(1, 18, 2, 547),
+            Trans(1, 19, 2, 547),
+            Trans(1, 21, 2, 547),
+            Trans(1, 22, 2, 547),
+            Trans(1, 24, 2, 547),
+            Trans(1, 25, 2, 547),
+            Trans(1, 30, 2, 547),
+            Trans(1, 31, 2, 547),
+            Trans(1, 32, 2, 547),
+            Trans(1, 33, 2, 547),
+            Trans(1, 34, 2, 547),
+            Trans(1, 35, 2, 547),
+            Trans(1, 36, 2, 547),
+            Trans(1, 38, 2, 547),
+            Trans(1, 39, 2, 547),
+            Trans(1, 40, 2, 547),
+            Trans(1, 41, 2, 547),
+            Trans(1, 43, 2, 547),
+            Trans(1, 44, 2, 547),
+            Trans(1, 45, 2, 547),
+            Trans(1, 46, 2, 547),
+            Trans(1, 47, 2, 547),
+            Trans(1, 49, 2, 547),
+            Trans(1, 52, 2, 547),
+            Trans(1, 59, 2, 547),
+            Trans(1, 60, 2, 547),
+            Trans(1, 61, 2, 547),
+            Trans(1, 62, 2, 547),
+            Trans(1, 63, 2, 547),
+            Trans(1, 65, 2, 547),
+            Trans(1, 66, 2, 547),
+            Trans(1, 68, 2, 547),
+            Trans(1, 71, 2, 547),
+            Trans(1, 72, 2, 547),
+            Trans(1, 73, 2, 547),
+            Trans(1, 75, 2, 547),
+            Trans(1, 77, 2, 547),
+            Trans(1, 86, 2, 547),
+            Trans(1, 87, 2, 547),
+            Trans(1, 94, 2, 547),
+            Trans(1, 95, 2, 547),
+            Trans(1, 103, 2, 547),
+            Trans(1, 104, 2, 547),
+            Trans(1, 105, 2, 547),
+            Trans(1, 107, 2, 547),
+            Trans(1, 109, 2, 547),
+            Trans(1, 110, 2, 547),
+            Trans(1, 111, 2, 547),
+            Trans(1, 112, 2, 547),
+            Trans(1, 113, 2, 547),
+            Trans(1, 114, 2, 547),
+            Trans(1, 115, 2, 547),
+            Trans(1, 116, 2, 547),
+            Trans(1, 117, 2, 547),
+            Trans(1, 118, 2, 547),
+            Trans(1, 119, 2, 547),
+            Trans(1, 120, 2, 547),
+            Trans(1, 121, 2, 547),
+            Trans(1, 122, 2, 547),
+            Trans(1, 123, 2, 547),
+            Trans(1, 124, 2, 547),
+            Trans(1, 138, 2, 547),
+            Trans(1, 139, 2, 547),
+            Trans(1, 140, 2, 547),
+            Trans(1, 141, 2, 547),
+            Trans(1, 142, 2, 547),
+            Trans(1, 143, 2, 547),
+            Trans(1, 144, 2, 547),
+            Trans(3, 95, 6, 548),
+            Trans(3, 107, 6, 548),
+            Trans(3, 144, 6, 548),
+            Trans(4, 144, 6, 548),
+            Trans(5, 26, 45, 550),
+            Trans(5, 27, 45, 550),
+            Trans(5, 28, 45, 550),
+            Trans(5, 29, 45, 550),
+            Trans(5, 75, 45, 550),
+            Trans(5, 77, 45, 550),
+            Trans(5, 78, 45, 550),
+            Trans(5, 79, 45, 550),
+            Trans(5, 80, 45, 550),
+            Trans(5, 81, 45, 550),
+            Trans(5, 82, 45, 550),
+            Trans(5, 83, 45, 550),
+            Trans(5, 84, 45, 550),
+            Trans(5, 85, 45, 550),
+            Trans(5, 88, 45, 550),
+            Trans(5, 89, 45, 550),
+            Trans(5, 90, 45, 550),
+            Trans(5, 91, 45, 550),
+            Trans(5, 92, 45, 550),
+            Trans(5, 93, 45, 550),
+            Trans(5, 97, 45, 550),
+            Trans(5, 98, 6, 548),
+            Trans(5, 102, 45, 550),
+            Trans(5, 103, 45, 550),
+            Trans(5, 104, 45, 550),
+            Trans(5, 105, 45, 550),
+            Trans(5, 106, 45, 550),
+            Trans(5, 107, 45, 550),
+            Trans(5, 111, 45, 550),
+            Trans(5, 112, 45, 550),
+            Trans(7, 6, 8, 549),
+            Trans(7, 7, 8, 549),
+            Trans(7, 8, 8, 549),
+            Trans(7, 9, 8, 549),
+            Trans(7, 10, 8, 549),
+            Trans(7, 11, 8, 549),
+            Trans(7, 12, 8, 549),
+            Trans(7, 13, 8, 549),
+            Trans(7, 15, 8, 549),
+            Trans(7, 16, 8, 549),
+            Trans(7, 18, 8, 549),
+            Trans(7, 19, 8, 549),
+            Trans(7, 21, 8, 549),
+            Trans(7, 22, 8, 549),
+            Trans(7, 24, 8, 549),
+            Trans(7, 25, 8, 549),
+            Trans(7, 30, 8, 549),
+            Trans(7, 31, 8, 549),
+            Trans(7, 32, 8, 549),
+            Trans(7, 33, 8, 549),
+            Trans(7, 34, 8, 549),
+            Trans(7, 35, 8, 549),
+            Trans(7, 36, 8, 549),
+            Trans(7, 38, 8, 549),
+            Trans(7, 39, 8, 549),
+            Trans(7, 40, 8, 549),
+            Trans(7, 41, 8, 549),
+            Trans(7, 43, 8, 549),
+            Trans(7, 44, 8, 549),
+            Trans(7, 45, 8, 549),
+            Trans(7, 46, 8, 549),
+            Trans(7, 47, 8, 549),
+            Trans(7, 49, 8, 549),
+            Trans(7, 52, 8, 549),
+            Trans(7, 60, 8, 549),
+            Trans(7, 61, 8, 549),
+            Trans(7, 62, 8, 549),
+            Trans(7, 63, 8, 549),
+            Trans(7, 65, 8, 549),
+            Trans(7, 66, 8, 549),
+            Trans(7, 68, 8, 549),
+            Trans(7, 71, 8, 549),
+            Trans(7, 72, 8, 549),
+            Trans(7, 73, 8, 549),
+            Trans(7, 75, 8, 549),
+            Trans(7, 77, 8, 549),
+            Trans(7, 86, 8, 549),
+            Trans(7, 87, 8, 549),
+            Trans(7, 94, 8, 549),
+            Trans(7, 103, 8, 549),
+            Trans(7, 104, 8, 549),
+            Trans(7, 105, 8, 549),
+            Trans(7, 107, 8, 549),
+            Trans(7, 109, 8, 549),
+            Trans(7, 110, 8, 549),
+            Trans(7, 111, 8, 549),
+            Trans(7, 112, 8, 549),
+            Trans(7, 113, 8, 549),
+            Trans(7, 114, 8, 549),
+            Trans(7, 115, 8, 549),
+            Trans(7, 116, 8, 549),
+            Trans(7, 117, 8, 549),
+            Trans(7, 118, 8, 549),
+            Trans(7, 119, 8, 549),
+            Trans(7, 120, 8, 549),
+            Trans(7, 121, 8, 549),
+            Trans(7, 122, 8, 549),
+            Trans(7, 123, 8, 549),
+            Trans(7, 124, 8, 549),
+            Trans(7, 138, 8, 549),
+            Trans(7, 139, 8, 549),
+            Trans(7, 140, 8, 549),
+            Trans(7, 141, 8, 549),
+            Trans(7, 142, 8, 549),
+            Trans(7, 143, 8, 549),
+            Trans(7, 144, 8, 549),
+            Trans(9, 5, 45, 550),
+            Trans(9, 6, 45, 550),
+            Trans(9, 15, 45, 550),
+            Trans(9, 16, 45, 550),
+            Trans(9, 21, 45, 550),
+            Trans(9, 22, 45, 550),
+            Trans(9, 24, 45, 550),
+            Trans(9, 25, 45, 550),
+            Trans(9, 30, 45, 550),
+            Trans(9, 38, 45, 550),
+            Trans(9, 41, 45, 550),
+            Trans(9, 43, 45, 550),
+            Trans(9, 47, 45, 550),
+            Trans(9, 49, 45, 550),
+            Trans(9, 52, 45, 550),
+            Trans(9, 71, 45, 550),
+            Trans(9, 72, 45, 550),
+            Trans(9, 73, 45, 550),
+            Trans(9, 86, 45, 550),
+            Trans(9, 87, 45, 550),
+            Trans(9, 94, 45, 550),
+            Trans(9, 101, 45, 550),
+            Trans(9, 103, 45, 550),
+            Trans(9, 104, 45, 550),
+            Trans(9, 105, 45, 550),
+            Trans(9, 107, 45, 550),
+            Trans(9, 109, 45, 550),
+            Trans(9, 110, 45, 550),
+            Trans(9, 111, 45, 550),
+            Trans(9, 113, 45, 550),
+            Trans(9, 114, 45, 550),
+            Trans(9, 115, 45, 550),
+            Trans(9, 116, 45, 550),
+            Trans(9, 117, 45, 550),
+            Trans(9, 118, 45, 550),
+            Trans(9, 119, 45, 550),
+            Trans(9, 120, 45, 550),
+            Trans(9, 121, 45, 550),
+            Trans(9, 122, 45, 550),
+            Trans(9, 123, 45, 550),
+            Trans(9, 124, 45, 550),
+            Trans(9, 141, 45, 550),
+            Trans(9, 142, 45, 550),
+            Trans(9, 143, 45, 550),
+            Trans(9, 144, 45, 550),
+            Trans(10, 95, 45, 550),
+            Trans(10, 144, 45, 550),
+            Trans(11, 116, 45, 550),
+            Trans(11, 144, 45, 550),
+            Trans(12, 111, 45, 550),
+            Trans(13, 44, 45, 550),
+            Trans(13, 45, 45, 550),
+            Trans(13, 65, 45, 550),
+            Trans(13, 144, 45, 550),
+            Trans(14, 75, 45, 550),
+            Trans(14, 77, 45, 550),
+            Trans(14, 112, 45, 550),
+            Trans(15, 33, 45, 550),
+            Trans(16, 141, 45, 550),
+            Trans(17, 6, 45, 550),
+            Trans(17, 15, 45, 550),
+            Trans(17, 16, 45, 550),
+            Trans(17, 21, 45, 550),
+            Trans(17, 22, 45, 550),
+            Trans(17, 24, 45, 550),
+            Trans(17, 25, 45, 550),
+            Trans(17, 30, 45, 550),
+            Trans(17, 38, 45, 550),
+            Trans(17, 41, 45, 550),
+            Trans(17, 43, 45, 550),
+            Trans(17, 47, 45, 550),
+            Trans(17, 49, 45, 550),
+            Trans(17, 52, 45, 550),
+            Trans(17, 71, 45, 550),
+            Trans(17, 72, 45, 550),
+            Trans(17, 73, 45, 550),
+            Trans(17, 86, 45, 550),
+            Trans(17, 87, 45, 550),
+            Trans(17, 94, 45, 550),
+            Trans(17, 103, 45, 550),
+            Trans(17, 104, 45, 550),
+            Trans(17, 105, 45, 550),
+            Trans(17, 107, 45, 550),
+            Trans(17, 109, 45, 550),
+            Trans(17, 110, 45, 550),
+            Trans(17, 111, 45, 550),
+            Trans(17, 113, 45, 550),
+            Trans(17, 114, 45, 550),
+            Trans(17, 115, 45, 550),
+            Trans(17, 116, 45, 550),
+            Trans(17, 117, 45, 550),
+            Trans(17, 118, 45, 550),
+            Trans(17, 119, 45, 550),
+            Trans(17, 120, 45, 550),
+            Trans(17, 121, 45, 550),
+            Trans(17, 122, 45, 550),
+            Trans(17, 123, 45, 550),
+            Trans(17, 124, 45, 550),
+            Trans(17, 141, 45, 550),
+            Trans(17, 142, 45, 550),
+            Trans(17, 143, 45, 550),
+            Trans(17, 144, 45, 550),
+            Trans(18, 26, 45, 550),
+            Trans(18, 27, 45, 550),
+            Trans(18, 28, 45, 550),
+            Trans(18, 29, 45, 550),
+            Trans(18, 75, 45, 550),
+            Trans(18, 77, 45, 550),
+            Trans(18, 78, 45, 550),
+            Trans(18, 79, 45, 550),
+            Trans(18, 80, 45, 550),
+            Trans(18, 81, 45, 550),
+            Trans(18, 82, 45, 550),
+            Trans(18, 83, 45, 550),
+            Trans(18, 84, 45, 550),
+            Trans(18, 85, 45, 550),
+            Trans(18, 88, 45, 550),
+            Trans(18, 89, 45, 550),
+            Trans(18, 90, 45, 550),
+            Trans(18, 91, 45, 550),
+            Trans(18, 92, 45, 550),
+            Trans(18, 93, 45, 550),
+            Trans(18, 97, 45, 550),
+            Trans(18, 102, 45, 550),
+            Trans(18, 103, 45, 550),
+            Trans(18, 104, 45, 550),
+            Trans(18, 105, 45, 550),
+            Trans(18, 106, 45, 550),
+            Trans(18, 107, 45, 550),
+            Trans(18, 112, 45, 550),
+            Trans(19, 6, 45, 550),
+            Trans(19, 15, 45, 550),
+            Trans(19, 16, 45, 550),
+            Trans(19, 21, 45, 550),
+            Trans(19, 22, 45, 550),
+            Trans(19, 24, 45, 550),
+            Trans(19, 30, 45, 550),
+            Trans(19, 38, 45, 550),
+            Trans(19, 41, 45, 550),
+            Trans(19, 43, 45, 550),
+            Trans(19, 47, 45, 550),
+            Trans(19, 49, 45, 550),
+            Trans(19, 52, 45, 550),
+            Trans(19, 71, 45, 550),
+            Trans(19, 72, 45, 550),
+            Trans(19, 73, 45, 550),
+            Trans(19, 86, 45, 550),
+            Trans(19, 87, 45, 550),
+            Trans(19, 94, 45, 550),
+            Trans(19, 103, 45, 550),
+            Trans(19, 104, 45, 550),
+            Trans(19, 105, 45, 550),
+            Trans(19, 107, 45, 550),
+            Trans(19, 109, 45, 550),
+            Trans(19, 110, 45, 550),
+            Trans(19, 111, 45, 550),
+            Trans(19, 113, 45, 550),
+            Trans(19, 114, 45, 550),
+            Trans(19, 115, 45, 550),
+            Trans(19, 116, 45, 550),
+            Trans(19, 117, 45, 550),
+            Trans(19, 118, 45, 550),
+            Trans(19, 119, 45, 550),
+            Trans(19, 120, 45, 550),
+            Trans(19, 121, 45, 550),
+            Trans(19, 122, 45, 550),
+            Trans(19, 123, 45, 550),
+            Trans(19, 124, 45, 550),
+            Trans(19, 141, 45, 550),
+            Trans(19, 142, 45, 550),
+            Trans(19, 143, 45, 550),
+            Trans(19, 144, 45, 550),
+            Trans(20, 6, 45, 550),
+            Trans(20, 94, 45, 550),
+            Trans(20, 95, 45, 550),
+            Trans(20, 96, 45, 550),
+            Trans(20, 107, 45, 550),
+            Trans(20, 110, 45, 550),
+            Trans(20, 144, 45, 550),
+            Trans(21, 95, 45, 550),
+            Trans(21, 107, 45, 550),
+            Trans(21, 144, 45, 550),
+            Trans(22, 6, 45, 550),
+            Trans(22, 15, 45, 550),
+            Trans(22, 16, 45, 550),
+            Trans(22, 21, 45, 550),
+            Trans(22, 22, 45, 550),
+            Trans(22, 24, 45, 550),
+            Trans(22, 25, 45, 550),
+            Trans(22, 30, 45, 550),
+            Trans(22, 38, 45, 550),
+            Trans(22, 41, 45, 550),
+            Trans(22, 43, 45, 550),
+            Trans(22, 47, 45, 550),
+            Trans(22, 49, 45, 550),
+            Trans(22, 52, 45, 550),
+            Trans(22, 71, 45, 550),
+            Trans(22, 72, 45, 550),
+            Trans(22, 73, 45, 550),
+            Trans(22, 75, 45, 550),
+            Trans(22, 77, 45, 550),
+            Trans(22, 86, 45, 550),
+            Trans(22, 87, 45, 550),
+            Trans(22, 94, 45, 550),
+            Trans(22, 103, 45, 550),
+            Trans(22, 104, 45, 550),
+            Trans(22, 105, 45, 550),
+            Trans(22, 107, 45, 550),
+            Trans(22, 109, 45, 550),
+            Trans(22, 110, 45, 550),
+            Trans(22, 111, 45, 550),
+            Trans(22, 112, 45, 550),
+            Trans(22, 113, 45, 550),
+            Trans(22, 114, 45, 550),
+            Trans(22, 115, 45, 550),
+            Trans(22, 116, 45, 550),
+            Trans(22, 117, 45, 550),
+            Trans(22, 118, 45, 550),
+            Trans(22, 119, 45, 550),
+            Trans(22, 120, 45, 550),
+            Trans(22, 121, 45, 550),
+            Trans(22, 122, 45, 550),
+            Trans(22, 123, 45, 550),
+            Trans(22, 124, 45, 550),
+            Trans(22, 141, 45, 550),
+            Trans(22, 142, 45, 550),
+            Trans(22, 143, 45, 550),
+            Trans(22, 144, 45, 550),
+            Trans(23, 6, 45, 550),
+            Trans(23, 71, 45, 550),
+            Trans(23, 72, 45, 550),
+            Trans(23, 87, 45, 550),
+            Trans(23, 94, 45, 550),
+            Trans(23, 95, 45, 550),
+            Trans(23, 96, 45, 550),
+            Trans(23, 104, 45, 550),
+            Trans(23, 110, 45, 550),
+            Trans(23, 113, 45, 550),
+            Trans(23, 114, 45, 550),
+            Trans(23, 115, 45, 550),
+            Trans(23, 116, 45, 550),
+            Trans(23, 144, 45, 550),
+            Trans(24, 87, 45, 550),
+            Trans(24, 107, 45, 550),
+            Trans(24, 144, 45, 550),
+            Trans(25, 107, 45, 550),
+            Trans(25, 144, 45, 550),
+            Trans(26, 144, 45, 550),
+            Trans(27, 6, 45, 550),
+            Trans(27, 7, 45, 550),
+            Trans(27, 8, 45, 550),
+            Trans(27, 9, 45, 550),
+            Trans(27, 10, 45, 550),
+            Trans(27, 11, 45, 550),
+            Trans(27, 12, 45, 550),
+            Trans(27, 13, 45, 550),
+            Trans(27, 15, 45, 550),
+            Trans(27, 16, 45, 550),
+            Trans(27, 18, 45, 550),
+            Trans(27, 19, 45, 550),
+            Trans(27, 21, 45, 550),
+            Trans(27, 22, 45, 550),
+            Trans(27, 24, 45, 550),
+            Trans(27, 25, 45, 550),
+            Trans(27, 30, 45, 550),
+            Trans(27, 31, 45, 550),
+            Trans(27, 32, 45, 550),
+            Trans(27, 33, 45, 550),
+            Trans(27, 34, 45, 550),
+            Trans(27, 35, 45, 550),
+            Trans(27, 36, 45, 550),
+            Trans(27, 38, 45, 550),
+            Trans(27, 39, 45, 550),
+            Trans(27, 40, 45, 550),
+            Trans(27, 41, 45, 550),
+            Trans(27, 43, 45, 550),
+            Trans(27, 44, 45, 550),
+            Trans(27, 45, 45, 550),
+            Trans(27, 46, 45, 550),
+            Trans(27, 47, 45, 550),
+            Trans(27, 49, 45, 550),
+            Trans(27, 52, 45, 550),
+            Trans(27, 63, 45, 550),
+            Trans(27, 65, 45, 550),
+            Trans(27, 66, 45, 550),
+            Trans(27, 68, 45, 550),
+            Trans(27, 71, 45, 550),
+            Trans(27, 72, 45, 550),
+            Trans(27, 73, 45, 550),
+            Trans(27, 86, 45, 550),
+            Trans(27, 87, 45, 550),
+            Trans(27, 94, 45, 550),
+            Trans(27, 103, 45, 550),
+            Trans(27, 104, 45, 550),
+            Trans(27, 105, 45, 550),
+            Trans(27, 107, 45, 550),
+            Trans(27, 109, 45, 550),
+            Trans(27, 110, 45, 550),
+            Trans(27, 111, 45, 550),
+            Trans(27, 113, 45, 550),
+            Trans(27, 114, 45, 550),
+            Trans(27, 115, 45, 550),
+            Trans(27, 116, 45, 550),
+            Trans(27, 117, 45, 550),
+            Trans(27, 118, 45, 550),
+            Trans(27, 119, 45, 550),
+            Trans(27, 120, 45, 550),
+            Trans(27, 121, 45, 550),
+            Trans(27, 122, 45, 550),
+            Trans(27, 123, 45, 550),
+            Trans(27, 124, 45, 550),
+            Trans(27, 138, 45, 550),
+            Trans(27, 139, 45, 550),
+            Trans(27, 140, 45, 550),
+            Trans(27, 141, 45, 550),
+            Trans(27, 142, 45, 550),
+            Trans(27, 143, 45, 550),
+            Trans(27, 144, 45, 550),
+            Trans(28, 89, 45, 550),
+            Trans(28, 144, 45, 550),
+            Trans(29, 6, 45, 550),
+            Trans(29, 15, 45, 550),
+            Trans(29, 16, 45, 550),
+            Trans(29, 21, 45, 550),
+            Trans(29, 22, 45, 550),
+            Trans(29, 24, 45, 550),
+            Trans(29, 30, 45, 550),
+            Trans(29, 38, 45, 550),
+            Trans(29, 41, 45, 550),
+            Trans(29, 43, 45, 550),
+            Trans(29, 47, 45, 550),
+            Trans(29, 49, 45, 550),
+            Trans(29, 52, 45, 550),
+            Trans(29, 57, 45, 550),
+            Trans(29, 58, 45, 550),
+            Trans(29, 71, 45, 550),
+            Trans(29, 72, 45, 550),
+            Trans(29, 73, 45, 550),
+            Trans(29, 86, 45, 550),
+            Trans(29, 87, 45, 550),
+            Trans(29, 94, 45, 550),
+            Trans(29, 103, 45, 550),
+            Trans(29, 104, 45, 550),
+            Trans(29, 105, 45, 550),
+            Trans(29, 107, 45, 550),
+            Trans(29, 109, 45, 550),
+            Trans(29, 110, 45, 550),
+            Trans(29, 111, 45, 550),
+            Trans(29, 113, 45, 550),
+            Trans(29, 114, 45, 550),
+            Trans(29, 115, 45, 550),
+            Trans(29, 116, 45, 550),
+            Trans(29, 117, 45, 550),
+            Trans(29, 118, 45, 550),
+            Trans(29, 119, 45, 550),
+            Trans(29, 120, 45, 550),
+            Trans(29, 121, 45, 550),
+            Trans(29, 122, 45, 550),
+            Trans(29, 123, 45, 550),
+            Trans(29, 124, 45, 550),
+            Trans(29, 141, 45, 550),
+            Trans(29, 142, 45, 550),
+            Trans(29, 143, 45, 550),
+            Trans(29, 144, 45, 550),
+            Trans(30, 141, 45, 550),
+            Trans(30, 144, 45, 550),
+            Trans(31, 6, 45, 550),
+            Trans(31, 15, 45, 550),
+            Trans(31, 16, 45, 550),
+            Trans(31, 21, 45, 550),
+            Trans(31, 22, 45, 550),
+            Trans(31, 24, 45, 550),
+            Trans(31, 25, 45, 550),
+            Trans(31, 30, 45, 550),
+            Trans(31, 38, 45, 550),
+            Trans(31, 41, 45, 550),
+            Trans(31, 43, 45, 550),
+            Trans(31, 47, 45, 550),
+            Trans(31, 49, 45, 550),
+            Trans(31, 52, 45, 550),
+            Trans(31, 71, 45, 550),
+            Trans(31, 72, 45, 550),
+            Trans(31, 73, 45, 550),
+            Trans(31, 86, 45, 550),
+            Trans(31, 87, 45, 550),
+            Trans(31, 92, 45, 550),
+            Trans(31, 94, 45, 550),
+            Trans(31, 95, 45, 550),
+            Trans(31, 96, 45, 550),
+            Trans(31, 103, 45, 550),
+            Trans(31, 104, 45, 550),
+            Trans(31, 105, 45, 550),
+            Trans(31, 107, 45, 550),
+            Trans(31, 108, 45, 550),
+            Trans(31, 109, 45, 550),
+            Trans(31, 110, 45, 550),
+            Trans(31, 111, 45, 550),
+            Trans(31, 113, 45, 550),
+            Trans(31, 114, 45, 550),
+            Trans(31, 115, 45, 550),
+            Trans(31, 116, 45, 550),
+            Trans(31, 117, 45, 550),
+            Trans(31, 118, 45, 550),
+            Trans(31, 119, 45, 550),
+            Trans(31, 120, 45, 550),
+            Trans(31, 121, 45, 550),
+            Trans(31, 122, 45, 550),
+            Trans(31, 123, 45, 550),
+            Trans(31, 124, 45, 550),
+            Trans(31, 141, 45, 550),
+            Trans(31, 142, 45, 550),
+            Trans(31, 143, 45, 550),
+            Trans(31, 144, 45, 550),
+            Trans(32, 75, 45, 550),
+            Trans(32, 144, 45, 550),
+            Trans(33, 6, 45, 550),
+            Trans(33, 7, 45, 550),
+            Trans(33, 8, 45, 550),
+            Trans(33, 9, 45, 550),
+            Trans(33, 10, 45, 550),
+            Trans(33, 11, 45, 550),
+            Trans(33, 12, 45, 550),
+            Trans(33, 13, 45, 550),
+            Trans(33, 15, 45, 550),
+            Trans(33, 16, 45, 550),
+            Trans(33, 18, 45, 550),
+            Trans(33, 19, 45, 550),
+            Trans(33, 21, 45, 550),
+            Trans(33, 22, 45, 550),
+            Trans(33, 24, 45, 550),
+            Trans(33, 25, 45, 550),
+            Trans(33, 30, 45, 550),
+            Trans(33, 31, 45, 550),
+            Trans(33, 32, 45, 550),
+            Trans(33, 33, 45, 550),
+            Trans(33, 34, 45, 550),
+            Trans(33, 35, 45, 550),
+            Trans(33, 36, 45, 550),
+            Trans(33, 38, 45, 550),
+            Trans(33, 39, 45, 550),
+            Trans(33, 40, 45, 550),
+            Trans(33, 41, 45, 550),
+            Trans(33, 43, 45, 550),
+            Trans(33, 44, 45, 550),
+            Trans(33, 45, 45, 550),
+            Trans(33, 46, 45, 550),
+            Trans(33, 47, 45, 550),
+            Trans(33, 49, 45, 550),
+            Trans(33, 52, 45, 550),
+            Trans(33, 59, 45, 550),
+            Trans(33, 60, 45, 550),
+            Trans(33, 61, 45, 550),
+            Trans(33, 62, 45, 550),
+            Trans(33, 63, 45, 550),
+            Trans(33, 65, 45, 550),
+            Trans(33, 66, 45, 550),
+            Trans(33, 68, 45, 550),
+            Trans(33, 71, 45, 550),
+            Trans(33, 72, 45, 550),
+            Trans(33, 73, 45, 550),
+            Trans(33, 75, 45, 550),
+            Trans(33, 77, 45, 550),
+            Trans(33, 86, 45, 550),
+            Trans(33, 87, 45, 550),
+            Trans(33, 94, 45, 550),
+            Trans(33, 95, 45, 550),
+            Trans(33, 103, 45, 550),
+            Trans(33, 104, 45, 550),
+            Trans(33, 105, 45, 550),
+            Trans(33, 107, 45, 550),
+            Trans(33, 109, 45, 550),
+            Trans(33, 110, 45, 550),
+            Trans(33, 111, 45, 550),
+            Trans(33, 112, 45, 550),
+            Trans(33, 113, 45, 550),
+            Trans(33, 114, 45, 550),
+            Trans(33, 115, 45, 550),
+            Trans(33, 116, 45, 550),
+            Trans(33, 117, 45, 550),
+            Trans(33, 118, 45, 550),
+            Trans(33, 119, 45, 550),
+            Trans(33, 120, 45, 550),
+            Trans(33, 121, 45, 550),
+            Trans(33, 122, 45, 550),
+            Trans(33, 123, 45, 550),
+            Trans(33, 124, 45, 550),
+            Trans(33, 138, 45, 550),
+            Trans(33, 139, 45, 550),
+            Trans(33, 140, 45, 550),
+            Trans(33, 141, 45, 550),
+            Trans(33, 142, 45, 550),
+            Trans(33, 143, 45, 550),
+            Trans(33, 144, 45, 550),
+            Trans(34, 125, 45, 550),
+            Trans(34, 128, 45, 550),
+            Trans(34, 137, 45, 550),
+            Trans(35, 126, 45, 550),
+            Trans(35, 128, 45, 550),
+            Trans(35, 137, 45, 550),
+            Trans(36, 127, 45, 550),
+            Trans(36, 128, 45, 550),
+            Trans(36, 137, 45, 550),
+            Trans(37, 129, 45, 550),
+            Trans(37, 130, 45, 550),
+            Trans(37, 137, 45, 550),
+            Trans(38, 131, 45, 550),
+            Trans(38, 132, 45, 550),
+            Trans(38, 137, 45, 550),
+            Trans(39, 133, 45, 550),
+            Trans(39, 134, 45, 550),
+            Trans(39, 137, 45, 550),
+            Trans(40, 135, 45, 550),
+            Trans(40, 136, 45, 550),
+            Trans(40, 137, 45, 550),
+            Trans(41, 107, 45, 550),
+            Trans(42, 18, 45, 550),
+            Trans(42, 19, 45, 550),
+            Trans(42, 33, 45, 550),
+            Trans(43, 107, 45, 550),
+            Trans(43, 117, 45, 550),
+            Trans(43, 118, 45, 550),
+            Trans(43, 119, 45, 550),
+            Trans(43, 120, 45, 550),
+            Trans(43, 121, 45, 550),
+            Trans(43, 122, 45, 550),
+            Trans(43, 123, 45, 550),
+            Trans(43, 124, 45, 550),
+            Trans(44, 111, 45, 550),
+            Trans(44, 144, 45, 550),
+            Trans(46, 0, 47, 551),
+            Trans(46, 5, 47, 551),
+            Trans(46, 13, 47, 551),
+            Trans(46, 17, 47, 551),
+            Trans(46, 20, 47, 551),
+            Trans(46, 23, 47, 551),
+            Trans(46, 25, 47, 551),
+            Trans(46, 26, 47, 551),
+            Trans(46, 27, 47, 551),
+            Trans(46, 28, 47, 551),
+            Trans(46, 29, 47, 551),
+            Trans(46, 41, 47, 551),
+            Trans(46, 50, 47, 551),
+            Trans(46, 54, 47, 551),
+            Trans(46, 55, 47, 551),
+            Trans(46, 56, 47, 551),
+            Trans(46, 59, 47, 551),
+            Trans(46, 64, 47, 551),
+            Trans(46, 75, 47, 551),
+            Trans(46, 77, 47, 551),
+            Trans(46, 78, 47, 551),
+            Trans(46, 79, 47, 551),
+            Trans(46, 80, 47, 551),
+            Trans(46, 81, 47, 551),
+            Trans(46, 82, 47, 551),
+            Trans(46, 83, 47, 551),
+            Trans(46, 84, 47, 551),
+            Trans(46, 85, 47, 551),
+            Trans(46, 88, 47, 551),
+            Trans(46, 89, 47, 551),
+            Trans(46, 90, 47, 551),
+            Trans(46, 91, 47, 551),
+            Trans(46, 92, 47, 551),
+            Trans(46, 93, 47, 551),
+            Trans(46, 95, 47, 551),
+            Trans(46, 97, 47, 551),
+            Trans(46, 98, 47, 551),
+            Trans(46, 99, 47, 551),
+            Trans(46, 100, 47, 551),
+            Trans(46, 101, 47, 551),
+            Trans(46, 102, 47, 551),
+            Trans(46, 103, 47, 551),
+            Trans(46, 104, 47, 551),
+            Trans(46, 105, 47, 551),
+            Trans(46, 106, 47, 551),
+            Trans(46, 107, 47, 551),
+            Trans(46, 108, 47, 551),
+            Trans(46, 111, 47, 551),
+            Trans(46, 112, 47, 551),
+            Trans(46, 144, 47, 551),
         ],
         k: 2,
     },
     /* 58 - "BreakStmt" */
     LookaheadDFA {
-        prod0: 223,
+        prod0: 224,
         transitions: &[],
         k: 0,
     },
@@ -2813,71 +2814,71 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 225),
-            Trans(0, 6, 1, 224),
-            Trans(0, 15, 1, 224),
-            Trans(0, 16, 1, 224),
-            Trans(0, 21, 1, 224),
-            Trans(0, 22, 1, 224),
-            Trans(0, 24, 1, 224),
-            Trans(0, 25, 1, 224),
-            Trans(0, 30, 1, 224),
-            Trans(0, 38, 1, 224),
-            Trans(0, 41, 1, 224),
-            Trans(0, 43, 1, 224),
-            Trans(0, 47, 1, 224),
-            Trans(0, 49, 1, 224),
-            Trans(0, 52, 1, 224),
-            Trans(0, 71, 1, 224),
-            Trans(0, 72, 1, 224),
-            Trans(0, 73, 1, 224),
-            Trans(0, 75, 2, 225),
-            Trans(0, 77, 2, 225),
-            Trans(0, 86, 1, 224),
-            Trans(0, 87, 1, 224),
-            Trans(0, 94, 1, 224),
-            Trans(0, 103, 1, 224),
-            Trans(0, 104, 1, 224),
-            Trans(0, 105, 1, 224),
-            Trans(0, 107, 1, 224),
-            Trans(0, 109, 1, 224),
-            Trans(0, 110, 1, 224),
-            Trans(0, 111, 1, 224),
-            Trans(0, 112, 2, 225),
-            Trans(0, 113, 1, 224),
-            Trans(0, 114, 1, 224),
-            Trans(0, 115, 1, 224),
-            Trans(0, 116, 1, 224),
-            Trans(0, 117, 1, 224),
-            Trans(0, 118, 1, 224),
-            Trans(0, 119, 1, 224),
-            Trans(0, 120, 1, 224),
-            Trans(0, 121, 1, 224),
-            Trans(0, 122, 1, 224),
-            Trans(0, 123, 1, 224),
-            Trans(0, 124, 1, 224),
-            Trans(0, 141, 1, 224),
-            Trans(0, 142, 1, 224),
-            Trans(0, 143, 1, 224),
-            Trans(0, 144, 1, 224),
+            Trans(0, 0, 2, 226),
+            Trans(0, 6, 1, 225),
+            Trans(0, 15, 1, 225),
+            Trans(0, 16, 1, 225),
+            Trans(0, 21, 1, 225),
+            Trans(0, 22, 1, 225),
+            Trans(0, 24, 1, 225),
+            Trans(0, 25, 1, 225),
+            Trans(0, 30, 1, 225),
+            Trans(0, 38, 1, 225),
+            Trans(0, 41, 1, 225),
+            Trans(0, 43, 1, 225),
+            Trans(0, 47, 1, 225),
+            Trans(0, 49, 1, 225),
+            Trans(0, 52, 1, 225),
+            Trans(0, 71, 1, 225),
+            Trans(0, 72, 1, 225),
+            Trans(0, 73, 1, 225),
+            Trans(0, 75, 2, 226),
+            Trans(0, 77, 2, 226),
+            Trans(0, 86, 1, 225),
+            Trans(0, 87, 1, 225),
+            Trans(0, 94, 1, 225),
+            Trans(0, 103, 1, 225),
+            Trans(0, 104, 1, 225),
+            Trans(0, 105, 1, 225),
+            Trans(0, 107, 1, 225),
+            Trans(0, 109, 1, 225),
+            Trans(0, 110, 1, 225),
+            Trans(0, 111, 1, 225),
+            Trans(0, 112, 2, 226),
+            Trans(0, 113, 1, 225),
+            Trans(0, 114, 1, 225),
+            Trans(0, 115, 1, 225),
+            Trans(0, 116, 1, 225),
+            Trans(0, 117, 1, 225),
+            Trans(0, 118, 1, 225),
+            Trans(0, 119, 1, 225),
+            Trans(0, 120, 1, 225),
+            Trans(0, 121, 1, 225),
+            Trans(0, 122, 1, 225),
+            Trans(0, 123, 1, 225),
+            Trans(0, 124, 1, 225),
+            Trans(0, 141, 1, 225),
+            Trans(0, 142, 1, 225),
+            Trans(0, 143, 1, 225),
+            Trans(0, 144, 1, 225),
         ],
         k: 1,
     },
     /* 60 - "Call" */
     LookaheadDFA {
-        prod0: 415,
+        prod0: 416,
         transitions: &[],
         k: 0,
     },
     /* 61 - "CallImplicit" */
     LookaheadDFA {
-        prod0: 437,
+        prod0: 438,
         transitions: &[],
         k: 0,
     },
     /* 62 - "CallImplicits" */
     LookaheadDFA {
-        prod0: 432,
+        prod0: 433,
         transitions: &[],
         k: 0,
     },
@@ -2887,137 +2888,137 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 90, 3, -1),
             Trans(0, 99, 1, -1),
-            Trans(1, 90, 4, 434),
-            Trans(1, 144, 2, 433),
-            Trans(3, 99, 4, 434),
-            Trans(3, 108, 4, 434),
+            Trans(1, 90, 4, 435),
+            Trans(1, 144, 2, 434),
+            Trans(3, 99, 4, 435),
+            Trans(3, 108, 4, 435),
         ],
         k: 2,
     },
     /* 64 - "CallImplicitsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 90, 2, 436), Trans(0, 99, 1, 435)],
+        transitions: &[Trans(0, 90, 2, 437), Trans(0, 99, 1, 436)],
         k: 1,
     },
     /* 65 - "CallOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 416),
-            Trans(0, 15, 1, 416),
-            Trans(0, 16, 1, 416),
-            Trans(0, 21, 1, 416),
-            Trans(0, 22, 1, 416),
-            Trans(0, 24, 1, 416),
-            Trans(0, 25, 1, 416),
-            Trans(0, 30, 1, 416),
-            Trans(0, 38, 1, 416),
-            Trans(0, 41, 1, 416),
-            Trans(0, 43, 1, 416),
-            Trans(0, 47, 1, 416),
-            Trans(0, 49, 1, 416),
-            Trans(0, 52, 1, 416),
-            Trans(0, 71, 1, 416),
-            Trans(0, 72, 1, 416),
-            Trans(0, 73, 1, 416),
-            Trans(0, 86, 1, 416),
-            Trans(0, 87, 1, 416),
-            Trans(0, 89, 1, 416),
-            Trans(0, 92, 1, 416),
-            Trans(0, 94, 1, 416),
-            Trans(0, 95, 1, 416),
-            Trans(0, 96, 1, 416),
-            Trans(0, 103, 1, 416),
-            Trans(0, 104, 1, 416),
-            Trans(0, 105, 1, 416),
-            Trans(0, 107, 1, 416),
-            Trans(0, 108, 2, 431),
-            Trans(0, 109, 1, 416),
-            Trans(0, 110, 1, 416),
-            Trans(0, 111, 1, 416),
-            Trans(0, 113, 1, 416),
-            Trans(0, 114, 1, 416),
-            Trans(0, 115, 1, 416),
-            Trans(0, 116, 1, 416),
-            Trans(0, 117, 1, 416),
-            Trans(0, 118, 1, 416),
-            Trans(0, 119, 1, 416),
-            Trans(0, 120, 1, 416),
-            Trans(0, 121, 1, 416),
-            Trans(0, 122, 1, 416),
-            Trans(0, 123, 1, 416),
-            Trans(0, 124, 1, 416),
-            Trans(0, 141, 1, 416),
-            Trans(0, 142, 1, 416),
-            Trans(0, 143, 1, 416),
-            Trans(0, 144, 1, 416),
+            Trans(0, 6, 1, 417),
+            Trans(0, 15, 1, 417),
+            Trans(0, 16, 1, 417),
+            Trans(0, 21, 1, 417),
+            Trans(0, 22, 1, 417),
+            Trans(0, 24, 1, 417),
+            Trans(0, 25, 1, 417),
+            Trans(0, 30, 1, 417),
+            Trans(0, 38, 1, 417),
+            Trans(0, 41, 1, 417),
+            Trans(0, 43, 1, 417),
+            Trans(0, 47, 1, 417),
+            Trans(0, 49, 1, 417),
+            Trans(0, 52, 1, 417),
+            Trans(0, 71, 1, 417),
+            Trans(0, 72, 1, 417),
+            Trans(0, 73, 1, 417),
+            Trans(0, 86, 1, 417),
+            Trans(0, 87, 1, 417),
+            Trans(0, 89, 1, 417),
+            Trans(0, 92, 1, 417),
+            Trans(0, 94, 1, 417),
+            Trans(0, 95, 1, 417),
+            Trans(0, 96, 1, 417),
+            Trans(0, 103, 1, 417),
+            Trans(0, 104, 1, 417),
+            Trans(0, 105, 1, 417),
+            Trans(0, 107, 1, 417),
+            Trans(0, 108, 2, 432),
+            Trans(0, 109, 1, 417),
+            Trans(0, 110, 1, 417),
+            Trans(0, 111, 1, 417),
+            Trans(0, 113, 1, 417),
+            Trans(0, 114, 1, 417),
+            Trans(0, 115, 1, 417),
+            Trans(0, 116, 1, 417),
+            Trans(0, 117, 1, 417),
+            Trans(0, 118, 1, 417),
+            Trans(0, 119, 1, 417),
+            Trans(0, 120, 1, 417),
+            Trans(0, 121, 1, 417),
+            Trans(0, 122, 1, 417),
+            Trans(0, 123, 1, 417),
+            Trans(0, 124, 1, 417),
+            Trans(0, 141, 1, 417),
+            Trans(0, 142, 1, 417),
+            Trans(0, 143, 1, 417),
+            Trans(0, 144, 1, 417),
         ],
         k: 1,
     },
     /* 66 - "CallOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 423), Trans(0, 108, 2, 430)],
+        transitions: &[Trans(0, 99, 1, 424), Trans(0, 108, 2, 431)],
         k: 1,
     },
     /* 67 - "CallOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 421), Trans(0, 108, 2, 422)],
+        transitions: &[Trans(0, 99, 1, 422), Trans(0, 108, 2, 423)],
         k: 1,
     },
     /* 68 - "CallOpt2" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 424),
-            Trans(0, 15, 1, 424),
-            Trans(0, 16, 1, 424),
-            Trans(0, 21, 1, 424),
-            Trans(0, 22, 1, 424),
-            Trans(0, 24, 1, 424),
-            Trans(0, 25, 1, 424),
-            Trans(0, 30, 1, 424),
-            Trans(0, 38, 1, 424),
-            Trans(0, 41, 1, 424),
-            Trans(0, 43, 1, 424),
-            Trans(0, 47, 1, 424),
-            Trans(0, 49, 1, 424),
-            Trans(0, 52, 1, 424),
-            Trans(0, 71, 1, 424),
-            Trans(0, 72, 1, 424),
-            Trans(0, 73, 1, 424),
-            Trans(0, 86, 1, 424),
-            Trans(0, 87, 1, 424),
-            Trans(0, 92, 1, 424),
-            Trans(0, 94, 1, 424),
-            Trans(0, 95, 1, 424),
-            Trans(0, 96, 1, 424),
-            Trans(0, 103, 1, 424),
-            Trans(0, 104, 1, 424),
-            Trans(0, 105, 1, 424),
-            Trans(0, 107, 1, 424),
-            Trans(0, 108, 2, 429),
-            Trans(0, 109, 1, 424),
-            Trans(0, 110, 1, 424),
-            Trans(0, 111, 1, 424),
-            Trans(0, 113, 1, 424),
-            Trans(0, 114, 1, 424),
-            Trans(0, 115, 1, 424),
-            Trans(0, 116, 1, 424),
-            Trans(0, 117, 1, 424),
-            Trans(0, 118, 1, 424),
-            Trans(0, 119, 1, 424),
-            Trans(0, 120, 1, 424),
-            Trans(0, 121, 1, 424),
-            Trans(0, 122, 1, 424),
-            Trans(0, 123, 1, 424),
-            Trans(0, 124, 1, 424),
-            Trans(0, 141, 1, 424),
-            Trans(0, 142, 1, 424),
-            Trans(0, 143, 1, 424),
-            Trans(0, 144, 1, 424),
+            Trans(0, 6, 1, 425),
+            Trans(0, 15, 1, 425),
+            Trans(0, 16, 1, 425),
+            Trans(0, 21, 1, 425),
+            Trans(0, 22, 1, 425),
+            Trans(0, 24, 1, 425),
+            Trans(0, 25, 1, 425),
+            Trans(0, 30, 1, 425),
+            Trans(0, 38, 1, 425),
+            Trans(0, 41, 1, 425),
+            Trans(0, 43, 1, 425),
+            Trans(0, 47, 1, 425),
+            Trans(0, 49, 1, 425),
+            Trans(0, 52, 1, 425),
+            Trans(0, 71, 1, 425),
+            Trans(0, 72, 1, 425),
+            Trans(0, 73, 1, 425),
+            Trans(0, 86, 1, 425),
+            Trans(0, 87, 1, 425),
+            Trans(0, 92, 1, 425),
+            Trans(0, 94, 1, 425),
+            Trans(0, 95, 1, 425),
+            Trans(0, 96, 1, 425),
+            Trans(0, 103, 1, 425),
+            Trans(0, 104, 1, 425),
+            Trans(0, 105, 1, 425),
+            Trans(0, 107, 1, 425),
+            Trans(0, 108, 2, 430),
+            Trans(0, 109, 1, 425),
+            Trans(0, 110, 1, 425),
+            Trans(0, 111, 1, 425),
+            Trans(0, 113, 1, 425),
+            Trans(0, 114, 1, 425),
+            Trans(0, 115, 1, 425),
+            Trans(0, 116, 1, 425),
+            Trans(0, 117, 1, 425),
+            Trans(0, 118, 1, 425),
+            Trans(0, 119, 1, 425),
+            Trans(0, 120, 1, 425),
+            Trans(0, 121, 1, 425),
+            Trans(0, 122, 1, 425),
+            Trans(0, 123, 1, 425),
+            Trans(0, 124, 1, 425),
+            Trans(0, 141, 1, 425),
+            Trans(0, 142, 1, 425),
+            Trans(0, 143, 1, 425),
+            Trans(0, 144, 1, 425),
         ],
         k: 1,
     },
@@ -3027,163 +3028,163 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 425),
-            Trans(1, 15, 2, 425),
-            Trans(1, 16, 2, 425),
-            Trans(1, 21, 2, 425),
-            Trans(1, 22, 2, 425),
-            Trans(1, 24, 2, 425),
-            Trans(1, 25, 2, 425),
-            Trans(1, 30, 2, 425),
-            Trans(1, 38, 2, 425),
-            Trans(1, 41, 2, 425),
-            Trans(1, 43, 2, 425),
-            Trans(1, 47, 2, 425),
-            Trans(1, 49, 2, 425),
-            Trans(1, 52, 2, 425),
-            Trans(1, 71, 2, 425),
-            Trans(1, 72, 2, 425),
-            Trans(1, 73, 2, 425),
-            Trans(1, 86, 2, 425),
-            Trans(1, 87, 2, 425),
-            Trans(1, 92, 2, 425),
-            Trans(1, 94, 2, 425),
-            Trans(1, 95, 2, 425),
-            Trans(1, 96, 2, 425),
-            Trans(1, 103, 2, 425),
-            Trans(1, 104, 2, 425),
-            Trans(1, 105, 2, 425),
-            Trans(1, 107, 2, 425),
-            Trans(1, 108, 4, 426),
-            Trans(1, 109, 2, 425),
-            Trans(1, 110, 2, 425),
-            Trans(1, 111, 2, 425),
-            Trans(1, 113, 2, 425),
-            Trans(1, 114, 2, 425),
-            Trans(1, 115, 2, 425),
-            Trans(1, 116, 2, 425),
-            Trans(1, 117, 2, 425),
-            Trans(1, 118, 2, 425),
-            Trans(1, 119, 2, 425),
-            Trans(1, 120, 2, 425),
-            Trans(1, 121, 2, 425),
-            Trans(1, 122, 2, 425),
-            Trans(1, 123, 2, 425),
-            Trans(1, 124, 2, 425),
-            Trans(1, 141, 2, 425),
-            Trans(1, 142, 2, 425),
-            Trans(1, 143, 2, 425),
-            Trans(1, 144, 2, 425),
-            Trans(3, 0, 4, 426),
-            Trans(3, 5, 4, 426),
-            Trans(3, 13, 4, 426),
-            Trans(3, 17, 4, 426),
-            Trans(3, 20, 4, 426),
-            Trans(3, 23, 4, 426),
-            Trans(3, 25, 4, 426),
-            Trans(3, 26, 4, 426),
-            Trans(3, 27, 4, 426),
-            Trans(3, 28, 4, 426),
-            Trans(3, 29, 4, 426),
-            Trans(3, 41, 4, 426),
-            Trans(3, 50, 4, 426),
-            Trans(3, 54, 4, 426),
-            Trans(3, 55, 4, 426),
-            Trans(3, 56, 4, 426),
-            Trans(3, 59, 4, 426),
-            Trans(3, 64, 4, 426),
-            Trans(3, 75, 4, 426),
-            Trans(3, 77, 4, 426),
-            Trans(3, 78, 4, 426),
-            Trans(3, 79, 4, 426),
-            Trans(3, 80, 4, 426),
-            Trans(3, 81, 4, 426),
-            Trans(3, 82, 4, 426),
-            Trans(3, 83, 4, 426),
-            Trans(3, 84, 4, 426),
-            Trans(3, 85, 4, 426),
-            Trans(3, 88, 4, 426),
-            Trans(3, 89, 4, 426),
-            Trans(3, 90, 4, 426),
-            Trans(3, 91, 4, 426),
-            Trans(3, 92, 4, 426),
-            Trans(3, 93, 4, 426),
-            Trans(3, 95, 4, 426),
-            Trans(3, 97, 4, 426),
-            Trans(3, 98, 4, 426),
-            Trans(3, 99, 4, 426),
-            Trans(3, 100, 4, 426),
-            Trans(3, 101, 4, 426),
-            Trans(3, 102, 4, 426),
-            Trans(3, 103, 4, 426),
-            Trans(3, 104, 4, 426),
-            Trans(3, 105, 4, 426),
-            Trans(3, 106, 4, 426),
-            Trans(3, 107, 4, 426),
-            Trans(3, 108, 4, 426),
-            Trans(3, 111, 4, 426),
-            Trans(3, 112, 4, 426),
-            Trans(3, 144, 4, 426),
+            Trans(1, 6, 2, 426),
+            Trans(1, 15, 2, 426),
+            Trans(1, 16, 2, 426),
+            Trans(1, 21, 2, 426),
+            Trans(1, 22, 2, 426),
+            Trans(1, 24, 2, 426),
+            Trans(1, 25, 2, 426),
+            Trans(1, 30, 2, 426),
+            Trans(1, 38, 2, 426),
+            Trans(1, 41, 2, 426),
+            Trans(1, 43, 2, 426),
+            Trans(1, 47, 2, 426),
+            Trans(1, 49, 2, 426),
+            Trans(1, 52, 2, 426),
+            Trans(1, 71, 2, 426),
+            Trans(1, 72, 2, 426),
+            Trans(1, 73, 2, 426),
+            Trans(1, 86, 2, 426),
+            Trans(1, 87, 2, 426),
+            Trans(1, 92, 2, 426),
+            Trans(1, 94, 2, 426),
+            Trans(1, 95, 2, 426),
+            Trans(1, 96, 2, 426),
+            Trans(1, 103, 2, 426),
+            Trans(1, 104, 2, 426),
+            Trans(1, 105, 2, 426),
+            Trans(1, 107, 2, 426),
+            Trans(1, 108, 4, 427),
+            Trans(1, 109, 2, 426),
+            Trans(1, 110, 2, 426),
+            Trans(1, 111, 2, 426),
+            Trans(1, 113, 2, 426),
+            Trans(1, 114, 2, 426),
+            Trans(1, 115, 2, 426),
+            Trans(1, 116, 2, 426),
+            Trans(1, 117, 2, 426),
+            Trans(1, 118, 2, 426),
+            Trans(1, 119, 2, 426),
+            Trans(1, 120, 2, 426),
+            Trans(1, 121, 2, 426),
+            Trans(1, 122, 2, 426),
+            Trans(1, 123, 2, 426),
+            Trans(1, 124, 2, 426),
+            Trans(1, 141, 2, 426),
+            Trans(1, 142, 2, 426),
+            Trans(1, 143, 2, 426),
+            Trans(1, 144, 2, 426),
+            Trans(3, 0, 4, 427),
+            Trans(3, 5, 4, 427),
+            Trans(3, 13, 4, 427),
+            Trans(3, 17, 4, 427),
+            Trans(3, 20, 4, 427),
+            Trans(3, 23, 4, 427),
+            Trans(3, 25, 4, 427),
+            Trans(3, 26, 4, 427),
+            Trans(3, 27, 4, 427),
+            Trans(3, 28, 4, 427),
+            Trans(3, 29, 4, 427),
+            Trans(3, 41, 4, 427),
+            Trans(3, 50, 4, 427),
+            Trans(3, 54, 4, 427),
+            Trans(3, 55, 4, 427),
+            Trans(3, 56, 4, 427),
+            Trans(3, 59, 4, 427),
+            Trans(3, 64, 4, 427),
+            Trans(3, 75, 4, 427),
+            Trans(3, 77, 4, 427),
+            Trans(3, 78, 4, 427),
+            Trans(3, 79, 4, 427),
+            Trans(3, 80, 4, 427),
+            Trans(3, 81, 4, 427),
+            Trans(3, 82, 4, 427),
+            Trans(3, 83, 4, 427),
+            Trans(3, 84, 4, 427),
+            Trans(3, 85, 4, 427),
+            Trans(3, 88, 4, 427),
+            Trans(3, 89, 4, 427),
+            Trans(3, 90, 4, 427),
+            Trans(3, 91, 4, 427),
+            Trans(3, 92, 4, 427),
+            Trans(3, 93, 4, 427),
+            Trans(3, 95, 4, 427),
+            Trans(3, 97, 4, 427),
+            Trans(3, 98, 4, 427),
+            Trans(3, 99, 4, 427),
+            Trans(3, 100, 4, 427),
+            Trans(3, 101, 4, 427),
+            Trans(3, 102, 4, 427),
+            Trans(3, 103, 4, 427),
+            Trans(3, 104, 4, 427),
+            Trans(3, 105, 4, 427),
+            Trans(3, 106, 4, 427),
+            Trans(3, 107, 4, 427),
+            Trans(3, 108, 4, 427),
+            Trans(3, 111, 4, 427),
+            Trans(3, 112, 4, 427),
+            Trans(3, 144, 4, 427),
         ],
         k: 2,
     },
     /* 70 - "CallOpt3" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 427), Trans(0, 108, 2, 428)],
+        transitions: &[Trans(0, 99, 1, 428), Trans(0, 108, 2, 429)],
         k: 1,
     },
     /* 71 - "CallOptGroup" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 418),
-            Trans(0, 15, 2, 418),
-            Trans(0, 16, 2, 418),
-            Trans(0, 21, 2, 418),
-            Trans(0, 22, 2, 418),
-            Trans(0, 24, 2, 418),
-            Trans(0, 25, 2, 418),
-            Trans(0, 30, 2, 418),
-            Trans(0, 38, 2, 418),
-            Trans(0, 41, 2, 418),
-            Trans(0, 43, 2, 418),
-            Trans(0, 47, 2, 418),
-            Trans(0, 49, 2, 418),
-            Trans(0, 52, 2, 418),
-            Trans(0, 71, 2, 418),
-            Trans(0, 72, 2, 418),
-            Trans(0, 73, 2, 418),
-            Trans(0, 86, 2, 418),
-            Trans(0, 87, 2, 418),
-            Trans(0, 89, 1, 417),
-            Trans(0, 92, 2, 418),
-            Trans(0, 94, 2, 418),
-            Trans(0, 95, 2, 418),
-            Trans(0, 96, 2, 418),
-            Trans(0, 103, 2, 418),
-            Trans(0, 104, 2, 418),
-            Trans(0, 105, 2, 418),
-            Trans(0, 107, 2, 418),
-            Trans(0, 109, 2, 418),
-            Trans(0, 110, 2, 418),
-            Trans(0, 111, 2, 418),
-            Trans(0, 113, 2, 418),
-            Trans(0, 114, 2, 418),
-            Trans(0, 115, 2, 418),
-            Trans(0, 116, 2, 418),
-            Trans(0, 117, 2, 418),
-            Trans(0, 118, 2, 418),
-            Trans(0, 119, 2, 418),
-            Trans(0, 120, 2, 418),
-            Trans(0, 121, 2, 418),
-            Trans(0, 122, 2, 418),
-            Trans(0, 123, 2, 418),
-            Trans(0, 124, 2, 418),
-            Trans(0, 141, 2, 418),
-            Trans(0, 142, 2, 418),
-            Trans(0, 143, 2, 418),
-            Trans(0, 144, 2, 418),
+            Trans(0, 6, 2, 419),
+            Trans(0, 15, 2, 419),
+            Trans(0, 16, 2, 419),
+            Trans(0, 21, 2, 419),
+            Trans(0, 22, 2, 419),
+            Trans(0, 24, 2, 419),
+            Trans(0, 25, 2, 419),
+            Trans(0, 30, 2, 419),
+            Trans(0, 38, 2, 419),
+            Trans(0, 41, 2, 419),
+            Trans(0, 43, 2, 419),
+            Trans(0, 47, 2, 419),
+            Trans(0, 49, 2, 419),
+            Trans(0, 52, 2, 419),
+            Trans(0, 71, 2, 419),
+            Trans(0, 72, 2, 419),
+            Trans(0, 73, 2, 419),
+            Trans(0, 86, 2, 419),
+            Trans(0, 87, 2, 419),
+            Trans(0, 89, 1, 418),
+            Trans(0, 92, 2, 419),
+            Trans(0, 94, 2, 419),
+            Trans(0, 95, 2, 419),
+            Trans(0, 96, 2, 419),
+            Trans(0, 103, 2, 419),
+            Trans(0, 104, 2, 419),
+            Trans(0, 105, 2, 419),
+            Trans(0, 107, 2, 419),
+            Trans(0, 109, 2, 419),
+            Trans(0, 110, 2, 419),
+            Trans(0, 111, 2, 419),
+            Trans(0, 113, 2, 419),
+            Trans(0, 114, 2, 419),
+            Trans(0, 115, 2, 419),
+            Trans(0, 116, 2, 419),
+            Trans(0, 117, 2, 419),
+            Trans(0, 118, 2, 419),
+            Trans(0, 119, 2, 419),
+            Trans(0, 120, 2, 419),
+            Trans(0, 121, 2, 419),
+            Trans(0, 122, 2, 419),
+            Trans(0, 123, 2, 419),
+            Trans(0, 124, 2, 419),
+            Trans(0, 141, 2, 419),
+            Trans(0, 142, 2, 419),
+            Trans(0, 143, 2, 419),
+            Trans(0, 144, 2, 419),
         ],
         k: 1,
     },
@@ -3193,145 +3194,145 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 419),
-            Trans(1, 15, 2, 419),
-            Trans(1, 16, 2, 419),
-            Trans(1, 21, 2, 419),
-            Trans(1, 22, 2, 419),
-            Trans(1, 24, 2, 419),
-            Trans(1, 25, 2, 419),
-            Trans(1, 30, 2, 419),
-            Trans(1, 38, 2, 419),
-            Trans(1, 41, 2, 419),
-            Trans(1, 43, 2, 419),
-            Trans(1, 47, 2, 419),
-            Trans(1, 49, 2, 419),
-            Trans(1, 52, 2, 419),
-            Trans(1, 71, 2, 419),
-            Trans(1, 72, 2, 419),
-            Trans(1, 73, 2, 419),
-            Trans(1, 86, 2, 419),
-            Trans(1, 87, 2, 419),
-            Trans(1, 92, 2, 419),
-            Trans(1, 94, 2, 419),
-            Trans(1, 95, 2, 419),
-            Trans(1, 96, 2, 419),
-            Trans(1, 103, 2, 419),
-            Trans(1, 104, 2, 419),
-            Trans(1, 105, 2, 419),
-            Trans(1, 107, 2, 419),
-            Trans(1, 108, 4, 420),
-            Trans(1, 109, 2, 419),
-            Trans(1, 110, 2, 419),
-            Trans(1, 111, 2, 419),
-            Trans(1, 113, 2, 419),
-            Trans(1, 114, 2, 419),
-            Trans(1, 115, 2, 419),
-            Trans(1, 116, 2, 419),
-            Trans(1, 117, 2, 419),
-            Trans(1, 118, 2, 419),
-            Trans(1, 119, 2, 419),
-            Trans(1, 120, 2, 419),
-            Trans(1, 121, 2, 419),
-            Trans(1, 122, 2, 419),
-            Trans(1, 123, 2, 419),
-            Trans(1, 124, 2, 419),
-            Trans(1, 141, 2, 419),
-            Trans(1, 142, 2, 419),
-            Trans(1, 143, 2, 419),
-            Trans(1, 144, 2, 419),
-            Trans(3, 0, 4, 420),
-            Trans(3, 5, 4, 420),
-            Trans(3, 13, 4, 420),
-            Trans(3, 17, 4, 420),
-            Trans(3, 20, 4, 420),
-            Trans(3, 23, 4, 420),
-            Trans(3, 25, 4, 420),
-            Trans(3, 26, 4, 420),
-            Trans(3, 27, 4, 420),
-            Trans(3, 28, 4, 420),
-            Trans(3, 29, 4, 420),
-            Trans(3, 41, 4, 420),
-            Trans(3, 50, 4, 420),
-            Trans(3, 54, 4, 420),
-            Trans(3, 55, 4, 420),
-            Trans(3, 56, 4, 420),
-            Trans(3, 59, 4, 420),
-            Trans(3, 64, 4, 420),
-            Trans(3, 75, 4, 420),
-            Trans(3, 77, 4, 420),
-            Trans(3, 78, 4, 420),
-            Trans(3, 79, 4, 420),
-            Trans(3, 80, 4, 420),
-            Trans(3, 81, 4, 420),
-            Trans(3, 82, 4, 420),
-            Trans(3, 83, 4, 420),
-            Trans(3, 84, 4, 420),
-            Trans(3, 85, 4, 420),
-            Trans(3, 88, 4, 420),
-            Trans(3, 89, 4, 420),
-            Trans(3, 90, 4, 420),
-            Trans(3, 91, 4, 420),
-            Trans(3, 92, 4, 420),
-            Trans(3, 93, 4, 420),
-            Trans(3, 95, 4, 420),
-            Trans(3, 97, 4, 420),
-            Trans(3, 98, 4, 420),
-            Trans(3, 99, 4, 420),
-            Trans(3, 100, 4, 420),
-            Trans(3, 101, 4, 420),
-            Trans(3, 102, 4, 420),
-            Trans(3, 103, 4, 420),
-            Trans(3, 104, 4, 420),
-            Trans(3, 105, 4, 420),
-            Trans(3, 106, 4, 420),
-            Trans(3, 107, 4, 420),
-            Trans(3, 108, 4, 420),
-            Trans(3, 111, 4, 420),
-            Trans(3, 112, 4, 420),
-            Trans(3, 144, 4, 420),
+            Trans(1, 6, 2, 420),
+            Trans(1, 15, 2, 420),
+            Trans(1, 16, 2, 420),
+            Trans(1, 21, 2, 420),
+            Trans(1, 22, 2, 420),
+            Trans(1, 24, 2, 420),
+            Trans(1, 25, 2, 420),
+            Trans(1, 30, 2, 420),
+            Trans(1, 38, 2, 420),
+            Trans(1, 41, 2, 420),
+            Trans(1, 43, 2, 420),
+            Trans(1, 47, 2, 420),
+            Trans(1, 49, 2, 420),
+            Trans(1, 52, 2, 420),
+            Trans(1, 71, 2, 420),
+            Trans(1, 72, 2, 420),
+            Trans(1, 73, 2, 420),
+            Trans(1, 86, 2, 420),
+            Trans(1, 87, 2, 420),
+            Trans(1, 92, 2, 420),
+            Trans(1, 94, 2, 420),
+            Trans(1, 95, 2, 420),
+            Trans(1, 96, 2, 420),
+            Trans(1, 103, 2, 420),
+            Trans(1, 104, 2, 420),
+            Trans(1, 105, 2, 420),
+            Trans(1, 107, 2, 420),
+            Trans(1, 108, 4, 421),
+            Trans(1, 109, 2, 420),
+            Trans(1, 110, 2, 420),
+            Trans(1, 111, 2, 420),
+            Trans(1, 113, 2, 420),
+            Trans(1, 114, 2, 420),
+            Trans(1, 115, 2, 420),
+            Trans(1, 116, 2, 420),
+            Trans(1, 117, 2, 420),
+            Trans(1, 118, 2, 420),
+            Trans(1, 119, 2, 420),
+            Trans(1, 120, 2, 420),
+            Trans(1, 121, 2, 420),
+            Trans(1, 122, 2, 420),
+            Trans(1, 123, 2, 420),
+            Trans(1, 124, 2, 420),
+            Trans(1, 141, 2, 420),
+            Trans(1, 142, 2, 420),
+            Trans(1, 143, 2, 420),
+            Trans(1, 144, 2, 420),
+            Trans(3, 0, 4, 421),
+            Trans(3, 5, 4, 421),
+            Trans(3, 13, 4, 421),
+            Trans(3, 17, 4, 421),
+            Trans(3, 20, 4, 421),
+            Trans(3, 23, 4, 421),
+            Trans(3, 25, 4, 421),
+            Trans(3, 26, 4, 421),
+            Trans(3, 27, 4, 421),
+            Trans(3, 28, 4, 421),
+            Trans(3, 29, 4, 421),
+            Trans(3, 41, 4, 421),
+            Trans(3, 50, 4, 421),
+            Trans(3, 54, 4, 421),
+            Trans(3, 55, 4, 421),
+            Trans(3, 56, 4, 421),
+            Trans(3, 59, 4, 421),
+            Trans(3, 64, 4, 421),
+            Trans(3, 75, 4, 421),
+            Trans(3, 77, 4, 421),
+            Trans(3, 78, 4, 421),
+            Trans(3, 79, 4, 421),
+            Trans(3, 80, 4, 421),
+            Trans(3, 81, 4, 421),
+            Trans(3, 82, 4, 421),
+            Trans(3, 83, 4, 421),
+            Trans(3, 84, 4, 421),
+            Trans(3, 85, 4, 421),
+            Trans(3, 88, 4, 421),
+            Trans(3, 89, 4, 421),
+            Trans(3, 90, 4, 421),
+            Trans(3, 91, 4, 421),
+            Trans(3, 92, 4, 421),
+            Trans(3, 93, 4, 421),
+            Trans(3, 95, 4, 421),
+            Trans(3, 97, 4, 421),
+            Trans(3, 98, 4, 421),
+            Trans(3, 99, 4, 421),
+            Trans(3, 100, 4, 421),
+            Trans(3, 101, 4, 421),
+            Trans(3, 102, 4, 421),
+            Trans(3, 103, 4, 421),
+            Trans(3, 104, 4, 421),
+            Trans(3, 105, 4, 421),
+            Trans(3, 106, 4, 421),
+            Trans(3, 107, 4, 421),
+            Trans(3, 108, 4, 421),
+            Trans(3, 111, 4, 421),
+            Trans(3, 112, 4, 421),
+            Trans(3, 144, 4, 421),
         ],
         k: 2,
     },
     /* 73 - "Caret" */
     LookaheadDFA {
-        prod0: 953,
+        prod0: 954,
         transitions: &[],
         k: 0,
     },
     /* 74 - "ClassBody" */
     LookaheadDFA {
-        prod0: 635,
+        prod0: 636,
         transitions: &[],
         k: 0,
     },
     /* 75 - "ClassDecl" */
     LookaheadDFA {
-        prod0: 630,
+        prod0: 631,
         transitions: &[],
         k: 0,
     },
     /* 76 - "ClassDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 12, 1, 633), Trans(0, 65, 2, 634)],
+        transitions: &[Trans(0, 12, 1, 634), Trans(0, 65, 2, 635)],
         k: 1,
     },
     /* 77 - "ClassDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 64, 1, 631), Trans(0, 111, 2, 632)],
+        transitions: &[Trans(0, 64, 1, 632), Trans(0, 111, 2, 633)],
         k: 1,
     },
     /* 78 - "ClassItem" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 7, 2, 649), Trans(0, 33, 1, 648)],
+        transitions: &[Trans(0, 7, 2, 650), Trans(0, 33, 1, 649)],
         k: 1,
     },
     /* 79 - "ClassItems" */
     LookaheadDFA {
-        prod0: 636,
+        prod0: 637,
         transitions: &[],
         k: 0,
     },
@@ -3339,11 +3340,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 638),
-            Trans(0, 33, 2, 638),
-            Trans(0, 75, 1, 637),
-            Trans(0, 99, 1, 637),
-            Trans(0, 112, 2, 638),
+            Trans(0, 7, 2, 639),
+            Trans(0, 33, 2, 639),
+            Trans(0, 75, 1, 638),
+            Trans(0, 99, 1, 638),
+            Trans(0, 112, 2, 639),
         ],
         k: 1,
     },
@@ -3351,15 +3352,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 639),
-            Trans(0, 33, 1, 639),
-            Trans(0, 112, 2, 640),
+            Trans(0, 7, 1, 640),
+            Trans(0, 33, 1, 640),
+            Trans(0, 112, 2, 641),
         ],
         k: 1,
     },
     /* 82 - "ClassItemsTail" */
     LookaheadDFA {
-        prod0: 641,
+        prod0: 642,
         transitions: &[],
         k: 0,
     },
@@ -3367,9 +3368,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 642),
-            Trans(0, 99, 1, 642),
-            Trans(0, 112, 2, 647),
+            Trans(0, 75, 1, 643),
+            Trans(0, 99, 1, 643),
+            Trans(0, 112, 2, 648),
         ],
         k: 1,
     },
@@ -3377,9 +3378,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 645),
-            Trans(0, 33, 1, 645),
-            Trans(0, 112, 2, 646),
+            Trans(0, 7, 1, 646),
+            Trans(0, 33, 1, 646),
+            Trans(0, 112, 2, 647),
         ],
         k: 1,
     },
@@ -3387,41 +3388,41 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 644),
-            Trans(0, 33, 2, 644),
-            Trans(0, 75, 1, 643),
-            Trans(0, 99, 1, 643),
-            Trans(0, 112, 2, 644),
+            Trans(0, 7, 2, 645),
+            Trans(0, 33, 2, 645),
+            Trans(0, 75, 1, 644),
+            Trans(0, 99, 1, 644),
+            Trans(0, 112, 2, 645),
         ],
         k: 1,
     },
     /* 86 - "CoerceLevel" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 57, 1, 265), Trans(0, 144, 2, 266)],
+        transitions: &[Trans(0, 57, 1, 266), Trans(0, 144, 2, 267)],
         k: 1,
     },
     /* 87 - "Colon" */
-    LookaheadDFA {
-        prod0: 956,
-        transitions: &[],
-        k: 0,
-    },
-    /* 88 - "Comma" */
     LookaheadDFA {
         prod0: 957,
         transitions: &[],
         k: 0,
     },
+    /* 88 - "Comma" */
+    LookaheadDFA {
+        prod0: 958,
+        transitions: &[],
+        k: 0,
+    },
     /* 89 - "Comment" */
     LookaheadDFA {
-        prod0: 934,
+        prod0: 935,
         transitions: &[],
         k: 0,
     },
     /* 90 - "Cond" */
     LookaheadDFA {
-        prod0: 448,
+        prod0: 449,
         transitions: &[],
         k: 0,
     },
@@ -3429,28 +3430,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 20, 2, 450),
-            Trans(0, 26, 1, 449),
-            Trans(0, 27, 1, 449),
-            Trans(0, 28, 1, 449),
-            Trans(0, 29, 1, 449),
-            Trans(0, 80, 2, 450),
-            Trans(0, 81, 1, 449),
-            Trans(0, 82, 1, 449),
-            Trans(0, 83, 1, 449),
-            Trans(0, 84, 1, 449),
-            Trans(0, 85, 1, 449),
-            Trans(0, 88, 1, 449),
-            Trans(0, 89, 1, 449),
-            Trans(0, 90, 1, 449),
-            Trans(0, 91, 1, 449),
-            Trans(0, 93, 1, 449),
-            Trans(0, 98, 2, 450),
-            Trans(0, 103, 1, 449),
-            Trans(0, 104, 1, 449),
-            Trans(0, 105, 1, 449),
-            Trans(0, 106, 1, 449),
-            Trans(0, 111, 2, 450),
+            Trans(0, 20, 2, 451),
+            Trans(0, 26, 1, 450),
+            Trans(0, 27, 1, 450),
+            Trans(0, 28, 1, 450),
+            Trans(0, 29, 1, 450),
+            Trans(0, 80, 2, 451),
+            Trans(0, 81, 1, 450),
+            Trans(0, 82, 1, 450),
+            Trans(0, 83, 1, 450),
+            Trans(0, 84, 1, 450),
+            Trans(0, 85, 1, 450),
+            Trans(0, 88, 1, 450),
+            Trans(0, 89, 1, 450),
+            Trans(0, 90, 1, 450),
+            Trans(0, 91, 1, 450),
+            Trans(0, 93, 1, 450),
+            Trans(0, 98, 2, 451),
+            Trans(0, 103, 1, 450),
+            Trans(0, 104, 1, 450),
+            Trans(0, 105, 1, 450),
+            Trans(0, 106, 1, 450),
+            Trans(0, 111, 2, 451),
         ],
         k: 1,
     },
@@ -3458,30 +3459,30 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 26, 14, 361),
-            Trans(0, 27, 15, 362),
-            Trans(0, 28, 16, 363),
-            Trans(0, 29, 17, 364),
-            Trans(0, 81, 6, 353),
-            Trans(0, 82, 7, 354),
-            Trans(0, 83, 8, 355),
-            Trans(0, 84, 9, 356),
-            Trans(0, 85, 12, 359),
-            Trans(0, 88, 13, 360),
-            Trans(0, 89, 10, 357),
-            Trans(0, 90, 11, 358),
-            Trans(0, 91, 5, 352),
-            Trans(0, 93, 18, 365),
-            Trans(0, 103, 1, 348),
-            Trans(0, 104, 2, 349),
-            Trans(0, 105, 3, 350),
-            Trans(0, 106, 4, 351),
+            Trans(0, 26, 14, 362),
+            Trans(0, 27, 15, 363),
+            Trans(0, 28, 16, 364),
+            Trans(0, 29, 17, 365),
+            Trans(0, 81, 6, 354),
+            Trans(0, 82, 7, 355),
+            Trans(0, 83, 8, 356),
+            Trans(0, 84, 9, 357),
+            Trans(0, 85, 12, 360),
+            Trans(0, 88, 13, 361),
+            Trans(0, 89, 10, 358),
+            Trans(0, 90, 11, 359),
+            Trans(0, 91, 5, 353),
+            Trans(0, 93, 18, 366),
+            Trans(0, 103, 1, 349),
+            Trans(0, 104, 2, 350),
+            Trans(0, 105, 3, 351),
+            Trans(0, 106, 4, 352),
         ],
         k: 1,
     },
     /* 93 - "CondOperand" */
     LookaheadDFA {
-        prod0: 451,
+        prod0: 452,
         transitions: &[],
         k: 0,
     },
@@ -3489,60 +3490,60 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 453),
-            Trans(0, 15, 1, 452),
-            Trans(0, 16, 1, 452),
-            Trans(0, 21, 2, 453),
-            Trans(0, 22, 2, 453),
-            Trans(0, 24, 2, 453),
-            Trans(0, 30, 1, 452),
-            Trans(0, 38, 2, 453),
-            Trans(0, 41, 2, 453),
-            Trans(0, 43, 2, 453),
-            Trans(0, 47, 2, 453),
-            Trans(0, 49, 2, 453),
-            Trans(0, 52, 1, 452),
-            Trans(0, 71, 2, 453),
-            Trans(0, 72, 2, 453),
-            Trans(0, 73, 2, 453),
-            Trans(0, 86, 1, 452),
-            Trans(0, 87, 1, 452),
-            Trans(0, 94, 1, 452),
-            Trans(0, 103, 1, 452),
-            Trans(0, 104, 1, 452),
-            Trans(0, 105, 1, 452),
-            Trans(0, 107, 2, 453),
-            Trans(0, 109, 2, 453),
-            Trans(0, 110, 2, 453),
-            Trans(0, 111, 2, 453),
-            Trans(0, 113, 2, 453),
-            Trans(0, 114, 2, 453),
-            Trans(0, 115, 2, 453),
-            Trans(0, 116, 2, 453),
-            Trans(0, 117, 2, 453),
-            Trans(0, 118, 2, 453),
-            Trans(0, 119, 2, 453),
-            Trans(0, 120, 2, 453),
-            Trans(0, 121, 2, 453),
-            Trans(0, 122, 2, 453),
-            Trans(0, 123, 2, 453),
-            Trans(0, 124, 2, 453),
-            Trans(0, 141, 2, 453),
-            Trans(0, 142, 2, 453),
-            Trans(0, 143, 2, 453),
-            Trans(0, 144, 2, 453),
+            Trans(0, 6, 2, 454),
+            Trans(0, 15, 1, 453),
+            Trans(0, 16, 1, 453),
+            Trans(0, 21, 2, 454),
+            Trans(0, 22, 2, 454),
+            Trans(0, 24, 2, 454),
+            Trans(0, 30, 1, 453),
+            Trans(0, 38, 2, 454),
+            Trans(0, 41, 2, 454),
+            Trans(0, 43, 2, 454),
+            Trans(0, 47, 2, 454),
+            Trans(0, 49, 2, 454),
+            Trans(0, 52, 1, 453),
+            Trans(0, 71, 2, 454),
+            Trans(0, 72, 2, 454),
+            Trans(0, 73, 2, 454),
+            Trans(0, 86, 1, 453),
+            Trans(0, 87, 1, 453),
+            Trans(0, 94, 1, 453),
+            Trans(0, 103, 1, 453),
+            Trans(0, 104, 1, 453),
+            Trans(0, 105, 1, 453),
+            Trans(0, 107, 2, 454),
+            Trans(0, 109, 2, 454),
+            Trans(0, 110, 2, 454),
+            Trans(0, 111, 2, 454),
+            Trans(0, 113, 2, 454),
+            Trans(0, 114, 2, 454),
+            Trans(0, 115, 2, 454),
+            Trans(0, 116, 2, 454),
+            Trans(0, 117, 2, 454),
+            Trans(0, 118, 2, 454),
+            Trans(0, 119, 2, 454),
+            Trans(0, 120, 2, 454),
+            Trans(0, 121, 2, 454),
+            Trans(0, 122, 2, 454),
+            Trans(0, 123, 2, 454),
+            Trans(0, 124, 2, 454),
+            Trans(0, 141, 2, 454),
+            Trans(0, 142, 2, 454),
+            Trans(0, 143, 2, 454),
+            Trans(0, 144, 2, 454),
         ],
         k: 1,
     },
     /* 95 - "CondPath" */
     LookaheadDFA {
-        prod0: 479,
+        prod0: 480,
         transitions: &[],
         k: 0,
     },
     /* 96 - "CondPostfix" */
     LookaheadDFA {
-        prod0: 454,
+        prod0: 455,
         transitions: &[],
         k: 0,
     },
@@ -3550,42 +3551,42 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 13, 2, 456),
-            Trans(0, 17, 2, 456),
-            Trans(0, 20, 2, 456),
-            Trans(0, 26, 2, 456),
-            Trans(0, 27, 2, 456),
-            Trans(0, 28, 2, 456),
-            Trans(0, 29, 2, 456),
-            Trans(0, 41, 2, 456),
-            Trans(0, 50, 2, 456),
-            Trans(0, 54, 2, 456),
-            Trans(0, 64, 2, 456),
-            Trans(0, 75, 2, 456),
-            Trans(0, 79, 2, 456),
-            Trans(0, 80, 2, 456),
-            Trans(0, 81, 2, 456),
-            Trans(0, 82, 2, 456),
-            Trans(0, 83, 2, 456),
-            Trans(0, 84, 2, 456),
-            Trans(0, 85, 2, 456),
-            Trans(0, 88, 2, 456),
-            Trans(0, 89, 2, 456),
-            Trans(0, 90, 2, 456),
-            Trans(0, 91, 2, 456),
-            Trans(0, 92, 2, 456),
-            Trans(0, 93, 2, 456),
-            Trans(0, 97, 1, 455),
-            Trans(0, 98, 2, 456),
-            Trans(0, 99, 2, 456),
-            Trans(0, 102, 1, 455),
-            Trans(0, 103, 2, 456),
-            Trans(0, 104, 2, 456),
-            Trans(0, 105, 2, 456),
-            Trans(0, 106, 2, 456),
-            Trans(0, 107, 1, 455),
-            Trans(0, 111, 2, 456),
-            Trans(0, 112, 2, 456),
+            Trans(0, 13, 2, 457),
+            Trans(0, 17, 2, 457),
+            Trans(0, 20, 2, 457),
+            Trans(0, 26, 2, 457),
+            Trans(0, 27, 2, 457),
+            Trans(0, 28, 2, 457),
+            Trans(0, 29, 2, 457),
+            Trans(0, 41, 2, 457),
+            Trans(0, 50, 2, 457),
+            Trans(0, 54, 2, 457),
+            Trans(0, 64, 2, 457),
+            Trans(0, 75, 2, 457),
+            Trans(0, 79, 2, 457),
+            Trans(0, 80, 2, 457),
+            Trans(0, 81, 2, 457),
+            Trans(0, 82, 2, 457),
+            Trans(0, 83, 2, 457),
+            Trans(0, 84, 2, 457),
+            Trans(0, 85, 2, 457),
+            Trans(0, 88, 2, 457),
+            Trans(0, 89, 2, 457),
+            Trans(0, 90, 2, 457),
+            Trans(0, 91, 2, 457),
+            Trans(0, 92, 2, 457),
+            Trans(0, 93, 2, 457),
+            Trans(0, 97, 1, 456),
+            Trans(0, 98, 2, 457),
+            Trans(0, 99, 2, 457),
+            Trans(0, 102, 1, 456),
+            Trans(0, 103, 2, 457),
+            Trans(0, 104, 2, 457),
+            Trans(0, 105, 2, 457),
+            Trans(0, 106, 2, 457),
+            Trans(0, 107, 1, 456),
+            Trans(0, 111, 2, 457),
+            Trans(0, 112, 2, 457),
         ],
         k: 1,
     },
@@ -3593,50 +3594,50 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 19, 475),
-            Trans(0, 21, 18, 474),
-            Trans(0, 22, 21, 477),
-            Trans(0, 24, 22, 478),
-            Trans(0, 38, 10, 466),
-            Trans(0, 41, 8, 464),
-            Trans(0, 43, 9, 465),
-            Trans(0, 47, 12, 468),
-            Trans(0, 49, 11, 467),
-            Trans(0, 71, 3, 459),
-            Trans(0, 72, 4, 460),
-            Trans(0, 73, 13, 469),
-            Trans(0, 107, 6, 462),
-            Trans(0, 109, 7, 463),
-            Trans(0, 110, 20, 476),
-            Trans(0, 111, 7, 463),
-            Trans(0, 113, 1, 457),
-            Trans(0, 114, 1, 457),
-            Trans(0, 115, 1, 457),
-            Trans(0, 116, 2, 458),
-            Trans(0, 117, 14, 470),
-            Trans(0, 118, 14, 470),
-            Trans(0, 119, 14, 470),
-            Trans(0, 120, 14, 470),
-            Trans(0, 121, 14, 470),
-            Trans(0, 122, 14, 470),
-            Trans(0, 123, 14, 470),
-            Trans(0, 124, 14, 470),
-            Trans(0, 141, 15, 471),
-            Trans(0, 142, 16, 472),
-            Trans(0, 143, 17, 473),
-            Trans(0, 144, 5, 461),
+            Trans(0, 6, 19, 476),
+            Trans(0, 21, 18, 475),
+            Trans(0, 22, 21, 478),
+            Trans(0, 24, 22, 479),
+            Trans(0, 38, 10, 467),
+            Trans(0, 41, 8, 465),
+            Trans(0, 43, 9, 466),
+            Trans(0, 47, 12, 469),
+            Trans(0, 49, 11, 468),
+            Trans(0, 71, 3, 460),
+            Trans(0, 72, 4, 461),
+            Trans(0, 73, 13, 470),
+            Trans(0, 107, 6, 463),
+            Trans(0, 109, 7, 464),
+            Trans(0, 110, 20, 477),
+            Trans(0, 111, 7, 464),
+            Trans(0, 113, 1, 458),
+            Trans(0, 114, 1, 458),
+            Trans(0, 115, 1, 458),
+            Trans(0, 116, 2, 459),
+            Trans(0, 117, 14, 471),
+            Trans(0, 118, 14, 471),
+            Trans(0, 119, 14, 471),
+            Trans(0, 120, 14, 471),
+            Trans(0, 121, 14, 471),
+            Trans(0, 122, 14, 471),
+            Trans(0, 123, 14, 471),
+            Trans(0, 124, 14, 471),
+            Trans(0, 141, 15, 472),
+            Trans(0, 142, 16, 473),
+            Trans(0, 143, 17, 474),
+            Trans(0, 144, 5, 462),
         ],
         k: 1,
     },
     /* 99 - "CongrExpr" */
     LookaheadDFA {
-        prod0: 509,
+        prod0: 510,
         transitions: &[],
         k: 0,
     },
     /* 100 - "Constraint" */
     LookaheadDFA {
-        prod0: 141,
+        prod0: 142,
         transitions: &[],
         k: 0,
     },
@@ -3646,68 +3647,68 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 142),
-            Trans(1, 15, 2, 142),
-            Trans(1, 16, 2, 142),
-            Trans(1, 21, 2, 142),
-            Trans(1, 22, 2, 142),
-            Trans(1, 24, 2, 142),
-            Trans(1, 30, 2, 142),
-            Trans(1, 38, 2, 142),
-            Trans(1, 41, 2, 142),
-            Trans(1, 43, 2, 142),
-            Trans(1, 47, 2, 142),
-            Trans(1, 49, 2, 142),
-            Trans(1, 52, 2, 142),
-            Trans(1, 71, 2, 142),
-            Trans(1, 72, 2, 142),
-            Trans(1, 73, 2, 142),
-            Trans(1, 86, 2, 142),
-            Trans(1, 87, 2, 142),
-            Trans(1, 94, 2, 142),
-            Trans(1, 103, 2, 142),
-            Trans(1, 104, 2, 142),
-            Trans(1, 105, 2, 142),
-            Trans(1, 107, 2, 142),
-            Trans(1, 108, 4, 143),
-            Trans(1, 109, 2, 142),
-            Trans(1, 110, 2, 142),
-            Trans(1, 111, 2, 142),
-            Trans(1, 113, 2, 142),
-            Trans(1, 114, 2, 142),
-            Trans(1, 115, 2, 142),
-            Trans(1, 116, 2, 142),
-            Trans(1, 117, 2, 142),
-            Trans(1, 118, 2, 142),
-            Trans(1, 119, 2, 142),
-            Trans(1, 120, 2, 142),
-            Trans(1, 121, 2, 142),
-            Trans(1, 122, 2, 142),
-            Trans(1, 123, 2, 142),
-            Trans(1, 124, 2, 142),
-            Trans(1, 141, 2, 142),
-            Trans(1, 142, 2, 142),
-            Trans(1, 143, 2, 142),
-            Trans(1, 144, 2, 142),
-            Trans(3, 17, 4, 143),
-            Trans(3, 50, 4, 143),
-            Trans(3, 75, 4, 143),
-            Trans(3, 80, 4, 143),
-            Trans(3, 99, 4, 143),
-            Trans(3, 111, 4, 143),
-            Trans(3, 112, 4, 143),
+            Trans(1, 6, 2, 143),
+            Trans(1, 15, 2, 143),
+            Trans(1, 16, 2, 143),
+            Trans(1, 21, 2, 143),
+            Trans(1, 22, 2, 143),
+            Trans(1, 24, 2, 143),
+            Trans(1, 30, 2, 143),
+            Trans(1, 38, 2, 143),
+            Trans(1, 41, 2, 143),
+            Trans(1, 43, 2, 143),
+            Trans(1, 47, 2, 143),
+            Trans(1, 49, 2, 143),
+            Trans(1, 52, 2, 143),
+            Trans(1, 71, 2, 143),
+            Trans(1, 72, 2, 143),
+            Trans(1, 73, 2, 143),
+            Trans(1, 86, 2, 143),
+            Trans(1, 87, 2, 143),
+            Trans(1, 94, 2, 143),
+            Trans(1, 103, 2, 143),
+            Trans(1, 104, 2, 143),
+            Trans(1, 105, 2, 143),
+            Trans(1, 107, 2, 143),
+            Trans(1, 108, 4, 144),
+            Trans(1, 109, 2, 143),
+            Trans(1, 110, 2, 143),
+            Trans(1, 111, 2, 143),
+            Trans(1, 113, 2, 143),
+            Trans(1, 114, 2, 143),
+            Trans(1, 115, 2, 143),
+            Trans(1, 116, 2, 143),
+            Trans(1, 117, 2, 143),
+            Trans(1, 118, 2, 143),
+            Trans(1, 119, 2, 143),
+            Trans(1, 120, 2, 143),
+            Trans(1, 121, 2, 143),
+            Trans(1, 122, 2, 143),
+            Trans(1, 123, 2, 143),
+            Trans(1, 124, 2, 143),
+            Trans(1, 141, 2, 143),
+            Trans(1, 142, 2, 143),
+            Trans(1, 143, 2, 143),
+            Trans(1, 144, 2, 143),
+            Trans(3, 17, 4, 144),
+            Trans(3, 50, 4, 144),
+            Trans(3, 75, 4, 144),
+            Trans(3, 80, 4, 144),
+            Trans(3, 99, 4, 144),
+            Trans(3, 111, 4, 144),
+            Trans(3, 112, 4, 144),
         ],
         k: 2,
     },
     /* 102 - "ConstraintOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 144), Trans(0, 108, 2, 145)],
+        transitions: &[Trans(0, 99, 1, 145), Trans(0, 108, 2, 146)],
         k: 1,
     },
     /* 103 - "Constructor" */
     LookaheadDFA {
-        prod0: 1164,
+        prod0: 1165,
         transitions: &[],
         k: 0,
     },
@@ -3715,9 +3716,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 2, 1166),
-            Trans(0, 72, 3, 1167),
-            Trans(0, 144, 1, 1165),
+            Trans(0, 71, 2, 1167),
+            Trans(0, 72, 3, 1168),
+            Trans(0, 144, 1, 1166),
         ],
         k: 1,
     },
@@ -3725,16 +3726,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 89, 1, 1174),
-            Trans(0, 98, 2, 1175),
-            Trans(0, 107, 2, 1175),
+            Trans(0, 89, 1, 1175),
+            Trans(0, 98, 2, 1176),
+            Trans(0, 107, 2, 1176),
         ],
         k: 1,
     },
     /* 106 - "ConstructorOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 98, 2, 1173), Trans(0, 107, 1, 1168)],
+        transitions: &[Trans(0, 98, 2, 1174), Trans(0, 107, 1, 1169)],
         k: 1,
     },
     /* 107 - "ConstructorOpt0List" */
@@ -3743,24 +3744,24 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 1169),
-            Trans(1, 87, 2, 1169),
-            Trans(1, 95, 2, 1169),
-            Trans(1, 108, 4, 1170),
-            Trans(1, 144, 2, 1169),
-            Trans(3, 98, 4, 1170),
+            Trans(1, 86, 2, 1170),
+            Trans(1, 87, 2, 1170),
+            Trans(1, 95, 2, 1170),
+            Trans(1, 108, 4, 1171),
+            Trans(1, 144, 2, 1170),
+            Trans(3, 98, 4, 1171),
         ],
         k: 2,
     },
     /* 108 - "ConstructorOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1171), Trans(0, 108, 2, 1172)],
+        transitions: &[Trans(0, 99, 1, 1172), Trans(0, 108, 2, 1173)],
         k: 1,
     },
     /* 109 - "Constructors" */
     LookaheadDFA {
-        prod0: 1152,
+        prod0: 1153,
         transitions: &[],
         k: 0,
     },
@@ -3768,12 +3769,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 2, 1154),
-            Trans(0, 72, 2, 1154),
-            Trans(0, 75, 1, 1153),
-            Trans(0, 99, 1, 1153),
-            Trans(0, 112, 2, 1154),
-            Trans(0, 144, 2, 1154),
+            Trans(0, 71, 2, 1155),
+            Trans(0, 72, 2, 1155),
+            Trans(0, 75, 1, 1154),
+            Trans(0, 99, 1, 1154),
+            Trans(0, 112, 2, 1155),
+            Trans(0, 144, 2, 1155),
         ],
         k: 1,
     },
@@ -3781,16 +3782,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 1, 1155),
-            Trans(0, 72, 1, 1155),
-            Trans(0, 112, 2, 1156),
-            Trans(0, 144, 1, 1155),
+            Trans(0, 71, 1, 1156),
+            Trans(0, 72, 1, 1156),
+            Trans(0, 112, 2, 1157),
+            Trans(0, 144, 1, 1156),
         ],
         k: 1,
     },
     /* 112 - "ConstructorsTail" */
     LookaheadDFA {
-        prod0: 1157,
+        prod0: 1158,
         transitions: &[],
         k: 0,
     },
@@ -3798,9 +3799,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 1158),
-            Trans(0, 99, 1, 1158),
-            Trans(0, 112, 2, 1163),
+            Trans(0, 75, 1, 1159),
+            Trans(0, 99, 1, 1159),
+            Trans(0, 112, 2, 1164),
         ],
         k: 1,
     },
@@ -3808,10 +3809,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 1, 1161),
-            Trans(0, 72, 1, 1161),
-            Trans(0, 112, 2, 1162),
-            Trans(0, 144, 1, 1161),
+            Trans(0, 71, 1, 1162),
+            Trans(0, 72, 1, 1162),
+            Trans(0, 112, 2, 1163),
+            Trans(0, 144, 1, 1162),
         ],
         k: 1,
     },
@@ -3819,72 +3820,72 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 2, 1160),
-            Trans(0, 72, 2, 1160),
-            Trans(0, 75, 1, 1159),
-            Trans(0, 99, 1, 1159),
-            Trans(0, 112, 2, 1160),
-            Trans(0, 144, 2, 1160),
+            Trans(0, 71, 2, 1161),
+            Trans(0, 72, 2, 1161),
+            Trans(0, 75, 1, 1160),
+            Trans(0, 99, 1, 1160),
+            Trans(0, 112, 2, 1161),
+            Trans(0, 144, 2, 1161),
         ],
         k: 1,
     },
     /* 116 - "ContinueStmt" */
     LookaheadDFA {
-        prod0: 226,
+        prod0: 227,
         transitions: &[],
         k: 0,
     },
     /* 117 - "CupSign" */
     LookaheadDFA {
-        prod0: 872,
+        prod0: 873,
         transitions: &[],
         k: 0,
     },
     /* 118 - "Decimal" */
     LookaheadDFA {
-        prod0: 972,
+        prod0: 973,
         transitions: &[],
         k: 0,
     },
     /* 119 - "DeclBudget" */
     LookaheadDFA {
-        prod0: 127,
+        prod0: 128,
         transitions: &[],
         k: 0,
     },
     /* 120 - "DeclProps" */
     LookaheadDFA {
-        prod0: 243,
+        prod0: 244,
         transitions: &[],
         k: 0,
     },
     /* 121 - "DecreasingBy" */
     LookaheadDFA {
-        prod0: 126,
+        prod0: 127,
         transitions: &[],
         k: 0,
     },
     /* 122 - "DefDecl" */
     LookaheadDFA {
-        prod0: 1123,
+        prod0: 1124,
         transitions: &[],
         k: 0,
     },
     /* 123 - "DefDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 1132), Trans(0, 107, 2, 1133)],
+        transitions: &[Trans(0, 89, 1, 1133), Trans(0, 107, 2, 1134)],
         k: 1,
     },
     /* 124 - "DefDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 1126),
-            Trans(0, 87, 1, 1126),
-            Trans(0, 95, 1, 1126),
-            Trans(0, 108, 2, 1131),
-            Trans(0, 144, 1, 1126),
+            Trans(0, 86, 1, 1127),
+            Trans(0, 87, 1, 1127),
+            Trans(0, 95, 1, 1127),
+            Trans(0, 108, 2, 1132),
+            Trans(0, 144, 1, 1127),
         ],
         k: 1,
     },
@@ -3894,48 +3895,48 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 1127),
-            Trans(1, 87, 2, 1127),
-            Trans(1, 95, 2, 1127),
-            Trans(1, 108, 4, 1128),
-            Trans(1, 144, 2, 1127),
-            Trans(3, 98, 4, 1128),
+            Trans(1, 86, 2, 1128),
+            Trans(1, 87, 2, 1128),
+            Trans(1, 95, 2, 1128),
+            Trans(1, 108, 4, 1129),
+            Trans(1, 144, 2, 1128),
+            Trans(3, 98, 4, 1129),
         ],
         k: 2,
     },
     /* 126 - "DefDeclOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 50, 1, 1124), Trans(0, 78, 2, 1125)],
+        transitions: &[Trans(0, 50, 1, 1125), Trans(0, 78, 2, 1126)],
         k: 1,
     },
     /* 127 - "DefDeclOpt2" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1129), Trans(0, 108, 2, 1130)],
+        transitions: &[Trans(0, 99, 1, 1130), Trans(0, 108, 2, 1131)],
         k: 1,
     },
     /* 128 - "Dollar" */
     LookaheadDFA {
-        prod0: 1067,
+        prod0: 1068,
         transitions: &[],
         k: 0,
     },
     /* 129 - "Dot" */
     LookaheadDFA {
-        prod0: 960,
+        prod0: 961,
         transitions: &[],
         k: 0,
     },
     /* 130 - "DotDot" */
     LookaheadDFA {
-        prod0: 959,
+        prod0: 960,
         transitions: &[],
         k: 0,
     },
     /* 131 - "EffectAlias" */
     LookaheadDFA {
-        prod0: 325,
+        prod0: 326,
         transitions: &[],
         k: 0,
     },
@@ -3943,10 +3944,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 326),
-            Trans(0, 95, 1, 326),
-            Trans(0, 112, 2, 329),
-            Trans(0, 144, 1, 326),
+            Trans(0, 15, 1, 327),
+            Trans(0, 95, 1, 327),
+            Trans(0, 112, 2, 330),
+            Trans(0, 144, 1, 327),
         ],
         k: 1,
     },
@@ -3954,21 +3955,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 328),
-            Trans(0, 99, 1, 327),
-            Trans(0, 112, 2, 328),
+            Trans(0, 75, 2, 329),
+            Trans(0, 99, 1, 328),
+            Trans(0, 112, 2, 329),
         ],
         k: 1,
     },
     /* 134 - "EffectBody" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 98, 1, 315), Trans(0, 111, 2, 316)],
+        transitions: &[Trans(0, 98, 1, 316), Trans(0, 111, 2, 317)],
         k: 1,
     },
     /* 135 - "EffectDecl" */
     LookaheadDFA {
-        prod0: 303,
+        prod0: 304,
         transitions: &[],
         k: 0,
     },
@@ -3976,10 +3977,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 89, 1, 306),
-            Trans(0, 98, 2, 307),
-            Trans(0, 107, 2, 307),
-            Trans(0, 111, 2, 307),
+            Trans(0, 89, 1, 307),
+            Trans(0, 98, 2, 308),
+            Trans(0, 107, 2, 308),
+            Trans(0, 111, 2, 308),
         ],
         k: 1,
     },
@@ -3987,39 +3988,39 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 98, 2, 305),
-            Trans(0, 107, 1, 304),
-            Trans(0, 111, 2, 305),
+            Trans(0, 98, 2, 306),
+            Trans(0, 107, 1, 305),
+            Trans(0, 111, 2, 306),
         ],
         k: 1,
     },
     /* 138 - "EffectForall" */
     LookaheadDFA {
-        prod0: 176,
+        prod0: 177,
         transitions: &[],
         k: 0,
     },
     /* 139 - "EffectForallList" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 177), Trans(0, 100, 2, 178)],
+        transitions: &[Trans(0, 99, 1, 178), Trans(0, 100, 2, 179)],
         k: 1,
     },
     /* 140 - "EffectLit" */
     LookaheadDFA {
-        prod0: 156,
+        prod0: 157,
         transitions: &[],
         k: 0,
     },
     /* 141 - "EffectMode" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 55, 1, 320), Trans(0, 56, 2, 321)],
+        transitions: &[Trans(0, 55, 1, 321), Trans(0, 56, 2, 322)],
         k: 1,
     },
     /* 142 - "EffectName" */
     LookaheadDFA {
-        prod0: 169,
+        prod0: 170,
         transitions: &[],
         k: 0,
     },
@@ -4027,32 +4028,32 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 2, 175),
-            Trans(0, 95, 1, 174),
-            Trans(0, 144, 2, 175),
+            Trans(0, 15, 2, 176),
+            Trans(0, 95, 1, 175),
+            Trans(0, 144, 2, 176),
         ],
         k: 1,
     },
     /* 144 - "EffectNameOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 15, 1, 172), Trans(0, 144, 2, 173)],
+        transitions: &[Trans(0, 15, 1, 173), Trans(0, 144, 2, 174)],
         k: 1,
     },
     /* 145 - "EffectNameOpt1" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 171),
-            Trans(0, 99, 2, 171),
-            Trans(0, 107, 1, 170),
-            Trans(0, 112, 2, 171),
+            Trans(0, 75, 2, 172),
+            Trans(0, 99, 2, 172),
+            Trans(0, 107, 1, 171),
+            Trans(0, 112, 2, 172),
         ],
         k: 1,
     },
     /* 146 - "EffectNames" */
     LookaheadDFA {
-        prod0: 157,
+        prod0: 158,
         transitions: &[],
         k: 0,
     },
@@ -4060,12 +4061,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 2, 159),
-            Trans(0, 75, 1, 158),
-            Trans(0, 95, 2, 159),
-            Trans(0, 99, 1, 158),
-            Trans(0, 112, 2, 159),
-            Trans(0, 144, 2, 159),
+            Trans(0, 15, 2, 160),
+            Trans(0, 75, 1, 159),
+            Trans(0, 95, 2, 160),
+            Trans(0, 99, 1, 159),
+            Trans(0, 112, 2, 160),
+            Trans(0, 144, 2, 160),
         ],
         k: 1,
     },
@@ -4073,16 +4074,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 160),
-            Trans(0, 95, 1, 160),
-            Trans(0, 112, 2, 161),
-            Trans(0, 144, 1, 160),
+            Trans(0, 15, 1, 161),
+            Trans(0, 95, 1, 161),
+            Trans(0, 112, 2, 162),
+            Trans(0, 144, 1, 161),
         ],
         k: 1,
     },
     /* 149 - "EffectNamesTail" */
     LookaheadDFA {
-        prod0: 162,
+        prod0: 163,
         transitions: &[],
         k: 0,
     },
@@ -4090,9 +4091,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 163),
-            Trans(0, 99, 1, 163),
-            Trans(0, 112, 2, 168),
+            Trans(0, 75, 1, 164),
+            Trans(0, 99, 1, 164),
+            Trans(0, 112, 2, 169),
         ],
         k: 1,
     },
@@ -4100,10 +4101,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 166),
-            Trans(0, 95, 1, 166),
-            Trans(0, 112, 2, 167),
-            Trans(0, 144, 1, 166),
+            Trans(0, 15, 1, 167),
+            Trans(0, 95, 1, 167),
+            Trans(0, 112, 2, 168),
+            Trans(0, 144, 1, 167),
         ],
         k: 1,
     },
@@ -4111,18 +4112,18 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 2, 165),
-            Trans(0, 75, 1, 164),
-            Trans(0, 95, 2, 165),
-            Trans(0, 99, 1, 164),
-            Trans(0, 112, 2, 165),
-            Trans(0, 144, 2, 165),
+            Trans(0, 15, 2, 166),
+            Trans(0, 75, 1, 165),
+            Trans(0, 95, 2, 166),
+            Trans(0, 99, 1, 165),
+            Trans(0, 112, 2, 166),
+            Trans(0, 144, 2, 166),
         ],
         k: 1,
     },
     /* 153 - "EffectParams" */
     LookaheadDFA {
-        prod0: 308,
+        prod0: 309,
         transitions: &[],
         k: 0,
     },
@@ -4130,18 +4131,18 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 309),
-            Trans(0, 87, 1, 309),
-            Trans(0, 95, 1, 309),
-            Trans(0, 108, 2, 314),
-            Trans(0, 144, 1, 309),
+            Trans(0, 86, 1, 310),
+            Trans(0, 87, 1, 310),
+            Trans(0, 95, 1, 310),
+            Trans(0, 108, 2, 315),
+            Trans(0, 144, 1, 310),
         ],
         k: 1,
     },
     /* 155 - "EffectParamsOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 312), Trans(0, 108, 2, 313)],
+        transitions: &[Trans(0, 99, 1, 313), Trans(0, 108, 2, 314)],
         k: 1,
     },
     /* 156 - "EffectParamsOptList" */
@@ -4150,19 +4151,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 310),
-            Trans(1, 87, 2, 310),
-            Trans(1, 95, 2, 310),
-            Trans(1, 108, 4, 311),
-            Trans(1, 144, 2, 310),
-            Trans(3, 98, 4, 311),
-            Trans(3, 111, 4, 311),
+            Trans(1, 86, 2, 311),
+            Trans(1, 87, 2, 311),
+            Trans(1, 95, 2, 311),
+            Trans(1, 108, 4, 312),
+            Trans(1, 144, 2, 311),
+            Trans(3, 98, 4, 312),
+            Trans(3, 111, 4, 312),
         ],
         k: 2,
     },
     /* 157 - "EffectRow" */
     LookaheadDFA {
-        prod0: 148,
+        prod0: 149,
         transitions: &[],
         k: 0,
     },
@@ -4170,15 +4171,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 74, 2, 150),
-            Trans(0, 111, 1, 149),
-            Trans(0, 144, 1, 149),
+            Trans(0, 74, 2, 151),
+            Trans(0, 111, 1, 150),
+            Trans(0, 144, 1, 150),
         ],
         k: 1,
     },
     /* 159 - "EffectSet" */
     LookaheadDFA {
-        prod0: 151,
+        prod0: 152,
         transitions: &[],
         k: 0,
     },
@@ -4186,41 +4187,41 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 153),
-            Trans(0, 5, 2, 153),
-            Trans(0, 13, 2, 153),
-            Trans(0, 14, 1, 152),
-            Trans(0, 17, 2, 153),
-            Trans(0, 20, 2, 153),
-            Trans(0, 23, 2, 153),
-            Trans(0, 25, 2, 153),
-            Trans(0, 41, 2, 153),
-            Trans(0, 50, 2, 153),
-            Trans(0, 54, 2, 153),
-            Trans(0, 55, 2, 153),
-            Trans(0, 56, 2, 153),
-            Trans(0, 59, 2, 153),
-            Trans(0, 64, 2, 153),
-            Trans(0, 75, 2, 153),
-            Trans(0, 77, 2, 153),
-            Trans(0, 78, 2, 153),
-            Trans(0, 80, 2, 153),
-            Trans(0, 90, 2, 153),
-            Trans(0, 95, 2, 153),
-            Trans(0, 98, 2, 153),
-            Trans(0, 99, 2, 153),
-            Trans(0, 100, 2, 153),
-            Trans(0, 101, 2, 153),
-            Trans(0, 108, 2, 153),
-            Trans(0, 111, 2, 153),
-            Trans(0, 112, 2, 153),
-            Trans(0, 144, 2, 153),
+            Trans(0, 0, 2, 154),
+            Trans(0, 5, 2, 154),
+            Trans(0, 13, 2, 154),
+            Trans(0, 14, 1, 153),
+            Trans(0, 17, 2, 154),
+            Trans(0, 20, 2, 154),
+            Trans(0, 23, 2, 154),
+            Trans(0, 25, 2, 154),
+            Trans(0, 41, 2, 154),
+            Trans(0, 50, 2, 154),
+            Trans(0, 54, 2, 154),
+            Trans(0, 55, 2, 154),
+            Trans(0, 56, 2, 154),
+            Trans(0, 59, 2, 154),
+            Trans(0, 64, 2, 154),
+            Trans(0, 75, 2, 154),
+            Trans(0, 77, 2, 154),
+            Trans(0, 78, 2, 154),
+            Trans(0, 80, 2, 154),
+            Trans(0, 90, 2, 154),
+            Trans(0, 95, 2, 154),
+            Trans(0, 98, 2, 154),
+            Trans(0, 99, 2, 154),
+            Trans(0, 100, 2, 154),
+            Trans(0, 101, 2, 154),
+            Trans(0, 108, 2, 154),
+            Trans(0, 111, 2, 154),
+            Trans(0, 112, 2, 154),
+            Trans(0, 144, 2, 154),
         ],
         k: 1,
     },
     /* 161 - "EffectSignature" */
     LookaheadDFA {
-        prod0: 317,
+        prod0: 318,
         transitions: &[],
         k: 0,
     },
@@ -4228,66 +4229,66 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 319),
-            Trans(0, 55, 1, 318),
-            Trans(0, 56, 1, 318),
-            Trans(0, 75, 2, 319),
-            Trans(0, 77, 2, 319),
-            Trans(0, 112, 2, 319),
+            Trans(0, 0, 2, 320),
+            Trans(0, 55, 1, 319),
+            Trans(0, 56, 1, 319),
+            Trans(0, 75, 2, 320),
+            Trans(0, 77, 2, 320),
+            Trans(0, 112, 2, 320),
         ],
         k: 1,
     },
     /* 163 - "EffectTerm" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 111, 1, 154), Trans(0, 144, 2, 155)],
+        transitions: &[Trans(0, 111, 1, 155), Trans(0, 144, 2, 156)],
         k: 1,
     },
     /* 164 - "ElseBranch" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 41, 1, 576), Trans(0, 111, 2, 577)],
+        transitions: &[Trans(0, 41, 1, 577), Trans(0, 111, 2, 578)],
         k: 1,
     },
     /* 165 - "EnumDecl" */
     LookaheadDFA {
-        prod0: 271,
+        prod0: 272,
         transitions: &[],
         k: 0,
     },
     /* 166 - "EnumDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 272), Trans(0, 111, 2, 273)],
+        transitions: &[Trans(0, 107, 1, 273), Trans(0, 111, 2, 274)],
         k: 1,
     },
     /* 167 - "EnumHead" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 12, 1, 274), Trans(0, 45, 2, 275)],
+        transitions: &[Trans(0, 12, 1, 275), Trans(0, 45, 2, 276)],
         k: 1,
     },
     /* 168 - "EnumHeadOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 278), Trans(0, 144, 2, 279)],
+        transitions: &[Trans(0, 107, 1, 279), Trans(0, 144, 2, 280)],
         k: 1,
     },
     /* 169 - "EnumHeadOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 276), Trans(0, 144, 2, 277)],
+        transitions: &[Trans(0, 107, 1, 277), Trans(0, 144, 2, 278)],
         k: 1,
     },
     /* 170 - "Eq" */
     LookaheadDFA {
-        prod0: 949,
+        prod0: 950,
         transitions: &[],
         k: 0,
     },
     /* 171 - "EqEq" */
     LookaheadDFA {
-        prod0: 939,
+        prod0: 940,
         transitions: &[],
         k: 0,
     },
@@ -4295,49 +4296,49 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 385),
-            Trans(0, 15, 2, 385),
-            Trans(0, 16, 2, 385),
-            Trans(0, 21, 2, 385),
-            Trans(0, 22, 2, 385),
-            Trans(0, 24, 2, 385),
-            Trans(0, 25, 1, 384),
-            Trans(0, 30, 2, 385),
-            Trans(0, 38, 2, 385),
-            Trans(0, 41, 2, 385),
-            Trans(0, 43, 2, 385),
-            Trans(0, 47, 2, 385),
-            Trans(0, 49, 2, 385),
-            Trans(0, 52, 2, 385),
-            Trans(0, 71, 2, 385),
-            Trans(0, 72, 2, 385),
-            Trans(0, 73, 2, 385),
-            Trans(0, 86, 2, 385),
-            Trans(0, 87, 2, 385),
-            Trans(0, 94, 2, 385),
-            Trans(0, 103, 2, 385),
-            Trans(0, 104, 2, 385),
-            Trans(0, 105, 2, 385),
-            Trans(0, 107, 2, 385),
-            Trans(0, 109, 2, 385),
-            Trans(0, 110, 2, 385),
-            Trans(0, 111, 2, 385),
-            Trans(0, 113, 2, 385),
-            Trans(0, 114, 2, 385),
-            Trans(0, 115, 2, 385),
-            Trans(0, 116, 2, 385),
-            Trans(0, 117, 2, 385),
-            Trans(0, 118, 2, 385),
-            Trans(0, 119, 2, 385),
-            Trans(0, 120, 2, 385),
-            Trans(0, 121, 2, 385),
-            Trans(0, 122, 2, 385),
-            Trans(0, 123, 2, 385),
-            Trans(0, 124, 2, 385),
-            Trans(0, 141, 2, 385),
-            Trans(0, 142, 2, 385),
-            Trans(0, 143, 2, 385),
-            Trans(0, 144, 2, 385),
+            Trans(0, 6, 2, 386),
+            Trans(0, 15, 2, 386),
+            Trans(0, 16, 2, 386),
+            Trans(0, 21, 2, 386),
+            Trans(0, 22, 2, 386),
+            Trans(0, 24, 2, 386),
+            Trans(0, 25, 1, 385),
+            Trans(0, 30, 2, 386),
+            Trans(0, 38, 2, 386),
+            Trans(0, 41, 2, 386),
+            Trans(0, 43, 2, 386),
+            Trans(0, 47, 2, 386),
+            Trans(0, 49, 2, 386),
+            Trans(0, 52, 2, 386),
+            Trans(0, 71, 2, 386),
+            Trans(0, 72, 2, 386),
+            Trans(0, 73, 2, 386),
+            Trans(0, 86, 2, 386),
+            Trans(0, 87, 2, 386),
+            Trans(0, 94, 2, 386),
+            Trans(0, 103, 2, 386),
+            Trans(0, 104, 2, 386),
+            Trans(0, 105, 2, 386),
+            Trans(0, 107, 2, 386),
+            Trans(0, 109, 2, 386),
+            Trans(0, 110, 2, 386),
+            Trans(0, 111, 2, 386),
+            Trans(0, 113, 2, 386),
+            Trans(0, 114, 2, 386),
+            Trans(0, 115, 2, 386),
+            Trans(0, 116, 2, 386),
+            Trans(0, 117, 2, 386),
+            Trans(0, 118, 2, 386),
+            Trans(0, 119, 2, 386),
+            Trans(0, 120, 2, 386),
+            Trans(0, 121, 2, 386),
+            Trans(0, 122, 2, 386),
+            Trans(0, 123, 2, 386),
+            Trans(0, 124, 2, 386),
+            Trans(0, 141, 2, 386),
+            Trans(0, 142, 2, 386),
+            Trans(0, 143, 2, 386),
+            Trans(0, 144, 2, 386),
         ],
         k: 1,
     },
@@ -4345,19 +4346,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 391),
-            Trans(0, 5, 2, 391),
-            Trans(0, 23, 2, 391),
-            Trans(0, 75, 2, 391),
-            Trans(0, 77, 2, 391),
-            Trans(0, 78, 2, 391),
-            Trans(0, 80, 1, 386),
-            Trans(0, 98, 2, 391),
-            Trans(0, 99, 2, 391),
-            Trans(0, 101, 2, 391),
-            Trans(0, 108, 2, 391),
-            Trans(0, 112, 2, 391),
-            Trans(0, 144, 2, 391),
+            Trans(0, 0, 2, 392),
+            Trans(0, 5, 2, 392),
+            Trans(0, 23, 2, 392),
+            Trans(0, 75, 2, 392),
+            Trans(0, 77, 2, 392),
+            Trans(0, 78, 2, 392),
+            Trans(0, 80, 1, 387),
+            Trans(0, 98, 2, 392),
+            Trans(0, 99, 2, 392),
+            Trans(0, 101, 2, 392),
+            Trans(0, 108, 2, 392),
+            Trans(0, 112, 2, 392),
+            Trans(0, 144, 2, 392),
         ],
         k: 1,
     },
@@ -4365,59 +4366,59 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 387),
-            Trans(0, 7, 2, 388),
-            Trans(0, 8, 2, 388),
-            Trans(0, 12, 2, 388),
-            Trans(0, 15, 1, 387),
-            Trans(0, 16, 1, 387),
-            Trans(0, 21, 1, 387),
-            Trans(0, 22, 1, 387),
-            Trans(0, 24, 1, 387),
-            Trans(0, 25, 1, 387),
-            Trans(0, 30, 1, 387),
-            Trans(0, 33, 2, 388),
-            Trans(0, 38, 1, 387),
-            Trans(0, 41, 1, 387),
-            Trans(0, 43, 1, 387),
-            Trans(0, 44, 2, 388),
-            Trans(0, 45, 2, 388),
-            Trans(0, 46, 2, 388),
-            Trans(0, 47, 1, 387),
-            Trans(0, 49, 1, 387),
-            Trans(0, 52, 1, 387),
-            Trans(0, 63, 2, 388),
-            Trans(0, 65, 2, 388),
-            Trans(0, 66, 2, 388),
-            Trans(0, 71, 1, 387),
-            Trans(0, 72, 1, 387),
-            Trans(0, 73, 1, 387),
-            Trans(0, 86, 1, 387),
-            Trans(0, 87, 1, 387),
-            Trans(0, 94, 1, 387),
-            Trans(0, 103, 1, 387),
-            Trans(0, 104, 1, 387),
-            Trans(0, 105, 1, 387),
-            Trans(0, 107, 1, 387),
-            Trans(0, 109, 1, 387),
-            Trans(0, 110, 1, 387),
-            Trans(0, 111, 1, 387),
-            Trans(0, 113, 1, 387),
-            Trans(0, 114, 1, 387),
-            Trans(0, 115, 1, 387),
-            Trans(0, 116, 1, 387),
-            Trans(0, 117, 1, 387),
-            Trans(0, 118, 1, 387),
-            Trans(0, 119, 1, 387),
-            Trans(0, 120, 1, 387),
-            Trans(0, 121, 1, 387),
-            Trans(0, 122, 1, 387),
-            Trans(0, 123, 1, 387),
-            Trans(0, 124, 1, 387),
-            Trans(0, 141, 1, 387),
-            Trans(0, 142, 1, 387),
-            Trans(0, 143, 1, 387),
-            Trans(0, 144, 1, 387),
+            Trans(0, 6, 1, 388),
+            Trans(0, 7, 2, 389),
+            Trans(0, 8, 2, 389),
+            Trans(0, 12, 2, 389),
+            Trans(0, 15, 1, 388),
+            Trans(0, 16, 1, 388),
+            Trans(0, 21, 1, 388),
+            Trans(0, 22, 1, 388),
+            Trans(0, 24, 1, 388),
+            Trans(0, 25, 1, 388),
+            Trans(0, 30, 1, 388),
+            Trans(0, 33, 2, 389),
+            Trans(0, 38, 1, 388),
+            Trans(0, 41, 1, 388),
+            Trans(0, 43, 1, 388),
+            Trans(0, 44, 2, 389),
+            Trans(0, 45, 2, 389),
+            Trans(0, 46, 2, 389),
+            Trans(0, 47, 1, 388),
+            Trans(0, 49, 1, 388),
+            Trans(0, 52, 1, 388),
+            Trans(0, 63, 2, 389),
+            Trans(0, 65, 2, 389),
+            Trans(0, 66, 2, 389),
+            Trans(0, 71, 1, 388),
+            Trans(0, 72, 1, 388),
+            Trans(0, 73, 1, 388),
+            Trans(0, 86, 1, 388),
+            Trans(0, 87, 1, 388),
+            Trans(0, 94, 1, 388),
+            Trans(0, 103, 1, 388),
+            Trans(0, 104, 1, 388),
+            Trans(0, 105, 1, 388),
+            Trans(0, 107, 1, 388),
+            Trans(0, 109, 1, 388),
+            Trans(0, 110, 1, 388),
+            Trans(0, 111, 1, 388),
+            Trans(0, 113, 1, 388),
+            Trans(0, 114, 1, 388),
+            Trans(0, 115, 1, 388),
+            Trans(0, 116, 1, 388),
+            Trans(0, 117, 1, 388),
+            Trans(0, 118, 1, 388),
+            Trans(0, 119, 1, 388),
+            Trans(0, 120, 1, 388),
+            Trans(0, 121, 1, 388),
+            Trans(0, 122, 1, 388),
+            Trans(0, 123, 1, 388),
+            Trans(0, 124, 1, 388),
+            Trans(0, 141, 1, 388),
+            Trans(0, 142, 1, 388),
+            Trans(0, 143, 1, 388),
+            Trans(0, 144, 1, 388),
         ],
         k: 1,
     },
@@ -4425,7 +4426,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 3, 390),
+            Trans(0, 0, 3, 391),
             Trans(0, 5, 4, -1),
             Trans(0, 23, 4, -1),
             Trans(0, 75, 5, -1),
@@ -4437,466 +4438,466 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(0, 108, 4, -1),
             Trans(0, 112, 10, -1),
             Trans(0, 144, 11, -1),
-            Trans(1, 5, 3, 390),
-            Trans(1, 6, 3, 390),
-            Trans(1, 7, 2, 389),
-            Trans(1, 8, 2, 389),
-            Trans(1, 12, 2, 389),
-            Trans(1, 15, 3, 390),
-            Trans(1, 16, 3, 390),
-            Trans(1, 21, 3, 390),
-            Trans(1, 22, 3, 390),
-            Trans(1, 24, 3, 390),
-            Trans(1, 25, 3, 390),
-            Trans(1, 30, 3, 390),
-            Trans(1, 33, 2, 389),
-            Trans(1, 34, 3, 390),
-            Trans(1, 38, 3, 390),
-            Trans(1, 41, 3, 390),
-            Trans(1, 43, 3, 390),
-            Trans(1, 44, 2, 389),
-            Trans(1, 45, 2, 389),
-            Trans(1, 46, 2, 389),
-            Trans(1, 47, 3, 390),
-            Trans(1, 48, 3, 390),
-            Trans(1, 49, 3, 390),
-            Trans(1, 52, 3, 390),
-            Trans(1, 63, 2, 389),
-            Trans(1, 65, 2, 389),
-            Trans(1, 66, 2, 389),
-            Trans(1, 71, 3, 390),
-            Trans(1, 72, 3, 390),
-            Trans(1, 73, 3, 390),
-            Trans(1, 75, 3, 390),
-            Trans(1, 86, 3, 390),
-            Trans(1, 87, 3, 390),
-            Trans(1, 92, 3, 390),
-            Trans(1, 94, 3, 390),
-            Trans(1, 95, 3, 390),
-            Trans(1, 96, 3, 390),
-            Trans(1, 99, 3, 390),
-            Trans(1, 101, 3, 390),
-            Trans(1, 103, 3, 390),
-            Trans(1, 104, 3, 390),
-            Trans(1, 105, 3, 390),
-            Trans(1, 107, 3, 390),
-            Trans(1, 108, 3, 390),
-            Trans(1, 109, 3, 390),
-            Trans(1, 110, 3, 390),
-            Trans(1, 111, 3, 390),
-            Trans(1, 112, 3, 390),
-            Trans(1, 113, 3, 390),
-            Trans(1, 114, 3, 390),
-            Trans(1, 115, 3, 390),
-            Trans(1, 116, 3, 390),
-            Trans(1, 117, 3, 390),
-            Trans(1, 118, 3, 390),
-            Trans(1, 119, 3, 390),
-            Trans(1, 120, 3, 390),
-            Trans(1, 121, 3, 390),
-            Trans(1, 122, 3, 390),
-            Trans(1, 123, 3, 390),
-            Trans(1, 124, 3, 390),
-            Trans(1, 141, 3, 390),
-            Trans(1, 142, 3, 390),
-            Trans(1, 143, 3, 390),
-            Trans(1, 144, 3, 390),
-            Trans(4, 0, 3, 390),
-            Trans(4, 5, 3, 390),
-            Trans(4, 13, 3, 390),
-            Trans(4, 17, 3, 390),
-            Trans(4, 20, 3, 390),
-            Trans(4, 23, 3, 390),
-            Trans(4, 25, 3, 390),
-            Trans(4, 26, 3, 390),
-            Trans(4, 27, 3, 390),
-            Trans(4, 28, 3, 390),
-            Trans(4, 29, 3, 390),
-            Trans(4, 41, 3, 390),
-            Trans(4, 50, 3, 390),
-            Trans(4, 54, 3, 390),
-            Trans(4, 55, 3, 390),
-            Trans(4, 56, 3, 390),
-            Trans(4, 59, 3, 390),
-            Trans(4, 64, 3, 390),
-            Trans(4, 75, 3, 390),
-            Trans(4, 77, 3, 390),
-            Trans(4, 78, 3, 390),
-            Trans(4, 79, 3, 390),
-            Trans(4, 80, 3, 390),
-            Trans(4, 81, 3, 390),
-            Trans(4, 82, 3, 390),
-            Trans(4, 83, 3, 390),
-            Trans(4, 84, 3, 390),
-            Trans(4, 85, 3, 390),
-            Trans(4, 88, 3, 390),
-            Trans(4, 89, 3, 390),
-            Trans(4, 90, 3, 390),
-            Trans(4, 91, 3, 390),
-            Trans(4, 92, 3, 390),
-            Trans(4, 93, 3, 390),
-            Trans(4, 95, 3, 390),
-            Trans(4, 97, 3, 390),
-            Trans(4, 98, 3, 390),
-            Trans(4, 99, 3, 390),
-            Trans(4, 100, 3, 390),
-            Trans(4, 101, 3, 390),
-            Trans(4, 102, 3, 390),
-            Trans(4, 103, 3, 390),
-            Trans(4, 104, 3, 390),
-            Trans(4, 105, 3, 390),
-            Trans(4, 106, 3, 390),
-            Trans(4, 107, 3, 390),
-            Trans(4, 108, 3, 390),
-            Trans(4, 111, 3, 390),
-            Trans(4, 112, 3, 390),
-            Trans(4, 144, 3, 390),
-            Trans(5, 0, 3, 390),
-            Trans(5, 6, 3, 390),
-            Trans(5, 7, 3, 390),
-            Trans(5, 8, 3, 390),
-            Trans(5, 9, 3, 390),
-            Trans(5, 10, 3, 390),
-            Trans(5, 11, 3, 390),
-            Trans(5, 12, 3, 390),
-            Trans(5, 13, 3, 390),
-            Trans(5, 15, 3, 390),
-            Trans(5, 16, 3, 390),
-            Trans(5, 18, 3, 390),
-            Trans(5, 19, 3, 390),
-            Trans(5, 21, 3, 390),
-            Trans(5, 22, 3, 390),
-            Trans(5, 24, 3, 390),
-            Trans(5, 25, 3, 390),
-            Trans(5, 30, 3, 390),
-            Trans(5, 31, 3, 390),
-            Trans(5, 32, 3, 390),
-            Trans(5, 33, 3, 390),
-            Trans(5, 34, 3, 390),
-            Trans(5, 35, 3, 390),
-            Trans(5, 36, 3, 390),
-            Trans(5, 38, 3, 390),
-            Trans(5, 39, 3, 390),
-            Trans(5, 40, 3, 390),
-            Trans(5, 41, 3, 390),
-            Trans(5, 43, 3, 390),
-            Trans(5, 44, 3, 390),
-            Trans(5, 45, 3, 390),
-            Trans(5, 46, 3, 390),
-            Trans(5, 47, 3, 390),
-            Trans(5, 49, 3, 390),
-            Trans(5, 52, 3, 390),
-            Trans(5, 60, 3, 390),
-            Trans(5, 61, 3, 390),
-            Trans(5, 62, 3, 390),
-            Trans(5, 63, 3, 390),
-            Trans(5, 65, 3, 390),
-            Trans(5, 66, 3, 390),
-            Trans(5, 68, 3, 390),
-            Trans(5, 71, 3, 390),
-            Trans(5, 72, 3, 390),
-            Trans(5, 73, 3, 390),
-            Trans(5, 75, 3, 390),
-            Trans(5, 77, 3, 390),
-            Trans(5, 86, 3, 390),
-            Trans(5, 87, 3, 390),
-            Trans(5, 94, 3, 390),
-            Trans(5, 95, 3, 390),
-            Trans(5, 96, 3, 390),
-            Trans(5, 99, 3, 390),
-            Trans(5, 101, 3, 390),
-            Trans(5, 103, 3, 390),
-            Trans(5, 104, 3, 390),
-            Trans(5, 105, 3, 390),
-            Trans(5, 107, 3, 390),
-            Trans(5, 109, 3, 390),
-            Trans(5, 110, 3, 390),
-            Trans(5, 111, 3, 390),
-            Trans(5, 112, 3, 390),
-            Trans(5, 113, 3, 390),
-            Trans(5, 114, 3, 390),
-            Trans(5, 115, 3, 390),
-            Trans(5, 116, 3, 390),
-            Trans(5, 117, 3, 390),
-            Trans(5, 118, 3, 390),
-            Trans(5, 119, 3, 390),
-            Trans(5, 120, 3, 390),
-            Trans(5, 121, 3, 390),
-            Trans(5, 122, 3, 390),
-            Trans(5, 123, 3, 390),
-            Trans(5, 124, 3, 390),
-            Trans(5, 138, 3, 390),
-            Trans(5, 139, 3, 390),
-            Trans(5, 140, 3, 390),
-            Trans(5, 141, 3, 390),
-            Trans(5, 142, 3, 390),
-            Trans(5, 143, 3, 390),
-            Trans(5, 144, 3, 390),
-            Trans(6, 0, 3, 390),
-            Trans(6, 6, 3, 390),
-            Trans(6, 7, 3, 390),
-            Trans(6, 8, 3, 390),
-            Trans(6, 9, 3, 390),
-            Trans(6, 10, 3, 390),
-            Trans(6, 11, 3, 390),
-            Trans(6, 12, 3, 390),
-            Trans(6, 13, 3, 390),
-            Trans(6, 15, 3, 390),
-            Trans(6, 16, 3, 390),
-            Trans(6, 18, 3, 390),
-            Trans(6, 19, 3, 390),
-            Trans(6, 21, 3, 390),
-            Trans(6, 22, 3, 390),
-            Trans(6, 24, 3, 390),
-            Trans(6, 25, 3, 390),
-            Trans(6, 30, 3, 390),
-            Trans(6, 31, 3, 390),
-            Trans(6, 32, 3, 390),
-            Trans(6, 33, 3, 390),
-            Trans(6, 34, 3, 390),
-            Trans(6, 35, 3, 390),
-            Trans(6, 36, 3, 390),
-            Trans(6, 38, 3, 390),
-            Trans(6, 39, 3, 390),
-            Trans(6, 40, 3, 390),
-            Trans(6, 41, 3, 390),
-            Trans(6, 43, 3, 390),
-            Trans(6, 44, 3, 390),
-            Trans(6, 45, 3, 390),
-            Trans(6, 46, 3, 390),
-            Trans(6, 47, 3, 390),
-            Trans(6, 49, 3, 390),
-            Trans(6, 52, 3, 390),
-            Trans(6, 60, 3, 390),
-            Trans(6, 61, 3, 390),
-            Trans(6, 62, 3, 390),
-            Trans(6, 63, 3, 390),
-            Trans(6, 65, 3, 390),
-            Trans(6, 66, 3, 390),
-            Trans(6, 68, 3, 390),
-            Trans(6, 71, 3, 390),
-            Trans(6, 72, 3, 390),
-            Trans(6, 73, 3, 390),
-            Trans(6, 75, 3, 390),
-            Trans(6, 77, 3, 390),
-            Trans(6, 86, 3, 390),
-            Trans(6, 87, 3, 390),
-            Trans(6, 94, 3, 390),
-            Trans(6, 103, 3, 390),
-            Trans(6, 104, 3, 390),
-            Trans(6, 105, 3, 390),
-            Trans(6, 107, 3, 390),
-            Trans(6, 109, 3, 390),
-            Trans(6, 110, 3, 390),
-            Trans(6, 111, 3, 390),
-            Trans(6, 112, 3, 390),
-            Trans(6, 113, 3, 390),
-            Trans(6, 114, 3, 390),
-            Trans(6, 115, 3, 390),
-            Trans(6, 116, 3, 390),
-            Trans(6, 117, 3, 390),
-            Trans(6, 118, 3, 390),
-            Trans(6, 119, 3, 390),
-            Trans(6, 120, 3, 390),
-            Trans(6, 121, 3, 390),
-            Trans(6, 122, 3, 390),
-            Trans(6, 123, 3, 390),
-            Trans(6, 124, 3, 390),
-            Trans(6, 138, 3, 390),
-            Trans(6, 139, 3, 390),
-            Trans(6, 140, 3, 390),
-            Trans(6, 141, 3, 390),
-            Trans(6, 142, 3, 390),
-            Trans(6, 143, 3, 390),
-            Trans(6, 144, 3, 390),
-            Trans(7, 6, 3, 390),
-            Trans(7, 15, 3, 390),
-            Trans(7, 16, 3, 390),
-            Trans(7, 21, 3, 390),
-            Trans(7, 22, 3, 390),
-            Trans(7, 24, 3, 390),
-            Trans(7, 25, 3, 390),
-            Trans(7, 30, 3, 390),
-            Trans(7, 38, 3, 390),
-            Trans(7, 41, 3, 390),
-            Trans(7, 43, 3, 390),
-            Trans(7, 47, 3, 390),
-            Trans(7, 49, 3, 390),
-            Trans(7, 52, 3, 390),
-            Trans(7, 71, 3, 390),
-            Trans(7, 72, 3, 390),
-            Trans(7, 73, 3, 390),
-            Trans(7, 75, 3, 390),
-            Trans(7, 86, 3, 390),
-            Trans(7, 87, 3, 390),
-            Trans(7, 94, 3, 390),
-            Trans(7, 103, 3, 390),
-            Trans(7, 104, 3, 390),
-            Trans(7, 105, 3, 390),
-            Trans(7, 107, 3, 390),
-            Trans(7, 109, 3, 390),
-            Trans(7, 110, 3, 390),
-            Trans(7, 111, 3, 390),
-            Trans(7, 113, 3, 390),
-            Trans(7, 114, 3, 390),
-            Trans(7, 115, 3, 390),
-            Trans(7, 116, 3, 390),
-            Trans(7, 117, 3, 390),
-            Trans(7, 118, 3, 390),
-            Trans(7, 119, 3, 390),
-            Trans(7, 120, 3, 390),
-            Trans(7, 121, 3, 390),
-            Trans(7, 122, 3, 390),
-            Trans(7, 123, 3, 390),
-            Trans(7, 124, 3, 390),
-            Trans(7, 141, 3, 390),
-            Trans(7, 142, 3, 390),
-            Trans(7, 143, 3, 390),
-            Trans(7, 144, 3, 390),
-            Trans(8, 6, 3, 390),
-            Trans(8, 15, 3, 390),
-            Trans(8, 16, 3, 390),
-            Trans(8, 21, 3, 390),
-            Trans(8, 22, 3, 390),
-            Trans(8, 24, 3, 390),
-            Trans(8, 30, 3, 390),
-            Trans(8, 38, 3, 390),
-            Trans(8, 41, 3, 390),
-            Trans(8, 43, 3, 390),
-            Trans(8, 47, 3, 390),
-            Trans(8, 49, 3, 390),
-            Trans(8, 52, 3, 390),
-            Trans(8, 71, 3, 390),
-            Trans(8, 72, 3, 390),
-            Trans(8, 73, 3, 390),
-            Trans(8, 86, 3, 390),
-            Trans(8, 87, 3, 390),
-            Trans(8, 94, 3, 390),
-            Trans(8, 103, 3, 390),
-            Trans(8, 104, 3, 390),
-            Trans(8, 105, 3, 390),
-            Trans(8, 107, 3, 390),
-            Trans(8, 109, 3, 390),
-            Trans(8, 110, 3, 390),
-            Trans(8, 111, 3, 390),
-            Trans(8, 113, 3, 390),
-            Trans(8, 114, 3, 390),
-            Trans(8, 115, 3, 390),
-            Trans(8, 116, 3, 390),
-            Trans(8, 117, 3, 390),
-            Trans(8, 118, 3, 390),
-            Trans(8, 119, 3, 390),
-            Trans(8, 120, 3, 390),
-            Trans(8, 121, 3, 390),
-            Trans(8, 122, 3, 390),
-            Trans(8, 123, 3, 390),
-            Trans(8, 124, 3, 390),
-            Trans(8, 141, 3, 390),
-            Trans(8, 142, 3, 390),
-            Trans(8, 143, 3, 390),
-            Trans(8, 144, 3, 390),
-            Trans(9, 6, 3, 390),
-            Trans(9, 15, 3, 390),
-            Trans(9, 16, 3, 390),
-            Trans(9, 21, 3, 390),
-            Trans(9, 22, 3, 390),
-            Trans(9, 24, 3, 390),
-            Trans(9, 25, 3, 390),
-            Trans(9, 30, 3, 390),
-            Trans(9, 38, 3, 390),
-            Trans(9, 41, 3, 390),
-            Trans(9, 43, 3, 390),
-            Trans(9, 47, 3, 390),
-            Trans(9, 49, 3, 390),
-            Trans(9, 52, 3, 390),
-            Trans(9, 71, 3, 390),
-            Trans(9, 72, 3, 390),
-            Trans(9, 73, 3, 390),
-            Trans(9, 86, 3, 390),
-            Trans(9, 87, 3, 390),
-            Trans(9, 94, 3, 390),
-            Trans(9, 103, 3, 390),
-            Trans(9, 104, 3, 390),
-            Trans(9, 105, 3, 390),
-            Trans(9, 107, 3, 390),
-            Trans(9, 109, 3, 390),
-            Trans(9, 110, 3, 390),
-            Trans(9, 111, 3, 390),
-            Trans(9, 113, 3, 390),
-            Trans(9, 114, 3, 390),
-            Trans(9, 115, 3, 390),
-            Trans(9, 116, 3, 390),
-            Trans(9, 117, 3, 390),
-            Trans(9, 118, 3, 390),
-            Trans(9, 119, 3, 390),
-            Trans(9, 120, 3, 390),
-            Trans(9, 121, 3, 390),
-            Trans(9, 122, 3, 390),
-            Trans(9, 123, 3, 390),
-            Trans(9, 124, 3, 390),
-            Trans(9, 141, 3, 390),
-            Trans(9, 142, 3, 390),
-            Trans(9, 143, 3, 390),
-            Trans(9, 144, 3, 390),
-            Trans(10, 0, 3, 390),
-            Trans(10, 5, 3, 390),
-            Trans(10, 13, 3, 390),
-            Trans(10, 17, 3, 390),
-            Trans(10, 20, 3, 390),
-            Trans(10, 23, 3, 390),
-            Trans(10, 25, 3, 390),
-            Trans(10, 26, 3, 390),
-            Trans(10, 27, 3, 390),
-            Trans(10, 28, 3, 390),
-            Trans(10, 29, 3, 390),
-            Trans(10, 41, 3, 390),
-            Trans(10, 42, 3, 390),
-            Trans(10, 48, 3, 390),
-            Trans(10, 50, 3, 390),
-            Trans(10, 54, 3, 390),
-            Trans(10, 55, 3, 390),
-            Trans(10, 56, 3, 390),
-            Trans(10, 59, 3, 390),
-            Trans(10, 64, 3, 390),
-            Trans(10, 75, 3, 390),
-            Trans(10, 77, 3, 390),
-            Trans(10, 78, 3, 390),
-            Trans(10, 79, 3, 390),
-            Trans(10, 80, 3, 390),
-            Trans(10, 81, 3, 390),
-            Trans(10, 82, 3, 390),
-            Trans(10, 83, 3, 390),
-            Trans(10, 84, 3, 390),
-            Trans(10, 85, 3, 390),
-            Trans(10, 88, 3, 390),
-            Trans(10, 89, 3, 390),
-            Trans(10, 90, 3, 390),
-            Trans(10, 91, 3, 390),
-            Trans(10, 92, 3, 390),
-            Trans(10, 93, 3, 390),
-            Trans(10, 95, 3, 390),
-            Trans(10, 97, 3, 390),
-            Trans(10, 98, 3, 390),
-            Trans(10, 99, 3, 390),
-            Trans(10, 100, 3, 390),
-            Trans(10, 101, 3, 390),
-            Trans(10, 102, 3, 390),
-            Trans(10, 103, 3, 390),
-            Trans(10, 104, 3, 390),
-            Trans(10, 105, 3, 390),
-            Trans(10, 106, 3, 390),
-            Trans(10, 107, 3, 390),
-            Trans(10, 108, 3, 390),
-            Trans(10, 111, 3, 390),
-            Trans(10, 112, 3, 390),
-            Trans(10, 144, 3, 390),
-            Trans(11, 98, 3, 390),
+            Trans(1, 5, 3, 391),
+            Trans(1, 6, 3, 391),
+            Trans(1, 7, 2, 390),
+            Trans(1, 8, 2, 390),
+            Trans(1, 12, 2, 390),
+            Trans(1, 15, 3, 391),
+            Trans(1, 16, 3, 391),
+            Trans(1, 21, 3, 391),
+            Trans(1, 22, 3, 391),
+            Trans(1, 24, 3, 391),
+            Trans(1, 25, 3, 391),
+            Trans(1, 30, 3, 391),
+            Trans(1, 33, 2, 390),
+            Trans(1, 34, 3, 391),
+            Trans(1, 38, 3, 391),
+            Trans(1, 41, 3, 391),
+            Trans(1, 43, 3, 391),
+            Trans(1, 44, 2, 390),
+            Trans(1, 45, 2, 390),
+            Trans(1, 46, 2, 390),
+            Trans(1, 47, 3, 391),
+            Trans(1, 48, 3, 391),
+            Trans(1, 49, 3, 391),
+            Trans(1, 52, 3, 391),
+            Trans(1, 63, 2, 390),
+            Trans(1, 65, 2, 390),
+            Trans(1, 66, 2, 390),
+            Trans(1, 71, 3, 391),
+            Trans(1, 72, 3, 391),
+            Trans(1, 73, 3, 391),
+            Trans(1, 75, 3, 391),
+            Trans(1, 86, 3, 391),
+            Trans(1, 87, 3, 391),
+            Trans(1, 92, 3, 391),
+            Trans(1, 94, 3, 391),
+            Trans(1, 95, 3, 391),
+            Trans(1, 96, 3, 391),
+            Trans(1, 99, 3, 391),
+            Trans(1, 101, 3, 391),
+            Trans(1, 103, 3, 391),
+            Trans(1, 104, 3, 391),
+            Trans(1, 105, 3, 391),
+            Trans(1, 107, 3, 391),
+            Trans(1, 108, 3, 391),
+            Trans(1, 109, 3, 391),
+            Trans(1, 110, 3, 391),
+            Trans(1, 111, 3, 391),
+            Trans(1, 112, 3, 391),
+            Trans(1, 113, 3, 391),
+            Trans(1, 114, 3, 391),
+            Trans(1, 115, 3, 391),
+            Trans(1, 116, 3, 391),
+            Trans(1, 117, 3, 391),
+            Trans(1, 118, 3, 391),
+            Trans(1, 119, 3, 391),
+            Trans(1, 120, 3, 391),
+            Trans(1, 121, 3, 391),
+            Trans(1, 122, 3, 391),
+            Trans(1, 123, 3, 391),
+            Trans(1, 124, 3, 391),
+            Trans(1, 141, 3, 391),
+            Trans(1, 142, 3, 391),
+            Trans(1, 143, 3, 391),
+            Trans(1, 144, 3, 391),
+            Trans(4, 0, 3, 391),
+            Trans(4, 5, 3, 391),
+            Trans(4, 13, 3, 391),
+            Trans(4, 17, 3, 391),
+            Trans(4, 20, 3, 391),
+            Trans(4, 23, 3, 391),
+            Trans(4, 25, 3, 391),
+            Trans(4, 26, 3, 391),
+            Trans(4, 27, 3, 391),
+            Trans(4, 28, 3, 391),
+            Trans(4, 29, 3, 391),
+            Trans(4, 41, 3, 391),
+            Trans(4, 50, 3, 391),
+            Trans(4, 54, 3, 391),
+            Trans(4, 55, 3, 391),
+            Trans(4, 56, 3, 391),
+            Trans(4, 59, 3, 391),
+            Trans(4, 64, 3, 391),
+            Trans(4, 75, 3, 391),
+            Trans(4, 77, 3, 391),
+            Trans(4, 78, 3, 391),
+            Trans(4, 79, 3, 391),
+            Trans(4, 80, 3, 391),
+            Trans(4, 81, 3, 391),
+            Trans(4, 82, 3, 391),
+            Trans(4, 83, 3, 391),
+            Trans(4, 84, 3, 391),
+            Trans(4, 85, 3, 391),
+            Trans(4, 88, 3, 391),
+            Trans(4, 89, 3, 391),
+            Trans(4, 90, 3, 391),
+            Trans(4, 91, 3, 391),
+            Trans(4, 92, 3, 391),
+            Trans(4, 93, 3, 391),
+            Trans(4, 95, 3, 391),
+            Trans(4, 97, 3, 391),
+            Trans(4, 98, 3, 391),
+            Trans(4, 99, 3, 391),
+            Trans(4, 100, 3, 391),
+            Trans(4, 101, 3, 391),
+            Trans(4, 102, 3, 391),
+            Trans(4, 103, 3, 391),
+            Trans(4, 104, 3, 391),
+            Trans(4, 105, 3, 391),
+            Trans(4, 106, 3, 391),
+            Trans(4, 107, 3, 391),
+            Trans(4, 108, 3, 391),
+            Trans(4, 111, 3, 391),
+            Trans(4, 112, 3, 391),
+            Trans(4, 144, 3, 391),
+            Trans(5, 0, 3, 391),
+            Trans(5, 6, 3, 391),
+            Trans(5, 7, 3, 391),
+            Trans(5, 8, 3, 391),
+            Trans(5, 9, 3, 391),
+            Trans(5, 10, 3, 391),
+            Trans(5, 11, 3, 391),
+            Trans(5, 12, 3, 391),
+            Trans(5, 13, 3, 391),
+            Trans(5, 15, 3, 391),
+            Trans(5, 16, 3, 391),
+            Trans(5, 18, 3, 391),
+            Trans(5, 19, 3, 391),
+            Trans(5, 21, 3, 391),
+            Trans(5, 22, 3, 391),
+            Trans(5, 24, 3, 391),
+            Trans(5, 25, 3, 391),
+            Trans(5, 30, 3, 391),
+            Trans(5, 31, 3, 391),
+            Trans(5, 32, 3, 391),
+            Trans(5, 33, 3, 391),
+            Trans(5, 34, 3, 391),
+            Trans(5, 35, 3, 391),
+            Trans(5, 36, 3, 391),
+            Trans(5, 38, 3, 391),
+            Trans(5, 39, 3, 391),
+            Trans(5, 40, 3, 391),
+            Trans(5, 41, 3, 391),
+            Trans(5, 43, 3, 391),
+            Trans(5, 44, 3, 391),
+            Trans(5, 45, 3, 391),
+            Trans(5, 46, 3, 391),
+            Trans(5, 47, 3, 391),
+            Trans(5, 49, 3, 391),
+            Trans(5, 52, 3, 391),
+            Trans(5, 60, 3, 391),
+            Trans(5, 61, 3, 391),
+            Trans(5, 62, 3, 391),
+            Trans(5, 63, 3, 391),
+            Trans(5, 65, 3, 391),
+            Trans(5, 66, 3, 391),
+            Trans(5, 68, 3, 391),
+            Trans(5, 71, 3, 391),
+            Trans(5, 72, 3, 391),
+            Trans(5, 73, 3, 391),
+            Trans(5, 75, 3, 391),
+            Trans(5, 77, 3, 391),
+            Trans(5, 86, 3, 391),
+            Trans(5, 87, 3, 391),
+            Trans(5, 94, 3, 391),
+            Trans(5, 95, 3, 391),
+            Trans(5, 96, 3, 391),
+            Trans(5, 99, 3, 391),
+            Trans(5, 101, 3, 391),
+            Trans(5, 103, 3, 391),
+            Trans(5, 104, 3, 391),
+            Trans(5, 105, 3, 391),
+            Trans(5, 107, 3, 391),
+            Trans(5, 109, 3, 391),
+            Trans(5, 110, 3, 391),
+            Trans(5, 111, 3, 391),
+            Trans(5, 112, 3, 391),
+            Trans(5, 113, 3, 391),
+            Trans(5, 114, 3, 391),
+            Trans(5, 115, 3, 391),
+            Trans(5, 116, 3, 391),
+            Trans(5, 117, 3, 391),
+            Trans(5, 118, 3, 391),
+            Trans(5, 119, 3, 391),
+            Trans(5, 120, 3, 391),
+            Trans(5, 121, 3, 391),
+            Trans(5, 122, 3, 391),
+            Trans(5, 123, 3, 391),
+            Trans(5, 124, 3, 391),
+            Trans(5, 138, 3, 391),
+            Trans(5, 139, 3, 391),
+            Trans(5, 140, 3, 391),
+            Trans(5, 141, 3, 391),
+            Trans(5, 142, 3, 391),
+            Trans(5, 143, 3, 391),
+            Trans(5, 144, 3, 391),
+            Trans(6, 0, 3, 391),
+            Trans(6, 6, 3, 391),
+            Trans(6, 7, 3, 391),
+            Trans(6, 8, 3, 391),
+            Trans(6, 9, 3, 391),
+            Trans(6, 10, 3, 391),
+            Trans(6, 11, 3, 391),
+            Trans(6, 12, 3, 391),
+            Trans(6, 13, 3, 391),
+            Trans(6, 15, 3, 391),
+            Trans(6, 16, 3, 391),
+            Trans(6, 18, 3, 391),
+            Trans(6, 19, 3, 391),
+            Trans(6, 21, 3, 391),
+            Trans(6, 22, 3, 391),
+            Trans(6, 24, 3, 391),
+            Trans(6, 25, 3, 391),
+            Trans(6, 30, 3, 391),
+            Trans(6, 31, 3, 391),
+            Trans(6, 32, 3, 391),
+            Trans(6, 33, 3, 391),
+            Trans(6, 34, 3, 391),
+            Trans(6, 35, 3, 391),
+            Trans(6, 36, 3, 391),
+            Trans(6, 38, 3, 391),
+            Trans(6, 39, 3, 391),
+            Trans(6, 40, 3, 391),
+            Trans(6, 41, 3, 391),
+            Trans(6, 43, 3, 391),
+            Trans(6, 44, 3, 391),
+            Trans(6, 45, 3, 391),
+            Trans(6, 46, 3, 391),
+            Trans(6, 47, 3, 391),
+            Trans(6, 49, 3, 391),
+            Trans(6, 52, 3, 391),
+            Trans(6, 60, 3, 391),
+            Trans(6, 61, 3, 391),
+            Trans(6, 62, 3, 391),
+            Trans(6, 63, 3, 391),
+            Trans(6, 65, 3, 391),
+            Trans(6, 66, 3, 391),
+            Trans(6, 68, 3, 391),
+            Trans(6, 71, 3, 391),
+            Trans(6, 72, 3, 391),
+            Trans(6, 73, 3, 391),
+            Trans(6, 75, 3, 391),
+            Trans(6, 77, 3, 391),
+            Trans(6, 86, 3, 391),
+            Trans(6, 87, 3, 391),
+            Trans(6, 94, 3, 391),
+            Trans(6, 103, 3, 391),
+            Trans(6, 104, 3, 391),
+            Trans(6, 105, 3, 391),
+            Trans(6, 107, 3, 391),
+            Trans(6, 109, 3, 391),
+            Trans(6, 110, 3, 391),
+            Trans(6, 111, 3, 391),
+            Trans(6, 112, 3, 391),
+            Trans(6, 113, 3, 391),
+            Trans(6, 114, 3, 391),
+            Trans(6, 115, 3, 391),
+            Trans(6, 116, 3, 391),
+            Trans(6, 117, 3, 391),
+            Trans(6, 118, 3, 391),
+            Trans(6, 119, 3, 391),
+            Trans(6, 120, 3, 391),
+            Trans(6, 121, 3, 391),
+            Trans(6, 122, 3, 391),
+            Trans(6, 123, 3, 391),
+            Trans(6, 124, 3, 391),
+            Trans(6, 138, 3, 391),
+            Trans(6, 139, 3, 391),
+            Trans(6, 140, 3, 391),
+            Trans(6, 141, 3, 391),
+            Trans(6, 142, 3, 391),
+            Trans(6, 143, 3, 391),
+            Trans(6, 144, 3, 391),
+            Trans(7, 6, 3, 391),
+            Trans(7, 15, 3, 391),
+            Trans(7, 16, 3, 391),
+            Trans(7, 21, 3, 391),
+            Trans(7, 22, 3, 391),
+            Trans(7, 24, 3, 391),
+            Trans(7, 25, 3, 391),
+            Trans(7, 30, 3, 391),
+            Trans(7, 38, 3, 391),
+            Trans(7, 41, 3, 391),
+            Trans(7, 43, 3, 391),
+            Trans(7, 47, 3, 391),
+            Trans(7, 49, 3, 391),
+            Trans(7, 52, 3, 391),
+            Trans(7, 71, 3, 391),
+            Trans(7, 72, 3, 391),
+            Trans(7, 73, 3, 391),
+            Trans(7, 75, 3, 391),
+            Trans(7, 86, 3, 391),
+            Trans(7, 87, 3, 391),
+            Trans(7, 94, 3, 391),
+            Trans(7, 103, 3, 391),
+            Trans(7, 104, 3, 391),
+            Trans(7, 105, 3, 391),
+            Trans(7, 107, 3, 391),
+            Trans(7, 109, 3, 391),
+            Trans(7, 110, 3, 391),
+            Trans(7, 111, 3, 391),
+            Trans(7, 113, 3, 391),
+            Trans(7, 114, 3, 391),
+            Trans(7, 115, 3, 391),
+            Trans(7, 116, 3, 391),
+            Trans(7, 117, 3, 391),
+            Trans(7, 118, 3, 391),
+            Trans(7, 119, 3, 391),
+            Trans(7, 120, 3, 391),
+            Trans(7, 121, 3, 391),
+            Trans(7, 122, 3, 391),
+            Trans(7, 123, 3, 391),
+            Trans(7, 124, 3, 391),
+            Trans(7, 141, 3, 391),
+            Trans(7, 142, 3, 391),
+            Trans(7, 143, 3, 391),
+            Trans(7, 144, 3, 391),
+            Trans(8, 6, 3, 391),
+            Trans(8, 15, 3, 391),
+            Trans(8, 16, 3, 391),
+            Trans(8, 21, 3, 391),
+            Trans(8, 22, 3, 391),
+            Trans(8, 24, 3, 391),
+            Trans(8, 30, 3, 391),
+            Trans(8, 38, 3, 391),
+            Trans(8, 41, 3, 391),
+            Trans(8, 43, 3, 391),
+            Trans(8, 47, 3, 391),
+            Trans(8, 49, 3, 391),
+            Trans(8, 52, 3, 391),
+            Trans(8, 71, 3, 391),
+            Trans(8, 72, 3, 391),
+            Trans(8, 73, 3, 391),
+            Trans(8, 86, 3, 391),
+            Trans(8, 87, 3, 391),
+            Trans(8, 94, 3, 391),
+            Trans(8, 103, 3, 391),
+            Trans(8, 104, 3, 391),
+            Trans(8, 105, 3, 391),
+            Trans(8, 107, 3, 391),
+            Trans(8, 109, 3, 391),
+            Trans(8, 110, 3, 391),
+            Trans(8, 111, 3, 391),
+            Trans(8, 113, 3, 391),
+            Trans(8, 114, 3, 391),
+            Trans(8, 115, 3, 391),
+            Trans(8, 116, 3, 391),
+            Trans(8, 117, 3, 391),
+            Trans(8, 118, 3, 391),
+            Trans(8, 119, 3, 391),
+            Trans(8, 120, 3, 391),
+            Trans(8, 121, 3, 391),
+            Trans(8, 122, 3, 391),
+            Trans(8, 123, 3, 391),
+            Trans(8, 124, 3, 391),
+            Trans(8, 141, 3, 391),
+            Trans(8, 142, 3, 391),
+            Trans(8, 143, 3, 391),
+            Trans(8, 144, 3, 391),
+            Trans(9, 6, 3, 391),
+            Trans(9, 15, 3, 391),
+            Trans(9, 16, 3, 391),
+            Trans(9, 21, 3, 391),
+            Trans(9, 22, 3, 391),
+            Trans(9, 24, 3, 391),
+            Trans(9, 25, 3, 391),
+            Trans(9, 30, 3, 391),
+            Trans(9, 38, 3, 391),
+            Trans(9, 41, 3, 391),
+            Trans(9, 43, 3, 391),
+            Trans(9, 47, 3, 391),
+            Trans(9, 49, 3, 391),
+            Trans(9, 52, 3, 391),
+            Trans(9, 71, 3, 391),
+            Trans(9, 72, 3, 391),
+            Trans(9, 73, 3, 391),
+            Trans(9, 86, 3, 391),
+            Trans(9, 87, 3, 391),
+            Trans(9, 94, 3, 391),
+            Trans(9, 103, 3, 391),
+            Trans(9, 104, 3, 391),
+            Trans(9, 105, 3, 391),
+            Trans(9, 107, 3, 391),
+            Trans(9, 109, 3, 391),
+            Trans(9, 110, 3, 391),
+            Trans(9, 111, 3, 391),
+            Trans(9, 113, 3, 391),
+            Trans(9, 114, 3, 391),
+            Trans(9, 115, 3, 391),
+            Trans(9, 116, 3, 391),
+            Trans(9, 117, 3, 391),
+            Trans(9, 118, 3, 391),
+            Trans(9, 119, 3, 391),
+            Trans(9, 120, 3, 391),
+            Trans(9, 121, 3, 391),
+            Trans(9, 122, 3, 391),
+            Trans(9, 123, 3, 391),
+            Trans(9, 124, 3, 391),
+            Trans(9, 141, 3, 391),
+            Trans(9, 142, 3, 391),
+            Trans(9, 143, 3, 391),
+            Trans(9, 144, 3, 391),
+            Trans(10, 0, 3, 391),
+            Trans(10, 5, 3, 391),
+            Trans(10, 13, 3, 391),
+            Trans(10, 17, 3, 391),
+            Trans(10, 20, 3, 391),
+            Trans(10, 23, 3, 391),
+            Trans(10, 25, 3, 391),
+            Trans(10, 26, 3, 391),
+            Trans(10, 27, 3, 391),
+            Trans(10, 28, 3, 391),
+            Trans(10, 29, 3, 391),
+            Trans(10, 41, 3, 391),
+            Trans(10, 42, 3, 391),
+            Trans(10, 48, 3, 391),
+            Trans(10, 50, 3, 391),
+            Trans(10, 54, 3, 391),
+            Trans(10, 55, 3, 391),
+            Trans(10, 56, 3, 391),
+            Trans(10, 59, 3, 391),
+            Trans(10, 64, 3, 391),
+            Trans(10, 75, 3, 391),
+            Trans(10, 77, 3, 391),
+            Trans(10, 78, 3, 391),
+            Trans(10, 79, 3, 391),
+            Trans(10, 80, 3, 391),
+            Trans(10, 81, 3, 391),
+            Trans(10, 82, 3, 391),
+            Trans(10, 83, 3, 391),
+            Trans(10, 84, 3, 391),
+            Trans(10, 85, 3, 391),
+            Trans(10, 88, 3, 391),
+            Trans(10, 89, 3, 391),
+            Trans(10, 90, 3, 391),
+            Trans(10, 91, 3, 391),
+            Trans(10, 92, 3, 391),
+            Trans(10, 93, 3, 391),
+            Trans(10, 95, 3, 391),
+            Trans(10, 97, 3, 391),
+            Trans(10, 98, 3, 391),
+            Trans(10, 99, 3, 391),
+            Trans(10, 100, 3, 391),
+            Trans(10, 101, 3, 391),
+            Trans(10, 102, 3, 391),
+            Trans(10, 103, 3, 391),
+            Trans(10, 104, 3, 391),
+            Trans(10, 105, 3, 391),
+            Trans(10, 106, 3, 391),
+            Trans(10, 107, 3, 391),
+            Trans(10, 108, 3, 391),
+            Trans(10, 111, 3, 391),
+            Trans(10, 112, 3, 391),
+            Trans(10, 144, 3, 391),
+            Trans(11, 98, 3, 391),
         ],
         k: 2,
     },
     /* 176 - "ExprStmt" */
     LookaheadDFA {
-        prod0: 229,
+        prod0: 230,
         transitions: &[],
         k: 0,
     },
@@ -4904,23 +4905,23 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 231),
-            Trans(0, 75, 2, 231),
-            Trans(0, 77, 2, 231),
-            Trans(0, 78, 1, 230),
-            Trans(0, 112, 2, 231),
+            Trans(0, 0, 2, 232),
+            Trans(0, 75, 2, 232),
+            Trans(0, 77, 2, 232),
+            Trans(0, 78, 1, 231),
+            Trans(0, 112, 2, 232),
         ],
         k: 1,
     },
     /* 178 - "ExternDecl" */
     LookaheadDFA {
-        prod0: 584,
+        prod0: 585,
         transitions: &[],
         k: 0,
     },
     /* 179 - "ExternEnumItem" */
     LookaheadDFA {
-        prod0: 625,
+        prod0: 626,
         transitions: &[],
         k: 0,
     },
@@ -4928,28 +4929,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 45, 2, 629),
-            Trans(0, 60, 1, 628),
-            Trans(0, 61, 1, 628),
-            Trans(0, 62, 1, 628),
+            Trans(0, 45, 2, 630),
+            Trans(0, 60, 1, 629),
+            Trans(0, 61, 1, 629),
+            Trans(0, 62, 1, 629),
         ],
         k: 1,
     },
     /* 181 - "ExternEnumItemOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 626), Trans(0, 144, 2, 627)],
+        transitions: &[Trans(0, 107, 1, 627), Trans(0, 144, 2, 628)],
         k: 1,
     },
     /* 182 - "ExternFn" */
     LookaheadDFA {
-        prod0: 696,
+        prod0: 697,
         transitions: &[],
         k: 0,
     },
     /* 183 - "ExternFnItem" */
     LookaheadDFA {
-        prod0: 602,
+        prod0: 603,
         transitions: &[],
         k: 0,
     },
@@ -4957,28 +4958,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 33, 2, 604),
-            Trans(0, 60, 1, 603),
-            Trans(0, 61, 1, 603),
-            Trans(0, 62, 1, 603),
+            Trans(0, 33, 2, 605),
+            Trans(0, 60, 1, 604),
+            Trans(0, 61, 1, 604),
+            Trans(0, 62, 1, 604),
         ],
         k: 1,
     },
     /* 185 - "ExternFnOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 711), Trans(0, 107, 2, 712)],
+        transitions: &[Trans(0, 89, 1, 712), Trans(0, 107, 2, 713)],
         k: 1,
     },
     /* 186 - "ExternFnOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 705),
-            Trans(0, 87, 1, 705),
-            Trans(0, 95, 1, 705),
-            Trans(0, 108, 2, 710),
-            Trans(0, 144, 1, 705),
+            Trans(0, 86, 1, 706),
+            Trans(0, 87, 1, 706),
+            Trans(0, 95, 1, 706),
+            Trans(0, 108, 2, 711),
+            Trans(0, 144, 1, 706),
         ],
         k: 1,
     },
@@ -4988,19 +4989,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 706),
-            Trans(1, 87, 2, 706),
-            Trans(1, 95, 2, 706),
-            Trans(1, 108, 4, 707),
-            Trans(1, 144, 2, 706),
-            Trans(3, 54, 4, 707),
-            Trans(3, 64, 4, 707),
-            Trans(3, 75, 4, 707),
-            Trans(3, 92, 4, 707),
-            Trans(3, 98, 4, 707),
-            Trans(3, 99, 4, 707),
-            Trans(3, 111, 4, 707),
-            Trans(3, 112, 4, 707),
+            Trans(1, 86, 2, 707),
+            Trans(1, 87, 2, 707),
+            Trans(1, 95, 2, 707),
+            Trans(1, 108, 4, 708),
+            Trans(1, 144, 2, 707),
+            Trans(3, 54, 4, 708),
+            Trans(3, 64, 4, 708),
+            Trans(3, 75, 4, 708),
+            Trans(3, 92, 4, 708),
+            Trans(3, 98, 4, 708),
+            Trans(3, 99, 4, 708),
+            Trans(3, 111, 4, 708),
+            Trans(3, 112, 4, 708),
         ],
         k: 2,
     },
@@ -5008,14 +5009,14 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 54, 2, 704),
-            Trans(0, 64, 2, 704),
-            Trans(0, 75, 2, 704),
-            Trans(0, 92, 1, 703),
-            Trans(0, 98, 1, 703),
-            Trans(0, 99, 2, 704),
-            Trans(0, 111, 2, 704),
-            Trans(0, 112, 2, 704),
+            Trans(0, 54, 2, 705),
+            Trans(0, 64, 2, 705),
+            Trans(0, 75, 2, 705),
+            Trans(0, 92, 1, 704),
+            Trans(0, 98, 1, 704),
+            Trans(0, 99, 2, 705),
+            Trans(0, 111, 2, 705),
+            Trans(0, 112, 2, 705),
         ],
         k: 1,
     },
@@ -5023,12 +5024,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 54, 1, 701),
-            Trans(0, 64, 2, 702),
-            Trans(0, 75, 2, 702),
-            Trans(0, 99, 2, 702),
-            Trans(0, 111, 2, 702),
-            Trans(0, 112, 2, 702),
+            Trans(0, 54, 1, 702),
+            Trans(0, 64, 2, 703),
+            Trans(0, 75, 2, 703),
+            Trans(0, 99, 2, 703),
+            Trans(0, 111, 2, 703),
+            Trans(0, 112, 2, 703),
         ],
         k: 1,
     },
@@ -5036,11 +5037,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 64, 1, 699),
-            Trans(0, 75, 2, 700),
-            Trans(0, 99, 2, 700),
-            Trans(0, 111, 2, 700),
-            Trans(0, 112, 2, 700),
+            Trans(0, 64, 1, 700),
+            Trans(0, 75, 2, 701),
+            Trans(0, 99, 2, 701),
+            Trans(0, 111, 2, 701),
+            Trans(0, 112, 2, 701),
         ],
         k: 1,
     },
@@ -5048,22 +5049,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 698),
-            Trans(0, 99, 2, 698),
-            Trans(0, 111, 1, 697),
-            Trans(0, 112, 2, 698),
+            Trans(0, 75, 2, 699),
+            Trans(0, 99, 2, 699),
+            Trans(0, 111, 1, 698),
+            Trans(0, 112, 2, 699),
         ],
         k: 1,
     },
     /* 192 - "ExternFnOpt5" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 708), Trans(0, 108, 2, 709)],
+        transitions: &[Trans(0, 99, 1, 709), Trans(0, 108, 2, 710)],
         k: 1,
     },
     /* 193 - "ExternInstance" */
     LookaheadDFA {
-        prod0: 605,
+        prod0: 606,
         transitions: &[],
         k: 0,
     },
@@ -5079,25 +5080,25 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(0, 62, 1, -1),
             Trans(0, 66, 4, -1),
             Trans(0, 69, 6, -1),
-            Trans(1, 33, 2, 597),
-            Trans(1, 44, 9, 600),
-            Trans(1, 45, 11, 601),
-            Trans(1, 69, 7, 599),
-            Trans(3, 95, 2, 597),
-            Trans(3, 144, 2, 597),
-            Trans(4, 144, 5, 598),
-            Trans(6, 107, 7, 599),
-            Trans(6, 144, 7, 599),
-            Trans(8, 107, 9, 600),
-            Trans(8, 144, 9, 600),
-            Trans(10, 107, 11, 601),
-            Trans(10, 144, 11, 601),
+            Trans(1, 33, 2, 598),
+            Trans(1, 44, 9, 601),
+            Trans(1, 45, 11, 602),
+            Trans(1, 69, 7, 600),
+            Trans(3, 95, 2, 598),
+            Trans(3, 144, 2, 598),
+            Trans(4, 144, 5, 599),
+            Trans(6, 107, 7, 600),
+            Trans(6, 144, 7, 600),
+            Trans(8, 107, 9, 601),
+            Trans(8, 144, 9, 601),
+            Trans(10, 107, 11, 602),
+            Trans(10, 144, 11, 602),
         ],
         k: 2,
     },
     /* 195 - "ExternItems" */
     LookaheadDFA {
-        prod0: 585,
+        prod0: 586,
         transitions: &[],
         k: 0,
     },
@@ -5105,17 +5106,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 33, 2, 587),
-            Trans(0, 44, 2, 587),
-            Trans(0, 45, 2, 587),
-            Trans(0, 60, 2, 587),
-            Trans(0, 61, 2, 587),
-            Trans(0, 62, 2, 587),
-            Trans(0, 66, 2, 587),
-            Trans(0, 69, 2, 587),
-            Trans(0, 75, 1, 586),
-            Trans(0, 99, 1, 586),
-            Trans(0, 112, 2, 587),
+            Trans(0, 33, 2, 588),
+            Trans(0, 44, 2, 588),
+            Trans(0, 45, 2, 588),
+            Trans(0, 60, 2, 588),
+            Trans(0, 61, 2, 588),
+            Trans(0, 62, 2, 588),
+            Trans(0, 66, 2, 588),
+            Trans(0, 69, 2, 588),
+            Trans(0, 75, 1, 587),
+            Trans(0, 99, 1, 587),
+            Trans(0, 112, 2, 588),
         ],
         k: 1,
     },
@@ -5123,15 +5124,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 33, 1, 588),
-            Trans(0, 44, 1, 588),
-            Trans(0, 45, 1, 588),
-            Trans(0, 60, 1, 588),
-            Trans(0, 61, 1, 588),
-            Trans(0, 62, 1, 588),
-            Trans(0, 66, 1, 588),
-            Trans(0, 69, 1, 588),
-            Trans(0, 112, 2, 589),
+            Trans(0, 33, 1, 589),
+            Trans(0, 44, 1, 589),
+            Trans(0, 45, 1, 589),
+            Trans(0, 60, 1, 589),
+            Trans(0, 61, 1, 589),
+            Trans(0, 62, 1, 589),
+            Trans(0, 66, 1, 589),
+            Trans(0, 69, 1, 589),
+            Trans(0, 112, 2, 590),
         ],
         k: 1,
     },
@@ -5139,27 +5140,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 51, 1, 614),
-            Trans(0, 52, 1, 614),
-            Trans(0, 53, 2, 615),
+            Trans(0, 51, 1, 615),
+            Trans(0, 52, 1, 615),
+            Trans(0, 53, 2, 616),
         ],
         k: 1,
     },
     /* 199 - "ExternPropOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 616), Trans(0, 108, 2, 617)],
+        transitions: &[Trans(0, 99, 1, 617), Trans(0, 108, 2, 618)],
         k: 1,
     },
     /* 200 - "ExternProps" */
     LookaheadDFA {
-        prod0: 613,
+        prod0: 614,
         transitions: &[],
         k: 0,
     },
     /* 201 - "ExternStructItem" */
     LookaheadDFA {
-        prod0: 618,
+        prod0: 619,
         transitions: &[],
         k: 0,
     },
@@ -5167,28 +5168,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 44, 2, 624),
-            Trans(0, 60, 1, 623),
-            Trans(0, 61, 1, 623),
-            Trans(0, 62, 1, 623),
+            Trans(0, 44, 2, 625),
+            Trans(0, 60, 1, 624),
+            Trans(0, 61, 1, 624),
+            Trans(0, 62, 1, 624),
         ],
         k: 1,
     },
     /* 203 - "ExternStructItemOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 621), Trans(0, 144, 2, 622)],
+        transitions: &[Trans(0, 107, 1, 622), Trans(0, 144, 2, 623)],
         k: 1,
     },
     /* 204 - "ExternStructItemOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 619), Trans(0, 111, 2, 620)],
+        transitions: &[Trans(0, 107, 1, 620), Trans(0, 111, 2, 621)],
         k: 1,
     },
     /* 205 - "ExternTail" */
     LookaheadDFA {
-        prod0: 590,
+        prod0: 591,
         transitions: &[],
         k: 0,
     },
@@ -5196,9 +5197,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 591),
-            Trans(0, 99, 1, 591),
-            Trans(0, 112, 2, 596),
+            Trans(0, 75, 1, 592),
+            Trans(0, 99, 1, 592),
+            Trans(0, 112, 2, 597),
         ],
         k: 1,
     },
@@ -5206,15 +5207,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 33, 1, 594),
-            Trans(0, 44, 1, 594),
-            Trans(0, 45, 1, 594),
-            Trans(0, 60, 1, 594),
-            Trans(0, 61, 1, 594),
-            Trans(0, 62, 1, 594),
-            Trans(0, 66, 1, 594),
-            Trans(0, 69, 1, 594),
-            Trans(0, 112, 2, 595),
+            Trans(0, 33, 1, 595),
+            Trans(0, 44, 1, 595),
+            Trans(0, 45, 1, 595),
+            Trans(0, 60, 1, 595),
+            Trans(0, 61, 1, 595),
+            Trans(0, 62, 1, 595),
+            Trans(0, 66, 1, 595),
+            Trans(0, 69, 1, 595),
+            Trans(0, 112, 2, 596),
         ],
         k: 1,
     },
@@ -5222,23 +5223,23 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 33, 2, 593),
-            Trans(0, 44, 2, 593),
-            Trans(0, 45, 2, 593),
-            Trans(0, 60, 2, 593),
-            Trans(0, 61, 2, 593),
-            Trans(0, 62, 2, 593),
-            Trans(0, 66, 2, 593),
-            Trans(0, 69, 2, 593),
-            Trans(0, 75, 1, 592),
-            Trans(0, 99, 1, 592),
-            Trans(0, 112, 2, 593),
+            Trans(0, 33, 2, 594),
+            Trans(0, 44, 2, 594),
+            Trans(0, 45, 2, 594),
+            Trans(0, 60, 2, 594),
+            Trans(0, 61, 2, 594),
+            Trans(0, 62, 2, 594),
+            Trans(0, 66, 2, 594),
+            Trans(0, 69, 2, 594),
+            Trans(0, 75, 1, 593),
+            Trans(0, 99, 1, 593),
+            Trans(0, 112, 2, 594),
         ],
         k: 1,
     },
     /* 209 - "ExternType" */
     LookaheadDFA {
-        prod0: 606,
+        prod0: 607,
         transitions: &[],
         k: 0,
     },
@@ -5246,51 +5247,51 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 60, 1, 611),
-            Trans(0, 61, 1, 611),
-            Trans(0, 62, 1, 611),
-            Trans(0, 69, 2, 612),
+            Trans(0, 60, 1, 612),
+            Trans(0, 61, 1, 612),
+            Trans(0, 62, 1, 612),
+            Trans(0, 69, 2, 613),
         ],
         k: 1,
     },
     /* 211 - "ExternTypeOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 609), Trans(0, 144, 2, 610)],
+        transitions: &[Trans(0, 107, 1, 610), Trans(0, 144, 2, 611)],
         k: 1,
     },
     /* 212 - "ExternTypeOpt1" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 608),
-            Trans(0, 99, 2, 608),
-            Trans(0, 107, 1, 607),
-            Trans(0, 112, 2, 608),
+            Trans(0, 75, 2, 609),
+            Trans(0, 99, 2, 609),
+            Trans(0, 107, 1, 608),
+            Trans(0, 112, 2, 609),
         ],
         k: 1,
     },
     /* 213 - "False" */
     LookaheadDFA {
-        prod0: 930,
+        prod0: 931,
         transitions: &[],
         k: 0,
     },
     /* 214 - "FatArrow" */
     LookaheadDFA {
-        prod0: 938,
+        prod0: 939,
         transitions: &[],
         k: 0,
     },
     /* 215 - "Field" */
     LookaheadDFA {
-        prod0: 446,
+        prod0: 447,
         transitions: &[],
         k: 0,
     },
     /* 216 - "FieldCoerce" */
     LookaheadDFA {
-        prod0: 262,
+        prod0: 263,
         transitions: &[],
         k: 0,
     },
@@ -5298,15 +5299,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 2, 264),
-            Trans(0, 107, 1, 263),
-            Trans(0, 144, 2, 264),
+            Trans(0, 95, 2, 265),
+            Trans(0, 107, 1, 264),
+            Trans(0, 144, 2, 265),
         ],
         k: 1,
     },
     /* 218 - "FieldDecl" */
     LookaheadDFA {
-        prod0: 257,
+        prod0: 258,
         transitions: &[],
         k: 0,
     },
@@ -5314,27 +5315,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 1, 260),
-            Trans(0, 95, 2, 261),
-            Trans(0, 144, 2, 261),
+            Trans(0, 59, 1, 261),
+            Trans(0, 95, 2, 262),
+            Trans(0, 144, 2, 262),
         ],
         k: 1,
     },
     /* 220 - "FieldDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 95, 1, 258), Trans(0, 144, 2, 259)],
+        transitions: &[Trans(0, 95, 1, 259), Trans(0, 144, 2, 260)],
         k: 1,
     },
     /* 221 - "FieldInit" */
     LookaheadDFA {
-        prod0: 572,
+        prod0: 573,
         transitions: &[],
         k: 0,
     },
     /* 222 - "FieldPattern" */
     LookaheadDFA {
-        prod0: 820,
+        prod0: 821,
         transitions: &[],
         k: 0,
     },
@@ -5342,16 +5343,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 822),
-            Trans(0, 98, 1, 821),
-            Trans(0, 99, 2, 822),
-            Trans(0, 112, 2, 822),
+            Trans(0, 75, 2, 823),
+            Trans(0, 98, 1, 822),
+            Trans(0, 99, 2, 823),
+            Trans(0, 112, 2, 823),
         ],
         k: 1,
     },
     /* 224 - "FieldPatterns" */
     LookaheadDFA {
-        prod0: 808,
+        prod0: 809,
         transitions: &[],
         k: 0,
     },
@@ -5359,11 +5360,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 809),
-            Trans(0, 95, 2, 810),
-            Trans(0, 99, 1, 809),
-            Trans(0, 112, 2, 810),
-            Trans(0, 144, 2, 810),
+            Trans(0, 75, 1, 810),
+            Trans(0, 95, 2, 811),
+            Trans(0, 99, 1, 810),
+            Trans(0, 112, 2, 811),
+            Trans(0, 144, 2, 811),
         ],
         k: 1,
     },
@@ -5371,15 +5372,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 1, 811),
-            Trans(0, 112, 2, 812),
-            Trans(0, 144, 1, 811),
+            Trans(0, 95, 1, 812),
+            Trans(0, 112, 2, 813),
+            Trans(0, 144, 1, 812),
         ],
         k: 1,
     },
     /* 227 - "FieldPatternsTail" */
     LookaheadDFA {
-        prod0: 813,
+        prod0: 814,
         transitions: &[],
         k: 0,
     },
@@ -5387,9 +5388,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 814),
-            Trans(0, 99, 1, 814),
-            Trans(0, 112, 2, 819),
+            Trans(0, 75, 1, 815),
+            Trans(0, 99, 1, 815),
+            Trans(0, 112, 2, 820),
         ],
         k: 1,
     },
@@ -5397,9 +5398,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 1, 817),
-            Trans(0, 112, 2, 818),
-            Trans(0, 144, 1, 817),
+            Trans(0, 95, 1, 818),
+            Trans(0, 112, 2, 819),
+            Trans(0, 144, 1, 818),
         ],
         k: 1,
     },
@@ -5407,17 +5408,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 815),
-            Trans(0, 95, 2, 816),
-            Trans(0, 99, 1, 815),
-            Trans(0, 112, 2, 816),
-            Trans(0, 144, 2, 816),
+            Trans(0, 75, 1, 816),
+            Trans(0, 95, 2, 817),
+            Trans(0, 99, 1, 816),
+            Trans(0, 112, 2, 817),
+            Trans(0, 144, 2, 817),
         ],
         k: 1,
     },
     /* 231 - "Fields" */
     LookaheadDFA {
-        prod0: 245,
+        prod0: 246,
         transitions: &[],
         k: 0,
     },
@@ -5425,12 +5426,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 2, 247),
-            Trans(0, 75, 1, 246),
-            Trans(0, 95, 2, 247),
-            Trans(0, 99, 1, 246),
-            Trans(0, 112, 2, 247),
-            Trans(0, 144, 2, 247),
+            Trans(0, 59, 2, 248),
+            Trans(0, 75, 1, 247),
+            Trans(0, 95, 2, 248),
+            Trans(0, 99, 1, 247),
+            Trans(0, 112, 2, 248),
+            Trans(0, 144, 2, 248),
         ],
         k: 1,
     },
@@ -5438,16 +5439,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 1, 248),
-            Trans(0, 95, 1, 248),
-            Trans(0, 112, 2, 249),
-            Trans(0, 144, 1, 248),
+            Trans(0, 59, 1, 249),
+            Trans(0, 95, 1, 249),
+            Trans(0, 112, 2, 250),
+            Trans(0, 144, 1, 249),
         ],
         k: 1,
     },
     /* 234 - "FieldsTail" */
     LookaheadDFA {
-        prod0: 250,
+        prod0: 251,
         transitions: &[],
         k: 0,
     },
@@ -5455,9 +5456,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 251),
-            Trans(0, 99, 1, 251),
-            Trans(0, 112, 2, 256),
+            Trans(0, 75, 1, 252),
+            Trans(0, 99, 1, 252),
+            Trans(0, 112, 2, 257),
         ],
         k: 1,
     },
@@ -5465,10 +5466,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 1, 254),
-            Trans(0, 95, 1, 254),
-            Trans(0, 112, 2, 255),
-            Trans(0, 144, 1, 254),
+            Trans(0, 59, 1, 255),
+            Trans(0, 95, 1, 255),
+            Trans(0, 112, 2, 256),
+            Trans(0, 144, 1, 255),
         ],
         k: 1,
     },
@@ -5476,24 +5477,24 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 2, 253),
-            Trans(0, 75, 1, 252),
-            Trans(0, 95, 2, 253),
-            Trans(0, 99, 1, 252),
-            Trans(0, 112, 2, 253),
-            Trans(0, 144, 2, 253),
+            Trans(0, 59, 2, 254),
+            Trans(0, 75, 1, 253),
+            Trans(0, 95, 2, 254),
+            Trans(0, 99, 1, 253),
+            Trans(0, 112, 2, 254),
+            Trans(0, 144, 2, 254),
         ],
         k: 1,
     },
     /* 238 - "Float" */
     LookaheadDFA {
-        prod0: 971,
+        prod0: 972,
         transitions: &[],
         k: 0,
     },
     /* 239 - "FnBorrows" */
     LookaheadDFA {
-        prod0: 128,
+        prod0: 129,
         transitions: &[],
         k: 0,
     },
@@ -5503,28 +5504,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 108, 4, 130),
-            Trans(1, 144, 2, 129),
-            Trans(3, 17, 4, 130),
-            Trans(3, 50, 4, 130),
-            Trans(3, 64, 4, 130),
-            Trans(3, 75, 4, 130),
-            Trans(3, 80, 4, 130),
-            Trans(3, 99, 4, 130),
-            Trans(3, 111, 4, 130),
-            Trans(3, 112, 4, 130),
+            Trans(1, 108, 4, 131),
+            Trans(1, 144, 2, 130),
+            Trans(3, 17, 4, 131),
+            Trans(3, 50, 4, 131),
+            Trans(3, 64, 4, 131),
+            Trans(3, 75, 4, 131),
+            Trans(3, 80, 4, 131),
+            Trans(3, 99, 4, 131),
+            Trans(3, 111, 4, 131),
+            Trans(3, 112, 4, 131),
         ],
         k: 2,
     },
     /* 241 - "FnBorrowsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 131), Trans(0, 108, 2, 132)],
+        transitions: &[Trans(0, 99, 1, 132), Trans(0, 108, 2, 133)],
         k: 1,
     },
     /* 242 - "FnDecl" */
     LookaheadDFA {
-        prod0: 103,
+        prod0: 104,
         transitions: &[],
         k: 0,
     },
@@ -5532,27 +5533,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 18, 1, 124),
-            Trans(0, 19, 1, 124),
-            Trans(0, 33, 2, 125),
+            Trans(0, 18, 1, 125),
+            Trans(0, 19, 1, 125),
+            Trans(0, 33, 2, 126),
         ],
         k: 1,
     },
     /* 244 - "FnDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 122), Trans(0, 107, 2, 123)],
+        transitions: &[Trans(0, 89, 1, 123), Trans(0, 107, 2, 124)],
         k: 1,
     },
     /* 245 - "FnDeclOpt1" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 116),
-            Trans(0, 87, 1, 116),
-            Trans(0, 95, 1, 116),
-            Trans(0, 108, 2, 121),
-            Trans(0, 144, 1, 116),
+            Trans(0, 86, 1, 117),
+            Trans(0, 87, 1, 117),
+            Trans(0, 95, 1, 117),
+            Trans(0, 108, 2, 122),
+            Trans(0, 144, 1, 117),
         ],
         k: 1,
     },
@@ -5562,19 +5563,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 117),
-            Trans(1, 87, 2, 117),
-            Trans(1, 95, 2, 117),
-            Trans(1, 108, 4, 118),
-            Trans(1, 144, 2, 117),
-            Trans(3, 17, 4, 118),
-            Trans(3, 50, 4, 118),
-            Trans(3, 54, 4, 118),
-            Trans(3, 64, 4, 118),
-            Trans(3, 80, 4, 118),
-            Trans(3, 92, 4, 118),
-            Trans(3, 98, 4, 118),
-            Trans(3, 111, 4, 118),
+            Trans(1, 86, 2, 118),
+            Trans(1, 87, 2, 118),
+            Trans(1, 95, 2, 118),
+            Trans(1, 108, 4, 119),
+            Trans(1, 144, 2, 118),
+            Trans(3, 17, 4, 119),
+            Trans(3, 50, 4, 119),
+            Trans(3, 54, 4, 119),
+            Trans(3, 64, 4, 119),
+            Trans(3, 80, 4, 119),
+            Trans(3, 92, 4, 119),
+            Trans(3, 98, 4, 119),
+            Trans(3, 111, 4, 119),
         ],
         k: 2,
     },
@@ -5582,14 +5583,14 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 115),
-            Trans(0, 50, 2, 115),
-            Trans(0, 54, 2, 115),
-            Trans(0, 64, 2, 115),
-            Trans(0, 80, 2, 115),
-            Trans(0, 92, 1, 114),
-            Trans(0, 98, 1, 114),
-            Trans(0, 111, 2, 115),
+            Trans(0, 17, 2, 116),
+            Trans(0, 50, 2, 116),
+            Trans(0, 54, 2, 116),
+            Trans(0, 64, 2, 116),
+            Trans(0, 80, 2, 116),
+            Trans(0, 92, 1, 115),
+            Trans(0, 98, 1, 115),
+            Trans(0, 111, 2, 116),
         ],
         k: 1,
     },
@@ -5597,12 +5598,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 113),
-            Trans(0, 50, 2, 113),
-            Trans(0, 54, 1, 112),
-            Trans(0, 64, 2, 113),
-            Trans(0, 80, 2, 113),
-            Trans(0, 111, 2, 113),
+            Trans(0, 17, 2, 114),
+            Trans(0, 50, 2, 114),
+            Trans(0, 54, 1, 113),
+            Trans(0, 64, 2, 114),
+            Trans(0, 80, 2, 114),
+            Trans(0, 111, 2, 114),
         ],
         k: 1,
     },
@@ -5610,11 +5611,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 111),
-            Trans(0, 50, 2, 111),
-            Trans(0, 64, 1, 110),
-            Trans(0, 80, 2, 111),
-            Trans(0, 111, 2, 111),
+            Trans(0, 17, 2, 112),
+            Trans(0, 50, 2, 112),
+            Trans(0, 64, 1, 111),
+            Trans(0, 80, 2, 112),
+            Trans(0, 111, 2, 112),
         ],
         k: 1,
     },
@@ -5622,10 +5623,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 109),
-            Trans(0, 50, 1, 108),
-            Trans(0, 80, 2, 109),
-            Trans(0, 111, 2, 109),
+            Trans(0, 17, 2, 110),
+            Trans(0, 50, 1, 109),
+            Trans(0, 80, 2, 110),
+            Trans(0, 111, 2, 110),
         ],
         k: 1,
     },
@@ -5633,57 +5634,57 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 1, 106),
-            Trans(0, 80, 2, 107),
-            Trans(0, 111, 2, 107),
+            Trans(0, 17, 1, 107),
+            Trans(0, 80, 2, 108),
+            Trans(0, 111, 2, 108),
         ],
         k: 1,
     },
     /* 252 - "FnDeclOpt7" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 80, 1, 104), Trans(0, 111, 2, 105)],
+        transitions: &[Trans(0, 80, 1, 105), Trans(0, 111, 2, 106)],
         k: 1,
     },
     /* 253 - "FnDeclOpt8" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 119), Trans(0, 108, 2, 120)],
+        transitions: &[Trans(0, 99, 1, 120), Trans(0, 108, 2, 121)],
         k: 1,
     },
     /* 254 - "FnKind" */
     LookaheadDFA {
-        prod0: 366,
+        prod0: 367,
         transitions: &[],
         k: 0,
     },
     /* 255 - "FnName" */
     LookaheadDFA {
-        prod0: 179,
+        prod0: 180,
         transitions: &[],
         k: 0,
     },
     /* 256 - "FnPhase" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 18, 1, 101), Trans(0, 19, 2, 102)],
+        transitions: &[Trans(0, 18, 1, 102), Trans(0, 19, 2, 103)],
         k: 1,
     },
     /* 257 - "FnResult" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 92, 2, 147), Trans(0, 98, 1, 146)],
+        transitions: &[Trans(0, 92, 2, 148), Trans(0, 98, 1, 147)],
         k: 1,
     },
     /* 258 - "ForStmt" */
     LookaheadDFA {
-        prod0: 228,
+        prod0: 229,
         transitions: &[],
         k: 0,
     },
     /* 259 - "Gap" */
     LookaheadDFA {
-        prod0: 330,
+        prod0: 331,
         transitions: &[],
         k: 0,
     },
@@ -5691,68 +5692,68 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 332),
-            Trans(0, 7, 2, 332),
-            Trans(0, 8, 2, 332),
-            Trans(0, 12, 2, 332),
-            Trans(0, 15, 2, 332),
-            Trans(0, 16, 2, 332),
-            Trans(0, 21, 2, 332),
-            Trans(0, 22, 2, 332),
-            Trans(0, 24, 2, 332),
-            Trans(0, 25, 2, 332),
-            Trans(0, 30, 2, 332),
-            Trans(0, 33, 2, 332),
-            Trans(0, 38, 2, 332),
-            Trans(0, 41, 2, 332),
-            Trans(0, 43, 2, 332),
-            Trans(0, 44, 2, 332),
-            Trans(0, 45, 2, 332),
-            Trans(0, 46, 2, 332),
-            Trans(0, 47, 2, 332),
-            Trans(0, 49, 2, 332),
-            Trans(0, 52, 2, 332),
-            Trans(0, 63, 2, 332),
-            Trans(0, 65, 2, 332),
-            Trans(0, 66, 2, 332),
-            Trans(0, 71, 2, 332),
-            Trans(0, 72, 2, 332),
-            Trans(0, 73, 2, 332),
-            Trans(0, 75, 1, 331),
-            Trans(0, 86, 2, 332),
-            Trans(0, 87, 2, 332),
-            Trans(0, 94, 2, 332),
-            Trans(0, 95, 2, 332),
-            Trans(0, 103, 2, 332),
-            Trans(0, 104, 2, 332),
-            Trans(0, 105, 2, 332),
-            Trans(0, 107, 2, 332),
-            Trans(0, 109, 2, 332),
-            Trans(0, 110, 2, 332),
-            Trans(0, 111, 2, 332),
-            Trans(0, 112, 2, 332),
-            Trans(0, 113, 2, 332),
-            Trans(0, 114, 2, 332),
-            Trans(0, 115, 2, 332),
-            Trans(0, 116, 2, 332),
-            Trans(0, 117, 2, 332),
-            Trans(0, 118, 2, 332),
-            Trans(0, 119, 2, 332),
-            Trans(0, 120, 2, 332),
-            Trans(0, 121, 2, 332),
-            Trans(0, 122, 2, 332),
-            Trans(0, 123, 2, 332),
-            Trans(0, 124, 2, 332),
-            Trans(0, 141, 2, 332),
-            Trans(0, 142, 2, 332),
-            Trans(0, 143, 2, 332),
-            Trans(0, 144, 2, 332),
+            Trans(0, 6, 2, 333),
+            Trans(0, 7, 2, 333),
+            Trans(0, 8, 2, 333),
+            Trans(0, 12, 2, 333),
+            Trans(0, 15, 2, 333),
+            Trans(0, 16, 2, 333),
+            Trans(0, 21, 2, 333),
+            Trans(0, 22, 2, 333),
+            Trans(0, 24, 2, 333),
+            Trans(0, 25, 2, 333),
+            Trans(0, 30, 2, 333),
+            Trans(0, 33, 2, 333),
+            Trans(0, 38, 2, 333),
+            Trans(0, 41, 2, 333),
+            Trans(0, 43, 2, 333),
+            Trans(0, 44, 2, 333),
+            Trans(0, 45, 2, 333),
+            Trans(0, 46, 2, 333),
+            Trans(0, 47, 2, 333),
+            Trans(0, 49, 2, 333),
+            Trans(0, 52, 2, 333),
+            Trans(0, 63, 2, 333),
+            Trans(0, 65, 2, 333),
+            Trans(0, 66, 2, 333),
+            Trans(0, 71, 2, 333),
+            Trans(0, 72, 2, 333),
+            Trans(0, 73, 2, 333),
+            Trans(0, 75, 1, 332),
+            Trans(0, 86, 2, 333),
+            Trans(0, 87, 2, 333),
+            Trans(0, 94, 2, 333),
+            Trans(0, 95, 2, 333),
+            Trans(0, 103, 2, 333),
+            Trans(0, 104, 2, 333),
+            Trans(0, 105, 2, 333),
+            Trans(0, 107, 2, 333),
+            Trans(0, 109, 2, 333),
+            Trans(0, 110, 2, 333),
+            Trans(0, 111, 2, 333),
+            Trans(0, 112, 2, 333),
+            Trans(0, 113, 2, 333),
+            Trans(0, 114, 2, 333),
+            Trans(0, 115, 2, 333),
+            Trans(0, 116, 2, 333),
+            Trans(0, 117, 2, 333),
+            Trans(0, 118, 2, 333),
+            Trans(0, 119, 2, 333),
+            Trans(0, 120, 2, 333),
+            Trans(0, 121, 2, 333),
+            Trans(0, 122, 2, 333),
+            Trans(0, 123, 2, 333),
+            Trans(0, 124, 2, 333),
+            Trans(0, 141, 2, 333),
+            Trans(0, 142, 2, 333),
+            Trans(0, 143, 2, 333),
+            Trans(0, 144, 2, 333),
         ],
         k: 1,
     },
     /* 261 - "Ge" */
     LookaheadDFA {
-        prod0: 942,
+        prod0: 943,
         transitions: &[],
         k: 0,
     },
@@ -5838,15 +5839,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 92, 1, 199),
-            Trans(0, 95, 2, 200),
-            Trans(0, 144, 2, 200),
+            Trans(0, 92, 1, 200),
+            Trans(0, 95, 2, 201),
+            Trans(0, 144, 2, 201),
         ],
         k: 1,
     },
     /* 269 - "GenericKind" */
     LookaheadDFA {
-        prod0: 205,
+        prod0: 206,
         transitions: &[],
         k: 0,
     },
@@ -5854,10 +5855,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 90, 2, 207),
-            Trans(0, 99, 2, 207),
-            Trans(0, 103, 1, 206),
-            Trans(0, 108, 2, 207),
+            Trans(0, 90, 2, 208),
+            Trans(0, 99, 2, 208),
+            Trans(0, 103, 1, 207),
+            Trans(0, 108, 2, 208),
         ],
         k: 1,
     },
@@ -5865,9 +5866,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 90, 2, 204),
-            Trans(0, 98, 1, 203),
-            Trans(0, 99, 2, 204),
+            Trans(0, 90, 2, 205),
+            Trans(0, 98, 1, 204),
+            Trans(0, 99, 2, 205),
         ],
         k: 1,
     },
@@ -5875,15 +5876,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 90, 2, 202),
-            Trans(0, 98, 1, 201),
-            Trans(0, 99, 2, 202),
+            Trans(0, 90, 2, 203),
+            Trans(0, 98, 1, 202),
+            Trans(0, 99, 2, 203),
         ],
         k: 1,
     },
     /* 273 - "Generics" */
     LookaheadDFA {
-        prod0: 194,
+        prod0: 195,
         transitions: &[],
         k: 0,
     },
@@ -5893,50 +5894,50 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 90, 3, -1),
             Trans(0, 99, 1, -1),
-            Trans(1, 90, 4, 196),
-            Trans(1, 92, 2, 195),
-            Trans(1, 95, 2, 195),
-            Trans(1, 144, 2, 195),
-            Trans(3, 98, 4, 196),
-            Trans(3, 107, 4, 196),
-            Trans(3, 111, 4, 196),
-            Trans(3, 144, 4, 196),
+            Trans(1, 90, 4, 197),
+            Trans(1, 92, 2, 196),
+            Trans(1, 95, 2, 196),
+            Trans(1, 144, 2, 196),
+            Trans(3, 98, 4, 197),
+            Trans(3, 107, 4, 197),
+            Trans(3, 111, 4, 197),
+            Trans(3, 144, 4, 197),
         ],
         k: 2,
     },
     /* 275 - "GenericsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 90, 2, 198), Trans(0, 99, 1, 197)],
+        transitions: &[Trans(0, 90, 2, 199), Trans(0, 99, 1, 198)],
         k: 1,
     },
     /* 276 - "GoalExpr" */
     LookaheadDFA {
-        prod0: 392,
+        prod0: 393,
         transitions: &[],
         k: 0,
     },
     /* 277 - "Gt" */
     LookaheadDFA {
-        prod0: 948,
+        prod0: 949,
         transitions: &[],
         k: 0,
     },
     /* 278 - "HandleExpr" */
     LookaheadDFA {
-        prod0: 829,
+        prod0: 830,
         transitions: &[],
         k: 0,
     },
     /* 279 - "HandleSubject" */
     LookaheadDFA {
-        prod0: 830,
+        prod0: 831,
         transitions: &[],
         k: 0,
     },
     /* 280 - "HandleTail" */
     LookaheadDFA {
-        prod0: 831,
+        prod0: 832,
         transitions: &[],
         k: 0,
     },
@@ -5944,63 +5945,63 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 833),
-            Trans(0, 5, 2, 833),
-            Trans(0, 13, 2, 833),
-            Trans(0, 17, 2, 833),
-            Trans(0, 20, 2, 833),
-            Trans(0, 23, 2, 833),
-            Trans(0, 25, 2, 833),
-            Trans(0, 26, 2, 833),
-            Trans(0, 27, 2, 833),
-            Trans(0, 28, 2, 833),
-            Trans(0, 29, 2, 833),
-            Trans(0, 41, 2, 833),
-            Trans(0, 48, 1, 832),
-            Trans(0, 50, 2, 833),
-            Trans(0, 54, 2, 833),
-            Trans(0, 55, 2, 833),
-            Trans(0, 56, 2, 833),
-            Trans(0, 59, 2, 833),
-            Trans(0, 64, 2, 833),
-            Trans(0, 75, 2, 833),
-            Trans(0, 77, 2, 833),
-            Trans(0, 78, 2, 833),
-            Trans(0, 79, 2, 833),
-            Trans(0, 80, 2, 833),
-            Trans(0, 81, 2, 833),
-            Trans(0, 82, 2, 833),
-            Trans(0, 83, 2, 833),
-            Trans(0, 84, 2, 833),
-            Trans(0, 85, 2, 833),
-            Trans(0, 88, 2, 833),
-            Trans(0, 89, 2, 833),
-            Trans(0, 90, 2, 833),
-            Trans(0, 91, 2, 833),
-            Trans(0, 92, 2, 833),
-            Trans(0, 93, 2, 833),
-            Trans(0, 95, 2, 833),
-            Trans(0, 97, 2, 833),
-            Trans(0, 98, 2, 833),
-            Trans(0, 99, 2, 833),
-            Trans(0, 100, 2, 833),
-            Trans(0, 101, 2, 833),
-            Trans(0, 102, 2, 833),
-            Trans(0, 103, 2, 833),
-            Trans(0, 104, 2, 833),
-            Trans(0, 105, 2, 833),
-            Trans(0, 106, 2, 833),
-            Trans(0, 107, 2, 833),
-            Trans(0, 108, 2, 833),
-            Trans(0, 111, 2, 833),
-            Trans(0, 112, 2, 833),
-            Trans(0, 144, 2, 833),
+            Trans(0, 0, 2, 834),
+            Trans(0, 5, 2, 834),
+            Trans(0, 13, 2, 834),
+            Trans(0, 17, 2, 834),
+            Trans(0, 20, 2, 834),
+            Trans(0, 23, 2, 834),
+            Trans(0, 25, 2, 834),
+            Trans(0, 26, 2, 834),
+            Trans(0, 27, 2, 834),
+            Trans(0, 28, 2, 834),
+            Trans(0, 29, 2, 834),
+            Trans(0, 41, 2, 834),
+            Trans(0, 48, 1, 833),
+            Trans(0, 50, 2, 834),
+            Trans(0, 54, 2, 834),
+            Trans(0, 55, 2, 834),
+            Trans(0, 56, 2, 834),
+            Trans(0, 59, 2, 834),
+            Trans(0, 64, 2, 834),
+            Trans(0, 75, 2, 834),
+            Trans(0, 77, 2, 834),
+            Trans(0, 78, 2, 834),
+            Trans(0, 79, 2, 834),
+            Trans(0, 80, 2, 834),
+            Trans(0, 81, 2, 834),
+            Trans(0, 82, 2, 834),
+            Trans(0, 83, 2, 834),
+            Trans(0, 84, 2, 834),
+            Trans(0, 85, 2, 834),
+            Trans(0, 88, 2, 834),
+            Trans(0, 89, 2, 834),
+            Trans(0, 90, 2, 834),
+            Trans(0, 91, 2, 834),
+            Trans(0, 92, 2, 834),
+            Trans(0, 93, 2, 834),
+            Trans(0, 95, 2, 834),
+            Trans(0, 97, 2, 834),
+            Trans(0, 98, 2, 834),
+            Trans(0, 99, 2, 834),
+            Trans(0, 100, 2, 834),
+            Trans(0, 101, 2, 834),
+            Trans(0, 102, 2, 834),
+            Trans(0, 103, 2, 834),
+            Trans(0, 104, 2, 834),
+            Trans(0, 105, 2, 834),
+            Trans(0, 106, 2, 834),
+            Trans(0, 107, 2, 834),
+            Trans(0, 108, 2, 834),
+            Trans(0, 111, 2, 834),
+            Trans(0, 112, 2, 834),
+            Trans(0, 144, 2, 834),
         ],
         k: 1,
     },
     /* 282 - "HandleWith" */
     LookaheadDFA {
-        prod0: 834,
+        prod0: 835,
         transitions: &[],
         k: 0,
     },
@@ -6008,15 +6009,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 847),
-            Trans(0, 34, 2, 848),
-            Trans(0, 144, 1, 847),
+            Trans(0, 15, 1, 848),
+            Trans(0, 34, 2, 849),
+            Trans(0, 144, 1, 848),
         ],
         k: 1,
     },
     /* 284 - "Handlers" */
     LookaheadDFA {
-        prod0: 835,
+        prod0: 836,
         transitions: &[],
         k: 0,
     },
@@ -6024,12 +6025,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 2, 837),
-            Trans(0, 34, 2, 837),
-            Trans(0, 75, 1, 836),
-            Trans(0, 99, 1, 836),
-            Trans(0, 112, 2, 837),
-            Trans(0, 144, 2, 837),
+            Trans(0, 15, 2, 838),
+            Trans(0, 34, 2, 838),
+            Trans(0, 75, 1, 837),
+            Trans(0, 99, 1, 837),
+            Trans(0, 112, 2, 838),
+            Trans(0, 144, 2, 838),
         ],
         k: 1,
     },
@@ -6037,16 +6038,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 838),
-            Trans(0, 34, 1, 838),
-            Trans(0, 112, 2, 839),
-            Trans(0, 144, 1, 838),
+            Trans(0, 15, 1, 839),
+            Trans(0, 34, 1, 839),
+            Trans(0, 112, 2, 840),
+            Trans(0, 144, 1, 839),
         ],
         k: 1,
     },
     /* 287 - "HandlersTail" */
     LookaheadDFA {
-        prod0: 840,
+        prod0: 841,
         transitions: &[],
         k: 0,
     },
@@ -6054,9 +6055,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 841),
-            Trans(0, 99, 1, 841),
-            Trans(0, 112, 2, 846),
+            Trans(0, 75, 1, 842),
+            Trans(0, 99, 1, 842),
+            Trans(0, 112, 2, 847),
         ],
         k: 1,
     },
@@ -6064,10 +6065,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 1, 844),
-            Trans(0, 34, 1, 844),
-            Trans(0, 112, 2, 845),
-            Trans(0, 144, 1, 844),
+            Trans(0, 15, 1, 845),
+            Trans(0, 34, 1, 845),
+            Trans(0, 112, 2, 846),
+            Trans(0, 144, 1, 845),
         ],
         k: 1,
     },
@@ -6075,36 +6076,36 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 2, 843),
-            Trans(0, 34, 2, 843),
-            Trans(0, 75, 1, 842),
-            Trans(0, 99, 1, 842),
-            Trans(0, 112, 2, 843),
-            Trans(0, 144, 2, 843),
+            Trans(0, 15, 2, 844),
+            Trans(0, 34, 2, 844),
+            Trans(0, 75, 1, 843),
+            Trans(0, 99, 1, 843),
+            Trans(0, 112, 2, 844),
+            Trans(0, 144, 2, 844),
         ],
         k: 1,
     },
     /* 291 - "Hole" */
     LookaheadDFA {
-        prod0: 931,
+        prod0: 932,
         transitions: &[],
         k: 0,
     },
     /* 292 - "HoleExpr" */
     LookaheadDFA {
-        prod0: 521,
+        prod0: 522,
         transitions: &[],
         k: 0,
     },
     /* 293 - "Ident" */
     LookaheadDFA {
-        prod0: 1069,
+        prod0: 1070,
         transitions: &[],
         k: 0,
     },
     /* 294 - "IfExpr" */
     LookaheadDFA {
-        prod0: 573,
+        prod0: 574,
         transitions: &[],
         k: 0,
     },
@@ -6112,99 +6113,99 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 575),
-            Trans(0, 5, 2, 575),
-            Trans(0, 13, 2, 575),
-            Trans(0, 17, 2, 575),
-            Trans(0, 20, 2, 575),
-            Trans(0, 23, 2, 575),
-            Trans(0, 25, 2, 575),
-            Trans(0, 26, 2, 575),
-            Trans(0, 27, 2, 575),
-            Trans(0, 28, 2, 575),
-            Trans(0, 29, 2, 575),
-            Trans(0, 41, 2, 575),
-            Trans(0, 42, 1, 574),
-            Trans(0, 50, 2, 575),
-            Trans(0, 54, 2, 575),
-            Trans(0, 55, 2, 575),
-            Trans(0, 56, 2, 575),
-            Trans(0, 59, 2, 575),
-            Trans(0, 64, 2, 575),
-            Trans(0, 75, 2, 575),
-            Trans(0, 77, 2, 575),
-            Trans(0, 78, 2, 575),
-            Trans(0, 79, 2, 575),
-            Trans(0, 80, 2, 575),
-            Trans(0, 81, 2, 575),
-            Trans(0, 82, 2, 575),
-            Trans(0, 83, 2, 575),
-            Trans(0, 84, 2, 575),
-            Trans(0, 85, 2, 575),
-            Trans(0, 88, 2, 575),
-            Trans(0, 89, 2, 575),
-            Trans(0, 90, 2, 575),
-            Trans(0, 91, 2, 575),
-            Trans(0, 92, 2, 575),
-            Trans(0, 93, 2, 575),
-            Trans(0, 95, 2, 575),
-            Trans(0, 97, 2, 575),
-            Trans(0, 98, 2, 575),
-            Trans(0, 99, 2, 575),
-            Trans(0, 100, 2, 575),
-            Trans(0, 101, 2, 575),
-            Trans(0, 102, 2, 575),
-            Trans(0, 103, 2, 575),
-            Trans(0, 104, 2, 575),
-            Trans(0, 105, 2, 575),
-            Trans(0, 106, 2, 575),
-            Trans(0, 107, 2, 575),
-            Trans(0, 108, 2, 575),
-            Trans(0, 111, 2, 575),
-            Trans(0, 112, 2, 575),
-            Trans(0, 144, 2, 575),
+            Trans(0, 0, 2, 576),
+            Trans(0, 5, 2, 576),
+            Trans(0, 13, 2, 576),
+            Trans(0, 17, 2, 576),
+            Trans(0, 20, 2, 576),
+            Trans(0, 23, 2, 576),
+            Trans(0, 25, 2, 576),
+            Trans(0, 26, 2, 576),
+            Trans(0, 27, 2, 576),
+            Trans(0, 28, 2, 576),
+            Trans(0, 29, 2, 576),
+            Trans(0, 41, 2, 576),
+            Trans(0, 42, 1, 575),
+            Trans(0, 50, 2, 576),
+            Trans(0, 54, 2, 576),
+            Trans(0, 55, 2, 576),
+            Trans(0, 56, 2, 576),
+            Trans(0, 59, 2, 576),
+            Trans(0, 64, 2, 576),
+            Trans(0, 75, 2, 576),
+            Trans(0, 77, 2, 576),
+            Trans(0, 78, 2, 576),
+            Trans(0, 79, 2, 576),
+            Trans(0, 80, 2, 576),
+            Trans(0, 81, 2, 576),
+            Trans(0, 82, 2, 576),
+            Trans(0, 83, 2, 576),
+            Trans(0, 84, 2, 576),
+            Trans(0, 85, 2, 576),
+            Trans(0, 88, 2, 576),
+            Trans(0, 89, 2, 576),
+            Trans(0, 90, 2, 576),
+            Trans(0, 91, 2, 576),
+            Trans(0, 92, 2, 576),
+            Trans(0, 93, 2, 576),
+            Trans(0, 95, 2, 576),
+            Trans(0, 97, 2, 576),
+            Trans(0, 98, 2, 576),
+            Trans(0, 99, 2, 576),
+            Trans(0, 100, 2, 576),
+            Trans(0, 101, 2, 576),
+            Trans(0, 102, 2, 576),
+            Trans(0, 103, 2, 576),
+            Trans(0, 104, 2, 576),
+            Trans(0, 105, 2, 576),
+            Trans(0, 106, 2, 576),
+            Trans(0, 107, 2, 576),
+            Trans(0, 108, 2, 576),
+            Trans(0, 111, 2, 576),
+            Trans(0, 112, 2, 576),
+            Trans(0, 144, 2, 576),
         ],
         k: 1,
     },
     /* 296 - "IffSign" */
     LookaheadDFA {
-        prod0: 887,
+        prod0: 888,
         transitions: &[],
         k: 0,
     },
     /* 297 - "ImportDecl" */
     LookaheadDFA {
-        prod0: 1105,
+        prod0: 1106,
         transitions: &[],
         k: 0,
     },
     /* 298 - "ImportDeclGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 116, 1, 1106), Trans(0, 144, 2, 1107)],
+        transitions: &[Trans(0, 116, 1, 1107), Trans(0, 144, 2, 1108)],
         k: 1,
     },
     /* 299 - "ImportDeclOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 1109),
-            Trans(0, 75, 2, 1109),
-            Trans(0, 77, 2, 1109),
-            Trans(0, 111, 1, 1108),
-            Trans(0, 112, 2, 1109),
+            Trans(0, 0, 2, 1110),
+            Trans(0, 75, 2, 1110),
+            Trans(0, 77, 2, 1110),
+            Trans(0, 111, 1, 1109),
+            Trans(0, 112, 2, 1110),
         ],
         k: 1,
     },
     /* 300 - "ImportList" */
     LookaheadDFA {
-        prod0: 1110,
+        prod0: 1111,
         transitions: &[],
         k: 0,
     },
     /* 301 - "ImportNames" */
     LookaheadDFA {
-        prod0: 1111,
+        prod0: 1112,
         transitions: &[],
         k: 0,
     },
@@ -6212,22 +6213,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 1112),
-            Trans(0, 99, 1, 1112),
-            Trans(0, 112, 2, 1113),
-            Trans(0, 144, 2, 1113),
+            Trans(0, 75, 1, 1113),
+            Trans(0, 99, 1, 1113),
+            Trans(0, 112, 2, 1114),
+            Trans(0, 144, 2, 1114),
         ],
         k: 1,
     },
     /* 303 - "ImportNamesOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 112, 2, 1115), Trans(0, 144, 1, 1114)],
+        transitions: &[Trans(0, 112, 2, 1116), Trans(0, 144, 1, 1115)],
         k: 1,
     },
     /* 304 - "ImportNamesTail" */
     LookaheadDFA {
-        prod0: 1116,
+        prod0: 1117,
         transitions: &[],
         k: 0,
     },
@@ -6235,51 +6236,51 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 1117),
-            Trans(0, 99, 1, 1117),
-            Trans(0, 112, 2, 1122),
+            Trans(0, 75, 1, 1118),
+            Trans(0, 99, 1, 1118),
+            Trans(0, 112, 2, 1123),
         ],
         k: 1,
     },
     /* 306 - "ImportNamesTailOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 112, 2, 1121), Trans(0, 144, 1, 1120)],
+        transitions: &[Trans(0, 112, 2, 1122), Trans(0, 144, 1, 1121)],
         k: 1,
     },
     /* 307 - "ImportNamesTailOptList" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 1118),
-            Trans(0, 99, 1, 1118),
-            Trans(0, 112, 2, 1119),
-            Trans(0, 144, 2, 1119),
+            Trans(0, 75, 1, 1119),
+            Trans(0, 99, 1, 1119),
+            Trans(0, 112, 2, 1120),
+            Trans(0, 144, 2, 1120),
         ],
         k: 1,
     },
     /* 308 - "InductiveDecl" */
     LookaheadDFA {
-        prod0: 1143,
+        prod0: 1144,
         transitions: &[],
         k: 0,
     },
     /* 309 - "InductiveDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 98, 2, 1151), Trans(0, 107, 1, 1146)],
+        transitions: &[Trans(0, 98, 2, 1152), Trans(0, 107, 1, 1147)],
         k: 1,
     },
     /* 310 - "InductiveDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 80, 1, 1144), Trans(0, 111, 2, 1145)],
+        transitions: &[Trans(0, 80, 1, 1145), Trans(0, 111, 2, 1146)],
         k: 1,
     },
     /* 311 - "InductiveDeclOpt1" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1149), Trans(0, 108, 2, 1150)],
+        transitions: &[Trans(0, 99, 1, 1150), Trans(0, 108, 2, 1151)],
         k: 1,
     },
     /* 312 - "InductiveDeclOptList" */
@@ -6288,18 +6289,18 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 1147),
-            Trans(1, 87, 2, 1147),
-            Trans(1, 95, 2, 1147),
-            Trans(1, 108, 4, 1148),
-            Trans(1, 144, 2, 1147),
-            Trans(3, 98, 4, 1148),
+            Trans(1, 86, 2, 1148),
+            Trans(1, 87, 2, 1148),
+            Trans(1, 95, 2, 1148),
+            Trans(1, 108, 4, 1149),
+            Trans(1, 144, 2, 1148),
+            Trans(3, 98, 4, 1149),
         ],
         k: 2,
     },
     /* 313 - "InferAnd" */
     LookaheadDFA {
-        prod0: 676,
+        prod0: 677,
         transitions: &[],
         k: 0,
     },
@@ -6307,29 +6308,29 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 27, 1, 677),
-            Trans(0, 28, 2, 678),
-            Trans(0, 64, 2, 678),
-            Trans(0, 108, 2, 678),
-            Trans(0, 111, 2, 678),
+            Trans(0, 27, 1, 678),
+            Trans(0, 28, 2, 679),
+            Trans(0, 64, 2, 679),
+            Trans(0, 108, 2, 679),
+            Trans(0, 111, 2, 679),
         ],
         k: 1,
     },
     /* 315 - "InferAtom" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 2, 680), Trans(0, 144, 1, 679)],
+        transitions: &[Trans(0, 107, 2, 681), Trans(0, 144, 1, 680)],
         k: 1,
     },
     /* 316 - "InferFrom" */
     LookaheadDFA {
-        prod0: 672,
+        prod0: 673,
         transitions: &[],
         k: 0,
     },
     /* 317 - "InferOr" */
     LookaheadDFA {
-        prod0: 673,
+        prod0: 674,
         transitions: &[],
         k: 0,
     },
@@ -6337,22 +6338,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 28, 1, 674),
-            Trans(0, 64, 2, 675),
-            Trans(0, 108, 2, 675),
-            Trans(0, 111, 2, 675),
+            Trans(0, 28, 1, 675),
+            Trans(0, 64, 2, 676),
+            Trans(0, 108, 2, 676),
+            Trans(0, 111, 2, 676),
         ],
         k: 1,
     },
     /* 319 - "InstanceBody" */
     LookaheadDFA {
-        prod0: 681,
+        prod0: 682,
         transitions: &[],
         k: 0,
     },
     /* 320 - "InstanceDecl" */
     LookaheadDFA {
-        prod0: 661,
+        prod0: 662,
         transitions: &[],
         k: 0,
     },
@@ -6362,97 +6363,97 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 662),
-            Trans(1, 15, 2, 662),
-            Trans(1, 16, 2, 662),
-            Trans(1, 21, 2, 662),
-            Trans(1, 22, 2, 662),
-            Trans(1, 24, 2, 662),
-            Trans(1, 30, 2, 662),
-            Trans(1, 38, 2, 662),
-            Trans(1, 41, 2, 662),
-            Trans(1, 43, 2, 662),
-            Trans(1, 47, 2, 662),
-            Trans(1, 49, 2, 662),
-            Trans(1, 52, 2, 662),
-            Trans(1, 71, 2, 662),
-            Trans(1, 72, 2, 662),
-            Trans(1, 73, 2, 662),
-            Trans(1, 86, 2, 662),
-            Trans(1, 87, 2, 662),
-            Trans(1, 94, 2, 662),
-            Trans(1, 103, 2, 662),
-            Trans(1, 104, 2, 662),
-            Trans(1, 105, 2, 662),
-            Trans(1, 107, 2, 662),
-            Trans(1, 108, 4, 663),
-            Trans(1, 109, 2, 662),
-            Trans(1, 110, 2, 662),
-            Trans(1, 111, 2, 662),
-            Trans(1, 113, 2, 662),
-            Trans(1, 114, 2, 662),
-            Trans(1, 115, 2, 662),
-            Trans(1, 116, 2, 662),
-            Trans(1, 117, 2, 662),
-            Trans(1, 118, 2, 662),
-            Trans(1, 119, 2, 662),
-            Trans(1, 120, 2, 662),
-            Trans(1, 121, 2, 662),
-            Trans(1, 122, 2, 662),
-            Trans(1, 123, 2, 662),
-            Trans(1, 124, 2, 662),
-            Trans(1, 141, 2, 662),
-            Trans(1, 142, 2, 662),
-            Trans(1, 143, 2, 662),
-            Trans(1, 144, 2, 662),
-            Trans(3, 64, 4, 663),
-            Trans(3, 67, 4, 663),
-            Trans(3, 111, 4, 663),
+            Trans(1, 6, 2, 663),
+            Trans(1, 15, 2, 663),
+            Trans(1, 16, 2, 663),
+            Trans(1, 21, 2, 663),
+            Trans(1, 22, 2, 663),
+            Trans(1, 24, 2, 663),
+            Trans(1, 30, 2, 663),
+            Trans(1, 38, 2, 663),
+            Trans(1, 41, 2, 663),
+            Trans(1, 43, 2, 663),
+            Trans(1, 47, 2, 663),
+            Trans(1, 49, 2, 663),
+            Trans(1, 52, 2, 663),
+            Trans(1, 71, 2, 663),
+            Trans(1, 72, 2, 663),
+            Trans(1, 73, 2, 663),
+            Trans(1, 86, 2, 663),
+            Trans(1, 87, 2, 663),
+            Trans(1, 94, 2, 663),
+            Trans(1, 103, 2, 663),
+            Trans(1, 104, 2, 663),
+            Trans(1, 105, 2, 663),
+            Trans(1, 107, 2, 663),
+            Trans(1, 108, 4, 664),
+            Trans(1, 109, 2, 663),
+            Trans(1, 110, 2, 663),
+            Trans(1, 111, 2, 663),
+            Trans(1, 113, 2, 663),
+            Trans(1, 114, 2, 663),
+            Trans(1, 115, 2, 663),
+            Trans(1, 116, 2, 663),
+            Trans(1, 117, 2, 663),
+            Trans(1, 118, 2, 663),
+            Trans(1, 119, 2, 663),
+            Trans(1, 120, 2, 663),
+            Trans(1, 121, 2, 663),
+            Trans(1, 122, 2, 663),
+            Trans(1, 123, 2, 663),
+            Trans(1, 124, 2, 663),
+            Trans(1, 141, 2, 663),
+            Trans(1, 142, 2, 663),
+            Trans(1, 143, 2, 663),
+            Trans(1, 144, 2, 663),
+            Trans(3, 64, 4, 664),
+            Trans(3, 67, 4, 664),
+            Trans(3, 111, 4, 664),
         ],
         k: 2,
     },
     /* 322 - "InstanceDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 670), Trans(0, 144, 2, 671)],
+        transitions: &[Trans(0, 89, 1, 671), Trans(0, 144, 2, 672)],
         k: 1,
     },
     /* 323 - "InstanceDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 668), Trans(0, 108, 2, 669)],
+        transitions: &[Trans(0, 99, 1, 669), Trans(0, 108, 2, 670)],
         k: 1,
     },
     /* 324 - "InstanceDeclOpt1" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 64, 2, 667),
-            Trans(0, 67, 1, 666),
-            Trans(0, 111, 2, 667),
+            Trans(0, 64, 2, 668),
+            Trans(0, 67, 1, 667),
+            Trans(0, 111, 2, 668),
         ],
         k: 1,
     },
     /* 325 - "InstanceDeclOpt2" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 64, 1, 664), Trans(0, 111, 2, 665)],
+        transitions: &[Trans(0, 64, 1, 665), Trans(0, 111, 2, 666)],
         k: 1,
     },
     /* 326 - "InstanceItem" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 695),
-            Trans(0, 18, 1, 694),
-            Trans(0, 19, 1, 694),
-            Trans(0, 33, 1, 694),
+            Trans(0, 7, 2, 696),
+            Trans(0, 18, 1, 695),
+            Trans(0, 19, 1, 695),
+            Trans(0, 33, 1, 695),
         ],
         k: 1,
     },
     /* 327 - "InstanceItems" */
     LookaheadDFA {
-        prod0: 682,
+        prod0: 683,
         transitions: &[],
         k: 0,
     },
@@ -6460,13 +6461,13 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 684),
-            Trans(0, 18, 2, 684),
-            Trans(0, 19, 2, 684),
-            Trans(0, 33, 2, 684),
-            Trans(0, 75, 1, 683),
-            Trans(0, 99, 1, 683),
-            Trans(0, 112, 2, 684),
+            Trans(0, 7, 2, 685),
+            Trans(0, 18, 2, 685),
+            Trans(0, 19, 2, 685),
+            Trans(0, 33, 2, 685),
+            Trans(0, 75, 1, 684),
+            Trans(0, 99, 1, 684),
+            Trans(0, 112, 2, 685),
         ],
         k: 1,
     },
@@ -6474,17 +6475,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 685),
-            Trans(0, 18, 1, 685),
-            Trans(0, 19, 1, 685),
-            Trans(0, 33, 1, 685),
-            Trans(0, 112, 2, 686),
+            Trans(0, 7, 1, 686),
+            Trans(0, 18, 1, 686),
+            Trans(0, 19, 1, 686),
+            Trans(0, 33, 1, 686),
+            Trans(0, 112, 2, 687),
         ],
         k: 1,
     },
     /* 330 - "InstanceItemsTail" */
     LookaheadDFA {
-        prod0: 687,
+        prod0: 688,
         transitions: &[],
         k: 0,
     },
@@ -6492,9 +6493,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 688),
-            Trans(0, 99, 1, 688),
-            Trans(0, 112, 2, 693),
+            Trans(0, 75, 1, 689),
+            Trans(0, 99, 1, 689),
+            Trans(0, 112, 2, 694),
         ],
         k: 1,
     },
@@ -6502,11 +6503,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 691),
-            Trans(0, 18, 1, 691),
-            Trans(0, 19, 1, 691),
-            Trans(0, 33, 1, 691),
-            Trans(0, 112, 2, 692),
+            Trans(0, 7, 1, 692),
+            Trans(0, 18, 1, 692),
+            Trans(0, 19, 1, 692),
+            Trans(0, 33, 1, 692),
+            Trans(0, 112, 2, 693),
         ],
         k: 1,
     },
@@ -6514,19 +6515,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 690),
-            Trans(0, 18, 2, 690),
-            Trans(0, 19, 2, 690),
-            Trans(0, 33, 2, 690),
-            Trans(0, 75, 1, 689),
-            Trans(0, 99, 1, 689),
-            Trans(0, 112, 2, 690),
+            Trans(0, 7, 2, 691),
+            Trans(0, 18, 2, 691),
+            Trans(0, 19, 2, 691),
+            Trans(0, 33, 2, 691),
+            Trans(0, 75, 1, 690),
+            Trans(0, 99, 1, 690),
+            Trans(0, 112, 2, 691),
         ],
         k: 1,
     },
     /* 334 - "Integer" */
     LookaheadDFA {
-        prod0: 973,
+        prod0: 974,
         transitions: &[],
         k: 0,
     },
@@ -6534,52 +6535,52 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 3, 440),
-            Trans(0, 15, 3, 440),
-            Trans(0, 16, 3, 440),
-            Trans(0, 21, 3, 440),
-            Trans(0, 22, 3, 440),
-            Trans(0, 24, 3, 440),
-            Trans(0, 25, 3, 440),
-            Trans(0, 30, 3, 440),
-            Trans(0, 38, 3, 440),
-            Trans(0, 41, 3, 440),
-            Trans(0, 43, 3, 440),
-            Trans(0, 47, 3, 440),
-            Trans(0, 49, 3, 440),
-            Trans(0, 52, 3, 440),
-            Trans(0, 71, 3, 440),
-            Trans(0, 72, 3, 440),
-            Trans(0, 73, 3, 440),
-            Trans(0, 86, 3, 440),
-            Trans(0, 87, 3, 440),
-            Trans(0, 92, 4, 441),
-            Trans(0, 94, 3, 440),
-            Trans(0, 95, 1, 438),
-            Trans(0, 96, 2, 439),
-            Trans(0, 103, 3, 440),
-            Trans(0, 104, 3, 440),
-            Trans(0, 105, 3, 440),
-            Trans(0, 107, 3, 440),
-            Trans(0, 109, 3, 440),
-            Trans(0, 110, 3, 440),
-            Trans(0, 111, 3, 440),
-            Trans(0, 113, 3, 440),
-            Trans(0, 114, 3, 440),
-            Trans(0, 115, 3, 440),
-            Trans(0, 116, 3, 440),
-            Trans(0, 117, 3, 440),
-            Trans(0, 118, 3, 440),
-            Trans(0, 119, 3, 440),
-            Trans(0, 120, 3, 440),
-            Trans(0, 121, 3, 440),
-            Trans(0, 122, 3, 440),
-            Trans(0, 123, 3, 440),
-            Trans(0, 124, 3, 440),
-            Trans(0, 141, 3, 440),
-            Trans(0, 142, 3, 440),
-            Trans(0, 143, 3, 440),
-            Trans(0, 144, 3, 440),
+            Trans(0, 6, 3, 441),
+            Trans(0, 15, 3, 441),
+            Trans(0, 16, 3, 441),
+            Trans(0, 21, 3, 441),
+            Trans(0, 22, 3, 441),
+            Trans(0, 24, 3, 441),
+            Trans(0, 25, 3, 441),
+            Trans(0, 30, 3, 441),
+            Trans(0, 38, 3, 441),
+            Trans(0, 41, 3, 441),
+            Trans(0, 43, 3, 441),
+            Trans(0, 47, 3, 441),
+            Trans(0, 49, 3, 441),
+            Trans(0, 52, 3, 441),
+            Trans(0, 71, 3, 441),
+            Trans(0, 72, 3, 441),
+            Trans(0, 73, 3, 441),
+            Trans(0, 86, 3, 441),
+            Trans(0, 87, 3, 441),
+            Trans(0, 92, 4, 442),
+            Trans(0, 94, 3, 441),
+            Trans(0, 95, 1, 439),
+            Trans(0, 96, 2, 440),
+            Trans(0, 103, 3, 441),
+            Trans(0, 104, 3, 441),
+            Trans(0, 105, 3, 441),
+            Trans(0, 107, 3, 441),
+            Trans(0, 109, 3, 441),
+            Trans(0, 110, 3, 441),
+            Trans(0, 111, 3, 441),
+            Trans(0, 113, 3, 441),
+            Trans(0, 114, 3, 441),
+            Trans(0, 115, 3, 441),
+            Trans(0, 116, 3, 441),
+            Trans(0, 117, 3, 441),
+            Trans(0, 118, 3, 441),
+            Trans(0, 119, 3, 441),
+            Trans(0, 120, 3, 441),
+            Trans(0, 121, 3, 441),
+            Trans(0, 122, 3, 441),
+            Trans(0, 123, 3, 441),
+            Trans(0, 124, 3, 441),
+            Trans(0, 141, 3, 441),
+            Trans(0, 142, 3, 441),
+            Trans(0, 143, 3, 441),
+            Trans(0, 144, 3, 441),
         ],
         k: 1,
     },
@@ -6587,9 +6588,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 98, 1, 444),
-            Trans(0, 99, 2, 445),
-            Trans(0, 108, 2, 445),
+            Trans(0, 98, 1, 445),
+            Trans(0, 99, 2, 446),
+            Trans(0, 108, 2, 446),
         ],
         k: 1,
     },
@@ -6597,363 +6598,363 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 98, 1, 442),
-            Trans(0, 99, 2, 443),
-            Trans(0, 108, 2, 443),
+            Trans(0, 98, 1, 443),
+            Trans(0, 99, 2, 444),
+            Trans(0, 108, 2, 444),
         ],
         k: 1,
     },
     /* 338 - "Kind" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 51, 1, 269), Trans(0, 52, 2, 270)],
+        transitions: &[Trans(0, 51, 1, 270), Trans(0, 52, 2, 271)],
         k: 1,
     },
     /* 339 - "KwAxiom" */
-    LookaheadDFA {
-        prod0: 869,
-        transitions: &[],
-        k: 0,
-    },
-    /* 340 - "KwBorrowKind" */
-    LookaheadDFA {
-        prod0: 911,
-        transitions: &[],
-        k: 0,
-    },
-    /* 341 - "KwBorrows" */
-    LookaheadDFA {
-        prod0: 912,
-        transitions: &[],
-        k: 0,
-    },
-    /* 342 - "KwBreak" */
-    LookaheadDFA {
-        prod0: 897,
-        transitions: &[],
-        k: 0,
-    },
-    /* 343 - "KwBudget" */
-    LookaheadDFA {
-        prod0: 908,
-        transitions: &[],
-        k: 0,
-    },
-    /* 344 - "KwBy" */
-    LookaheadDFA {
-        prod0: 879,
-        transitions: &[],
-        k: 0,
-    },
-    /* 345 - "KwClass" */
-    LookaheadDFA {
-        prod0: 923,
-        transitions: &[],
-        k: 0,
-    },
-    /* 346 - "KwCoerce" */
-    LookaheadDFA {
-        prod0: 917,
-        transitions: &[],
-        k: 0,
-    },
-    /* 347 - "KwContinue" */
-    LookaheadDFA {
-        prod0: 898,
-        transitions: &[],
-        k: 0,
-    },
-    /* 348 - "KwDecreasingBy" */
-    LookaheadDFA {
-        prod0: 875,
-        transitions: &[],
-        k: 0,
-    },
-    /* 349 - "KwDef" */
-    LookaheadDFA {
-        prod0: 866,
-        transitions: &[],
-        k: 0,
-    },
-    /* 350 - "KwDirect" */
-    LookaheadDFA {
-        prod0: 914,
-        transitions: &[],
-        k: 0,
-    },
-    /* 351 - "KwEffect" */
-    LookaheadDFA {
-        prod0: 904,
-        transitions: &[],
-        k: 0,
-    },
-    /* 352 - "KwElse" */
-    LookaheadDFA {
-        prod0: 900,
-        transitions: &[],
-        k: 0,
-    },
-    /* 353 - "KwEnum" */
-    LookaheadDFA {
-        prod0: 903,
-        transitions: &[],
-        k: 0,
-    },
-    /* 354 - "KwEqn" */
-    LookaheadDFA {
-        prod0: 878,
-        transitions: &[],
-        k: 0,
-    },
-    /* 355 - "KwExists" */
-    LookaheadDFA {
-        prod0: 874,
-        transitions: &[],
-        k: 0,
-    },
-    /* 356 - "KwExtern" */
-    LookaheadDFA {
-        prod0: 926,
-        transitions: &[],
-        k: 0,
-    },
-    /* 357 - "KwFn" */
-    LookaheadDFA {
-        prod0: 891,
-        transitions: &[],
-        k: 0,
-    },
-    /* 358 - "KwFnKind" */
-    LookaheadDFA {
-        prod0: 910,
-        transitions: &[],
-        k: 0,
-    },
-    /* 359 - "KwFor" */
-    LookaheadDFA {
-        prod0: 894,
-        transitions: &[],
-        k: 0,
-    },
-    /* 360 - "KwForall" */
-    LookaheadDFA {
-        prod0: 873,
-        transitions: &[],
-        k: 0,
-    },
-    /* 361 - "KwFrom" */
-    LookaheadDFA {
-        prod0: 871,
-        transitions: &[],
-        k: 0,
-    },
-    /* 362 - "KwGhost" */
-    LookaheadDFA {
-        prod0: 877,
-        transitions: &[],
-        k: 0,
-    },
-    /* 363 - "KwHandle" */
-    LookaheadDFA {
-        prod0: 905,
-        transitions: &[],
-        k: 0,
-    },
-    /* 364 - "KwIf" */
-    LookaheadDFA {
-        prod0: 899,
-        transitions: &[],
-        k: 0,
-    },
-    /* 365 - "KwImport" */
-    LookaheadDFA {
-        prod0: 867,
-        transitions: &[],
-        k: 0,
-    },
-    /* 366 - "KwIn" */
-    LookaheadDFA {
-        prod0: 895,
-        transitions: &[],
-        k: 0,
-    },
-    /* 367 - "KwInductive" */
     LookaheadDFA {
         prod0: 870,
         transitions: &[],
         k: 0,
     },
-    /* 368 - "KwInductiveSyntaxMacro" */
+    /* 340 - "KwBorrowKind" */
     LookaheadDFA {
-        prod0: 1054,
+        prod0: 912,
         transitions: &[],
         k: 0,
     },
-    /* 369 - "KwInfer" */
-    LookaheadDFA {
-        prod0: 925,
-        transitions: &[],
-        k: 0,
-    },
-    /* 370 - "KwInstance" */
-    LookaheadDFA {
-        prod0: 924,
-        transitions: &[],
-        k: 0,
-    },
-    /* 371 - "KwKind" */
-    LookaheadDFA {
-        prod0: 909,
-        transitions: &[],
-        k: 0,
-    },
-    /* 372 - "KwLet" */
-    LookaheadDFA {
-        prod0: 889,
-        transitions: &[],
-        k: 0,
-    },
-    /* 373 - "KwLoop" */
-    LookaheadDFA {
-        prod0: 896,
-        transitions: &[],
-        k: 0,
-    },
-    /* 374 - "KwMacro" */
-    LookaheadDFA {
-        prod0: 1055,
-        transitions: &[],
-        k: 0,
-    },
-    /* 375 - "KwMatch" */
-    LookaheadDFA {
-        prod0: 901,
-        transitions: &[],
-        k: 0,
-    },
-    /* 376 - "KwModule" */
-    LookaheadDFA {
-        prod0: 921,
-        transitions: &[],
-        k: 0,
-    },
-    /* 377 - "KwMut" */
-    LookaheadDFA {
-        prod0: 915,
-        transitions: &[],
-        k: 0,
-    },
-    /* 378 - "KwMutual" */
-    LookaheadDFA {
-        prod0: 868,
-        transitions: &[],
-        k: 0,
-    },
-    /* 379 - "KwOpaque" */
-    LookaheadDFA {
-        prod0: 876,
-        transitions: &[],
-        k: 0,
-    },
-    /* 380 - "KwOrig" */
-    LookaheadDFA {
-        prod0: 916,
-        transitions: &[],
-        k: 0,
-    },
-    /* 381 - "KwPerform" */
-    LookaheadDFA {
-        prod0: 907,
-        transitions: &[],
-        k: 0,
-    },
-    /* 382 - "KwPub" */
-    LookaheadDFA {
-        prod0: 920,
-        transitions: &[],
-        k: 0,
-    },
-    /* 383 - "KwPubHandle" */
-    LookaheadDFA {
-        prod0: 919,
-        transitions: &[],
-        k: 0,
-    },
-    /* 384 - "KwPubOpen" */
-    LookaheadDFA {
-        prod0: 918,
-        transitions: &[],
-        k: 0,
-    },
-    /* 385 - "KwQuote" */
-    LookaheadDFA {
-        prod0: 1063,
-        transitions: &[],
-        k: 0,
-    },
-    /* 386 - "KwResume" */
+    /* 341 - "KwBorrows" */
     LookaheadDFA {
         prod0: 913,
         transitions: &[],
         k: 0,
     },
-    /* 387 - "KwReturn" */
+    /* 342 - "KwBreak" */
     LookaheadDFA {
-        prod0: 892,
+        prod0: 898,
         transitions: &[],
         k: 0,
     },
-    /* 388 - "KwStruct" */
+    /* 343 - "KwBudget" */
     LookaheadDFA {
-        prod0: 902,
+        prod0: 909,
         transitions: &[],
         k: 0,
     },
-    /* 389 - "KwSyntaxMacro" */
+    /* 344 - "KwBy" */
     LookaheadDFA {
-        prod0: 1053,
+        prod0: 880,
         transitions: &[],
         k: 0,
     },
-    /* 390 - "KwTheorem" */
+    /* 345 - "KwClass" */
     LookaheadDFA {
-        prod0: 865,
+        prod0: 924,
         transitions: &[],
         k: 0,
     },
-    /* 391 - "KwType" */
+    /* 346 - "KwCoerce" */
+    LookaheadDFA {
+        prod0: 918,
+        transitions: &[],
+        k: 0,
+    },
+    /* 347 - "KwContinue" */
+    LookaheadDFA {
+        prod0: 899,
+        transitions: &[],
+        k: 0,
+    },
+    /* 348 - "KwDecreasingBy" */
+    LookaheadDFA {
+        prod0: 876,
+        transitions: &[],
+        k: 0,
+    },
+    /* 349 - "KwDef" */
+    LookaheadDFA {
+        prod0: 867,
+        transitions: &[],
+        k: 0,
+    },
+    /* 350 - "KwDirect" */
+    LookaheadDFA {
+        prod0: 915,
+        transitions: &[],
+        k: 0,
+    },
+    /* 351 - "KwEffect" */
+    LookaheadDFA {
+        prod0: 905,
+        transitions: &[],
+        k: 0,
+    },
+    /* 352 - "KwElse" */
+    LookaheadDFA {
+        prod0: 901,
+        transitions: &[],
+        k: 0,
+    },
+    /* 353 - "KwEnum" */
+    LookaheadDFA {
+        prod0: 904,
+        transitions: &[],
+        k: 0,
+    },
+    /* 354 - "KwEqn" */
+    LookaheadDFA {
+        prod0: 879,
+        transitions: &[],
+        k: 0,
+    },
+    /* 355 - "KwExists" */
+    LookaheadDFA {
+        prod0: 875,
+        transitions: &[],
+        k: 0,
+    },
+    /* 356 - "KwExtern" */
     LookaheadDFA {
         prod0: 927,
         transitions: &[],
         k: 0,
     },
-    /* 392 - "KwVar" */
+    /* 357 - "KwFn" */
     LookaheadDFA {
-        prod0: 890,
+        prod0: 892,
         transitions: &[],
         k: 0,
     },
-    /* 393 - "KwWhere" */
+    /* 358 - "KwFnKind" */
     LookaheadDFA {
-        prod0: 922,
+        prod0: 911,
         transitions: &[],
         k: 0,
     },
-    /* 394 - "KwWhile" */
+    /* 359 - "KwFor" */
     LookaheadDFA {
-        prod0: 893,
+        prod0: 895,
         transitions: &[],
         k: 0,
     },
-    /* 395 - "KwWith" */
+    /* 360 - "KwForall" */
+    LookaheadDFA {
+        prod0: 874,
+        transitions: &[],
+        k: 0,
+    },
+    /* 361 - "KwFrom" */
+    LookaheadDFA {
+        prod0: 872,
+        transitions: &[],
+        k: 0,
+    },
+    /* 362 - "KwGhost" */
+    LookaheadDFA {
+        prod0: 878,
+        transitions: &[],
+        k: 0,
+    },
+    /* 363 - "KwHandle" */
     LookaheadDFA {
         prod0: 906,
         transitions: &[],
         k: 0,
     },
+    /* 364 - "KwIf" */
+    LookaheadDFA {
+        prod0: 900,
+        transitions: &[],
+        k: 0,
+    },
+    /* 365 - "KwImport" */
+    LookaheadDFA {
+        prod0: 868,
+        transitions: &[],
+        k: 0,
+    },
+    /* 366 - "KwIn" */
+    LookaheadDFA {
+        prod0: 896,
+        transitions: &[],
+        k: 0,
+    },
+    /* 367 - "KwInductive" */
+    LookaheadDFA {
+        prod0: 871,
+        transitions: &[],
+        k: 0,
+    },
+    /* 368 - "KwInductiveSyntaxMacro" */
+    LookaheadDFA {
+        prod0: 1055,
+        transitions: &[],
+        k: 0,
+    },
+    /* 369 - "KwInfer" */
+    LookaheadDFA {
+        prod0: 926,
+        transitions: &[],
+        k: 0,
+    },
+    /* 370 - "KwInstance" */
+    LookaheadDFA {
+        prod0: 925,
+        transitions: &[],
+        k: 0,
+    },
+    /* 371 - "KwKind" */
+    LookaheadDFA {
+        prod0: 910,
+        transitions: &[],
+        k: 0,
+    },
+    /* 372 - "KwLet" */
+    LookaheadDFA {
+        prod0: 890,
+        transitions: &[],
+        k: 0,
+    },
+    /* 373 - "KwLoop" */
+    LookaheadDFA {
+        prod0: 897,
+        transitions: &[],
+        k: 0,
+    },
+    /* 374 - "KwMacro" */
+    LookaheadDFA {
+        prod0: 1056,
+        transitions: &[],
+        k: 0,
+    },
+    /* 375 - "KwMatch" */
+    LookaheadDFA {
+        prod0: 902,
+        transitions: &[],
+        k: 0,
+    },
+    /* 376 - "KwModule" */
+    LookaheadDFA {
+        prod0: 922,
+        transitions: &[],
+        k: 0,
+    },
+    /* 377 - "KwMut" */
+    LookaheadDFA {
+        prod0: 916,
+        transitions: &[],
+        k: 0,
+    },
+    /* 378 - "KwMutual" */
+    LookaheadDFA {
+        prod0: 869,
+        transitions: &[],
+        k: 0,
+    },
+    /* 379 - "KwOpaque" */
+    LookaheadDFA {
+        prod0: 877,
+        transitions: &[],
+        k: 0,
+    },
+    /* 380 - "KwOrig" */
+    LookaheadDFA {
+        prod0: 917,
+        transitions: &[],
+        k: 0,
+    },
+    /* 381 - "KwPerform" */
+    LookaheadDFA {
+        prod0: 908,
+        transitions: &[],
+        k: 0,
+    },
+    /* 382 - "KwPub" */
+    LookaheadDFA {
+        prod0: 921,
+        transitions: &[],
+        k: 0,
+    },
+    /* 383 - "KwPubHandle" */
+    LookaheadDFA {
+        prod0: 920,
+        transitions: &[],
+        k: 0,
+    },
+    /* 384 - "KwPubOpen" */
+    LookaheadDFA {
+        prod0: 919,
+        transitions: &[],
+        k: 0,
+    },
+    /* 385 - "KwQuote" */
+    LookaheadDFA {
+        prod0: 1064,
+        transitions: &[],
+        k: 0,
+    },
+    /* 386 - "KwResume" */
+    LookaheadDFA {
+        prod0: 914,
+        transitions: &[],
+        k: 0,
+    },
+    /* 387 - "KwReturn" */
+    LookaheadDFA {
+        prod0: 893,
+        transitions: &[],
+        k: 0,
+    },
+    /* 388 - "KwStruct" */
+    LookaheadDFA {
+        prod0: 903,
+        transitions: &[],
+        k: 0,
+    },
+    /* 389 - "KwSyntaxMacro" */
+    LookaheadDFA {
+        prod0: 1054,
+        transitions: &[],
+        k: 0,
+    },
+    /* 390 - "KwTheorem" */
+    LookaheadDFA {
+        prod0: 866,
+        transitions: &[],
+        k: 0,
+    },
+    /* 391 - "KwType" */
+    LookaheadDFA {
+        prod0: 928,
+        transitions: &[],
+        k: 0,
+    },
+    /* 392 - "KwVar" */
+    LookaheadDFA {
+        prod0: 891,
+        transitions: &[],
+        k: 0,
+    },
+    /* 393 - "KwWhere" */
+    LookaheadDFA {
+        prod0: 923,
+        transitions: &[],
+        k: 0,
+    },
+    /* 394 - "KwWhile" */
+    LookaheadDFA {
+        prod0: 894,
+        transitions: &[],
+        k: 0,
+    },
+    /* 395 - "KwWith" */
+    LookaheadDFA {
+        prod0: 907,
+        transitions: &[],
+        k: 0,
+    },
     /* 396 - "LBrace" */
     LookaheadDFA {
-        prod0: 969,
+        prod0: 970,
         transitions: &[],
         k: 0,
     },
@@ -6965,43 +6966,43 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 398 - "LLBracket" */
     LookaheadDFA {
-        prod0: 880,
+        prod0: 881,
         transitions: &[],
         k: 0,
     },
     /* 399 - "LParen" */
     LookaheadDFA {
-        prod0: 965,
+        prod0: 966,
         transitions: &[],
         k: 0,
     },
     /* 400 - "LabelPattern" */
     LookaheadDFA {
-        prod0: 782,
+        prod0: 783,
         transitions: &[],
         k: 0,
     },
     /* 401 - "LawDecl" */
     LookaheadDFA {
-        prod0: 650,
+        prod0: 651,
         transitions: &[],
         k: 0,
     },
     /* 402 - "LawDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 659), Trans(0, 107, 2, 660)],
+        transitions: &[Trans(0, 89, 1, 660), Trans(0, 107, 2, 661)],
         k: 1,
     },
     /* 403 - "LawDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 653),
-            Trans(0, 87, 1, 653),
-            Trans(0, 95, 1, 653),
-            Trans(0, 108, 2, 658),
-            Trans(0, 144, 1, 653),
+            Trans(0, 86, 1, 654),
+            Trans(0, 87, 1, 654),
+            Trans(0, 95, 1, 654),
+            Trans(0, 108, 2, 659),
+            Trans(0, 144, 1, 654),
         ],
         k: 1,
     },
@@ -7011,12 +7012,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 654),
-            Trans(1, 87, 2, 654),
-            Trans(1, 95, 2, 654),
-            Trans(1, 108, 4, 655),
-            Trans(1, 144, 2, 654),
-            Trans(3, 98, 4, 655),
+            Trans(1, 86, 2, 655),
+            Trans(1, 87, 2, 655),
+            Trans(1, 95, 2, 655),
+            Trans(1, 108, 4, 656),
+            Trans(1, 144, 2, 655),
+            Trans(3, 98, 4, 656),
         ],
         k: 2,
     },
@@ -7024,28 +7025,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 652),
-            Trans(0, 99, 2, 652),
-            Trans(0, 111, 1, 651),
-            Trans(0, 112, 2, 652),
+            Trans(0, 75, 2, 653),
+            Trans(0, 99, 2, 653),
+            Trans(0, 111, 1, 652),
+            Trans(0, 112, 2, 653),
         ],
         k: 1,
     },
     /* 406 - "LawDeclOpt2" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 656), Trans(0, 108, 2, 657)],
+        transitions: &[Trans(0, 99, 1, 657), Trans(0, 108, 2, 658)],
         k: 1,
     },
     /* 407 - "Le" */
     LookaheadDFA {
-        prod0: 941,
+        prod0: 942,
         transitions: &[],
         k: 0,
     },
     /* 408 - "LentPattern" */
     LookaheadDFA {
-        prod0: 769,
+        prod0: 770,
         transitions: &[],
         k: 0,
     },
@@ -7107,6 +7108,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(0, 6, 2, 81),
             Trans(0, 94, 2, 81),
             Trans(0, 95, 1, 80),
+            Trans(0, 96, 2, 81),
             Trans(0, 107, 1, 80),
             Trans(0, 110, 2, 81),
             Trans(0, 144, 1, 80),
@@ -7117,9 +7119,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 94),
-            Trans(0, 94, 3, 95),
-            Trans(0, 110, 1, 93),
+            Trans(0, 6, 3, 95),
+            Trans(0, 94, 4, 96),
+            Trans(0, 96, 1, 93),
+            Trans(0, 110, 2, 94),
         ],
         k: 1,
     },
@@ -7133,114 +7136,114 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 515),
-            Trans(0, 15, 2, 515),
-            Trans(0, 16, 2, 515),
-            Trans(0, 21, 2, 515),
-            Trans(0, 22, 2, 515),
-            Trans(0, 24, 2, 515),
-            Trans(0, 25, 2, 515),
-            Trans(0, 30, 2, 515),
-            Trans(0, 38, 2, 515),
-            Trans(0, 41, 2, 515),
-            Trans(0, 43, 2, 515),
-            Trans(0, 47, 2, 515),
-            Trans(0, 49, 2, 515),
-            Trans(0, 52, 2, 515),
-            Trans(0, 71, 2, 515),
-            Trans(0, 72, 2, 515),
-            Trans(0, 73, 2, 515),
-            Trans(0, 86, 2, 515),
-            Trans(0, 87, 2, 515),
-            Trans(0, 94, 2, 515),
-            Trans(0, 101, 1, 514),
-            Trans(0, 103, 2, 515),
-            Trans(0, 104, 2, 515),
-            Trans(0, 105, 2, 515),
-            Trans(0, 107, 2, 515),
-            Trans(0, 109, 2, 515),
-            Trans(0, 110, 2, 515),
-            Trans(0, 111, 2, 515),
-            Trans(0, 113, 2, 515),
-            Trans(0, 114, 2, 515),
-            Trans(0, 115, 2, 515),
-            Trans(0, 116, 2, 515),
-            Trans(0, 117, 2, 515),
-            Trans(0, 118, 2, 515),
-            Trans(0, 119, 2, 515),
-            Trans(0, 120, 2, 515),
-            Trans(0, 121, 2, 515),
-            Trans(0, 122, 2, 515),
-            Trans(0, 123, 2, 515),
-            Trans(0, 124, 2, 515),
-            Trans(0, 141, 2, 515),
-            Trans(0, 142, 2, 515),
-            Trans(0, 143, 2, 515),
-            Trans(0, 144, 2, 515),
+            Trans(0, 6, 2, 516),
+            Trans(0, 15, 2, 516),
+            Trans(0, 16, 2, 516),
+            Trans(0, 21, 2, 516),
+            Trans(0, 22, 2, 516),
+            Trans(0, 24, 2, 516),
+            Trans(0, 25, 2, 516),
+            Trans(0, 30, 2, 516),
+            Trans(0, 38, 2, 516),
+            Trans(0, 41, 2, 516),
+            Trans(0, 43, 2, 516),
+            Trans(0, 47, 2, 516),
+            Trans(0, 49, 2, 516),
+            Trans(0, 52, 2, 516),
+            Trans(0, 71, 2, 516),
+            Trans(0, 72, 2, 516),
+            Trans(0, 73, 2, 516),
+            Trans(0, 86, 2, 516),
+            Trans(0, 87, 2, 516),
+            Trans(0, 94, 2, 516),
+            Trans(0, 101, 1, 515),
+            Trans(0, 103, 2, 516),
+            Trans(0, 104, 2, 516),
+            Trans(0, 105, 2, 516),
+            Trans(0, 107, 2, 516),
+            Trans(0, 109, 2, 516),
+            Trans(0, 110, 2, 516),
+            Trans(0, 111, 2, 516),
+            Trans(0, 113, 2, 516),
+            Trans(0, 114, 2, 516),
+            Trans(0, 115, 2, 516),
+            Trans(0, 116, 2, 516),
+            Trans(0, 117, 2, 516),
+            Trans(0, 118, 2, 516),
+            Trans(0, 119, 2, 516),
+            Trans(0, 120, 2, 516),
+            Trans(0, 121, 2, 516),
+            Trans(0, 122, 2, 516),
+            Trans(0, 123, 2, 516),
+            Trans(0, 124, 2, 516),
+            Trans(0, 141, 2, 516),
+            Trans(0, 142, 2, 516),
+            Trans(0, 143, 2, 516),
+            Trans(0, 144, 2, 516),
         ],
         k: 1,
     },
     /* 419 - "ListItemsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 5, 2, 519), Trans(0, 99, 1, 516)],
+        transitions: &[Trans(0, 5, 2, 520), Trans(0, 99, 1, 517)],
         k: 1,
     },
     /* 420 - "ListItemsOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 518),
-            Trans(0, 6, 1, 517),
-            Trans(0, 15, 1, 517),
-            Trans(0, 16, 1, 517),
-            Trans(0, 21, 1, 517),
-            Trans(0, 22, 1, 517),
-            Trans(0, 24, 1, 517),
-            Trans(0, 25, 1, 517),
-            Trans(0, 30, 1, 517),
-            Trans(0, 38, 1, 517),
-            Trans(0, 41, 1, 517),
-            Trans(0, 43, 1, 517),
-            Trans(0, 47, 1, 517),
-            Trans(0, 49, 1, 517),
-            Trans(0, 52, 1, 517),
-            Trans(0, 71, 1, 517),
-            Trans(0, 72, 1, 517),
-            Trans(0, 73, 1, 517),
-            Trans(0, 86, 1, 517),
-            Trans(0, 87, 1, 517),
-            Trans(0, 94, 1, 517),
-            Trans(0, 101, 1, 517),
-            Trans(0, 103, 1, 517),
-            Trans(0, 104, 1, 517),
-            Trans(0, 105, 1, 517),
-            Trans(0, 107, 1, 517),
-            Trans(0, 109, 1, 517),
-            Trans(0, 110, 1, 517),
-            Trans(0, 111, 1, 517),
-            Trans(0, 113, 1, 517),
-            Trans(0, 114, 1, 517),
-            Trans(0, 115, 1, 517),
-            Trans(0, 116, 1, 517),
-            Trans(0, 117, 1, 517),
-            Trans(0, 118, 1, 517),
-            Trans(0, 119, 1, 517),
-            Trans(0, 120, 1, 517),
-            Trans(0, 121, 1, 517),
-            Trans(0, 122, 1, 517),
-            Trans(0, 123, 1, 517),
-            Trans(0, 124, 1, 517),
-            Trans(0, 141, 1, 517),
-            Trans(0, 142, 1, 517),
-            Trans(0, 143, 1, 517),
-            Trans(0, 144, 1, 517),
+            Trans(0, 5, 2, 519),
+            Trans(0, 6, 1, 518),
+            Trans(0, 15, 1, 518),
+            Trans(0, 16, 1, 518),
+            Trans(0, 21, 1, 518),
+            Trans(0, 22, 1, 518),
+            Trans(0, 24, 1, 518),
+            Trans(0, 25, 1, 518),
+            Trans(0, 30, 1, 518),
+            Trans(0, 38, 1, 518),
+            Trans(0, 41, 1, 518),
+            Trans(0, 43, 1, 518),
+            Trans(0, 47, 1, 518),
+            Trans(0, 49, 1, 518),
+            Trans(0, 52, 1, 518),
+            Trans(0, 71, 1, 518),
+            Trans(0, 72, 1, 518),
+            Trans(0, 73, 1, 518),
+            Trans(0, 86, 1, 518),
+            Trans(0, 87, 1, 518),
+            Trans(0, 94, 1, 518),
+            Trans(0, 101, 1, 518),
+            Trans(0, 103, 1, 518),
+            Trans(0, 104, 1, 518),
+            Trans(0, 105, 1, 518),
+            Trans(0, 107, 1, 518),
+            Trans(0, 109, 1, 518),
+            Trans(0, 110, 1, 518),
+            Trans(0, 111, 1, 518),
+            Trans(0, 113, 1, 518),
+            Trans(0, 114, 1, 518),
+            Trans(0, 115, 1, 518),
+            Trans(0, 116, 1, 518),
+            Trans(0, 117, 1, 518),
+            Trans(0, 118, 1, 518),
+            Trans(0, 119, 1, 518),
+            Trans(0, 120, 1, 518),
+            Trans(0, 121, 1, 518),
+            Trans(0, 122, 1, 518),
+            Trans(0, 123, 1, 518),
+            Trans(0, 124, 1, 518),
+            Trans(0, 141, 1, 518),
+            Trans(0, 142, 1, 518),
+            Trans(0, 143, 1, 518),
+            Trans(0, 144, 1, 518),
         ],
         k: 1,
     },
     /* 421 - "ListLit" */
     LookaheadDFA {
-        prod0: 511,
+        prod0: 512,
         transitions: &[],
         k: 0,
     },
@@ -7248,57 +7251,57 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 513),
-            Trans(0, 6, 1, 512),
-            Trans(0, 15, 1, 512),
-            Trans(0, 16, 1, 512),
-            Trans(0, 21, 1, 512),
-            Trans(0, 22, 1, 512),
-            Trans(0, 24, 1, 512),
-            Trans(0, 25, 1, 512),
-            Trans(0, 30, 1, 512),
-            Trans(0, 38, 1, 512),
-            Trans(0, 41, 1, 512),
-            Trans(0, 43, 1, 512),
-            Trans(0, 47, 1, 512),
-            Trans(0, 49, 1, 512),
-            Trans(0, 52, 1, 512),
-            Trans(0, 71, 1, 512),
-            Trans(0, 72, 1, 512),
-            Trans(0, 73, 1, 512),
-            Trans(0, 86, 1, 512),
-            Trans(0, 87, 1, 512),
-            Trans(0, 94, 1, 512),
-            Trans(0, 101, 1, 512),
-            Trans(0, 103, 1, 512),
-            Trans(0, 104, 1, 512),
-            Trans(0, 105, 1, 512),
-            Trans(0, 107, 1, 512),
-            Trans(0, 109, 1, 512),
-            Trans(0, 110, 1, 512),
-            Trans(0, 111, 1, 512),
-            Trans(0, 113, 1, 512),
-            Trans(0, 114, 1, 512),
-            Trans(0, 115, 1, 512),
-            Trans(0, 116, 1, 512),
-            Trans(0, 117, 1, 512),
-            Trans(0, 118, 1, 512),
-            Trans(0, 119, 1, 512),
-            Trans(0, 120, 1, 512),
-            Trans(0, 121, 1, 512),
-            Trans(0, 122, 1, 512),
-            Trans(0, 123, 1, 512),
-            Trans(0, 124, 1, 512),
-            Trans(0, 141, 1, 512),
-            Trans(0, 142, 1, 512),
-            Trans(0, 143, 1, 512),
-            Trans(0, 144, 1, 512),
+            Trans(0, 5, 2, 514),
+            Trans(0, 6, 1, 513),
+            Trans(0, 15, 1, 513),
+            Trans(0, 16, 1, 513),
+            Trans(0, 21, 1, 513),
+            Trans(0, 22, 1, 513),
+            Trans(0, 24, 1, 513),
+            Trans(0, 25, 1, 513),
+            Trans(0, 30, 1, 513),
+            Trans(0, 38, 1, 513),
+            Trans(0, 41, 1, 513),
+            Trans(0, 43, 1, 513),
+            Trans(0, 47, 1, 513),
+            Trans(0, 49, 1, 513),
+            Trans(0, 52, 1, 513),
+            Trans(0, 71, 1, 513),
+            Trans(0, 72, 1, 513),
+            Trans(0, 73, 1, 513),
+            Trans(0, 86, 1, 513),
+            Trans(0, 87, 1, 513),
+            Trans(0, 94, 1, 513),
+            Trans(0, 101, 1, 513),
+            Trans(0, 103, 1, 513),
+            Trans(0, 104, 1, 513),
+            Trans(0, 105, 1, 513),
+            Trans(0, 107, 1, 513),
+            Trans(0, 109, 1, 513),
+            Trans(0, 110, 1, 513),
+            Trans(0, 111, 1, 513),
+            Trans(0, 113, 1, 513),
+            Trans(0, 114, 1, 513),
+            Trans(0, 115, 1, 513),
+            Trans(0, 116, 1, 513),
+            Trans(0, 117, 1, 513),
+            Trans(0, 118, 1, 513),
+            Trans(0, 119, 1, 513),
+            Trans(0, 120, 1, 513),
+            Trans(0, 121, 1, 513),
+            Trans(0, 122, 1, 513),
+            Trans(0, 123, 1, 513),
+            Trans(0, 124, 1, 513),
+            Trans(0, 141, 1, 513),
+            Trans(0, 142, 1, 513),
+            Trans(0, 143, 1, 513),
+            Trans(0, 144, 1, 513),
         ],
         k: 1,
     },
     /* 423 - "ListPattern" */
     LookaheadDFA {
-        prod0: 770,
+        prod0: 771,
         transitions: &[],
         k: 0,
     },
@@ -7306,50 +7309,50 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 774),
-            Trans(0, 71, 2, 774),
-            Trans(0, 72, 2, 774),
-            Trans(0, 87, 2, 774),
-            Trans(0, 94, 2, 774),
-            Trans(0, 95, 2, 774),
-            Trans(0, 96, 2, 774),
-            Trans(0, 101, 1, 773),
-            Trans(0, 104, 2, 774),
-            Trans(0, 110, 2, 774),
-            Trans(0, 113, 2, 774),
-            Trans(0, 114, 2, 774),
-            Trans(0, 115, 2, 774),
-            Trans(0, 116, 2, 774),
-            Trans(0, 144, 2, 774),
+            Trans(0, 6, 2, 775),
+            Trans(0, 71, 2, 775),
+            Trans(0, 72, 2, 775),
+            Trans(0, 87, 2, 775),
+            Trans(0, 94, 2, 775),
+            Trans(0, 95, 2, 775),
+            Trans(0, 96, 2, 775),
+            Trans(0, 101, 1, 774),
+            Trans(0, 104, 2, 775),
+            Trans(0, 110, 2, 775),
+            Trans(0, 113, 2, 775),
+            Trans(0, 114, 2, 775),
+            Trans(0, 115, 2, 775),
+            Trans(0, 116, 2, 775),
+            Trans(0, 144, 2, 775),
         ],
         k: 1,
     },
     /* 425 - "ListPatternItemsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 5, 2, 778), Trans(0, 99, 1, 775)],
+        transitions: &[Trans(0, 5, 2, 779), Trans(0, 99, 1, 776)],
         k: 1,
     },
     /* 426 - "ListPatternItemsOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 777),
-            Trans(0, 6, 1, 776),
-            Trans(0, 71, 1, 776),
-            Trans(0, 72, 1, 776),
-            Trans(0, 87, 1, 776),
-            Trans(0, 94, 1, 776),
-            Trans(0, 95, 1, 776),
-            Trans(0, 96, 1, 776),
-            Trans(0, 101, 1, 776),
-            Trans(0, 104, 1, 776),
-            Trans(0, 110, 1, 776),
-            Trans(0, 113, 1, 776),
-            Trans(0, 114, 1, 776),
-            Trans(0, 115, 1, 776),
-            Trans(0, 116, 1, 776),
-            Trans(0, 144, 1, 776),
+            Trans(0, 5, 2, 778),
+            Trans(0, 6, 1, 777),
+            Trans(0, 71, 1, 777),
+            Trans(0, 72, 1, 777),
+            Trans(0, 87, 1, 777),
+            Trans(0, 94, 1, 777),
+            Trans(0, 95, 1, 777),
+            Trans(0, 96, 1, 777),
+            Trans(0, 101, 1, 777),
+            Trans(0, 104, 1, 777),
+            Trans(0, 110, 1, 777),
+            Trans(0, 113, 1, 777),
+            Trans(0, 114, 1, 777),
+            Trans(0, 115, 1, 777),
+            Trans(0, 116, 1, 777),
+            Trans(0, 144, 1, 777),
         ],
         k: 1,
     },
@@ -7357,28 +7360,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 772),
-            Trans(0, 6, 1, 771),
-            Trans(0, 71, 1, 771),
-            Trans(0, 72, 1, 771),
-            Trans(0, 87, 1, 771),
-            Trans(0, 94, 1, 771),
-            Trans(0, 95, 1, 771),
-            Trans(0, 96, 1, 771),
-            Trans(0, 101, 1, 771),
-            Trans(0, 104, 1, 771),
-            Trans(0, 110, 1, 771),
-            Trans(0, 113, 1, 771),
-            Trans(0, 114, 1, 771),
-            Trans(0, 115, 1, 771),
-            Trans(0, 116, 1, 771),
-            Trans(0, 144, 1, 771),
+            Trans(0, 5, 2, 773),
+            Trans(0, 6, 1, 772),
+            Trans(0, 71, 1, 772),
+            Trans(0, 72, 1, 772),
+            Trans(0, 87, 1, 772),
+            Trans(0, 94, 1, 772),
+            Trans(0, 95, 1, 772),
+            Trans(0, 96, 1, 772),
+            Trans(0, 101, 1, 772),
+            Trans(0, 104, 1, 772),
+            Trans(0, 110, 1, 772),
+            Trans(0, 113, 1, 772),
+            Trans(0, 114, 1, 772),
+            Trans(0, 115, 1, 772),
+            Trans(0, 116, 1, 772),
+            Trans(0, 144, 1, 772),
         ],
         k: 1,
     },
     /* 428 - "ListPatternRest" */
     LookaheadDFA {
-        prod0: 779,
+        prod0: 780,
         transitions: &[],
         k: 0,
     },
@@ -7386,15 +7389,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 1, 780),
-            Trans(0, 96, 2, 781),
-            Trans(0, 144, 1, 780),
+            Trans(0, 95, 1, 781),
+            Trans(0, 96, 2, 782),
+            Trans(0, 144, 1, 781),
         ],
         k: 1,
     },
     /* 430 - "ListRest" */
     LookaheadDFA {
-        prod0: 520,
+        prod0: 521,
         transitions: &[],
         k: 0,
     },
@@ -7402,13 +7405,13 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 71, 3, 825),
-            Trans(0, 72, 4, 826),
-            Trans(0, 104, 1, 823),
-            Trans(0, 113, 1, 823),
-            Trans(0, 114, 1, 823),
-            Trans(0, 115, 1, 823),
-            Trans(0, 116, 2, 824),
+            Trans(0, 71, 3, 826),
+            Trans(0, 72, 4, 827),
+            Trans(0, 104, 1, 824),
+            Trans(0, 113, 1, 824),
+            Trans(0, 114, 1, 824),
+            Trans(0, 115, 1, 824),
+            Trans(0, 116, 2, 825),
         ],
         k: 1,
     },
@@ -7416,22 +7419,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 104, 1, 827),
-            Trans(0, 113, 2, 828),
-            Trans(0, 114, 2, 828),
-            Trans(0, 115, 2, 828),
+            Trans(0, 104, 1, 828),
+            Trans(0, 113, 2, 829),
+            Trans(0, 114, 2, 829),
+            Trans(0, 115, 2, 829),
         ],
         k: 1,
     },
     /* 433 - "LoopExpr" */
     LookaheadDFA {
-        prod0: 578,
+        prod0: 579,
         transitions: &[],
         k: 0,
     },
     /* 434 - "Lt" */
     LookaheadDFA {
-        prod0: 947,
+        prod0: 948,
         transitions: &[],
         k: 0,
     },
@@ -7439,16 +7442,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 121, 1, 1017),
-            Trans(0, 122, 2, 1018),
-            Trans(0, 123, 3, 1019),
-            Trans(0, 124, 4, 1020),
+            Trans(0, 121, 1, 1018),
+            Trans(0, 122, 2, 1019),
+            Trans(0, 123, 3, 1020),
+            Trans(0, 124, 4, 1021),
         ],
         k: 1,
     },
     /* 436 - "MacroBlock3" */
     LookaheadDFA {
-        prod0: 1021,
+        prod0: 1022,
         transitions: &[],
         k: 0,
     },
@@ -7456,21 +7459,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 129, 2, 1025),
-            Trans(0, 130, 1, 1022),
-            Trans(0, 137, 1, 1022),
+            Trans(0, 129, 2, 1026),
+            Trans(0, 130, 1, 1023),
+            Trans(0, 137, 1, 1023),
         ],
         k: 1,
     },
     /* 438 - "MacroBlock3ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 130, 2, 1024), Trans(0, 137, 1, 1023)],
+        transitions: &[Trans(0, 130, 2, 1025), Trans(0, 137, 1, 1024)],
         k: 1,
     },
     /* 439 - "MacroBlock4" */
     LookaheadDFA {
-        prod0: 1026,
+        prod0: 1027,
         transitions: &[],
         k: 0,
     },
@@ -7478,21 +7481,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 131, 2, 1030),
-            Trans(0, 132, 1, 1027),
-            Trans(0, 137, 1, 1027),
+            Trans(0, 131, 2, 1031),
+            Trans(0, 132, 1, 1028),
+            Trans(0, 137, 1, 1028),
         ],
         k: 1,
     },
     /* 441 - "MacroBlock4ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 132, 2, 1029), Trans(0, 137, 1, 1028)],
+        transitions: &[Trans(0, 132, 2, 1030), Trans(0, 137, 1, 1029)],
         k: 1,
     },
     /* 442 - "MacroBlock5" */
     LookaheadDFA {
-        prod0: 1031,
+        prod0: 1032,
         transitions: &[],
         k: 0,
     },
@@ -7500,21 +7503,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 133, 2, 1035),
-            Trans(0, 134, 1, 1032),
-            Trans(0, 137, 1, 1032),
+            Trans(0, 133, 2, 1036),
+            Trans(0, 134, 1, 1033),
+            Trans(0, 137, 1, 1033),
         ],
         k: 1,
     },
     /* 444 - "MacroBlock5ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 134, 2, 1034), Trans(0, 137, 1, 1033)],
+        transitions: &[Trans(0, 134, 2, 1035), Trans(0, 137, 1, 1034)],
         k: 1,
     },
     /* 445 - "MacroBlock6" */
     LookaheadDFA {
-        prod0: 1036,
+        prod0: 1037,
         transitions: &[],
         k: 0,
     },
@@ -7522,69 +7525,69 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 135, 2, 1040),
-            Trans(0, 136, 1, 1037),
-            Trans(0, 137, 1, 1037),
+            Trans(0, 135, 2, 1041),
+            Trans(0, 136, 1, 1038),
+            Trans(0, 137, 1, 1038),
         ],
         k: 1,
     },
     /* 447 - "MacroBlock6ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 136, 2, 1039), Trans(0, 137, 1, 1038)],
+        transitions: &[Trans(0, 136, 2, 1040), Trans(0, 137, 1, 1039)],
         k: 1,
     },
     /* 448 - "MacroBlockEnd3" */
     LookaheadDFA {
-        prod0: 987,
+        prod0: 988,
         transitions: &[],
         k: 0,
     },
     /* 449 - "MacroBlockEnd4" */
     LookaheadDFA {
-        prod0: 989,
+        prod0: 990,
         transitions: &[],
         k: 0,
     },
     /* 450 - "MacroBlockEnd5" */
     LookaheadDFA {
-        prod0: 991,
+        prod0: 992,
         transitions: &[],
         k: 0,
     },
     /* 451 - "MacroBlockEnd6" */
     LookaheadDFA {
-        prod0: 993,
+        prod0: 994,
         transitions: &[],
         k: 0,
     },
     /* 452 - "MacroBlockStart3" */
     LookaheadDFA {
-        prod0: 979,
+        prod0: 980,
         transitions: &[],
         k: 0,
     },
     /* 453 - "MacroBlockStart4" */
     LookaheadDFA {
-        prod0: 980,
+        prod0: 981,
         transitions: &[],
         k: 0,
     },
     /* 454 - "MacroBlockStart5" */
     LookaheadDFA {
-        prod0: 981,
+        prod0: 982,
         transitions: &[],
         k: 0,
     },
     /* 455 - "MacroBlockStart6" */
     LookaheadDFA {
-        prod0: 982,
+        prod0: 983,
         transitions: &[],
         k: 0,
     },
     /* 456 - "MacroCall" */
     LookaheadDFA {
-        prod0: 1058,
+        prod0: 1059,
         transitions: &[],
         k: 0,
     },
@@ -7592,15 +7595,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 107, 1, 1059),
-            Trans(0, 117, 2, 1060),
-            Trans(0, 118, 2, 1060),
-            Trans(0, 119, 2, 1060),
-            Trans(0, 120, 2, 1060),
-            Trans(0, 121, 2, 1060),
-            Trans(0, 122, 2, 1060),
-            Trans(0, 123, 2, 1060),
-            Trans(0, 124, 2, 1060),
+            Trans(0, 107, 1, 1060),
+            Trans(0, 117, 2, 1061),
+            Trans(0, 118, 2, 1061),
+            Trans(0, 119, 2, 1061),
+            Trans(0, 120, 2, 1061),
+            Trans(0, 121, 2, 1061),
+            Trans(0, 122, 2, 1061),
+            Trans(0, 123, 2, 1061),
+            Trans(0, 124, 2, 1061),
         ],
         k: 1,
     },
@@ -7608,56 +7611,56 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 1061),
-            Trans(0, 15, 1, 1061),
-            Trans(0, 16, 1, 1061),
-            Trans(0, 21, 1, 1061),
-            Trans(0, 22, 1, 1061),
-            Trans(0, 24, 1, 1061),
-            Trans(0, 25, 1, 1061),
-            Trans(0, 30, 1, 1061),
-            Trans(0, 38, 1, 1061),
-            Trans(0, 41, 1, 1061),
-            Trans(0, 43, 1, 1061),
-            Trans(0, 47, 1, 1061),
-            Trans(0, 49, 1, 1061),
-            Trans(0, 52, 1, 1061),
-            Trans(0, 71, 1, 1061),
-            Trans(0, 72, 1, 1061),
-            Trans(0, 73, 1, 1061),
-            Trans(0, 86, 1, 1061),
-            Trans(0, 87, 1, 1061),
-            Trans(0, 94, 1, 1061),
-            Trans(0, 103, 1, 1061),
-            Trans(0, 104, 1, 1061),
-            Trans(0, 105, 1, 1061),
-            Trans(0, 107, 1, 1061),
-            Trans(0, 108, 2, 1062),
-            Trans(0, 109, 1, 1061),
-            Trans(0, 110, 1, 1061),
-            Trans(0, 111, 1, 1061),
-            Trans(0, 113, 1, 1061),
-            Trans(0, 114, 1, 1061),
-            Trans(0, 115, 1, 1061),
-            Trans(0, 116, 1, 1061),
-            Trans(0, 117, 1, 1061),
-            Trans(0, 118, 1, 1061),
-            Trans(0, 119, 1, 1061),
-            Trans(0, 120, 1, 1061),
-            Trans(0, 121, 1, 1061),
-            Trans(0, 122, 1, 1061),
-            Trans(0, 123, 1, 1061),
-            Trans(0, 124, 1, 1061),
-            Trans(0, 141, 1, 1061),
-            Trans(0, 142, 1, 1061),
-            Trans(0, 143, 1, 1061),
-            Trans(0, 144, 1, 1061),
+            Trans(0, 6, 1, 1062),
+            Trans(0, 15, 1, 1062),
+            Trans(0, 16, 1, 1062),
+            Trans(0, 21, 1, 1062),
+            Trans(0, 22, 1, 1062),
+            Trans(0, 24, 1, 1062),
+            Trans(0, 25, 1, 1062),
+            Trans(0, 30, 1, 1062),
+            Trans(0, 38, 1, 1062),
+            Trans(0, 41, 1, 1062),
+            Trans(0, 43, 1, 1062),
+            Trans(0, 47, 1, 1062),
+            Trans(0, 49, 1, 1062),
+            Trans(0, 52, 1, 1062),
+            Trans(0, 71, 1, 1062),
+            Trans(0, 72, 1, 1062),
+            Trans(0, 73, 1, 1062),
+            Trans(0, 86, 1, 1062),
+            Trans(0, 87, 1, 1062),
+            Trans(0, 94, 1, 1062),
+            Trans(0, 103, 1, 1062),
+            Trans(0, 104, 1, 1062),
+            Trans(0, 105, 1, 1062),
+            Trans(0, 107, 1, 1062),
+            Trans(0, 108, 2, 1063),
+            Trans(0, 109, 1, 1062),
+            Trans(0, 110, 1, 1062),
+            Trans(0, 111, 1, 1062),
+            Trans(0, 113, 1, 1062),
+            Trans(0, 114, 1, 1062),
+            Trans(0, 115, 1, 1062),
+            Trans(0, 116, 1, 1062),
+            Trans(0, 117, 1, 1062),
+            Trans(0, 118, 1, 1062),
+            Trans(0, 119, 1, 1062),
+            Trans(0, 120, 1, 1062),
+            Trans(0, 121, 1, 1062),
+            Trans(0, 122, 1, 1062),
+            Trans(0, 123, 1, 1062),
+            Trans(0, 124, 1, 1062),
+            Trans(0, 141, 1, 1062),
+            Trans(0, 142, 1, 1062),
+            Trans(0, 143, 1, 1062),
+            Trans(0, 144, 1, 1062),
         ],
         k: 1,
     },
     /* 459 - "MacroChunk" */
     LookaheadDFA {
-        prod0: 995,
+        prod0: 996,
         transitions: &[],
         k: 0,
     },
@@ -7665,15 +7668,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 118, 1, 999),
-            Trans(0, 119, 2, 1000),
-            Trans(0, 120, 3, 1001),
+            Trans(0, 118, 1, 1000),
+            Trans(0, 119, 2, 1001),
+            Trans(0, 120, 3, 1002),
         ],
         k: 1,
     },
     /* 461 - "MacroDelim1" */
     LookaheadDFA {
-        prod0: 1002,
+        prod0: 1003,
         transitions: &[],
         k: 0,
     },
@@ -7681,21 +7684,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 127, 2, 1006),
-            Trans(0, 128, 1, 1003),
-            Trans(0, 137, 1, 1003),
+            Trans(0, 127, 2, 1007),
+            Trans(0, 128, 1, 1004),
+            Trans(0, 137, 1, 1004),
         ],
         k: 1,
     },
     /* 463 - "MacroDelim1ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 128, 2, 1005), Trans(0, 137, 1, 1004)],
+        transitions: &[Trans(0, 128, 2, 1006), Trans(0, 137, 1, 1005)],
         k: 1,
     },
     /* 464 - "MacroDelim2" */
     LookaheadDFA {
-        prod0: 1007,
+        prod0: 1008,
         transitions: &[],
         k: 0,
     },
@@ -7703,21 +7706,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 126, 2, 1011),
-            Trans(0, 128, 1, 1008),
-            Trans(0, 137, 1, 1008),
+            Trans(0, 126, 2, 1012),
+            Trans(0, 128, 1, 1009),
+            Trans(0, 137, 1, 1009),
         ],
         k: 1,
     },
     /* 466 - "MacroDelim2ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 128, 2, 1010), Trans(0, 137, 1, 1009)],
+        transitions: &[Trans(0, 128, 2, 1011), Trans(0, 137, 1, 1010)],
         k: 1,
     },
     /* 467 - "MacroDelim3" */
     LookaheadDFA {
-        prod0: 1012,
+        prod0: 1013,
         transitions: &[],
         k: 0,
     },
@@ -7725,105 +7728,105 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 125, 2, 1016),
-            Trans(0, 128, 1, 1013),
-            Trans(0, 137, 1, 1013),
+            Trans(0, 125, 2, 1017),
+            Trans(0, 128, 1, 1014),
+            Trans(0, 137, 1, 1014),
         ],
         k: 1,
     },
     /* 469 - "MacroDelim3ListGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 128, 2, 1015), Trans(0, 137, 1, 1014)],
+        transitions: &[Trans(0, 128, 2, 1016), Trans(0, 137, 1, 1015)],
         k: 1,
     },
     /* 470 - "MacroDelimEnd1" */
-    LookaheadDFA {
-        prod0: 985,
-        transitions: &[],
-        k: 0,
-    },
-    /* 471 - "MacroDelimEnd2" */
-    LookaheadDFA {
-        prod0: 984,
-        transitions: &[],
-        k: 0,
-    },
-    /* 472 - "MacroDelimEnd3" */
-    LookaheadDFA {
-        prod0: 983,
-        transitions: &[],
-        k: 0,
-    },
-    /* 473 - "MacroDelimStart1" */
-    LookaheadDFA {
-        prod0: 978,
-        transitions: &[],
-        k: 0,
-    },
-    /* 474 - "MacroDelimStart2" */
-    LookaheadDFA {
-        prod0: 977,
-        transitions: &[],
-        k: 0,
-    },
-    /* 475 - "MacroDelimStart3" */
-    LookaheadDFA {
-        prod0: 976,
-        transitions: &[],
-        k: 0,
-    },
-    /* 476 - "MacroFnDecl" */
-    LookaheadDFA {
-        prod0: 1056,
-        transitions: &[],
-        k: 0,
-    },
-    /* 477 - "MacroName" */
-    LookaheadDFA {
-        prod0: 1057,
-        transitions: &[],
-        k: 0,
-    },
-    /* 478 - "MacroText" */
-    LookaheadDFA {
-        prod0: 975,
-        transitions: &[],
-        k: 0,
-    },
-    /* 479 - "MacroTick" */
     LookaheadDFA {
         prod0: 986,
         transitions: &[],
         k: 0,
     },
+    /* 471 - "MacroDelimEnd2" */
+    LookaheadDFA {
+        prod0: 985,
+        transitions: &[],
+        k: 0,
+    },
+    /* 472 - "MacroDelimEnd3" */
+    LookaheadDFA {
+        prod0: 984,
+        transitions: &[],
+        k: 0,
+    },
+    /* 473 - "MacroDelimStart1" */
+    LookaheadDFA {
+        prod0: 979,
+        transitions: &[],
+        k: 0,
+    },
+    /* 474 - "MacroDelimStart2" */
+    LookaheadDFA {
+        prod0: 978,
+        transitions: &[],
+        k: 0,
+    },
+    /* 475 - "MacroDelimStart3" */
+    LookaheadDFA {
+        prod0: 977,
+        transitions: &[],
+        k: 0,
+    },
+    /* 476 - "MacroFnDecl" */
+    LookaheadDFA {
+        prod0: 1057,
+        transitions: &[],
+        k: 0,
+    },
+    /* 477 - "MacroName" */
+    LookaheadDFA {
+        prod0: 1058,
+        transitions: &[],
+        k: 0,
+    },
+    /* 478 - "MacroText" */
+    LookaheadDFA {
+        prod0: 976,
+        transitions: &[],
+        k: 0,
+    },
+    /* 479 - "MacroTick" */
+    LookaheadDFA {
+        prod0: 987,
+        transitions: &[],
+        k: 0,
+    },
     /* 480 - "MacroTicks2" */
     LookaheadDFA {
-        prod0: 988,
+        prod0: 989,
         transitions: &[],
         k: 0,
     },
     /* 481 - "MacroTicks3" */
     LookaheadDFA {
-        prod0: 990,
+        prod0: 991,
         transitions: &[],
         k: 0,
     },
     /* 482 - "MacroTicks4" */
     LookaheadDFA {
-        prod0: 992,
+        prod0: 993,
         transitions: &[],
         k: 0,
     },
     /* 483 - "MacroTicks5" */
     LookaheadDFA {
-        prod0: 994,
+        prod0: 995,
         transitions: &[],
         k: 0,
     },
     /* 484 - "MatchExpr" */
     LookaheadDFA {
-        prod0: 579,
+        prod0: 580,
         transitions: &[],
         k: 0,
     },
@@ -7831,57 +7834,57 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 20, 2, 583),
-            Trans(0, 98, 1, 582),
-            Trans(0, 111, 2, 583),
+            Trans(0, 20, 2, 584),
+            Trans(0, 98, 1, 583),
+            Trans(0, 111, 2, 584),
         ],
         k: 1,
     },
     /* 486 - "MatchExprOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 20, 1, 580), Trans(0, 111, 2, 581)],
+        transitions: &[Trans(0, 20, 1, 581), Trans(0, 111, 2, 582)],
         k: 1,
     },
     /* 487 - "Member" */
     LookaheadDFA {
-        prod0: 447,
+        prod0: 448,
         transitions: &[],
         k: 0,
     },
     /* 488 - "MemberName" */
     LookaheadDFA {
-        prod0: 955,
+        prod0: 956,
         transitions: &[],
         k: 0,
     },
     /* 489 - "MemberSep" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 75, 1, 267), Trans(0, 99, 2, 268)],
+        transitions: &[Trans(0, 75, 1, 268), Trans(0, 99, 2, 269)],
         k: 1,
     },
     /* 490 - "Minus" */
     LookaheadDFA {
-        prod0: 962,
+        prod0: 963,
         transitions: &[],
         k: 0,
     },
     /* 491 - "ModuleDecl" */
     LookaheadDFA {
-        prod0: 333,
+        prod0: 334,
         transitions: &[],
         k: 0,
     },
     /* 492 - "MutualDecl" */
     LookaheadDFA {
-        prod0: 1086,
+        prod0: 1087,
         transitions: &[],
         k: 0,
     },
     /* 493 - "MutualItem" */
     LookaheadDFA {
-        prod0: 1099,
+        prod0: 1100,
         transitions: &[],
         k: 0,
     },
@@ -7889,20 +7892,20 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 1101),
-            Trans(0, 12, 2, 1101),
-            Trans(0, 18, 2, 1101),
-            Trans(0, 19, 2, 1101),
-            Trans(0, 33, 2, 1101),
-            Trans(0, 60, 1, 1100),
-            Trans(0, 61, 1, 1100),
-            Trans(0, 62, 1, 1100),
+            Trans(0, 7, 2, 1102),
+            Trans(0, 12, 2, 1102),
+            Trans(0, 18, 2, 1102),
+            Trans(0, 19, 2, 1102),
+            Trans(0, 33, 2, 1102),
+            Trans(0, 60, 1, 1101),
+            Trans(0, 61, 1, 1101),
+            Trans(0, 62, 1, 1101),
         ],
         k: 1,
     },
     /* 495 - "MutualItems" */
     LookaheadDFA {
-        prod0: 1087,
+        prod0: 1088,
         transitions: &[],
         k: 0,
     },
@@ -7910,17 +7913,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 1089),
-            Trans(0, 12, 2, 1089),
-            Trans(0, 18, 2, 1089),
-            Trans(0, 19, 2, 1089),
-            Trans(0, 33, 2, 1089),
-            Trans(0, 60, 2, 1089),
-            Trans(0, 61, 2, 1089),
-            Trans(0, 62, 2, 1089),
-            Trans(0, 75, 1, 1088),
-            Trans(0, 99, 1, 1088),
-            Trans(0, 112, 2, 1089),
+            Trans(0, 7, 2, 1090),
+            Trans(0, 12, 2, 1090),
+            Trans(0, 18, 2, 1090),
+            Trans(0, 19, 2, 1090),
+            Trans(0, 33, 2, 1090),
+            Trans(0, 60, 2, 1090),
+            Trans(0, 61, 2, 1090),
+            Trans(0, 62, 2, 1090),
+            Trans(0, 75, 1, 1089),
+            Trans(0, 99, 1, 1089),
+            Trans(0, 112, 2, 1090),
         ],
         k: 1,
     },
@@ -7928,15 +7931,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 1090),
-            Trans(0, 12, 1, 1090),
-            Trans(0, 18, 1, 1090),
-            Trans(0, 19, 1, 1090),
-            Trans(0, 33, 1, 1090),
-            Trans(0, 60, 1, 1090),
-            Trans(0, 61, 1, 1090),
-            Trans(0, 62, 1, 1090),
-            Trans(0, 112, 2, 1091),
+            Trans(0, 7, 1, 1091),
+            Trans(0, 12, 1, 1091),
+            Trans(0, 18, 1, 1091),
+            Trans(0, 19, 1, 1091),
+            Trans(0, 33, 1, 1091),
+            Trans(0, 60, 1, 1091),
+            Trans(0, 61, 1, 1091),
+            Trans(0, 62, 1, 1091),
+            Trans(0, 112, 2, 1092),
         ],
         k: 1,
     },
@@ -7944,17 +7947,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 3, 1104),
-            Trans(0, 12, 1, 1102),
-            Trans(0, 18, 2, 1103),
-            Trans(0, 19, 2, 1103),
-            Trans(0, 33, 2, 1103),
+            Trans(0, 7, 3, 1105),
+            Trans(0, 12, 1, 1103),
+            Trans(0, 18, 2, 1104),
+            Trans(0, 19, 2, 1104),
+            Trans(0, 33, 2, 1104),
         ],
         k: 1,
     },
     /* 499 - "MutualTail" */
     LookaheadDFA {
-        prod0: 1092,
+        prod0: 1093,
         transitions: &[],
         k: 0,
     },
@@ -7962,9 +7965,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 1093),
-            Trans(0, 99, 1, 1093),
-            Trans(0, 112, 2, 1098),
+            Trans(0, 75, 1, 1094),
+            Trans(0, 99, 1, 1094),
+            Trans(0, 112, 2, 1099),
         ],
         k: 1,
     },
@@ -7972,15 +7975,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 1, 1096),
-            Trans(0, 12, 1, 1096),
-            Trans(0, 18, 1, 1096),
-            Trans(0, 19, 1, 1096),
-            Trans(0, 33, 1, 1096),
-            Trans(0, 60, 1, 1096),
-            Trans(0, 61, 1, 1096),
-            Trans(0, 62, 1, 1096),
-            Trans(0, 112, 2, 1097),
+            Trans(0, 7, 1, 1097),
+            Trans(0, 12, 1, 1097),
+            Trans(0, 18, 1, 1097),
+            Trans(0, 19, 1, 1097),
+            Trans(0, 33, 1, 1097),
+            Trans(0, 60, 1, 1097),
+            Trans(0, 61, 1, 1097),
+            Trans(0, 62, 1, 1097),
+            Trans(0, 112, 2, 1098),
         ],
         k: 1,
     },
@@ -7988,29 +7991,29 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 7, 2, 1095),
-            Trans(0, 12, 2, 1095),
-            Trans(0, 18, 2, 1095),
-            Trans(0, 19, 2, 1095),
-            Trans(0, 33, 2, 1095),
-            Trans(0, 60, 2, 1095),
-            Trans(0, 61, 2, 1095),
-            Trans(0, 62, 2, 1095),
-            Trans(0, 75, 1, 1094),
-            Trans(0, 99, 1, 1094),
-            Trans(0, 112, 2, 1095),
+            Trans(0, 7, 2, 1096),
+            Trans(0, 12, 2, 1096),
+            Trans(0, 18, 2, 1096),
+            Trans(0, 19, 2, 1096),
+            Trans(0, 33, 2, 1096),
+            Trans(0, 60, 2, 1096),
+            Trans(0, 61, 2, 1096),
+            Trans(0, 62, 2, 1096),
+            Trans(0, 75, 1, 1095),
+            Trans(0, 99, 1, 1095),
+            Trans(0, 112, 2, 1096),
         ],
         k: 1,
     },
     /* 503 - "Nl" */
     LookaheadDFA {
-        prod0: 933,
+        prod0: 934,
         transitions: &[],
         k: 0,
     },
     /* 504 - "NotSign" */
     LookaheadDFA {
-        prod0: 888,
+        prod0: 889,
         transitions: &[],
         k: 0,
     },
@@ -8018,15 +8021,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 113, 1, 534),
-            Trans(0, 114, 2, 535),
-            Trans(0, 115, 3, 536),
+            Trans(0, 113, 1, 535),
+            Trans(0, 114, 2, 536),
+            Trans(0, 115, 3, 537),
         ],
         k: 1,
     },
     /* 506 - "Omega" */
     LookaheadDFA {
-        prod0: 928,
+        prod0: 929,
         transitions: &[],
         k: 0,
     },
@@ -8034,31 +8037,31 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 26, 1, 346),
-            Trans(0, 27, 1, 346),
-            Trans(0, 28, 1, 346),
-            Trans(0, 29, 1, 346),
-            Trans(0, 79, 2, 347),
-            Trans(0, 81, 1, 346),
-            Trans(0, 82, 1, 346),
-            Trans(0, 83, 1, 346),
-            Trans(0, 84, 1, 346),
-            Trans(0, 85, 1, 346),
-            Trans(0, 88, 1, 346),
-            Trans(0, 89, 1, 346),
-            Trans(0, 90, 1, 346),
-            Trans(0, 91, 1, 346),
-            Trans(0, 93, 1, 346),
-            Trans(0, 103, 1, 346),
-            Trans(0, 104, 1, 346),
-            Trans(0, 105, 1, 346),
-            Trans(0, 106, 1, 346),
+            Trans(0, 26, 1, 347),
+            Trans(0, 27, 1, 347),
+            Trans(0, 28, 1, 347),
+            Trans(0, 29, 1, 347),
+            Trans(0, 79, 2, 348),
+            Trans(0, 81, 1, 347),
+            Trans(0, 82, 1, 347),
+            Trans(0, 83, 1, 347),
+            Trans(0, 84, 1, 347),
+            Trans(0, 85, 1, 347),
+            Trans(0, 88, 1, 347),
+            Trans(0, 89, 1, 347),
+            Trans(0, 90, 1, 347),
+            Trans(0, 91, 1, 347),
+            Trans(0, 93, 1, 347),
+            Trans(0, 103, 1, 347),
+            Trans(0, 104, 1, 347),
+            Trans(0, 105, 1, 347),
+            Trans(0, 106, 1, 347),
         ],
         k: 1,
     },
     /* 508 - "Operand" */
     LookaheadDFA {
-        prod0: 393,
+        prod0: 394,
         transitions: &[],
         k: 0,
     },
@@ -8066,88 +8069,88 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 2, 395),
-            Trans(0, 15, 1, 394),
-            Trans(0, 16, 1, 394),
-            Trans(0, 21, 2, 395),
-            Trans(0, 22, 2, 395),
-            Trans(0, 24, 2, 395),
-            Trans(0, 30, 1, 394),
-            Trans(0, 38, 2, 395),
-            Trans(0, 41, 2, 395),
-            Trans(0, 43, 2, 395),
-            Trans(0, 47, 2, 395),
-            Trans(0, 49, 2, 395),
-            Trans(0, 52, 1, 394),
-            Trans(0, 71, 2, 395),
-            Trans(0, 72, 2, 395),
-            Trans(0, 73, 2, 395),
-            Trans(0, 86, 1, 394),
-            Trans(0, 87, 1, 394),
-            Trans(0, 94, 1, 394),
-            Trans(0, 103, 1, 394),
-            Trans(0, 104, 1, 394),
-            Trans(0, 105, 1, 394),
-            Trans(0, 107, 2, 395),
-            Trans(0, 109, 2, 395),
-            Trans(0, 110, 2, 395),
-            Trans(0, 111, 2, 395),
-            Trans(0, 113, 2, 395),
-            Trans(0, 114, 2, 395),
-            Trans(0, 115, 2, 395),
-            Trans(0, 116, 2, 395),
-            Trans(0, 117, 2, 395),
-            Trans(0, 118, 2, 395),
-            Trans(0, 119, 2, 395),
-            Trans(0, 120, 2, 395),
-            Trans(0, 121, 2, 395),
-            Trans(0, 122, 2, 395),
-            Trans(0, 123, 2, 395),
-            Trans(0, 124, 2, 395),
-            Trans(0, 141, 2, 395),
-            Trans(0, 142, 2, 395),
-            Trans(0, 143, 2, 395),
-            Trans(0, 144, 2, 395),
+            Trans(0, 6, 2, 396),
+            Trans(0, 15, 1, 395),
+            Trans(0, 16, 1, 395),
+            Trans(0, 21, 2, 396),
+            Trans(0, 22, 2, 396),
+            Trans(0, 24, 2, 396),
+            Trans(0, 30, 1, 395),
+            Trans(0, 38, 2, 396),
+            Trans(0, 41, 2, 396),
+            Trans(0, 43, 2, 396),
+            Trans(0, 47, 2, 396),
+            Trans(0, 49, 2, 396),
+            Trans(0, 52, 1, 395),
+            Trans(0, 71, 2, 396),
+            Trans(0, 72, 2, 396),
+            Trans(0, 73, 2, 396),
+            Trans(0, 86, 1, 395),
+            Trans(0, 87, 1, 395),
+            Trans(0, 94, 1, 395),
+            Trans(0, 103, 1, 395),
+            Trans(0, 104, 1, 395),
+            Trans(0, 105, 1, 395),
+            Trans(0, 107, 2, 396),
+            Trans(0, 109, 2, 396),
+            Trans(0, 110, 2, 396),
+            Trans(0, 111, 2, 396),
+            Trans(0, 113, 2, 396),
+            Trans(0, 114, 2, 396),
+            Trans(0, 115, 2, 396),
+            Trans(0, 116, 2, 396),
+            Trans(0, 117, 2, 396),
+            Trans(0, 118, 2, 396),
+            Trans(0, 119, 2, 396),
+            Trans(0, 120, 2, 396),
+            Trans(0, 121, 2, 396),
+            Trans(0, 122, 2, 396),
+            Trans(0, 123, 2, 396),
+            Trans(0, 124, 2, 396),
+            Trans(0, 141, 2, 396),
+            Trans(0, 142, 2, 396),
+            Trans(0, 143, 2, 396),
+            Trans(0, 144, 2, 396),
         ],
         k: 1,
     },
     /* 510 - "OperationHandler" */
     LookaheadDFA {
-        prod0: 849,
+        prod0: 850,
         transitions: &[],
         k: 0,
     },
     /* 511 - "OperationHandlerOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 15, 1, 862), Trans(0, 144, 2, 863)],
+        transitions: &[Trans(0, 15, 1, 863), Trans(0, 144, 2, 864)],
         k: 1,
     },
     /* 512 - "OperationHandlerOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 860), Trans(0, 107, 2, 861)],
+        transitions: &[Trans(0, 89, 1, 861), Trans(0, 107, 2, 862)],
         k: 1,
     },
     /* 513 - "OperationHandlerOpt1" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 854),
-            Trans(0, 71, 1, 854),
-            Trans(0, 72, 1, 854),
-            Trans(0, 87, 1, 854),
-            Trans(0, 94, 1, 854),
-            Trans(0, 95, 1, 854),
-            Trans(0, 96, 1, 854),
-            Trans(0, 104, 1, 854),
-            Trans(0, 108, 2, 859),
-            Trans(0, 110, 1, 854),
-            Trans(0, 113, 1, 854),
-            Trans(0, 114, 1, 854),
-            Trans(0, 115, 1, 854),
-            Trans(0, 116, 1, 854),
-            Trans(0, 144, 1, 854),
+            Trans(0, 6, 1, 855),
+            Trans(0, 71, 1, 855),
+            Trans(0, 72, 1, 855),
+            Trans(0, 87, 1, 855),
+            Trans(0, 94, 1, 855),
+            Trans(0, 95, 1, 855),
+            Trans(0, 96, 1, 855),
+            Trans(0, 104, 1, 855),
+            Trans(0, 108, 2, 860),
+            Trans(0, 110, 1, 855),
+            Trans(0, 113, 1, 855),
+            Trans(0, 114, 1, 855),
+            Trans(0, 115, 1, 855),
+            Trans(0, 116, 1, 855),
+            Trans(0, 144, 1, 855),
         ],
         k: 1,
     },
@@ -8157,24 +8160,24 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 855),
-            Trans(1, 71, 2, 855),
-            Trans(1, 72, 2, 855),
-            Trans(1, 87, 2, 855),
-            Trans(1, 94, 2, 855),
-            Trans(1, 95, 2, 855),
-            Trans(1, 96, 2, 855),
-            Trans(1, 104, 2, 855),
-            Trans(1, 108, 4, 856),
-            Trans(1, 110, 2, 855),
-            Trans(1, 113, 2, 855),
-            Trans(1, 114, 2, 855),
-            Trans(1, 115, 2, 855),
-            Trans(1, 116, 2, 855),
-            Trans(1, 144, 2, 855),
-            Trans(3, 41, 4, 856),
-            Trans(3, 80, 4, 856),
-            Trans(3, 99, 4, 856),
+            Trans(1, 6, 2, 856),
+            Trans(1, 71, 2, 856),
+            Trans(1, 72, 2, 856),
+            Trans(1, 87, 2, 856),
+            Trans(1, 94, 2, 856),
+            Trans(1, 95, 2, 856),
+            Trans(1, 96, 2, 856),
+            Trans(1, 104, 2, 856),
+            Trans(1, 108, 4, 857),
+            Trans(1, 110, 2, 856),
+            Trans(1, 113, 2, 856),
+            Trans(1, 114, 2, 856),
+            Trans(1, 115, 2, 856),
+            Trans(1, 116, 2, 856),
+            Trans(1, 144, 2, 856),
+            Trans(3, 41, 4, 857),
+            Trans(3, 80, 4, 857),
+            Trans(3, 99, 4, 857),
         ],
         k: 2,
     },
@@ -8182,27 +8185,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 41, 2, 853),
-            Trans(0, 80, 2, 853),
-            Trans(0, 99, 1, 852),
+            Trans(0, 41, 2, 854),
+            Trans(0, 80, 2, 854),
+            Trans(0, 99, 1, 853),
         ],
         k: 1,
     },
     /* 516 - "OperationHandlerOpt3" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 41, 1, 850), Trans(0, 80, 2, 851)],
+        transitions: &[Trans(0, 41, 1, 851), Trans(0, 80, 2, 852)],
         k: 1,
     },
     /* 517 - "OperationHandlerOpt4" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 857), Trans(0, 108, 2, 858)],
+        transitions: &[Trans(0, 99, 1, 858), Trans(0, 108, 2, 859)],
         k: 1,
     },
     /* 518 - "OperationName" */
     LookaheadDFA {
-        prod0: 523,
+        prod0: 524,
         transitions: &[],
         k: 0,
     },
@@ -8210,45 +8213,45 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 529),
-            Trans(0, 21, 1, 529),
-            Trans(0, 22, 1, 529),
-            Trans(0, 24, 1, 529),
-            Trans(0, 38, 1, 529),
-            Trans(0, 41, 1, 529),
-            Trans(0, 43, 1, 529),
-            Trans(0, 47, 1, 529),
-            Trans(0, 49, 1, 529),
-            Trans(0, 71, 1, 529),
-            Trans(0, 72, 1, 529),
-            Trans(0, 73, 1, 529),
-            Trans(0, 92, 2, 530),
-            Trans(0, 107, 1, 529),
-            Trans(0, 109, 1, 529),
-            Trans(0, 110, 1, 529),
-            Trans(0, 111, 1, 529),
-            Trans(0, 113, 1, 529),
-            Trans(0, 114, 1, 529),
-            Trans(0, 115, 1, 529),
-            Trans(0, 116, 1, 529),
-            Trans(0, 117, 1, 529),
-            Trans(0, 118, 1, 529),
-            Trans(0, 119, 1, 529),
-            Trans(0, 120, 1, 529),
-            Trans(0, 121, 1, 529),
-            Trans(0, 122, 1, 529),
-            Trans(0, 123, 1, 529),
-            Trans(0, 124, 1, 529),
-            Trans(0, 141, 1, 529),
-            Trans(0, 142, 1, 529),
-            Trans(0, 143, 1, 529),
-            Trans(0, 144, 1, 529),
+            Trans(0, 6, 1, 530),
+            Trans(0, 21, 1, 530),
+            Trans(0, 22, 1, 530),
+            Trans(0, 24, 1, 530),
+            Trans(0, 38, 1, 530),
+            Trans(0, 41, 1, 530),
+            Trans(0, 43, 1, 530),
+            Trans(0, 47, 1, 530),
+            Trans(0, 49, 1, 530),
+            Trans(0, 71, 1, 530),
+            Trans(0, 72, 1, 530),
+            Trans(0, 73, 1, 530),
+            Trans(0, 92, 2, 531),
+            Trans(0, 107, 1, 530),
+            Trans(0, 109, 1, 530),
+            Trans(0, 110, 1, 530),
+            Trans(0, 111, 1, 530),
+            Trans(0, 113, 1, 530),
+            Trans(0, 114, 1, 530),
+            Trans(0, 115, 1, 530),
+            Trans(0, 116, 1, 530),
+            Trans(0, 117, 1, 530),
+            Trans(0, 118, 1, 530),
+            Trans(0, 119, 1, 530),
+            Trans(0, 120, 1, 530),
+            Trans(0, 121, 1, 530),
+            Trans(0, 122, 1, 530),
+            Trans(0, 123, 1, 530),
+            Trans(0, 124, 1, 530),
+            Trans(0, 141, 1, 530),
+            Trans(0, 142, 1, 530),
+            Trans(0, 143, 1, 530),
+            Trans(0, 144, 1, 530),
         ],
         k: 1,
     },
     /* 520 - "OperationTypes" */
     LookaheadDFA {
-        prod0: 524,
+        prod0: 525,
         transitions: &[],
         k: 0,
     },
@@ -8258,53 +8261,53 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 90, 3, -1),
             Trans(0, 99, 1, -1),
-            Trans(1, 6, 2, 525),
-            Trans(1, 21, 2, 525),
-            Trans(1, 22, 2, 525),
-            Trans(1, 24, 2, 525),
-            Trans(1, 38, 2, 525),
-            Trans(1, 41, 2, 525),
-            Trans(1, 43, 2, 525),
-            Trans(1, 47, 2, 525),
-            Trans(1, 49, 2, 525),
-            Trans(1, 71, 2, 525),
-            Trans(1, 72, 2, 525),
-            Trans(1, 73, 2, 525),
-            Trans(1, 90, 4, 526),
-            Trans(1, 92, 2, 525),
-            Trans(1, 107, 2, 525),
-            Trans(1, 109, 2, 525),
-            Trans(1, 110, 2, 525),
-            Trans(1, 111, 2, 525),
-            Trans(1, 113, 2, 525),
-            Trans(1, 114, 2, 525),
-            Trans(1, 115, 2, 525),
-            Trans(1, 116, 2, 525),
-            Trans(1, 117, 2, 525),
-            Trans(1, 118, 2, 525),
-            Trans(1, 119, 2, 525),
-            Trans(1, 120, 2, 525),
-            Trans(1, 121, 2, 525),
-            Trans(1, 122, 2, 525),
-            Trans(1, 123, 2, 525),
-            Trans(1, 124, 2, 525),
-            Trans(1, 141, 2, 525),
-            Trans(1, 142, 2, 525),
-            Trans(1, 143, 2, 525),
-            Trans(1, 144, 2, 525),
-            Trans(3, 107, 4, 526),
+            Trans(1, 6, 2, 526),
+            Trans(1, 21, 2, 526),
+            Trans(1, 22, 2, 526),
+            Trans(1, 24, 2, 526),
+            Trans(1, 38, 2, 526),
+            Trans(1, 41, 2, 526),
+            Trans(1, 43, 2, 526),
+            Trans(1, 47, 2, 526),
+            Trans(1, 49, 2, 526),
+            Trans(1, 71, 2, 526),
+            Trans(1, 72, 2, 526),
+            Trans(1, 73, 2, 526),
+            Trans(1, 90, 4, 527),
+            Trans(1, 92, 2, 526),
+            Trans(1, 107, 2, 526),
+            Trans(1, 109, 2, 526),
+            Trans(1, 110, 2, 526),
+            Trans(1, 111, 2, 526),
+            Trans(1, 113, 2, 526),
+            Trans(1, 114, 2, 526),
+            Trans(1, 115, 2, 526),
+            Trans(1, 116, 2, 526),
+            Trans(1, 117, 2, 526),
+            Trans(1, 118, 2, 526),
+            Trans(1, 119, 2, 526),
+            Trans(1, 120, 2, 526),
+            Trans(1, 121, 2, 526),
+            Trans(1, 122, 2, 526),
+            Trans(1, 123, 2, 526),
+            Trans(1, 124, 2, 526),
+            Trans(1, 141, 2, 526),
+            Trans(1, 142, 2, 526),
+            Trans(1, 143, 2, 526),
+            Trans(1, 144, 2, 526),
+            Trans(3, 107, 4, 527),
         ],
         k: 2,
     },
     /* 522 - "OperationTypesOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 90, 2, 528), Trans(0, 99, 1, 527)],
+        transitions: &[Trans(0, 90, 2, 529), Trans(0, 99, 1, 528)],
         k: 1,
     },
     /* 523 - "OrSign" */
     LookaheadDFA {
-        prod0: 886,
+        prod0: 887,
         transitions: &[],
         k: 0,
     },
@@ -8385,6 +8388,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(1, 6, 2, 54),
             Trans(1, 94, 2, 54),
             Trans(1, 95, 2, 54),
+            Trans(1, 96, 2, 54),
             Trans(1, 107, 2, 54),
             Trans(1, 110, 2, 54),
             Trans(1, 144, 2, 54),
@@ -8983,7 +8987,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 525 - "Param" */
     LookaheadDFA {
-        prod0: 180,
+        prod0: 181,
         transitions: &[],
         k: 0,
     },
@@ -8991,10 +8995,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 183),
-            Trans(0, 87, 1, 183),
-            Trans(0, 95, 2, 184),
-            Trans(0, 144, 2, 184),
+            Trans(0, 86, 1, 184),
+            Trans(0, 87, 1, 184),
+            Trans(0, 95, 2, 185),
+            Trans(0, 144, 2, 185),
         ],
         k: 1,
     },
@@ -9002,15 +9006,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 98, 1, 181),
-            Trans(0, 99, 2, 182),
-            Trans(0, 108, 2, 182),
+            Trans(0, 98, 1, 182),
+            Trans(0, 99, 2, 183),
+            Trans(0, 108, 2, 183),
         ],
         k: 1,
     },
     /* 528 - "Paren" */
     LookaheadDFA {
-        prod0: 537,
+        prod0: 538,
         transitions: &[],
         k: 0,
     },
@@ -9018,60 +9022,60 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 538),
-            Trans(0, 15, 1, 538),
-            Trans(0, 16, 1, 538),
-            Trans(0, 21, 1, 538),
-            Trans(0, 22, 1, 538),
-            Trans(0, 24, 1, 538),
-            Trans(0, 25, 1, 538),
-            Trans(0, 30, 1, 538),
-            Trans(0, 38, 1, 538),
-            Trans(0, 41, 1, 538),
-            Trans(0, 43, 1, 538),
-            Trans(0, 47, 1, 538),
-            Trans(0, 49, 1, 538),
-            Trans(0, 52, 1, 538),
-            Trans(0, 71, 1, 538),
-            Trans(0, 72, 1, 538),
-            Trans(0, 73, 1, 538),
-            Trans(0, 86, 1, 538),
-            Trans(0, 87, 1, 538),
-            Trans(0, 92, 1, 538),
-            Trans(0, 94, 1, 538),
-            Trans(0, 95, 1, 538),
-            Trans(0, 96, 1, 538),
-            Trans(0, 103, 1, 538),
-            Trans(0, 104, 1, 538),
-            Trans(0, 105, 1, 538),
-            Trans(0, 107, 1, 538),
-            Trans(0, 108, 2, 543),
-            Trans(0, 109, 1, 538),
-            Trans(0, 110, 1, 538),
-            Trans(0, 111, 1, 538),
-            Trans(0, 113, 1, 538),
-            Trans(0, 114, 1, 538),
-            Trans(0, 115, 1, 538),
-            Trans(0, 116, 1, 538),
-            Trans(0, 117, 1, 538),
-            Trans(0, 118, 1, 538),
-            Trans(0, 119, 1, 538),
-            Trans(0, 120, 1, 538),
-            Trans(0, 121, 1, 538),
-            Trans(0, 122, 1, 538),
-            Trans(0, 123, 1, 538),
-            Trans(0, 124, 1, 538),
-            Trans(0, 141, 1, 538),
-            Trans(0, 142, 1, 538),
-            Trans(0, 143, 1, 538),
-            Trans(0, 144, 1, 538),
+            Trans(0, 6, 1, 539),
+            Trans(0, 15, 1, 539),
+            Trans(0, 16, 1, 539),
+            Trans(0, 21, 1, 539),
+            Trans(0, 22, 1, 539),
+            Trans(0, 24, 1, 539),
+            Trans(0, 25, 1, 539),
+            Trans(0, 30, 1, 539),
+            Trans(0, 38, 1, 539),
+            Trans(0, 41, 1, 539),
+            Trans(0, 43, 1, 539),
+            Trans(0, 47, 1, 539),
+            Trans(0, 49, 1, 539),
+            Trans(0, 52, 1, 539),
+            Trans(0, 71, 1, 539),
+            Trans(0, 72, 1, 539),
+            Trans(0, 73, 1, 539),
+            Trans(0, 86, 1, 539),
+            Trans(0, 87, 1, 539),
+            Trans(0, 92, 1, 539),
+            Trans(0, 94, 1, 539),
+            Trans(0, 95, 1, 539),
+            Trans(0, 96, 1, 539),
+            Trans(0, 103, 1, 539),
+            Trans(0, 104, 1, 539),
+            Trans(0, 105, 1, 539),
+            Trans(0, 107, 1, 539),
+            Trans(0, 108, 2, 544),
+            Trans(0, 109, 1, 539),
+            Trans(0, 110, 1, 539),
+            Trans(0, 111, 1, 539),
+            Trans(0, 113, 1, 539),
+            Trans(0, 114, 1, 539),
+            Trans(0, 115, 1, 539),
+            Trans(0, 116, 1, 539),
+            Trans(0, 117, 1, 539),
+            Trans(0, 118, 1, 539),
+            Trans(0, 119, 1, 539),
+            Trans(0, 120, 1, 539),
+            Trans(0, 121, 1, 539),
+            Trans(0, 122, 1, 539),
+            Trans(0, 123, 1, 539),
+            Trans(0, 124, 1, 539),
+            Trans(0, 141, 1, 539),
+            Trans(0, 142, 1, 539),
+            Trans(0, 143, 1, 539),
+            Trans(0, 144, 1, 539),
         ],
         k: 1,
     },
     /* 530 - "ParenOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 541), Trans(0, 108, 2, 542)],
+        transitions: &[Trans(0, 99, 1, 542), Trans(0, 108, 2, 543)],
         k: 1,
     },
     /* 531 - "ParenOptList" */
@@ -9080,109 +9084,109 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 539),
-            Trans(1, 15, 2, 539),
-            Trans(1, 16, 2, 539),
-            Trans(1, 21, 2, 539),
-            Trans(1, 22, 2, 539),
-            Trans(1, 24, 2, 539),
-            Trans(1, 25, 2, 539),
-            Trans(1, 30, 2, 539),
-            Trans(1, 38, 2, 539),
-            Trans(1, 41, 2, 539),
-            Trans(1, 43, 2, 539),
-            Trans(1, 47, 2, 539),
-            Trans(1, 49, 2, 539),
-            Trans(1, 52, 2, 539),
-            Trans(1, 71, 2, 539),
-            Trans(1, 72, 2, 539),
-            Trans(1, 73, 2, 539),
-            Trans(1, 86, 2, 539),
-            Trans(1, 87, 2, 539),
-            Trans(1, 92, 2, 539),
-            Trans(1, 94, 2, 539),
-            Trans(1, 95, 2, 539),
-            Trans(1, 96, 2, 539),
-            Trans(1, 103, 2, 539),
-            Trans(1, 104, 2, 539),
-            Trans(1, 105, 2, 539),
-            Trans(1, 107, 2, 539),
-            Trans(1, 108, 4, 540),
-            Trans(1, 109, 2, 539),
-            Trans(1, 110, 2, 539),
-            Trans(1, 111, 2, 539),
-            Trans(1, 113, 2, 539),
-            Trans(1, 114, 2, 539),
-            Trans(1, 115, 2, 539),
-            Trans(1, 116, 2, 539),
-            Trans(1, 117, 2, 539),
-            Trans(1, 118, 2, 539),
-            Trans(1, 119, 2, 539),
-            Trans(1, 120, 2, 539),
-            Trans(1, 121, 2, 539),
-            Trans(1, 122, 2, 539),
-            Trans(1, 123, 2, 539),
-            Trans(1, 124, 2, 539),
-            Trans(1, 141, 2, 539),
-            Trans(1, 142, 2, 539),
-            Trans(1, 143, 2, 539),
-            Trans(1, 144, 2, 539),
-            Trans(3, 0, 4, 540),
-            Trans(3, 5, 4, 540),
-            Trans(3, 13, 4, 540),
-            Trans(3, 17, 4, 540),
-            Trans(3, 20, 4, 540),
-            Trans(3, 23, 4, 540),
-            Trans(3, 25, 4, 540),
-            Trans(3, 26, 4, 540),
-            Trans(3, 27, 4, 540),
-            Trans(3, 28, 4, 540),
-            Trans(3, 29, 4, 540),
-            Trans(3, 41, 4, 540),
-            Trans(3, 50, 4, 540),
-            Trans(3, 54, 4, 540),
-            Trans(3, 55, 4, 540),
-            Trans(3, 56, 4, 540),
-            Trans(3, 59, 4, 540),
-            Trans(3, 64, 4, 540),
-            Trans(3, 75, 4, 540),
-            Trans(3, 77, 4, 540),
-            Trans(3, 78, 4, 540),
-            Trans(3, 79, 4, 540),
-            Trans(3, 80, 4, 540),
-            Trans(3, 81, 4, 540),
-            Trans(3, 82, 4, 540),
-            Trans(3, 83, 4, 540),
-            Trans(3, 84, 4, 540),
-            Trans(3, 85, 4, 540),
-            Trans(3, 88, 4, 540),
-            Trans(3, 89, 4, 540),
-            Trans(3, 90, 4, 540),
-            Trans(3, 91, 4, 540),
-            Trans(3, 92, 4, 540),
-            Trans(3, 93, 4, 540),
-            Trans(3, 95, 4, 540),
-            Trans(3, 97, 4, 540),
-            Trans(3, 98, 4, 540),
-            Trans(3, 99, 4, 540),
-            Trans(3, 100, 4, 540),
-            Trans(3, 101, 4, 540),
-            Trans(3, 102, 4, 540),
-            Trans(3, 103, 4, 540),
-            Trans(3, 104, 4, 540),
-            Trans(3, 105, 4, 540),
-            Trans(3, 106, 4, 540),
-            Trans(3, 107, 4, 540),
-            Trans(3, 108, 4, 540),
-            Trans(3, 111, 4, 540),
-            Trans(3, 112, 4, 540),
-            Trans(3, 144, 4, 540),
+            Trans(1, 6, 2, 540),
+            Trans(1, 15, 2, 540),
+            Trans(1, 16, 2, 540),
+            Trans(1, 21, 2, 540),
+            Trans(1, 22, 2, 540),
+            Trans(1, 24, 2, 540),
+            Trans(1, 25, 2, 540),
+            Trans(1, 30, 2, 540),
+            Trans(1, 38, 2, 540),
+            Trans(1, 41, 2, 540),
+            Trans(1, 43, 2, 540),
+            Trans(1, 47, 2, 540),
+            Trans(1, 49, 2, 540),
+            Trans(1, 52, 2, 540),
+            Trans(1, 71, 2, 540),
+            Trans(1, 72, 2, 540),
+            Trans(1, 73, 2, 540),
+            Trans(1, 86, 2, 540),
+            Trans(1, 87, 2, 540),
+            Trans(1, 92, 2, 540),
+            Trans(1, 94, 2, 540),
+            Trans(1, 95, 2, 540),
+            Trans(1, 96, 2, 540),
+            Trans(1, 103, 2, 540),
+            Trans(1, 104, 2, 540),
+            Trans(1, 105, 2, 540),
+            Trans(1, 107, 2, 540),
+            Trans(1, 108, 4, 541),
+            Trans(1, 109, 2, 540),
+            Trans(1, 110, 2, 540),
+            Trans(1, 111, 2, 540),
+            Trans(1, 113, 2, 540),
+            Trans(1, 114, 2, 540),
+            Trans(1, 115, 2, 540),
+            Trans(1, 116, 2, 540),
+            Trans(1, 117, 2, 540),
+            Trans(1, 118, 2, 540),
+            Trans(1, 119, 2, 540),
+            Trans(1, 120, 2, 540),
+            Trans(1, 121, 2, 540),
+            Trans(1, 122, 2, 540),
+            Trans(1, 123, 2, 540),
+            Trans(1, 124, 2, 540),
+            Trans(1, 141, 2, 540),
+            Trans(1, 142, 2, 540),
+            Trans(1, 143, 2, 540),
+            Trans(1, 144, 2, 540),
+            Trans(3, 0, 4, 541),
+            Trans(3, 5, 4, 541),
+            Trans(3, 13, 4, 541),
+            Trans(3, 17, 4, 541),
+            Trans(3, 20, 4, 541),
+            Trans(3, 23, 4, 541),
+            Trans(3, 25, 4, 541),
+            Trans(3, 26, 4, 541),
+            Trans(3, 27, 4, 541),
+            Trans(3, 28, 4, 541),
+            Trans(3, 29, 4, 541),
+            Trans(3, 41, 4, 541),
+            Trans(3, 50, 4, 541),
+            Trans(3, 54, 4, 541),
+            Trans(3, 55, 4, 541),
+            Trans(3, 56, 4, 541),
+            Trans(3, 59, 4, 541),
+            Trans(3, 64, 4, 541),
+            Trans(3, 75, 4, 541),
+            Trans(3, 77, 4, 541),
+            Trans(3, 78, 4, 541),
+            Trans(3, 79, 4, 541),
+            Trans(3, 80, 4, 541),
+            Trans(3, 81, 4, 541),
+            Trans(3, 82, 4, 541),
+            Trans(3, 83, 4, 541),
+            Trans(3, 84, 4, 541),
+            Trans(3, 85, 4, 541),
+            Trans(3, 88, 4, 541),
+            Trans(3, 89, 4, 541),
+            Trans(3, 90, 4, 541),
+            Trans(3, 91, 4, 541),
+            Trans(3, 92, 4, 541),
+            Trans(3, 93, 4, 541),
+            Trans(3, 95, 4, 541),
+            Trans(3, 97, 4, 541),
+            Trans(3, 98, 4, 541),
+            Trans(3, 99, 4, 541),
+            Trans(3, 100, 4, 541),
+            Trans(3, 101, 4, 541),
+            Trans(3, 102, 4, 541),
+            Trans(3, 103, 4, 541),
+            Trans(3, 104, 4, 541),
+            Trans(3, 105, 4, 541),
+            Trans(3, 106, 4, 541),
+            Trans(3, 107, 4, 541),
+            Trans(3, 108, 4, 541),
+            Trans(3, 111, 4, 541),
+            Trans(3, 112, 4, 541),
+            Trans(3, 144, 4, 541),
         ],
         k: 2,
     },
     /* 532 - "PathExpr" */
     LookaheadDFA {
-        prod0: 531,
+        prod0: 532,
         transitions: &[],
         k: 0,
     },
@@ -9190,50 +9194,50 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 533),
-            Trans(0, 5, 2, 533),
-            Trans(0, 23, 2, 533),
-            Trans(0, 25, 2, 533),
-            Trans(0, 26, 2, 533),
-            Trans(0, 27, 2, 533),
-            Trans(0, 28, 2, 533),
-            Trans(0, 29, 2, 533),
-            Trans(0, 50, 2, 533),
-            Trans(0, 55, 2, 533),
-            Trans(0, 56, 2, 533),
-            Trans(0, 59, 2, 533),
-            Trans(0, 75, 2, 533),
-            Trans(0, 77, 2, 533),
-            Trans(0, 78, 2, 533),
-            Trans(0, 79, 2, 533),
-            Trans(0, 80, 2, 533),
-            Trans(0, 81, 2, 533),
-            Trans(0, 82, 2, 533),
-            Trans(0, 83, 2, 533),
-            Trans(0, 84, 2, 533),
-            Trans(0, 85, 2, 533),
-            Trans(0, 88, 2, 533),
-            Trans(0, 89, 2, 533),
-            Trans(0, 90, 2, 533),
-            Trans(0, 91, 2, 533),
-            Trans(0, 92, 2, 533),
-            Trans(0, 93, 2, 533),
-            Trans(0, 95, 2, 533),
-            Trans(0, 97, 2, 533),
-            Trans(0, 98, 2, 533),
-            Trans(0, 99, 2, 533),
-            Trans(0, 100, 2, 533),
-            Trans(0, 101, 2, 533),
-            Trans(0, 102, 2, 533),
-            Trans(0, 103, 2, 533),
-            Trans(0, 104, 2, 533),
-            Trans(0, 105, 2, 533),
-            Trans(0, 106, 2, 533),
-            Trans(0, 107, 2, 533),
-            Trans(0, 108, 2, 533),
-            Trans(0, 111, 1, 532),
-            Trans(0, 112, 2, 533),
-            Trans(0, 144, 2, 533),
+            Trans(0, 0, 2, 534),
+            Trans(0, 5, 2, 534),
+            Trans(0, 23, 2, 534),
+            Trans(0, 25, 2, 534),
+            Trans(0, 26, 2, 534),
+            Trans(0, 27, 2, 534),
+            Trans(0, 28, 2, 534),
+            Trans(0, 29, 2, 534),
+            Trans(0, 50, 2, 534),
+            Trans(0, 55, 2, 534),
+            Trans(0, 56, 2, 534),
+            Trans(0, 59, 2, 534),
+            Trans(0, 75, 2, 534),
+            Trans(0, 77, 2, 534),
+            Trans(0, 78, 2, 534),
+            Trans(0, 79, 2, 534),
+            Trans(0, 80, 2, 534),
+            Trans(0, 81, 2, 534),
+            Trans(0, 82, 2, 534),
+            Trans(0, 83, 2, 534),
+            Trans(0, 84, 2, 534),
+            Trans(0, 85, 2, 534),
+            Trans(0, 88, 2, 534),
+            Trans(0, 89, 2, 534),
+            Trans(0, 90, 2, 534),
+            Trans(0, 91, 2, 534),
+            Trans(0, 92, 2, 534),
+            Trans(0, 93, 2, 534),
+            Trans(0, 95, 2, 534),
+            Trans(0, 97, 2, 534),
+            Trans(0, 98, 2, 534),
+            Trans(0, 99, 2, 534),
+            Trans(0, 100, 2, 534),
+            Trans(0, 101, 2, 534),
+            Trans(0, 102, 2, 534),
+            Trans(0, 103, 2, 534),
+            Trans(0, 104, 2, 534),
+            Trans(0, 105, 2, 534),
+            Trans(0, 106, 2, 534),
+            Trans(0, 107, 2, 534),
+            Trans(0, 108, 2, 534),
+            Trans(0, 111, 1, 533),
+            Trans(0, 112, 2, 534),
+            Trans(0, 144, 2, 534),
         ],
         k: 1,
     },
@@ -9241,9 +9245,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 1, 790),
-            Trans(0, 96, 2, 791),
-            Trans(0, 144, 1, 790),
+            Trans(0, 95, 1, 791),
+            Trans(0, 96, 2, 792),
+            Trans(0, 144, 1, 791),
         ],
         k: 1,
     },
@@ -9251,21 +9255,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 795),
-            Trans(0, 37, 2, 795),
-            Trans(0, 41, 2, 795),
-            Trans(0, 75, 2, 795),
-            Trans(0, 78, 2, 795),
-            Trans(0, 80, 2, 795),
-            Trans(0, 89, 1, 794),
-            Trans(0, 90, 2, 795),
-            Trans(0, 93, 2, 795),
-            Trans(0, 98, 2, 795),
-            Trans(0, 99, 2, 795),
-            Trans(0, 107, 2, 795),
-            Trans(0, 108, 2, 795),
-            Trans(0, 111, 2, 795),
-            Trans(0, 112, 2, 795),
+            Trans(0, 5, 2, 796),
+            Trans(0, 37, 2, 796),
+            Trans(0, 41, 2, 796),
+            Trans(0, 75, 2, 796),
+            Trans(0, 78, 2, 796),
+            Trans(0, 80, 2, 796),
+            Trans(0, 89, 1, 795),
+            Trans(0, 90, 2, 796),
+            Trans(0, 93, 2, 796),
+            Trans(0, 98, 2, 796),
+            Trans(0, 99, 2, 796),
+            Trans(0, 107, 2, 796),
+            Trans(0, 108, 2, 796),
+            Trans(0, 111, 2, 796),
+            Trans(0, 112, 2, 796),
         ],
         k: 1,
     },
@@ -9273,26 +9277,26 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 793),
-            Trans(0, 37, 2, 793),
-            Trans(0, 41, 2, 793),
-            Trans(0, 75, 2, 793),
-            Trans(0, 78, 2, 793),
-            Trans(0, 80, 2, 793),
-            Trans(0, 90, 2, 793),
-            Trans(0, 93, 2, 793),
-            Trans(0, 98, 2, 793),
-            Trans(0, 99, 2, 793),
-            Trans(0, 107, 1, 792),
-            Trans(0, 108, 2, 793),
-            Trans(0, 111, 1, 792),
-            Trans(0, 112, 2, 793),
+            Trans(0, 5, 2, 794),
+            Trans(0, 37, 2, 794),
+            Trans(0, 41, 2, 794),
+            Trans(0, 75, 2, 794),
+            Trans(0, 78, 2, 794),
+            Trans(0, 80, 2, 794),
+            Trans(0, 90, 2, 794),
+            Trans(0, 93, 2, 794),
+            Trans(0, 98, 2, 794),
+            Trans(0, 99, 2, 794),
+            Trans(0, 107, 1, 793),
+            Trans(0, 108, 2, 794),
+            Trans(0, 111, 1, 793),
+            Trans(0, 112, 2, 794),
         ],
         k: 1,
     },
     /* 537 - "Pattern" */
     LookaheadDFA {
-        prod0: 760,
+        prod0: 761,
         transitions: &[],
         k: 0,
     },
@@ -9300,27 +9304,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 5, 767),
-            Trans(0, 71, 3, 765),
-            Trans(0, 72, 3, 765),
-            Trans(0, 87, 2, 764),
-            Trans(0, 94, 6, 768),
-            Trans(0, 95, 1, 763),
-            Trans(0, 96, 1, 763),
-            Trans(0, 104, 3, 765),
-            Trans(0, 110, 4, 766),
-            Trans(0, 113, 3, 765),
-            Trans(0, 114, 3, 765),
-            Trans(0, 115, 3, 765),
-            Trans(0, 116, 3, 765),
-            Trans(0, 144, 1, 763),
+            Trans(0, 6, 5, 768),
+            Trans(0, 71, 3, 766),
+            Trans(0, 72, 3, 766),
+            Trans(0, 87, 2, 765),
+            Trans(0, 94, 6, 769),
+            Trans(0, 95, 1, 764),
+            Trans(0, 96, 1, 764),
+            Trans(0, 104, 3, 766),
+            Trans(0, 110, 4, 767),
+            Trans(0, 113, 3, 766),
+            Trans(0, 114, 3, 766),
+            Trans(0, 115, 3, 766),
+            Trans(0, 116, 3, 766),
+            Trans(0, 144, 1, 764),
         ],
         k: 1,
     },
     /* 539 - "PatternArgs" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 802), Trans(0, 111, 2, 805)],
+        transitions: &[Trans(0, 107, 1, 803), Trans(0, 111, 2, 806)],
         k: 1,
     },
     /* 540 - "PatternArgsList" */
@@ -9329,51 +9333,51 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 803),
-            Trans(1, 71, 2, 803),
-            Trans(1, 72, 2, 803),
-            Trans(1, 87, 2, 803),
-            Trans(1, 94, 2, 803),
-            Trans(1, 95, 2, 803),
-            Trans(1, 96, 2, 803),
-            Trans(1, 104, 2, 803),
-            Trans(1, 108, 4, 804),
-            Trans(1, 110, 2, 803),
-            Trans(1, 113, 2, 803),
-            Trans(1, 114, 2, 803),
-            Trans(1, 115, 2, 803),
-            Trans(1, 116, 2, 803),
-            Trans(1, 144, 2, 803),
-            Trans(3, 5, 4, 804),
-            Trans(3, 37, 4, 804),
-            Trans(3, 41, 4, 804),
-            Trans(3, 75, 4, 804),
-            Trans(3, 78, 4, 804),
-            Trans(3, 80, 4, 804),
-            Trans(3, 90, 4, 804),
-            Trans(3, 93, 4, 804),
-            Trans(3, 98, 4, 804),
-            Trans(3, 99, 4, 804),
-            Trans(3, 108, 4, 804),
-            Trans(3, 112, 4, 804),
+            Trans(1, 6, 2, 804),
+            Trans(1, 71, 2, 804),
+            Trans(1, 72, 2, 804),
+            Trans(1, 87, 2, 804),
+            Trans(1, 94, 2, 804),
+            Trans(1, 95, 2, 804),
+            Trans(1, 96, 2, 804),
+            Trans(1, 104, 2, 804),
+            Trans(1, 108, 4, 805),
+            Trans(1, 110, 2, 804),
+            Trans(1, 113, 2, 804),
+            Trans(1, 114, 2, 804),
+            Trans(1, 115, 2, 804),
+            Trans(1, 116, 2, 804),
+            Trans(1, 144, 2, 804),
+            Trans(3, 5, 4, 805),
+            Trans(3, 37, 4, 805),
+            Trans(3, 41, 4, 805),
+            Trans(3, 75, 4, 805),
+            Trans(3, 78, 4, 805),
+            Trans(3, 80, 4, 805),
+            Trans(3, 90, 4, 805),
+            Trans(3, 93, 4, 805),
+            Trans(3, 98, 4, 805),
+            Trans(3, 99, 4, 805),
+            Trans(3, 108, 4, 805),
+            Trans(3, 112, 4, 805),
         ],
         k: 2,
     },
     /* 541 - "PatternArgsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 806), Trans(0, 108, 2, 807)],
+        transitions: &[Trans(0, 99, 1, 807), Trans(0, 108, 2, 808)],
         k: 1,
     },
     /* 542 - "PatternImplicit" */
     LookaheadDFA {
-        prod0: 801,
+        prod0: 802,
         transitions: &[],
         k: 0,
     },
     /* 543 - "PatternImplicits" */
     LookaheadDFA {
-        prod0: 796,
+        prod0: 797,
         transitions: &[],
         k: 0,
     },
@@ -9383,69 +9387,69 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 90, 3, -1),
             Trans(0, 99, 1, -1),
-            Trans(1, 90, 4, 798),
-            Trans(1, 144, 2, 797),
-            Trans(3, 5, 4, 798),
-            Trans(3, 37, 4, 798),
-            Trans(3, 41, 4, 798),
-            Trans(3, 75, 4, 798),
-            Trans(3, 78, 4, 798),
-            Trans(3, 80, 4, 798),
-            Trans(3, 90, 4, 798),
-            Trans(3, 93, 4, 798),
-            Trans(3, 98, 4, 798),
-            Trans(3, 99, 4, 798),
-            Trans(3, 107, 4, 798),
-            Trans(3, 108, 4, 798),
-            Trans(3, 111, 4, 798),
-            Trans(3, 112, 4, 798),
+            Trans(1, 90, 4, 799),
+            Trans(1, 144, 2, 798),
+            Trans(3, 5, 4, 799),
+            Trans(3, 37, 4, 799),
+            Trans(3, 41, 4, 799),
+            Trans(3, 75, 4, 799),
+            Trans(3, 78, 4, 799),
+            Trans(3, 80, 4, 799),
+            Trans(3, 90, 4, 799),
+            Trans(3, 93, 4, 799),
+            Trans(3, 98, 4, 799),
+            Trans(3, 99, 4, 799),
+            Trans(3, 107, 4, 799),
+            Trans(3, 108, 4, 799),
+            Trans(3, 111, 4, 799),
+            Trans(3, 112, 4, 799),
         ],
         k: 2,
     },
     /* 545 - "PatternImplicitsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 90, 2, 800), Trans(0, 99, 1, 799)],
+        transitions: &[Trans(0, 90, 2, 801), Trans(0, 99, 1, 800)],
         k: 1,
     },
     /* 546 - "PatternList" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 5, 2, 762),
-            Trans(0, 41, 2, 762),
-            Trans(0, 75, 2, 762),
-            Trans(0, 80, 2, 762),
-            Trans(0, 90, 2, 762),
-            Trans(0, 93, 1, 761),
-            Trans(0, 98, 2, 762),
-            Trans(0, 99, 2, 762),
-            Trans(0, 108, 2, 762),
-            Trans(0, 112, 2, 762),
+            Trans(0, 5, 2, 763),
+            Trans(0, 41, 2, 763),
+            Trans(0, 75, 2, 763),
+            Trans(0, 80, 2, 763),
+            Trans(0, 90, 2, 763),
+            Trans(0, 93, 1, 762),
+            Trans(0, 98, 2, 763),
+            Trans(0, 99, 2, 763),
+            Trans(0, 108, 2, 763),
+            Trans(0, 112, 2, 763),
         ],
         k: 1,
     },
     /* 547 - "PerformExpr" */
     LookaheadDFA {
-        prod0: 522,
+        prod0: 523,
         transitions: &[],
         k: 0,
     },
     /* 548 - "Pipe" */
     LookaheadDFA {
-        prod0: 951,
+        prod0: 952,
         transitions: &[],
         k: 0,
     },
     /* 549 - "PipePipe" */
     LookaheadDFA {
-        prod0: 946,
+        prod0: 947,
         transitions: &[],
         k: 0,
     },
     /* 550 - "Plus" */
     LookaheadDFA {
-        prod0: 961,
+        prod0: 962,
         transitions: &[],
         k: 0,
     },
@@ -9453,15 +9457,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 97, 3, 414),
-            Trans(0, 102, 2, 413),
-            Trans(0, 107, 1, 412),
+            Trans(0, 97, 3, 415),
+            Trans(0, 102, 2, 414),
+            Trans(0, 107, 1, 413),
         ],
         k: 1,
     },
     /* 552 - "Postfix" */
     LookaheadDFA {
-        prod0: 409,
+        prod0: 410,
         transitions: &[],
         k: 0,
     },
@@ -9469,49 +9473,49 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 411),
-            Trans(0, 5, 2, 411),
-            Trans(0, 23, 2, 411),
-            Trans(0, 25, 2, 411),
-            Trans(0, 26, 2, 411),
-            Trans(0, 27, 2, 411),
-            Trans(0, 28, 2, 411),
-            Trans(0, 29, 2, 411),
-            Trans(0, 50, 2, 411),
-            Trans(0, 55, 2, 411),
-            Trans(0, 56, 2, 411),
-            Trans(0, 59, 2, 411),
-            Trans(0, 75, 2, 411),
-            Trans(0, 77, 2, 411),
-            Trans(0, 78, 2, 411),
-            Trans(0, 79, 2, 411),
-            Trans(0, 80, 2, 411),
-            Trans(0, 81, 2, 411),
-            Trans(0, 82, 2, 411),
-            Trans(0, 83, 2, 411),
-            Trans(0, 84, 2, 411),
-            Trans(0, 85, 2, 411),
-            Trans(0, 88, 2, 411),
-            Trans(0, 89, 2, 411),
-            Trans(0, 90, 2, 411),
-            Trans(0, 91, 2, 411),
-            Trans(0, 92, 2, 411),
-            Trans(0, 93, 2, 411),
-            Trans(0, 95, 2, 411),
-            Trans(0, 97, 1, 410),
-            Trans(0, 98, 2, 411),
-            Trans(0, 99, 2, 411),
-            Trans(0, 100, 2, 411),
-            Trans(0, 101, 2, 411),
-            Trans(0, 102, 1, 410),
-            Trans(0, 103, 2, 411),
-            Trans(0, 104, 2, 411),
-            Trans(0, 105, 2, 411),
-            Trans(0, 106, 2, 411),
-            Trans(0, 107, 1, 410),
-            Trans(0, 108, 2, 411),
-            Trans(0, 112, 2, 411),
-            Trans(0, 144, 2, 411),
+            Trans(0, 0, 2, 412),
+            Trans(0, 5, 2, 412),
+            Trans(0, 23, 2, 412),
+            Trans(0, 25, 2, 412),
+            Trans(0, 26, 2, 412),
+            Trans(0, 27, 2, 412),
+            Trans(0, 28, 2, 412),
+            Trans(0, 29, 2, 412),
+            Trans(0, 50, 2, 412),
+            Trans(0, 55, 2, 412),
+            Trans(0, 56, 2, 412),
+            Trans(0, 59, 2, 412),
+            Trans(0, 75, 2, 412),
+            Trans(0, 77, 2, 412),
+            Trans(0, 78, 2, 412),
+            Trans(0, 79, 2, 412),
+            Trans(0, 80, 2, 412),
+            Trans(0, 81, 2, 412),
+            Trans(0, 82, 2, 412),
+            Trans(0, 83, 2, 412),
+            Trans(0, 84, 2, 412),
+            Trans(0, 85, 2, 412),
+            Trans(0, 88, 2, 412),
+            Trans(0, 89, 2, 412),
+            Trans(0, 90, 2, 412),
+            Trans(0, 91, 2, 412),
+            Trans(0, 92, 2, 412),
+            Trans(0, 93, 2, 412),
+            Trans(0, 95, 2, 412),
+            Trans(0, 97, 1, 411),
+            Trans(0, 98, 2, 412),
+            Trans(0, 99, 2, 412),
+            Trans(0, 100, 2, 412),
+            Trans(0, 101, 2, 412),
+            Trans(0, 102, 1, 411),
+            Trans(0, 103, 2, 412),
+            Trans(0, 104, 2, 412),
+            Trans(0, 105, 2, 412),
+            Trans(0, 106, 2, 412),
+            Trans(0, 107, 1, 411),
+            Trans(0, 108, 2, 412),
+            Trans(0, 112, 2, 412),
+            Trans(0, 144, 2, 412),
         ],
         k: 1,
     },
@@ -9519,16 +9523,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 15, 8, 403),
-            Trans(0, 16, 8, 403),
-            Trans(0, 30, 6, 401),
-            Trans(0, 52, 7, 402),
-            Trans(0, 86, 5, 400),
-            Trans(0, 87, 5, 400),
-            Trans(0, 94, 4, 399),
-            Trans(0, 103, 2, 397),
-            Trans(0, 104, 1, 396),
-            Trans(0, 105, 3, 398),
+            Trans(0, 15, 8, 404),
+            Trans(0, 16, 8, 404),
+            Trans(0, 30, 6, 402),
+            Trans(0, 52, 7, 403),
+            Trans(0, 86, 5, 401),
+            Trans(0, 87, 5, 401),
+            Trans(0, 94, 4, 400),
+            Trans(0, 103, 2, 398),
+            Trans(0, 104, 1, 397),
+            Trans(0, 105, 3, 399),
         ],
         k: 1,
     },
@@ -9536,44 +9540,44 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 19, 498),
-            Trans(0, 21, 18, 497),
-            Trans(0, 22, 21, 500),
-            Trans(0, 24, 22, 501),
-            Trans(0, 38, 10, 489),
-            Trans(0, 41, 8, 487),
-            Trans(0, 43, 9, 488),
-            Trans(0, 47, 12, 491),
-            Trans(0, 49, 11, 490),
-            Trans(0, 71, 3, 482),
-            Trans(0, 72, 4, 483),
-            Trans(0, 73, 13, 492),
-            Trans(0, 107, 6, 485),
-            Trans(0, 109, 7, 486),
-            Trans(0, 110, 20, 499),
-            Trans(0, 111, 7, 486),
-            Trans(0, 113, 1, 480),
-            Trans(0, 114, 1, 480),
-            Trans(0, 115, 1, 480),
-            Trans(0, 116, 2, 481),
-            Trans(0, 117, 14, 493),
-            Trans(0, 118, 14, 493),
-            Trans(0, 119, 14, 493),
-            Trans(0, 120, 14, 493),
-            Trans(0, 121, 14, 493),
-            Trans(0, 122, 14, 493),
-            Trans(0, 123, 14, 493),
-            Trans(0, 124, 14, 493),
-            Trans(0, 141, 15, 494),
-            Trans(0, 142, 16, 495),
-            Trans(0, 143, 17, 496),
-            Trans(0, 144, 5, 484),
+            Trans(0, 6, 19, 499),
+            Trans(0, 21, 18, 498),
+            Trans(0, 22, 21, 501),
+            Trans(0, 24, 22, 502),
+            Trans(0, 38, 10, 490),
+            Trans(0, 41, 8, 488),
+            Trans(0, 43, 9, 489),
+            Trans(0, 47, 12, 492),
+            Trans(0, 49, 11, 491),
+            Trans(0, 71, 3, 483),
+            Trans(0, 72, 4, 484),
+            Trans(0, 73, 13, 493),
+            Trans(0, 107, 6, 486),
+            Trans(0, 109, 7, 487),
+            Trans(0, 110, 20, 500),
+            Trans(0, 111, 7, 487),
+            Trans(0, 113, 1, 481),
+            Trans(0, 114, 1, 481),
+            Trans(0, 115, 1, 481),
+            Trans(0, 116, 2, 482),
+            Trans(0, 117, 14, 494),
+            Trans(0, 118, 14, 494),
+            Trans(0, 119, 14, 494),
+            Trans(0, 120, 14, 494),
+            Trans(0, 121, 14, 494),
+            Trans(0, 122, 14, 494),
+            Trans(0, 123, 14, 494),
+            Trans(0, 124, 14, 494),
+            Trans(0, 141, 15, 495),
+            Trans(0, 142, 16, 496),
+            Trans(0, 143, 17, 497),
+            Trans(0, 144, 5, 485),
         ],
         k: 1,
     },
     /* 556 - "ProductLit" */
     LookaheadDFA {
-        prod0: 502,
+        prod0: 503,
         transitions: &[],
         k: 0,
     },
@@ -9581,60 +9585,60 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 503),
-            Trans(0, 15, 1, 503),
-            Trans(0, 16, 1, 503),
-            Trans(0, 21, 1, 503),
-            Trans(0, 22, 1, 503),
-            Trans(0, 24, 1, 503),
-            Trans(0, 25, 1, 503),
-            Trans(0, 30, 1, 503),
-            Trans(0, 38, 1, 503),
-            Trans(0, 41, 1, 503),
-            Trans(0, 43, 1, 503),
-            Trans(0, 47, 1, 503),
-            Trans(0, 49, 1, 503),
-            Trans(0, 52, 1, 503),
-            Trans(0, 71, 1, 503),
-            Trans(0, 72, 1, 503),
-            Trans(0, 73, 1, 503),
-            Trans(0, 86, 1, 503),
-            Trans(0, 87, 1, 503),
-            Trans(0, 92, 1, 503),
-            Trans(0, 94, 1, 503),
-            Trans(0, 95, 1, 503),
-            Trans(0, 96, 1, 503),
-            Trans(0, 103, 1, 503),
-            Trans(0, 104, 1, 503),
-            Trans(0, 105, 1, 503),
-            Trans(0, 107, 1, 503),
-            Trans(0, 108, 2, 508),
-            Trans(0, 109, 1, 503),
-            Trans(0, 110, 1, 503),
-            Trans(0, 111, 1, 503),
-            Trans(0, 113, 1, 503),
-            Trans(0, 114, 1, 503),
-            Trans(0, 115, 1, 503),
-            Trans(0, 116, 1, 503),
-            Trans(0, 117, 1, 503),
-            Trans(0, 118, 1, 503),
-            Trans(0, 119, 1, 503),
-            Trans(0, 120, 1, 503),
-            Trans(0, 121, 1, 503),
-            Trans(0, 122, 1, 503),
-            Trans(0, 123, 1, 503),
-            Trans(0, 124, 1, 503),
-            Trans(0, 141, 1, 503),
-            Trans(0, 142, 1, 503),
-            Trans(0, 143, 1, 503),
-            Trans(0, 144, 1, 503),
+            Trans(0, 6, 1, 504),
+            Trans(0, 15, 1, 504),
+            Trans(0, 16, 1, 504),
+            Trans(0, 21, 1, 504),
+            Trans(0, 22, 1, 504),
+            Trans(0, 24, 1, 504),
+            Trans(0, 25, 1, 504),
+            Trans(0, 30, 1, 504),
+            Trans(0, 38, 1, 504),
+            Trans(0, 41, 1, 504),
+            Trans(0, 43, 1, 504),
+            Trans(0, 47, 1, 504),
+            Trans(0, 49, 1, 504),
+            Trans(0, 52, 1, 504),
+            Trans(0, 71, 1, 504),
+            Trans(0, 72, 1, 504),
+            Trans(0, 73, 1, 504),
+            Trans(0, 86, 1, 504),
+            Trans(0, 87, 1, 504),
+            Trans(0, 92, 1, 504),
+            Trans(0, 94, 1, 504),
+            Trans(0, 95, 1, 504),
+            Trans(0, 96, 1, 504),
+            Trans(0, 103, 1, 504),
+            Trans(0, 104, 1, 504),
+            Trans(0, 105, 1, 504),
+            Trans(0, 107, 1, 504),
+            Trans(0, 108, 2, 509),
+            Trans(0, 109, 1, 504),
+            Trans(0, 110, 1, 504),
+            Trans(0, 111, 1, 504),
+            Trans(0, 113, 1, 504),
+            Trans(0, 114, 1, 504),
+            Trans(0, 115, 1, 504),
+            Trans(0, 116, 1, 504),
+            Trans(0, 117, 1, 504),
+            Trans(0, 118, 1, 504),
+            Trans(0, 119, 1, 504),
+            Trans(0, 120, 1, 504),
+            Trans(0, 121, 1, 504),
+            Trans(0, 122, 1, 504),
+            Trans(0, 123, 1, 504),
+            Trans(0, 124, 1, 504),
+            Trans(0, 141, 1, 504),
+            Trans(0, 142, 1, 504),
+            Trans(0, 143, 1, 504),
+            Trans(0, 144, 1, 504),
         ],
         k: 1,
     },
     /* 558 - "ProductLitOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 506), Trans(0, 108, 2, 507)],
+        transitions: &[Trans(0, 99, 1, 507), Trans(0, 108, 2, 508)],
         k: 1,
     },
     /* 559 - "ProductLitOptList" */
@@ -9643,109 +9647,109 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 504),
-            Trans(1, 15, 2, 504),
-            Trans(1, 16, 2, 504),
-            Trans(1, 21, 2, 504),
-            Trans(1, 22, 2, 504),
-            Trans(1, 24, 2, 504),
-            Trans(1, 25, 2, 504),
-            Trans(1, 30, 2, 504),
-            Trans(1, 38, 2, 504),
-            Trans(1, 41, 2, 504),
-            Trans(1, 43, 2, 504),
-            Trans(1, 47, 2, 504),
-            Trans(1, 49, 2, 504),
-            Trans(1, 52, 2, 504),
-            Trans(1, 71, 2, 504),
-            Trans(1, 72, 2, 504),
-            Trans(1, 73, 2, 504),
-            Trans(1, 86, 2, 504),
-            Trans(1, 87, 2, 504),
-            Trans(1, 92, 2, 504),
-            Trans(1, 94, 2, 504),
-            Trans(1, 95, 2, 504),
-            Trans(1, 96, 2, 504),
-            Trans(1, 103, 2, 504),
-            Trans(1, 104, 2, 504),
-            Trans(1, 105, 2, 504),
-            Trans(1, 107, 2, 504),
-            Trans(1, 108, 4, 505),
-            Trans(1, 109, 2, 504),
-            Trans(1, 110, 2, 504),
-            Trans(1, 111, 2, 504),
-            Trans(1, 113, 2, 504),
-            Trans(1, 114, 2, 504),
-            Trans(1, 115, 2, 504),
-            Trans(1, 116, 2, 504),
-            Trans(1, 117, 2, 504),
-            Trans(1, 118, 2, 504),
-            Trans(1, 119, 2, 504),
-            Trans(1, 120, 2, 504),
-            Trans(1, 121, 2, 504),
-            Trans(1, 122, 2, 504),
-            Trans(1, 123, 2, 504),
-            Trans(1, 124, 2, 504),
-            Trans(1, 141, 2, 504),
-            Trans(1, 142, 2, 504),
-            Trans(1, 143, 2, 504),
-            Trans(1, 144, 2, 504),
-            Trans(3, 0, 4, 505),
-            Trans(3, 5, 4, 505),
-            Trans(3, 13, 4, 505),
-            Trans(3, 17, 4, 505),
-            Trans(3, 20, 4, 505),
-            Trans(3, 23, 4, 505),
-            Trans(3, 25, 4, 505),
-            Trans(3, 26, 4, 505),
-            Trans(3, 27, 4, 505),
-            Trans(3, 28, 4, 505),
-            Trans(3, 29, 4, 505),
-            Trans(3, 41, 4, 505),
-            Trans(3, 50, 4, 505),
-            Trans(3, 54, 4, 505),
-            Trans(3, 55, 4, 505),
-            Trans(3, 56, 4, 505),
-            Trans(3, 59, 4, 505),
-            Trans(3, 64, 4, 505),
-            Trans(3, 75, 4, 505),
-            Trans(3, 77, 4, 505),
-            Trans(3, 78, 4, 505),
-            Trans(3, 79, 4, 505),
-            Trans(3, 80, 4, 505),
-            Trans(3, 81, 4, 505),
-            Trans(3, 82, 4, 505),
-            Trans(3, 83, 4, 505),
-            Trans(3, 84, 4, 505),
-            Trans(3, 85, 4, 505),
-            Trans(3, 88, 4, 505),
-            Trans(3, 89, 4, 505),
-            Trans(3, 90, 4, 505),
-            Trans(3, 91, 4, 505),
-            Trans(3, 92, 4, 505),
-            Trans(3, 93, 4, 505),
-            Trans(3, 95, 4, 505),
-            Trans(3, 97, 4, 505),
-            Trans(3, 98, 4, 505),
-            Trans(3, 99, 4, 505),
-            Trans(3, 100, 4, 505),
-            Trans(3, 101, 4, 505),
-            Trans(3, 102, 4, 505),
-            Trans(3, 103, 4, 505),
-            Trans(3, 104, 4, 505),
-            Trans(3, 105, 4, 505),
-            Trans(3, 106, 4, 505),
-            Trans(3, 107, 4, 505),
-            Trans(3, 108, 4, 505),
-            Trans(3, 111, 4, 505),
-            Trans(3, 112, 4, 505),
-            Trans(3, 144, 4, 505),
+            Trans(1, 6, 2, 505),
+            Trans(1, 15, 2, 505),
+            Trans(1, 16, 2, 505),
+            Trans(1, 21, 2, 505),
+            Trans(1, 22, 2, 505),
+            Trans(1, 24, 2, 505),
+            Trans(1, 25, 2, 505),
+            Trans(1, 30, 2, 505),
+            Trans(1, 38, 2, 505),
+            Trans(1, 41, 2, 505),
+            Trans(1, 43, 2, 505),
+            Trans(1, 47, 2, 505),
+            Trans(1, 49, 2, 505),
+            Trans(1, 52, 2, 505),
+            Trans(1, 71, 2, 505),
+            Trans(1, 72, 2, 505),
+            Trans(1, 73, 2, 505),
+            Trans(1, 86, 2, 505),
+            Trans(1, 87, 2, 505),
+            Trans(1, 92, 2, 505),
+            Trans(1, 94, 2, 505),
+            Trans(1, 95, 2, 505),
+            Trans(1, 96, 2, 505),
+            Trans(1, 103, 2, 505),
+            Trans(1, 104, 2, 505),
+            Trans(1, 105, 2, 505),
+            Trans(1, 107, 2, 505),
+            Trans(1, 108, 4, 506),
+            Trans(1, 109, 2, 505),
+            Trans(1, 110, 2, 505),
+            Trans(1, 111, 2, 505),
+            Trans(1, 113, 2, 505),
+            Trans(1, 114, 2, 505),
+            Trans(1, 115, 2, 505),
+            Trans(1, 116, 2, 505),
+            Trans(1, 117, 2, 505),
+            Trans(1, 118, 2, 505),
+            Trans(1, 119, 2, 505),
+            Trans(1, 120, 2, 505),
+            Trans(1, 121, 2, 505),
+            Trans(1, 122, 2, 505),
+            Trans(1, 123, 2, 505),
+            Trans(1, 124, 2, 505),
+            Trans(1, 141, 2, 505),
+            Trans(1, 142, 2, 505),
+            Trans(1, 143, 2, 505),
+            Trans(1, 144, 2, 505),
+            Trans(3, 0, 4, 506),
+            Trans(3, 5, 4, 506),
+            Trans(3, 13, 4, 506),
+            Trans(3, 17, 4, 506),
+            Trans(3, 20, 4, 506),
+            Trans(3, 23, 4, 506),
+            Trans(3, 25, 4, 506),
+            Trans(3, 26, 4, 506),
+            Trans(3, 27, 4, 506),
+            Trans(3, 28, 4, 506),
+            Trans(3, 29, 4, 506),
+            Trans(3, 41, 4, 506),
+            Trans(3, 50, 4, 506),
+            Trans(3, 54, 4, 506),
+            Trans(3, 55, 4, 506),
+            Trans(3, 56, 4, 506),
+            Trans(3, 59, 4, 506),
+            Trans(3, 64, 4, 506),
+            Trans(3, 75, 4, 506),
+            Trans(3, 77, 4, 506),
+            Trans(3, 78, 4, 506),
+            Trans(3, 79, 4, 506),
+            Trans(3, 80, 4, 506),
+            Trans(3, 81, 4, 506),
+            Trans(3, 82, 4, 506),
+            Trans(3, 83, 4, 506),
+            Trans(3, 84, 4, 506),
+            Trans(3, 85, 4, 506),
+            Trans(3, 88, 4, 506),
+            Trans(3, 89, 4, 506),
+            Trans(3, 90, 4, 506),
+            Trans(3, 91, 4, 506),
+            Trans(3, 92, 4, 506),
+            Trans(3, 93, 4, 506),
+            Trans(3, 95, 4, 506),
+            Trans(3, 97, 4, 506),
+            Trans(3, 98, 4, 506),
+            Trans(3, 99, 4, 506),
+            Trans(3, 100, 4, 506),
+            Trans(3, 101, 4, 506),
+            Trans(3, 102, 4, 506),
+            Trans(3, 103, 4, 506),
+            Trans(3, 104, 4, 506),
+            Trans(3, 105, 4, 506),
+            Trans(3, 106, 4, 506),
+            Trans(3, 107, 4, 506),
+            Trans(3, 108, 4, 506),
+            Trans(3, 111, 4, 506),
+            Trans(3, 112, 4, 506),
+            Trans(3, 144, 4, 506),
         ],
         k: 2,
     },
     /* 560 - "ProductPattern" */
     LookaheadDFA {
-        prod0: 783,
+        prod0: 784,
         transitions: &[],
         k: 0,
     },
@@ -9753,28 +9757,28 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 784),
-            Trans(0, 71, 1, 784),
-            Trans(0, 72, 1, 784),
-            Trans(0, 87, 1, 784),
-            Trans(0, 94, 1, 784),
-            Trans(0, 95, 1, 784),
-            Trans(0, 96, 1, 784),
-            Trans(0, 104, 1, 784),
-            Trans(0, 108, 2, 789),
-            Trans(0, 110, 1, 784),
-            Trans(0, 113, 1, 784),
-            Trans(0, 114, 1, 784),
-            Trans(0, 115, 1, 784),
-            Trans(0, 116, 1, 784),
-            Trans(0, 144, 1, 784),
+            Trans(0, 6, 1, 785),
+            Trans(0, 71, 1, 785),
+            Trans(0, 72, 1, 785),
+            Trans(0, 87, 1, 785),
+            Trans(0, 94, 1, 785),
+            Trans(0, 95, 1, 785),
+            Trans(0, 96, 1, 785),
+            Trans(0, 104, 1, 785),
+            Trans(0, 108, 2, 790),
+            Trans(0, 110, 1, 785),
+            Trans(0, 113, 1, 785),
+            Trans(0, 114, 1, 785),
+            Trans(0, 115, 1, 785),
+            Trans(0, 116, 1, 785),
+            Trans(0, 144, 1, 785),
         ],
         k: 1,
     },
     /* 562 - "ProductPatternOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 787), Trans(0, 108, 2, 788)],
+        transitions: &[Trans(0, 99, 1, 788), Trans(0, 108, 2, 789)],
         k: 1,
     },
     /* 563 - "ProductPatternOptList" */
@@ -9783,51 +9787,51 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 785),
-            Trans(1, 71, 2, 785),
-            Trans(1, 72, 2, 785),
-            Trans(1, 87, 2, 785),
-            Trans(1, 94, 2, 785),
-            Trans(1, 95, 2, 785),
-            Trans(1, 96, 2, 785),
-            Trans(1, 104, 2, 785),
-            Trans(1, 108, 4, 786),
-            Trans(1, 110, 2, 785),
-            Trans(1, 113, 2, 785),
-            Trans(1, 114, 2, 785),
-            Trans(1, 115, 2, 785),
-            Trans(1, 116, 2, 785),
-            Trans(1, 144, 2, 785),
-            Trans(3, 5, 4, 786),
-            Trans(3, 37, 4, 786),
-            Trans(3, 41, 4, 786),
-            Trans(3, 75, 4, 786),
-            Trans(3, 78, 4, 786),
-            Trans(3, 80, 4, 786),
-            Trans(3, 90, 4, 786),
-            Trans(3, 93, 4, 786),
-            Trans(3, 98, 4, 786),
-            Trans(3, 99, 4, 786),
-            Trans(3, 108, 4, 786),
-            Trans(3, 112, 4, 786),
+            Trans(1, 6, 2, 786),
+            Trans(1, 71, 2, 786),
+            Trans(1, 72, 2, 786),
+            Trans(1, 87, 2, 786),
+            Trans(1, 94, 2, 786),
+            Trans(1, 95, 2, 786),
+            Trans(1, 96, 2, 786),
+            Trans(1, 104, 2, 786),
+            Trans(1, 108, 4, 787),
+            Trans(1, 110, 2, 786),
+            Trans(1, 113, 2, 786),
+            Trans(1, 114, 2, 786),
+            Trans(1, 115, 2, 786),
+            Trans(1, 116, 2, 786),
+            Trans(1, 144, 2, 786),
+            Trans(3, 5, 4, 787),
+            Trans(3, 37, 4, 787),
+            Trans(3, 41, 4, 787),
+            Trans(3, 75, 4, 787),
+            Trans(3, 78, 4, 787),
+            Trans(3, 80, 4, 787),
+            Trans(3, 90, 4, 787),
+            Trans(3, 93, 4, 787),
+            Trans(3, 98, 4, 787),
+            Trans(3, 99, 4, 787),
+            Trans(3, 108, 4, 787),
+            Trans(3, 112, 4, 787),
         ],
         k: 2,
     },
     /* 564 - "ProductStart" */
     LookaheadDFA {
-        prod0: 968,
+        prod0: 969,
         transitions: &[],
         k: 0,
     },
     /* 565 - "Program" */
     LookaheadDFA {
-        prod0: 1070,
+        prod0: 1071,
         transitions: &[],
         k: 0,
     },
     /* 566 - "QDot" */
     LookaheadDFA {
-        prod0: 958,
+        prod0: 959,
         transitions: &[],
         k: 0,
     },
@@ -9835,39 +9839,39 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 70, 3, 324),
-            Trans(0, 83, 2, 323),
-            Trans(0, 115, 1, 322),
+            Trans(0, 70, 3, 325),
+            Trans(0, 83, 2, 324),
+            Trans(0, 115, 1, 323),
         ],
         k: 1,
     },
     /* 568 - "Quantifier" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 15, 1, 407), Trans(0, 16, 2, 408)],
+        transitions: &[Trans(0, 15, 1, 408), Trans(0, 16, 2, 409)],
         k: 1,
     },
     /* 569 - "Question" */
     LookaheadDFA {
-        prod0: 932,
+        prod0: 933,
         transitions: &[],
         k: 0,
     },
     /* 570 - "QuoteExpr" */
     LookaheadDFA {
-        prod0: 1064,
+        prod0: 1065,
         transitions: &[],
         k: 0,
     },
     /* 571 - "QuoteExprOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 111, 2, 1066), Trans(0, 144, 1, 1065)],
+        transitions: &[Trans(0, 111, 2, 1067), Trans(0, 144, 1, 1066)],
         k: 1,
     },
     /* 572 - "RBrace" */
     LookaheadDFA {
-        prod0: 970,
+        prod0: 971,
         transitions: &[],
         k: 0,
     },
@@ -9879,19 +9883,19 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 574 - "RParen" */
     LookaheadDFA {
-        prod0: 966,
+        prod0: 967,
         transitions: &[],
         k: 0,
     },
     /* 575 - "RRBracket" */
     LookaheadDFA {
-        prod0: 881,
+        prod0: 882,
         transitions: &[],
         k: 0,
     },
     /* 576 - "RecordBase" */
     LookaheadDFA {
-        prod0: 569,
+        prod0: 570,
         transitions: &[],
         k: 0,
     },
@@ -9899,33 +9903,33 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 570),
-            Trans(0, 99, 1, 570),
-            Trans(0, 112, 2, 571),
+            Trans(0, 75, 1, 571),
+            Trans(0, 99, 1, 571),
+            Trans(0, 112, 2, 572),
         ],
         k: 1,
     },
     /* 578 - "RecordBody" */
     LookaheadDFA {
-        prod0: 558,
+        prod0: 559,
         transitions: &[],
         k: 0,
     },
     /* 579 - "RecordBodyGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 112, 1, 559), Trans(0, 144, 2, 560)],
+        transitions: &[Trans(0, 112, 1, 560), Trans(0, 144, 2, 561)],
         k: 1,
     },
     /* 580 - "RecordStart" */
     LookaheadDFA {
-        prod0: 967,
+        prod0: 968,
         transitions: &[],
         k: 0,
     },
     /* 581 - "RecordTail" */
     LookaheadDFA {
-        prod0: 562,
+        prod0: 563,
         transitions: &[],
         k: 0,
     },
@@ -9933,11 +9937,11 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 563),
-            Trans(0, 99, 1, 563),
-            Trans(0, 101, 2, 564),
-            Trans(0, 112, 2, 564),
-            Trans(0, 144, 2, 564),
+            Trans(0, 75, 1, 564),
+            Trans(0, 99, 1, 564),
+            Trans(0, 101, 2, 565),
+            Trans(0, 112, 2, 565),
+            Trans(0, 144, 2, 565),
         ],
         k: 1,
     },
@@ -9945,27 +9949,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 101, 1, 565),
-            Trans(0, 112, 2, 568),
-            Trans(0, 144, 1, 565),
+            Trans(0, 101, 1, 566),
+            Trans(0, 112, 2, 569),
+            Trans(0, 144, 1, 566),
         ],
         k: 1,
     },
     /* 584 - "RecordTailOptGroup" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 101, 2, 567), Trans(0, 144, 1, 566)],
+        transitions: &[Trans(0, 101, 2, 568), Trans(0, 144, 1, 567)],
         k: 1,
     },
     /* 585 - "RecordType" */
     LookaheadDFA {
-        prod0: 551,
+        prod0: 552,
         transitions: &[],
         k: 0,
     },
     /* 586 - "RecordTypeTail" */
     LookaheadDFA {
-        prod0: 552,
+        prod0: 553,
         transitions: &[],
         k: 0,
     },
@@ -9973,12 +9977,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 2, 554),
-            Trans(0, 75, 1, 553),
-            Trans(0, 95, 2, 554),
-            Trans(0, 99, 1, 553),
-            Trans(0, 112, 2, 554),
-            Trans(0, 144, 2, 554),
+            Trans(0, 59, 2, 555),
+            Trans(0, 75, 1, 554),
+            Trans(0, 95, 2, 555),
+            Trans(0, 99, 1, 554),
+            Trans(0, 112, 2, 555),
+            Trans(0, 144, 2, 555),
         ],
         k: 1,
     },
@@ -9986,22 +9990,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 59, 1, 555),
-            Trans(0, 95, 1, 555),
-            Trans(0, 112, 2, 556),
-            Trans(0, 144, 1, 555),
+            Trans(0, 59, 1, 556),
+            Trans(0, 95, 1, 556),
+            Trans(0, 112, 2, 557),
+            Trans(0, 144, 1, 556),
         ],
         k: 1,
     },
     /* 589 - "ReturnHandler" */
     LookaheadDFA {
-        prod0: 864,
+        prod0: 865,
         transitions: &[],
         k: 0,
     },
     /* 590 - "ReturnStmt" */
     LookaheadDFA {
-        prod0: 220,
+        prod0: 221,
         transitions: &[],
         k: 0,
     },
@@ -10009,53 +10013,53 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 222),
-            Trans(0, 6, 1, 221),
-            Trans(0, 15, 1, 221),
-            Trans(0, 16, 1, 221),
-            Trans(0, 21, 1, 221),
-            Trans(0, 22, 1, 221),
-            Trans(0, 24, 1, 221),
-            Trans(0, 25, 1, 221),
-            Trans(0, 30, 1, 221),
-            Trans(0, 38, 1, 221),
-            Trans(0, 41, 1, 221),
-            Trans(0, 43, 1, 221),
-            Trans(0, 47, 1, 221),
-            Trans(0, 49, 1, 221),
-            Trans(0, 52, 1, 221),
-            Trans(0, 71, 1, 221),
-            Trans(0, 72, 1, 221),
-            Trans(0, 73, 1, 221),
-            Trans(0, 75, 2, 222),
-            Trans(0, 77, 2, 222),
-            Trans(0, 86, 1, 221),
-            Trans(0, 87, 1, 221),
-            Trans(0, 94, 1, 221),
-            Trans(0, 103, 1, 221),
-            Trans(0, 104, 1, 221),
-            Trans(0, 105, 1, 221),
-            Trans(0, 107, 1, 221),
-            Trans(0, 109, 1, 221),
-            Trans(0, 110, 1, 221),
-            Trans(0, 111, 1, 221),
-            Trans(0, 112, 2, 222),
-            Trans(0, 113, 1, 221),
-            Trans(0, 114, 1, 221),
-            Trans(0, 115, 1, 221),
-            Trans(0, 116, 1, 221),
-            Trans(0, 117, 1, 221),
-            Trans(0, 118, 1, 221),
-            Trans(0, 119, 1, 221),
-            Trans(0, 120, 1, 221),
-            Trans(0, 121, 1, 221),
-            Trans(0, 122, 1, 221),
-            Trans(0, 123, 1, 221),
-            Trans(0, 124, 1, 221),
-            Trans(0, 141, 1, 221),
-            Trans(0, 142, 1, 221),
-            Trans(0, 143, 1, 221),
-            Trans(0, 144, 1, 221),
+            Trans(0, 0, 2, 223),
+            Trans(0, 6, 1, 222),
+            Trans(0, 15, 1, 222),
+            Trans(0, 16, 1, 222),
+            Trans(0, 21, 1, 222),
+            Trans(0, 22, 1, 222),
+            Trans(0, 24, 1, 222),
+            Trans(0, 25, 1, 222),
+            Trans(0, 30, 1, 222),
+            Trans(0, 38, 1, 222),
+            Trans(0, 41, 1, 222),
+            Trans(0, 43, 1, 222),
+            Trans(0, 47, 1, 222),
+            Trans(0, 49, 1, 222),
+            Trans(0, 52, 1, 222),
+            Trans(0, 71, 1, 222),
+            Trans(0, 72, 1, 222),
+            Trans(0, 73, 1, 222),
+            Trans(0, 75, 2, 223),
+            Trans(0, 77, 2, 223),
+            Trans(0, 86, 1, 222),
+            Trans(0, 87, 1, 222),
+            Trans(0, 94, 1, 222),
+            Trans(0, 103, 1, 222),
+            Trans(0, 104, 1, 222),
+            Trans(0, 105, 1, 222),
+            Trans(0, 107, 1, 222),
+            Trans(0, 109, 1, 222),
+            Trans(0, 110, 1, 222),
+            Trans(0, 111, 1, 222),
+            Trans(0, 112, 2, 223),
+            Trans(0, 113, 1, 222),
+            Trans(0, 114, 1, 222),
+            Trans(0, 115, 1, 222),
+            Trans(0, 116, 1, 222),
+            Trans(0, 117, 1, 222),
+            Trans(0, 118, 1, 222),
+            Trans(0, 119, 1, 222),
+            Trans(0, 120, 1, 222),
+            Trans(0, 121, 1, 222),
+            Trans(0, 122, 1, 222),
+            Trans(0, 123, 1, 222),
+            Trans(0, 124, 1, 222),
+            Trans(0, 141, 1, 222),
+            Trans(0, 142, 1, 222),
+            Trans(0, 143, 1, 222),
+            Trans(0, 144, 1, 222),
         ],
         k: 1,
     },
@@ -10063,15 +10067,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 56, 2, 209),
-            Trans(0, 83, 1, 208),
-            Trans(0, 144, 3, 210),
+            Trans(0, 56, 2, 210),
+            Trans(0, 83, 1, 209),
+            Trans(0, 144, 3, 211),
         ],
         k: 1,
     },
     /* 593 - "Semi" */
     LookaheadDFA {
-        prod0: 935,
+        prod0: 936,
         transitions: &[],
         k: 0,
     },
@@ -10083,7 +10087,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 595 - "Seq" */
     LookaheadDFA {
-        prod0: 341,
+        prod0: 342,
         transitions: &[],
         k: 0,
     },
@@ -10091,46 +10095,46 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 343),
-            Trans(0, 5, 2, 343),
-            Trans(0, 23, 2, 343),
-            Trans(0, 25, 2, 343),
-            Trans(0, 26, 1, 342),
-            Trans(0, 27, 1, 342),
-            Trans(0, 28, 1, 342),
-            Trans(0, 29, 1, 342),
-            Trans(0, 50, 2, 343),
-            Trans(0, 55, 2, 343),
-            Trans(0, 56, 2, 343),
-            Trans(0, 59, 2, 343),
-            Trans(0, 75, 2, 343),
-            Trans(0, 77, 2, 343),
-            Trans(0, 78, 2, 343),
-            Trans(0, 79, 1, 342),
-            Trans(0, 80, 2, 343),
-            Trans(0, 81, 1, 342),
-            Trans(0, 82, 1, 342),
-            Trans(0, 83, 1, 342),
-            Trans(0, 84, 1, 342),
-            Trans(0, 85, 1, 342),
-            Trans(0, 88, 1, 342),
-            Trans(0, 89, 1, 342),
-            Trans(0, 90, 1, 342),
-            Trans(0, 91, 1, 342),
-            Trans(0, 92, 2, 343),
-            Trans(0, 93, 1, 342),
-            Trans(0, 95, 2, 343),
-            Trans(0, 98, 2, 343),
-            Trans(0, 99, 2, 343),
-            Trans(0, 100, 2, 343),
-            Trans(0, 101, 2, 343),
-            Trans(0, 103, 1, 342),
-            Trans(0, 104, 1, 342),
-            Trans(0, 105, 1, 342),
-            Trans(0, 106, 1, 342),
-            Trans(0, 108, 2, 343),
-            Trans(0, 112, 2, 343),
-            Trans(0, 144, 2, 343),
+            Trans(0, 0, 2, 344),
+            Trans(0, 5, 2, 344),
+            Trans(0, 23, 2, 344),
+            Trans(0, 25, 2, 344),
+            Trans(0, 26, 1, 343),
+            Trans(0, 27, 1, 343),
+            Trans(0, 28, 1, 343),
+            Trans(0, 29, 1, 343),
+            Trans(0, 50, 2, 344),
+            Trans(0, 55, 2, 344),
+            Trans(0, 56, 2, 344),
+            Trans(0, 59, 2, 344),
+            Trans(0, 75, 2, 344),
+            Trans(0, 77, 2, 344),
+            Trans(0, 78, 2, 344),
+            Trans(0, 79, 1, 343),
+            Trans(0, 80, 2, 344),
+            Trans(0, 81, 1, 343),
+            Trans(0, 82, 1, 343),
+            Trans(0, 83, 1, 343),
+            Trans(0, 84, 1, 343),
+            Trans(0, 85, 1, 343),
+            Trans(0, 88, 1, 343),
+            Trans(0, 89, 1, 343),
+            Trans(0, 90, 1, 343),
+            Trans(0, 91, 1, 343),
+            Trans(0, 92, 2, 344),
+            Trans(0, 93, 1, 343),
+            Trans(0, 95, 2, 344),
+            Trans(0, 98, 2, 344),
+            Trans(0, 99, 2, 344),
+            Trans(0, 100, 2, 344),
+            Trans(0, 101, 2, 344),
+            Trans(0, 103, 1, 343),
+            Trans(0, 104, 1, 343),
+            Trans(0, 105, 1, 343),
+            Trans(0, 106, 1, 343),
+            Trans(0, 108, 2, 344),
+            Trans(0, 112, 2, 344),
+            Trans(0, 144, 2, 344),
         ],
         k: 1,
     },
@@ -10138,57 +10142,57 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 0, 2, 345),
-            Trans(0, 5, 2, 345),
-            Trans(0, 23, 2, 345),
-            Trans(0, 25, 2, 345),
-            Trans(0, 50, 2, 345),
-            Trans(0, 55, 2, 345),
-            Trans(0, 56, 2, 345),
-            Trans(0, 59, 2, 345),
-            Trans(0, 75, 2, 345),
-            Trans(0, 77, 2, 345),
-            Trans(0, 78, 2, 345),
-            Trans(0, 80, 2, 345),
-            Trans(0, 92, 1, 344),
-            Trans(0, 95, 2, 345),
-            Trans(0, 98, 2, 345),
-            Trans(0, 99, 2, 345),
-            Trans(0, 100, 2, 345),
-            Trans(0, 101, 2, 345),
-            Trans(0, 108, 2, 345),
-            Trans(0, 112, 2, 345),
-            Trans(0, 144, 2, 345),
+            Trans(0, 0, 2, 346),
+            Trans(0, 5, 2, 346),
+            Trans(0, 23, 2, 346),
+            Trans(0, 25, 2, 346),
+            Trans(0, 50, 2, 346),
+            Trans(0, 55, 2, 346),
+            Trans(0, 56, 2, 346),
+            Trans(0, 59, 2, 346),
+            Trans(0, 75, 2, 346),
+            Trans(0, 77, 2, 346),
+            Trans(0, 78, 2, 346),
+            Trans(0, 80, 2, 346),
+            Trans(0, 92, 1, 345),
+            Trans(0, 95, 2, 346),
+            Trans(0, 98, 2, 346),
+            Trans(0, 99, 2, 346),
+            Trans(0, 100, 2, 346),
+            Trans(0, 101, 2, 346),
+            Trans(0, 108, 2, 346),
+            Trans(0, 112, 2, 346),
+            Trans(0, 144, 2, 346),
         ],
         k: 1,
     },
     /* 598 - "Slash" */
     LookaheadDFA {
-        prod0: 964,
+        prod0: 965,
         transitions: &[],
         k: 0,
     },
     /* 599 - "SpliceExpr" */
     LookaheadDFA {
-        prod0: 1068,
+        prod0: 1069,
         transitions: &[],
         k: 0,
     },
     /* 600 - "Square" */
     LookaheadDFA {
-        prod0: 882,
+        prod0: 883,
         transitions: &[],
         k: 0,
     },
     /* 601 - "Star" */
     LookaheadDFA {
-        prod0: 963,
+        prod0: 964,
         transitions: &[],
         k: 0,
     },
     /* 602 - "StepArm" */
     LookaheadDFA {
-        prod0: 754,
+        prod0: 755,
         transitions: &[],
         k: 0,
     },
@@ -10196,21 +10200,21 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 25, 2, 758),
-            Trans(0, 95, 1, 755),
-            Trans(0, 144, 1, 755),
+            Trans(0, 25, 2, 759),
+            Trans(0, 95, 1, 756),
+            Trans(0, 144, 1, 756),
         ],
         k: 1,
     },
     /* 604 - "StepArmOptList" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 25, 2, 757), Trans(0, 99, 1, 756)],
+        transitions: &[Trans(0, 25, 2, 758), Trans(0, 99, 1, 757)],
         k: 1,
     },
     /* 605 - "StepArms" */
     LookaheadDFA {
-        prod0: 742,
+        prod0: 743,
         transitions: &[],
         k: 0,
     },
@@ -10218,12 +10222,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 25, 2, 744),
-            Trans(0, 75, 1, 743),
-            Trans(0, 95, 2, 744),
-            Trans(0, 99, 1, 743),
-            Trans(0, 112, 2, 744),
-            Trans(0, 144, 2, 744),
+            Trans(0, 25, 2, 745),
+            Trans(0, 75, 1, 744),
+            Trans(0, 95, 2, 745),
+            Trans(0, 99, 1, 744),
+            Trans(0, 112, 2, 745),
+            Trans(0, 144, 2, 745),
         ],
         k: 1,
     },
@@ -10231,16 +10235,16 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 25, 1, 745),
-            Trans(0, 95, 1, 745),
-            Trans(0, 112, 2, 746),
-            Trans(0, 144, 1, 745),
+            Trans(0, 25, 1, 746),
+            Trans(0, 95, 1, 746),
+            Trans(0, 112, 2, 747),
+            Trans(0, 144, 1, 746),
         ],
         k: 1,
     },
     /* 608 - "StepArmsTail" */
     LookaheadDFA {
-        prod0: 747,
+        prod0: 748,
         transitions: &[],
         k: 0,
     },
@@ -10248,9 +10252,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 748),
-            Trans(0, 99, 1, 748),
-            Trans(0, 112, 2, 753),
+            Trans(0, 75, 1, 749),
+            Trans(0, 99, 1, 749),
+            Trans(0, 112, 2, 754),
         ],
         k: 1,
     },
@@ -10258,10 +10262,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 25, 1, 751),
-            Trans(0, 95, 1, 751),
-            Trans(0, 112, 2, 752),
-            Trans(0, 144, 1, 751),
+            Trans(0, 25, 1, 752),
+            Trans(0, 95, 1, 752),
+            Trans(0, 112, 2, 753),
+            Trans(0, 144, 1, 752),
         ],
         k: 1,
     },
@@ -10269,37 +10273,37 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 25, 2, 750),
-            Trans(0, 75, 1, 749),
-            Trans(0, 95, 2, 750),
-            Trans(0, 99, 1, 749),
-            Trans(0, 112, 2, 750),
-            Trans(0, 144, 2, 750),
+            Trans(0, 25, 2, 751),
+            Trans(0, 75, 1, 750),
+            Trans(0, 95, 2, 751),
+            Trans(0, 99, 1, 750),
+            Trans(0, 112, 2, 751),
+            Trans(0, 144, 2, 751),
         ],
         k: 1,
     },
     /* 612 - "StepBinder" */
     LookaheadDFA {
-        prod0: 759,
+        prod0: 760,
         transitions: &[],
         k: 0,
     },
     /* 613 - "StepBody" */
     LookaheadDFA {
-        prod0: 741,
+        prod0: 742,
         transitions: &[],
         k: 0,
     },
     /* 614 - "StepExpr" */
     LookaheadDFA {
-        prod0: 738,
+        prod0: 739,
         transitions: &[],
         k: 0,
     },
     /* 615 - "StepExprOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 98, 1, 739), Trans(0, 111, 2, 740)],
+        transitions: &[Trans(0, 98, 1, 740), Trans(0, 111, 2, 741)],
         k: 1,
     },
     /* 616 - "Stmt" */
@@ -10564,6 +10568,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(14, 6, 39, 16),
             Trans(14, 94, 39, 16),
             Trans(14, 95, 39, 16),
+            Trans(14, 96, 39, 16),
             Trans(14, 107, 39, 16),
             Trans(14, 110, 39, 16),
             Trans(14, 144, 39, 16),
@@ -11386,41 +11391,41 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 626 - "StructBody" */
     LookaheadDFA {
-        prod0: 244,
+        prod0: 245,
         transitions: &[],
         k: 0,
     },
     /* 627 - "StructDecl" */
     LookaheadDFA {
-        prod0: 232,
+        prod0: 233,
         transitions: &[],
         k: 0,
     },
     /* 628 - "StructDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 87, 1, 235), Trans(0, 144, 2, 236)],
+        transitions: &[Trans(0, 87, 1, 236), Trans(0, 144, 2, 237)],
         k: 1,
     },
     /* 629 - "StructDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 233), Trans(0, 111, 2, 234)],
+        transitions: &[Trans(0, 107, 1, 234), Trans(0, 111, 2, 235)],
         k: 1,
     },
     /* 630 - "StructHead" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 12, 1, 237), Trans(0, 44, 2, 238)],
+        transitions: &[Trans(0, 12, 1, 238), Trans(0, 44, 2, 239)],
         k: 1,
     },
     /* 631 - "StructHeadOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 87, 2, 242),
-            Trans(0, 107, 1, 241),
-            Trans(0, 144, 2, 242),
+            Trans(0, 87, 2, 243),
+            Trans(0, 107, 1, 242),
+            Trans(0, 144, 2, 243),
         ],
         k: 1,
     },
@@ -11428,54 +11433,54 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 87, 2, 240),
-            Trans(0, 107, 1, 239),
-            Trans(0, 144, 2, 240),
+            Trans(0, 87, 2, 241),
+            Trans(0, 107, 1, 240),
+            Trans(0, 144, 2, 241),
         ],
         k: 1,
     },
     /* 633 - "SyntaxDecl" */
     LookaheadDFA {
-        prod0: 1041,
+        prod0: 1042,
         transitions: &[],
         k: 0,
     },
     /* 634 - "SyntaxDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1042), Trans(0, 108, 2, 1045)],
+        transitions: &[Trans(0, 99, 1, 1043), Trans(0, 108, 2, 1046)],
         k: 1,
     },
     /* 635 - "SyntaxDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 48, 1, 1043), Trans(0, 108, 2, 1044)],
+        transitions: &[Trans(0, 48, 1, 1044), Trans(0, 108, 2, 1045)],
         k: 1,
     },
     /* 636 - "SyntaxLit" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 117, 1, 996),
-            Trans(0, 118, 2, 997),
-            Trans(0, 119, 2, 997),
-            Trans(0, 120, 2, 997),
-            Trans(0, 121, 3, 998),
-            Trans(0, 122, 3, 998),
-            Trans(0, 123, 3, 998),
-            Trans(0, 124, 3, 998),
+            Trans(0, 117, 1, 997),
+            Trans(0, 118, 2, 998),
+            Trans(0, 119, 2, 998),
+            Trans(0, 120, 2, 998),
+            Trans(0, 121, 3, 999),
+            Trans(0, 122, 3, 999),
+            Trans(0, 123, 3, 999),
+            Trans(0, 124, 3, 999),
         ],
         k: 1,
     },
     /* 637 - "SyntaxMacro" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 138, 1, 1046), Trans(0, 139, 2, 1047)],
+        transitions: &[Trans(0, 138, 1, 1047), Trans(0, 139, 2, 1048)],
         k: 1,
     },
     /* 638 - "SyntaxWith" */
     LookaheadDFA {
-        prod0: 1048,
+        prod0: 1049,
         transitions: &[],
         k: 0,
     },
@@ -11485,96 +11490,96 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 1049),
-            Trans(1, 15, 2, 1049),
-            Trans(1, 16, 2, 1049),
-            Trans(1, 21, 2, 1049),
-            Trans(1, 22, 2, 1049),
-            Trans(1, 24, 2, 1049),
-            Trans(1, 25, 2, 1049),
-            Trans(1, 30, 2, 1049),
-            Trans(1, 38, 2, 1049),
-            Trans(1, 41, 2, 1049),
-            Trans(1, 43, 2, 1049),
-            Trans(1, 47, 2, 1049),
-            Trans(1, 49, 2, 1049),
-            Trans(1, 52, 2, 1049),
-            Trans(1, 71, 2, 1049),
-            Trans(1, 72, 2, 1049),
-            Trans(1, 73, 2, 1049),
-            Trans(1, 86, 2, 1049),
-            Trans(1, 87, 2, 1049),
-            Trans(1, 92, 2, 1049),
-            Trans(1, 94, 2, 1049),
-            Trans(1, 95, 2, 1049),
-            Trans(1, 96, 2, 1049),
-            Trans(1, 103, 2, 1049),
-            Trans(1, 104, 2, 1049),
-            Trans(1, 105, 2, 1049),
-            Trans(1, 107, 2, 1049),
-            Trans(1, 108, 4, 1050),
-            Trans(1, 109, 2, 1049),
-            Trans(1, 110, 2, 1049),
-            Trans(1, 111, 2, 1049),
-            Trans(1, 113, 2, 1049),
-            Trans(1, 114, 2, 1049),
-            Trans(1, 115, 2, 1049),
-            Trans(1, 116, 2, 1049),
-            Trans(1, 117, 2, 1049),
-            Trans(1, 118, 2, 1049),
-            Trans(1, 119, 2, 1049),
-            Trans(1, 120, 2, 1049),
-            Trans(1, 121, 2, 1049),
-            Trans(1, 122, 2, 1049),
-            Trans(1, 123, 2, 1049),
-            Trans(1, 124, 2, 1049),
-            Trans(1, 141, 2, 1049),
-            Trans(1, 142, 2, 1049),
-            Trans(1, 143, 2, 1049),
-            Trans(1, 144, 2, 1049),
-            Trans(3, 108, 4, 1050),
+            Trans(1, 6, 2, 1050),
+            Trans(1, 15, 2, 1050),
+            Trans(1, 16, 2, 1050),
+            Trans(1, 21, 2, 1050),
+            Trans(1, 22, 2, 1050),
+            Trans(1, 24, 2, 1050),
+            Trans(1, 25, 2, 1050),
+            Trans(1, 30, 2, 1050),
+            Trans(1, 38, 2, 1050),
+            Trans(1, 41, 2, 1050),
+            Trans(1, 43, 2, 1050),
+            Trans(1, 47, 2, 1050),
+            Trans(1, 49, 2, 1050),
+            Trans(1, 52, 2, 1050),
+            Trans(1, 71, 2, 1050),
+            Trans(1, 72, 2, 1050),
+            Trans(1, 73, 2, 1050),
+            Trans(1, 86, 2, 1050),
+            Trans(1, 87, 2, 1050),
+            Trans(1, 92, 2, 1050),
+            Trans(1, 94, 2, 1050),
+            Trans(1, 95, 2, 1050),
+            Trans(1, 96, 2, 1050),
+            Trans(1, 103, 2, 1050),
+            Trans(1, 104, 2, 1050),
+            Trans(1, 105, 2, 1050),
+            Trans(1, 107, 2, 1050),
+            Trans(1, 108, 4, 1051),
+            Trans(1, 109, 2, 1050),
+            Trans(1, 110, 2, 1050),
+            Trans(1, 111, 2, 1050),
+            Trans(1, 113, 2, 1050),
+            Trans(1, 114, 2, 1050),
+            Trans(1, 115, 2, 1050),
+            Trans(1, 116, 2, 1050),
+            Trans(1, 117, 2, 1050),
+            Trans(1, 118, 2, 1050),
+            Trans(1, 119, 2, 1050),
+            Trans(1, 120, 2, 1050),
+            Trans(1, 121, 2, 1050),
+            Trans(1, 122, 2, 1050),
+            Trans(1, 123, 2, 1050),
+            Trans(1, 124, 2, 1050),
+            Trans(1, 141, 2, 1050),
+            Trans(1, 142, 2, 1050),
+            Trans(1, 143, 2, 1050),
+            Trans(1, 144, 2, 1050),
+            Trans(3, 108, 4, 1051),
         ],
         k: 2,
     },
     /* 640 - "SyntaxWithOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1051), Trans(0, 108, 2, 1052)],
+        transitions: &[Trans(0, 99, 1, 1052), Trans(0, 108, 2, 1053)],
         k: 1,
     },
     /* 641 - "TagPrefix" */
     LookaheadDFA {
-        prod0: 334,
+        prod0: 335,
         transitions: &[],
         k: 0,
     },
     /* 642 - "Text" */
     LookaheadDFA {
-        prod0: 974,
+        prod0: 975,
         transitions: &[],
         k: 0,
     },
     /* 643 - "TheoremDecl" */
     LookaheadDFA {
-        prod0: 1071,
+        prod0: 1072,
         transitions: &[],
         k: 0,
     },
     /* 644 - "TheoremDeclOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 89, 1, 1084), Trans(0, 107, 2, 1085)],
+        transitions: &[Trans(0, 89, 1, 1085), Trans(0, 107, 2, 1086)],
         k: 1,
     },
     /* 645 - "TheoremDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 86, 1, 1078),
-            Trans(0, 87, 1, 1078),
-            Trans(0, 95, 1, 1078),
-            Trans(0, 108, 2, 1083),
-            Trans(0, 144, 1, 1078),
+            Trans(0, 86, 1, 1079),
+            Trans(0, 87, 1, 1079),
+            Trans(0, 95, 1, 1079),
+            Trans(0, 108, 2, 1084),
+            Trans(0, 144, 1, 1079),
         ],
         k: 1,
     },
@@ -11584,12 +11589,12 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 86, 2, 1079),
-            Trans(1, 87, 2, 1079),
-            Trans(1, 95, 2, 1079),
-            Trans(1, 108, 4, 1080),
-            Trans(1, 144, 2, 1079),
-            Trans(3, 98, 4, 1080),
+            Trans(1, 86, 2, 1080),
+            Trans(1, 87, 2, 1080),
+            Trans(1, 95, 2, 1080),
+            Trans(1, 108, 4, 1081),
+            Trans(1, 144, 2, 1080),
+            Trans(3, 98, 4, 1081),
         ],
         k: 2,
     },
@@ -11597,10 +11602,10 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 1077),
-            Trans(0, 50, 2, 1077),
-            Trans(0, 64, 1, 1076),
-            Trans(0, 111, 2, 1077),
+            Trans(0, 17, 2, 1078),
+            Trans(0, 50, 2, 1078),
+            Trans(0, 64, 1, 1077),
+            Trans(0, 111, 2, 1078),
         ],
         k: 1,
     },
@@ -11608,57 +11613,57 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 17, 2, 1075),
-            Trans(0, 50, 1, 1074),
-            Trans(0, 111, 2, 1075),
+            Trans(0, 17, 2, 1076),
+            Trans(0, 50, 1, 1075),
+            Trans(0, 111, 2, 1076),
         ],
         k: 1,
     },
     /* 649 - "TheoremDeclOpt3" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 17, 1, 1072), Trans(0, 111, 2, 1073)],
+        transitions: &[Trans(0, 17, 1, 1073), Trans(0, 111, 2, 1074)],
         k: 1,
     },
     /* 650 - "TheoremDeclOpt4" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 1081), Trans(0, 108, 2, 1082)],
+        transitions: &[Trans(0, 99, 1, 1082), Trans(0, 108, 2, 1083)],
         k: 1,
     },
     /* 651 - "ThinArrow" */
     LookaheadDFA {
-        prod0: 937,
+        prod0: 938,
         transitions: &[],
         k: 0,
     },
     /* 652 - "TimesSign" */
     LookaheadDFA {
-        prod0: 884,
+        prod0: 885,
         transitions: &[],
         k: 0,
     },
     /* 653 - "True" */
     LookaheadDFA {
-        prod0: 929,
+        prod0: 930,
         transitions: &[],
         k: 0,
     },
     /* 654 - "Turnstile" */
     LookaheadDFA {
-        prod0: 883,
+        prod0: 884,
         transitions: &[],
         k: 0,
     },
     /* 655 - "Type" */
     LookaheadDFA {
-        prod0: 335,
+        prod0: 336,
         transitions: &[],
         k: 0,
     },
     /* 656 - "TypeCall" */
     LookaheadDFA {
-        prod0: 367,
+        prod0: 368,
         transitions: &[],
         k: 0,
     },
@@ -11666,50 +11671,50 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 374),
-            Trans(0, 15, 1, 374),
-            Trans(0, 16, 1, 374),
-            Trans(0, 21, 1, 374),
-            Trans(0, 22, 1, 374),
-            Trans(0, 24, 1, 374),
-            Trans(0, 25, 1, 374),
-            Trans(0, 30, 1, 374),
-            Trans(0, 38, 1, 374),
-            Trans(0, 41, 1, 374),
-            Trans(0, 43, 1, 374),
-            Trans(0, 47, 1, 374),
-            Trans(0, 49, 1, 374),
-            Trans(0, 52, 1, 374),
-            Trans(0, 71, 1, 374),
-            Trans(0, 72, 1, 374),
-            Trans(0, 73, 1, 374),
-            Trans(0, 86, 1, 374),
-            Trans(0, 87, 1, 374),
-            Trans(0, 92, 2, 375),
-            Trans(0, 94, 1, 374),
-            Trans(0, 103, 1, 374),
-            Trans(0, 104, 1, 374),
-            Trans(0, 105, 1, 374),
-            Trans(0, 107, 1, 374),
-            Trans(0, 109, 1, 374),
-            Trans(0, 110, 1, 374),
-            Trans(0, 111, 1, 374),
-            Trans(0, 113, 1, 374),
-            Trans(0, 114, 1, 374),
-            Trans(0, 115, 1, 374),
-            Trans(0, 116, 1, 374),
-            Trans(0, 117, 1, 374),
-            Trans(0, 118, 1, 374),
-            Trans(0, 119, 1, 374),
-            Trans(0, 120, 1, 374),
-            Trans(0, 121, 1, 374),
-            Trans(0, 122, 1, 374),
-            Trans(0, 123, 1, 374),
-            Trans(0, 124, 1, 374),
-            Trans(0, 141, 1, 374),
-            Trans(0, 142, 1, 374),
-            Trans(0, 143, 1, 374),
-            Trans(0, 144, 1, 374),
+            Trans(0, 6, 1, 375),
+            Trans(0, 15, 1, 375),
+            Trans(0, 16, 1, 375),
+            Trans(0, 21, 1, 375),
+            Trans(0, 22, 1, 375),
+            Trans(0, 24, 1, 375),
+            Trans(0, 25, 1, 375),
+            Trans(0, 30, 1, 375),
+            Trans(0, 38, 1, 375),
+            Trans(0, 41, 1, 375),
+            Trans(0, 43, 1, 375),
+            Trans(0, 47, 1, 375),
+            Trans(0, 49, 1, 375),
+            Trans(0, 52, 1, 375),
+            Trans(0, 71, 1, 375),
+            Trans(0, 72, 1, 375),
+            Trans(0, 73, 1, 375),
+            Trans(0, 86, 1, 375),
+            Trans(0, 87, 1, 375),
+            Trans(0, 92, 2, 376),
+            Trans(0, 94, 1, 375),
+            Trans(0, 103, 1, 375),
+            Trans(0, 104, 1, 375),
+            Trans(0, 105, 1, 375),
+            Trans(0, 107, 1, 375),
+            Trans(0, 109, 1, 375),
+            Trans(0, 110, 1, 375),
+            Trans(0, 111, 1, 375),
+            Trans(0, 113, 1, 375),
+            Trans(0, 114, 1, 375),
+            Trans(0, 115, 1, 375),
+            Trans(0, 116, 1, 375),
+            Trans(0, 117, 1, 375),
+            Trans(0, 118, 1, 375),
+            Trans(0, 119, 1, 375),
+            Trans(0, 120, 1, 375),
+            Trans(0, 121, 1, 375),
+            Trans(0, 122, 1, 375),
+            Trans(0, 123, 1, 375),
+            Trans(0, 124, 1, 375),
+            Trans(0, 141, 1, 375),
+            Trans(0, 142, 1, 375),
+            Trans(0, 143, 1, 375),
+            Trans(0, 144, 1, 375),
         ],
         k: 1,
     },
@@ -11717,58 +11722,58 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 368),
-            Trans(0, 15, 1, 368),
-            Trans(0, 16, 1, 368),
-            Trans(0, 21, 1, 368),
-            Trans(0, 22, 1, 368),
-            Trans(0, 24, 1, 368),
-            Trans(0, 25, 1, 368),
-            Trans(0, 30, 1, 368),
-            Trans(0, 38, 1, 368),
-            Trans(0, 41, 1, 368),
-            Trans(0, 43, 1, 368),
-            Trans(0, 47, 1, 368),
-            Trans(0, 49, 1, 368),
-            Trans(0, 52, 1, 368),
-            Trans(0, 71, 1, 368),
-            Trans(0, 72, 1, 368),
-            Trans(0, 73, 1, 368),
-            Trans(0, 86, 1, 368),
-            Trans(0, 87, 1, 368),
-            Trans(0, 92, 1, 368),
-            Trans(0, 94, 1, 368),
-            Trans(0, 103, 1, 368),
-            Trans(0, 104, 1, 368),
-            Trans(0, 105, 1, 368),
-            Trans(0, 107, 1, 368),
-            Trans(0, 108, 2, 373),
-            Trans(0, 109, 1, 368),
-            Trans(0, 110, 1, 368),
-            Trans(0, 111, 1, 368),
-            Trans(0, 113, 1, 368),
-            Trans(0, 114, 1, 368),
-            Trans(0, 115, 1, 368),
-            Trans(0, 116, 1, 368),
-            Trans(0, 117, 1, 368),
-            Trans(0, 118, 1, 368),
-            Trans(0, 119, 1, 368),
-            Trans(0, 120, 1, 368),
-            Trans(0, 121, 1, 368),
-            Trans(0, 122, 1, 368),
-            Trans(0, 123, 1, 368),
-            Trans(0, 124, 1, 368),
-            Trans(0, 141, 1, 368),
-            Trans(0, 142, 1, 368),
-            Trans(0, 143, 1, 368),
-            Trans(0, 144, 1, 368),
+            Trans(0, 6, 1, 369),
+            Trans(0, 15, 1, 369),
+            Trans(0, 16, 1, 369),
+            Trans(0, 21, 1, 369),
+            Trans(0, 22, 1, 369),
+            Trans(0, 24, 1, 369),
+            Trans(0, 25, 1, 369),
+            Trans(0, 30, 1, 369),
+            Trans(0, 38, 1, 369),
+            Trans(0, 41, 1, 369),
+            Trans(0, 43, 1, 369),
+            Trans(0, 47, 1, 369),
+            Trans(0, 49, 1, 369),
+            Trans(0, 52, 1, 369),
+            Trans(0, 71, 1, 369),
+            Trans(0, 72, 1, 369),
+            Trans(0, 73, 1, 369),
+            Trans(0, 86, 1, 369),
+            Trans(0, 87, 1, 369),
+            Trans(0, 92, 1, 369),
+            Trans(0, 94, 1, 369),
+            Trans(0, 103, 1, 369),
+            Trans(0, 104, 1, 369),
+            Trans(0, 105, 1, 369),
+            Trans(0, 107, 1, 369),
+            Trans(0, 108, 2, 374),
+            Trans(0, 109, 1, 369),
+            Trans(0, 110, 1, 369),
+            Trans(0, 111, 1, 369),
+            Trans(0, 113, 1, 369),
+            Trans(0, 114, 1, 369),
+            Trans(0, 115, 1, 369),
+            Trans(0, 116, 1, 369),
+            Trans(0, 117, 1, 369),
+            Trans(0, 118, 1, 369),
+            Trans(0, 119, 1, 369),
+            Trans(0, 120, 1, 369),
+            Trans(0, 121, 1, 369),
+            Trans(0, 122, 1, 369),
+            Trans(0, 123, 1, 369),
+            Trans(0, 124, 1, 369),
+            Trans(0, 141, 1, 369),
+            Trans(0, 142, 1, 369),
+            Trans(0, 143, 1, 369),
+            Trans(0, 144, 1, 369),
         ],
         k: 1,
     },
     /* 659 - "TypeCallOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 371), Trans(0, 108, 2, 372)],
+        transitions: &[Trans(0, 99, 1, 372), Trans(0, 108, 2, 373)],
         k: 1,
     },
     /* 660 - "TypeCallOptList" */
@@ -11777,55 +11782,55 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 369),
-            Trans(1, 15, 2, 369),
-            Trans(1, 16, 2, 369),
-            Trans(1, 21, 2, 369),
-            Trans(1, 22, 2, 369),
-            Trans(1, 24, 2, 369),
-            Trans(1, 25, 2, 369),
-            Trans(1, 30, 2, 369),
-            Trans(1, 38, 2, 369),
-            Trans(1, 41, 2, 369),
-            Trans(1, 43, 2, 369),
-            Trans(1, 47, 2, 369),
-            Trans(1, 49, 2, 369),
-            Trans(1, 52, 2, 369),
-            Trans(1, 71, 2, 369),
-            Trans(1, 72, 2, 369),
-            Trans(1, 73, 2, 369),
-            Trans(1, 86, 2, 369),
-            Trans(1, 87, 2, 369),
-            Trans(1, 92, 2, 369),
-            Trans(1, 94, 2, 369),
-            Trans(1, 103, 2, 369),
-            Trans(1, 104, 2, 369),
-            Trans(1, 105, 2, 369),
-            Trans(1, 107, 2, 369),
-            Trans(1, 108, 4, 370),
-            Trans(1, 109, 2, 369),
-            Trans(1, 110, 2, 369),
-            Trans(1, 111, 2, 369),
-            Trans(1, 113, 2, 369),
-            Trans(1, 114, 2, 369),
-            Trans(1, 115, 2, 369),
-            Trans(1, 116, 2, 369),
-            Trans(1, 117, 2, 369),
-            Trans(1, 118, 2, 369),
-            Trans(1, 119, 2, 369),
-            Trans(1, 120, 2, 369),
-            Trans(1, 121, 2, 369),
-            Trans(1, 122, 2, 369),
-            Trans(1, 123, 2, 369),
-            Trans(1, 124, 2, 369),
-            Trans(1, 141, 2, 369),
-            Trans(1, 142, 2, 369),
-            Trans(1, 143, 2, 369),
-            Trans(1, 144, 2, 369),
-            Trans(3, 75, 4, 370),
-            Trans(3, 99, 4, 370),
-            Trans(3, 108, 4, 370),
-            Trans(3, 112, 4, 370),
+            Trans(1, 6, 2, 370),
+            Trans(1, 15, 2, 370),
+            Trans(1, 16, 2, 370),
+            Trans(1, 21, 2, 370),
+            Trans(1, 22, 2, 370),
+            Trans(1, 24, 2, 370),
+            Trans(1, 25, 2, 370),
+            Trans(1, 30, 2, 370),
+            Trans(1, 38, 2, 370),
+            Trans(1, 41, 2, 370),
+            Trans(1, 43, 2, 370),
+            Trans(1, 47, 2, 370),
+            Trans(1, 49, 2, 370),
+            Trans(1, 52, 2, 370),
+            Trans(1, 71, 2, 370),
+            Trans(1, 72, 2, 370),
+            Trans(1, 73, 2, 370),
+            Trans(1, 86, 2, 370),
+            Trans(1, 87, 2, 370),
+            Trans(1, 92, 2, 370),
+            Trans(1, 94, 2, 370),
+            Trans(1, 103, 2, 370),
+            Trans(1, 104, 2, 370),
+            Trans(1, 105, 2, 370),
+            Trans(1, 107, 2, 370),
+            Trans(1, 108, 4, 371),
+            Trans(1, 109, 2, 370),
+            Trans(1, 110, 2, 370),
+            Trans(1, 111, 2, 370),
+            Trans(1, 113, 2, 370),
+            Trans(1, 114, 2, 370),
+            Trans(1, 115, 2, 370),
+            Trans(1, 116, 2, 370),
+            Trans(1, 117, 2, 370),
+            Trans(1, 118, 2, 370),
+            Trans(1, 119, 2, 370),
+            Trans(1, 120, 2, 370),
+            Trans(1, 121, 2, 370),
+            Trans(1, 122, 2, 370),
+            Trans(1, 123, 2, 370),
+            Trans(1, 124, 2, 370),
+            Trans(1, 141, 2, 370),
+            Trans(1, 142, 2, 370),
+            Trans(1, 143, 2, 370),
+            Trans(1, 144, 2, 370),
+            Trans(3, 75, 4, 371),
+            Trans(3, 99, 4, 371),
+            Trans(3, 108, 4, 371),
+            Trans(3, 112, 4, 371),
         ],
         k: 2,
     },
@@ -11833,9 +11838,9 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 92, 1, 216),
-            Trans(0, 95, 2, 217),
-            Trans(0, 144, 2, 217),
+            Trans(0, 92, 1, 217),
+            Trans(0, 95, 2, 218),
+            Trans(0, 144, 2, 218),
         ],
         k: 1,
     },
@@ -11843,15 +11848,15 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 98, 1, 218),
-            Trans(0, 99, 2, 219),
-            Trans(0, 108, 2, 219),
+            Trans(0, 98, 1, 219),
+            Trans(0, 99, 2, 220),
+            Trans(0, 108, 2, 220),
         ],
         k: 1,
     },
     /* 663 - "TypeParams" */
     LookaheadDFA {
-        prod0: 211,
+        prod0: 212,
         transitions: &[],
         k: 0,
     },
@@ -11861,27 +11866,27 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 92, 2, 212),
-            Trans(1, 95, 2, 212),
-            Trans(1, 108, 4, 213),
-            Trans(1, 144, 2, 212),
-            Trans(3, 64, 4, 213),
-            Trans(3, 75, 4, 213),
-            Trans(3, 99, 4, 213),
-            Trans(3, 111, 4, 213),
-            Trans(3, 112, 4, 213),
+            Trans(1, 92, 2, 213),
+            Trans(1, 95, 2, 213),
+            Trans(1, 108, 4, 214),
+            Trans(1, 144, 2, 213),
+            Trans(3, 64, 4, 214),
+            Trans(3, 75, 4, 214),
+            Trans(3, 99, 4, 214),
+            Trans(3, 111, 4, 214),
+            Trans(3, 112, 4, 214),
         ],
         k: 2,
     },
     /* 665 - "TypeParamsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 214), Trans(0, 108, 2, 215)],
+        transitions: &[Trans(0, 99, 1, 215), Trans(0, 108, 2, 216)],
         k: 1,
     },
     /* 666 - "VarDecl" */
     LookaheadDFA {
-        prod0: 96,
+        prod0: 97,
         transitions: &[],
         k: 0,
     },
@@ -11889,84 +11894,84 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 95, 2, 100),
-            Trans(0, 107, 1, 99),
-            Trans(0, 144, 2, 100),
+            Trans(0, 95, 2, 101),
+            Trans(0, 107, 1, 100),
+            Trans(0, 144, 2, 101),
         ],
         k: 1,
     },
     /* 668 - "VarDeclOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 78, 2, 98), Trans(0, 98, 1, 97)],
+        transitions: &[Trans(0, 78, 2, 99), Trans(0, 98, 1, 98)],
         k: 1,
     },
     /* 669 - "Variant" */
     LookaheadDFA {
-        prod0: 292,
+        prod0: 293,
         transitions: &[],
         k: 0,
     },
     /* 670 - "VariantBody" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 107, 1, 295), Trans(0, 111, 2, 296)],
+        transitions: &[Trans(0, 107, 1, 296), Trans(0, 111, 2, 297)],
         k: 1,
     },
     /* 671 - "VariantBodyOpt" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 6, 1, 297),
-            Trans(0, 15, 1, 297),
-            Trans(0, 16, 1, 297),
-            Trans(0, 21, 1, 297),
-            Trans(0, 22, 1, 297),
-            Trans(0, 24, 1, 297),
-            Trans(0, 30, 1, 297),
-            Trans(0, 38, 1, 297),
-            Trans(0, 41, 1, 297),
-            Trans(0, 43, 1, 297),
-            Trans(0, 47, 1, 297),
-            Trans(0, 49, 1, 297),
-            Trans(0, 52, 1, 297),
-            Trans(0, 71, 1, 297),
-            Trans(0, 72, 1, 297),
-            Trans(0, 73, 1, 297),
-            Trans(0, 86, 1, 297),
-            Trans(0, 87, 1, 297),
-            Trans(0, 94, 1, 297),
-            Trans(0, 103, 1, 297),
-            Trans(0, 104, 1, 297),
-            Trans(0, 105, 1, 297),
-            Trans(0, 107, 1, 297),
-            Trans(0, 108, 2, 302),
-            Trans(0, 109, 1, 297),
-            Trans(0, 110, 1, 297),
-            Trans(0, 111, 1, 297),
-            Trans(0, 113, 1, 297),
-            Trans(0, 114, 1, 297),
-            Trans(0, 115, 1, 297),
-            Trans(0, 116, 1, 297),
-            Trans(0, 117, 1, 297),
-            Trans(0, 118, 1, 297),
-            Trans(0, 119, 1, 297),
-            Trans(0, 120, 1, 297),
-            Trans(0, 121, 1, 297),
-            Trans(0, 122, 1, 297),
-            Trans(0, 123, 1, 297),
-            Trans(0, 124, 1, 297),
-            Trans(0, 141, 1, 297),
-            Trans(0, 142, 1, 297),
-            Trans(0, 143, 1, 297),
-            Trans(0, 144, 1, 297),
+            Trans(0, 6, 1, 298),
+            Trans(0, 15, 1, 298),
+            Trans(0, 16, 1, 298),
+            Trans(0, 21, 1, 298),
+            Trans(0, 22, 1, 298),
+            Trans(0, 24, 1, 298),
+            Trans(0, 30, 1, 298),
+            Trans(0, 38, 1, 298),
+            Trans(0, 41, 1, 298),
+            Trans(0, 43, 1, 298),
+            Trans(0, 47, 1, 298),
+            Trans(0, 49, 1, 298),
+            Trans(0, 52, 1, 298),
+            Trans(0, 71, 1, 298),
+            Trans(0, 72, 1, 298),
+            Trans(0, 73, 1, 298),
+            Trans(0, 86, 1, 298),
+            Trans(0, 87, 1, 298),
+            Trans(0, 94, 1, 298),
+            Trans(0, 103, 1, 298),
+            Trans(0, 104, 1, 298),
+            Trans(0, 105, 1, 298),
+            Trans(0, 107, 1, 298),
+            Trans(0, 108, 2, 303),
+            Trans(0, 109, 1, 298),
+            Trans(0, 110, 1, 298),
+            Trans(0, 111, 1, 298),
+            Trans(0, 113, 1, 298),
+            Trans(0, 114, 1, 298),
+            Trans(0, 115, 1, 298),
+            Trans(0, 116, 1, 298),
+            Trans(0, 117, 1, 298),
+            Trans(0, 118, 1, 298),
+            Trans(0, 119, 1, 298),
+            Trans(0, 120, 1, 298),
+            Trans(0, 121, 1, 298),
+            Trans(0, 122, 1, 298),
+            Trans(0, 123, 1, 298),
+            Trans(0, 124, 1, 298),
+            Trans(0, 141, 1, 298),
+            Trans(0, 142, 1, 298),
+            Trans(0, 143, 1, 298),
+            Trans(0, 144, 1, 298),
         ],
         k: 1,
     },
     /* 672 - "VariantBodyOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 99, 1, 300), Trans(0, 108, 2, 301)],
+        transitions: &[Trans(0, 99, 1, 301), Trans(0, 108, 2, 302)],
         k: 1,
     },
     /* 673 - "VariantBodyOptList" */
@@ -11975,52 +11980,52 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
         transitions: &[
             Trans(0, 99, 1, -1),
             Trans(0, 108, 3, -1),
-            Trans(1, 6, 2, 298),
-            Trans(1, 15, 2, 298),
-            Trans(1, 16, 2, 298),
-            Trans(1, 21, 2, 298),
-            Trans(1, 22, 2, 298),
-            Trans(1, 24, 2, 298),
-            Trans(1, 30, 2, 298),
-            Trans(1, 38, 2, 298),
-            Trans(1, 41, 2, 298),
-            Trans(1, 43, 2, 298),
-            Trans(1, 47, 2, 298),
-            Trans(1, 49, 2, 298),
-            Trans(1, 52, 2, 298),
-            Trans(1, 71, 2, 298),
-            Trans(1, 72, 2, 298),
-            Trans(1, 73, 2, 298),
-            Trans(1, 86, 2, 298),
-            Trans(1, 87, 2, 298),
-            Trans(1, 94, 2, 298),
-            Trans(1, 103, 2, 298),
-            Trans(1, 104, 2, 298),
-            Trans(1, 105, 2, 298),
-            Trans(1, 107, 2, 298),
-            Trans(1, 108, 4, 299),
-            Trans(1, 109, 2, 298),
-            Trans(1, 110, 2, 298),
-            Trans(1, 111, 2, 298),
-            Trans(1, 113, 2, 298),
-            Trans(1, 114, 2, 298),
-            Trans(1, 115, 2, 298),
-            Trans(1, 116, 2, 298),
-            Trans(1, 117, 2, 298),
-            Trans(1, 118, 2, 298),
-            Trans(1, 119, 2, 298),
-            Trans(1, 120, 2, 298),
-            Trans(1, 121, 2, 298),
-            Trans(1, 122, 2, 298),
-            Trans(1, 123, 2, 298),
-            Trans(1, 124, 2, 298),
-            Trans(1, 141, 2, 298),
-            Trans(1, 142, 2, 298),
-            Trans(1, 143, 2, 298),
-            Trans(1, 144, 2, 298),
-            Trans(3, 75, 4, 299),
-            Trans(3, 99, 4, 299),
-            Trans(3, 112, 4, 299),
+            Trans(1, 6, 2, 299),
+            Trans(1, 15, 2, 299),
+            Trans(1, 16, 2, 299),
+            Trans(1, 21, 2, 299),
+            Trans(1, 22, 2, 299),
+            Trans(1, 24, 2, 299),
+            Trans(1, 30, 2, 299),
+            Trans(1, 38, 2, 299),
+            Trans(1, 41, 2, 299),
+            Trans(1, 43, 2, 299),
+            Trans(1, 47, 2, 299),
+            Trans(1, 49, 2, 299),
+            Trans(1, 52, 2, 299),
+            Trans(1, 71, 2, 299),
+            Trans(1, 72, 2, 299),
+            Trans(1, 73, 2, 299),
+            Trans(1, 86, 2, 299),
+            Trans(1, 87, 2, 299),
+            Trans(1, 94, 2, 299),
+            Trans(1, 103, 2, 299),
+            Trans(1, 104, 2, 299),
+            Trans(1, 105, 2, 299),
+            Trans(1, 107, 2, 299),
+            Trans(1, 108, 4, 300),
+            Trans(1, 109, 2, 299),
+            Trans(1, 110, 2, 299),
+            Trans(1, 111, 2, 299),
+            Trans(1, 113, 2, 299),
+            Trans(1, 114, 2, 299),
+            Trans(1, 115, 2, 299),
+            Trans(1, 116, 2, 299),
+            Trans(1, 117, 2, 299),
+            Trans(1, 118, 2, 299),
+            Trans(1, 119, 2, 299),
+            Trans(1, 120, 2, 299),
+            Trans(1, 121, 2, 299),
+            Trans(1, 122, 2, 299),
+            Trans(1, 123, 2, 299),
+            Trans(1, 124, 2, 299),
+            Trans(1, 141, 2, 299),
+            Trans(1, 142, 2, 299),
+            Trans(1, 143, 2, 299),
+            Trans(1, 144, 2, 299),
+            Trans(3, 75, 4, 300),
+            Trans(3, 99, 4, 300),
+            Trans(3, 112, 4, 300),
         ],
         k: 2,
     },
@@ -12028,17 +12033,17 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 2, 294),
-            Trans(0, 99, 2, 294),
-            Trans(0, 107, 1, 293),
-            Trans(0, 111, 1, 293),
-            Trans(0, 112, 2, 294),
+            Trans(0, 75, 2, 295),
+            Trans(0, 99, 2, 295),
+            Trans(0, 107, 1, 294),
+            Trans(0, 111, 1, 294),
+            Trans(0, 112, 2, 295),
         ],
         k: 1,
     },
     /* 675 - "Variants" */
     LookaheadDFA {
-        prod0: 280,
+        prod0: 281,
         transitions: &[],
         k: 0,
     },
@@ -12046,22 +12051,22 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 281),
-            Trans(0, 99, 1, 281),
-            Trans(0, 112, 2, 282),
-            Trans(0, 144, 2, 282),
+            Trans(0, 75, 1, 282),
+            Trans(0, 99, 1, 282),
+            Trans(0, 112, 2, 283),
+            Trans(0, 144, 2, 283),
         ],
         k: 1,
     },
     /* 677 - "VariantsOpt" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 112, 2, 284), Trans(0, 144, 1, 283)],
+        transitions: &[Trans(0, 112, 2, 285), Trans(0, 144, 1, 284)],
         k: 1,
     },
     /* 678 - "VariantsTail" */
     LookaheadDFA {
-        prod0: 285,
+        prod0: 286,
         transitions: &[],
         k: 0,
     },
@@ -12069,26 +12074,26 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 286),
-            Trans(0, 99, 1, 286),
-            Trans(0, 112, 2, 291),
+            Trans(0, 75, 1, 287),
+            Trans(0, 99, 1, 287),
+            Trans(0, 112, 2, 292),
         ],
         k: 1,
     },
     /* 680 - "VariantsTailOpt0" */
     LookaheadDFA {
         prod0: -1,
-        transitions: &[Trans(0, 112, 2, 290), Trans(0, 144, 1, 289)],
+        transitions: &[Trans(0, 112, 2, 291), Trans(0, 144, 1, 290)],
         k: 1,
     },
     /* 681 - "VariantsTailOptList" */
     LookaheadDFA {
         prod0: -1,
         transitions: &[
-            Trans(0, 75, 1, 287),
-            Trans(0, 99, 1, 287),
-            Trans(0, 112, 2, 288),
-            Trans(0, 144, 2, 288),
+            Trans(0, 75, 1, 288),
+            Trans(0, 99, 1, 288),
+            Trans(0, 112, 2, 289),
+            Trans(0, 144, 2, 289),
         ],
         k: 1,
     },
@@ -12104,7 +12109,7 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
     },
     /* 683 - "WhereClause" */
     LookaheadDFA {
-        prod0: 138,
+        prod0: 139,
         transitions: &[],
         k: 0,
     },
@@ -12119,184 +12124,184 @@ pub const LOOKAHEAD_AUTOMATA: &[LookaheadDFA; 687] = &[
             Trans(0, 99, 1, -1),
             Trans(0, 111, 7, -1),
             Trans(0, 112, 8, -1),
-            Trans(1, 7, 9, 140),
-            Trans(1, 33, 9, 140),
-            Trans(1, 44, 9, 140),
-            Trans(1, 45, 9, 140),
-            Trans(1, 60, 9, 140),
-            Trans(1, 61, 9, 140),
-            Trans(1, 62, 9, 140),
-            Trans(1, 66, 9, 140),
-            Trans(1, 69, 9, 140),
-            Trans(1, 75, 9, 140),
-            Trans(1, 99, 9, 140),
-            Trans(1, 112, 9, 140),
-            Trans(1, 144, 2, 139),
-            Trans(3, 6, 9, 140),
-            Trans(3, 15, 9, 140),
-            Trans(3, 16, 9, 140),
-            Trans(3, 21, 9, 140),
-            Trans(3, 22, 9, 140),
-            Trans(3, 24, 9, 140),
-            Trans(3, 30, 9, 140),
-            Trans(3, 38, 9, 140),
-            Trans(3, 41, 9, 140),
-            Trans(3, 43, 9, 140),
-            Trans(3, 47, 9, 140),
-            Trans(3, 49, 9, 140),
-            Trans(3, 52, 9, 140),
-            Trans(3, 71, 9, 140),
-            Trans(3, 72, 9, 140),
-            Trans(3, 73, 9, 140),
-            Trans(3, 86, 9, 140),
-            Trans(3, 87, 9, 140),
-            Trans(3, 94, 9, 140),
-            Trans(3, 103, 9, 140),
-            Trans(3, 104, 9, 140),
-            Trans(3, 105, 9, 140),
-            Trans(3, 107, 9, 140),
-            Trans(3, 109, 9, 140),
-            Trans(3, 110, 9, 140),
-            Trans(3, 111, 9, 140),
-            Trans(3, 113, 9, 140),
-            Trans(3, 114, 9, 140),
-            Trans(3, 115, 9, 140),
-            Trans(3, 116, 9, 140),
-            Trans(3, 117, 9, 140),
-            Trans(3, 118, 9, 140),
-            Trans(3, 119, 9, 140),
-            Trans(3, 120, 9, 140),
-            Trans(3, 121, 9, 140),
-            Trans(3, 122, 9, 140),
-            Trans(3, 123, 9, 140),
-            Trans(3, 124, 9, 140),
-            Trans(3, 141, 9, 140),
-            Trans(3, 142, 9, 140),
-            Trans(3, 143, 9, 140),
-            Trans(3, 144, 9, 140),
-            Trans(4, 115, 9, 140),
-            Trans(5, 7, 9, 140),
-            Trans(5, 33, 9, 140),
-            Trans(5, 44, 9, 140),
-            Trans(5, 45, 9, 140),
-            Trans(5, 60, 9, 140),
-            Trans(5, 61, 9, 140),
-            Trans(5, 62, 9, 140),
-            Trans(5, 66, 9, 140),
-            Trans(5, 69, 9, 140),
-            Trans(5, 75, 9, 140),
-            Trans(5, 99, 9, 140),
-            Trans(5, 112, 9, 140),
-            Trans(6, 7, 9, 140),
-            Trans(6, 8, 9, 140),
-            Trans(6, 12, 9, 140),
-            Trans(6, 33, 9, 140),
-            Trans(6, 44, 9, 140),
-            Trans(6, 45, 9, 140),
-            Trans(6, 46, 9, 140),
-            Trans(6, 63, 9, 140),
-            Trans(6, 65, 9, 140),
-            Trans(6, 66, 9, 140),
-            Trans(6, 75, 9, 140),
-            Trans(7, 6, 9, 140),
-            Trans(7, 7, 9, 140),
-            Trans(7, 8, 9, 140),
-            Trans(7, 9, 9, 140),
-            Trans(7, 10, 9, 140),
-            Trans(7, 11, 9, 140),
-            Trans(7, 12, 9, 140),
-            Trans(7, 13, 9, 140),
-            Trans(7, 15, 9, 140),
-            Trans(7, 16, 9, 140),
-            Trans(7, 18, 9, 140),
-            Trans(7, 19, 9, 140),
-            Trans(7, 21, 9, 140),
-            Trans(7, 22, 9, 140),
-            Trans(7, 24, 9, 140),
-            Trans(7, 25, 9, 140),
-            Trans(7, 30, 9, 140),
-            Trans(7, 31, 9, 140),
-            Trans(7, 32, 9, 140),
-            Trans(7, 33, 9, 140),
-            Trans(7, 34, 9, 140),
-            Trans(7, 35, 9, 140),
-            Trans(7, 36, 9, 140),
-            Trans(7, 38, 9, 140),
-            Trans(7, 39, 9, 140),
-            Trans(7, 40, 9, 140),
-            Trans(7, 41, 9, 140),
-            Trans(7, 43, 9, 140),
-            Trans(7, 44, 9, 140),
-            Trans(7, 45, 9, 140),
-            Trans(7, 46, 9, 140),
-            Trans(7, 47, 9, 140),
-            Trans(7, 49, 9, 140),
-            Trans(7, 52, 9, 140),
-            Trans(7, 60, 9, 140),
-            Trans(7, 61, 9, 140),
-            Trans(7, 62, 9, 140),
-            Trans(7, 63, 9, 140),
-            Trans(7, 65, 9, 140),
-            Trans(7, 66, 9, 140),
-            Trans(7, 68, 9, 140),
-            Trans(7, 71, 9, 140),
-            Trans(7, 72, 9, 140),
-            Trans(7, 73, 9, 140),
-            Trans(7, 75, 9, 140),
-            Trans(7, 77, 9, 140),
-            Trans(7, 86, 9, 140),
-            Trans(7, 87, 9, 140),
-            Trans(7, 94, 9, 140),
-            Trans(7, 99, 9, 140),
-            Trans(7, 103, 9, 140),
-            Trans(7, 104, 9, 140),
-            Trans(7, 105, 9, 140),
-            Trans(7, 107, 9, 140),
-            Trans(7, 109, 9, 140),
-            Trans(7, 110, 9, 140),
-            Trans(7, 111, 9, 140),
-            Trans(7, 112, 9, 140),
-            Trans(7, 113, 9, 140),
-            Trans(7, 114, 9, 140),
-            Trans(7, 115, 9, 140),
-            Trans(7, 116, 9, 140),
-            Trans(7, 117, 9, 140),
-            Trans(7, 118, 9, 140),
-            Trans(7, 119, 9, 140),
-            Trans(7, 120, 9, 140),
-            Trans(7, 121, 9, 140),
-            Trans(7, 122, 9, 140),
-            Trans(7, 123, 9, 140),
-            Trans(7, 124, 9, 140),
-            Trans(7, 138, 9, 140),
-            Trans(7, 139, 9, 140),
-            Trans(7, 140, 9, 140),
-            Trans(7, 141, 9, 140),
-            Trans(7, 142, 9, 140),
-            Trans(7, 143, 9, 140),
-            Trans(7, 144, 9, 140),
-            Trans(8, 0, 9, 140),
-            Trans(8, 75, 9, 140),
-            Trans(8, 77, 9, 140),
-            Trans(8, 112, 9, 140),
+            Trans(1, 7, 9, 141),
+            Trans(1, 33, 9, 141),
+            Trans(1, 44, 9, 141),
+            Trans(1, 45, 9, 141),
+            Trans(1, 60, 9, 141),
+            Trans(1, 61, 9, 141),
+            Trans(1, 62, 9, 141),
+            Trans(1, 66, 9, 141),
+            Trans(1, 69, 9, 141),
+            Trans(1, 75, 9, 141),
+            Trans(1, 99, 9, 141),
+            Trans(1, 112, 9, 141),
+            Trans(1, 144, 2, 140),
+            Trans(3, 6, 9, 141),
+            Trans(3, 15, 9, 141),
+            Trans(3, 16, 9, 141),
+            Trans(3, 21, 9, 141),
+            Trans(3, 22, 9, 141),
+            Trans(3, 24, 9, 141),
+            Trans(3, 30, 9, 141),
+            Trans(3, 38, 9, 141),
+            Trans(3, 41, 9, 141),
+            Trans(3, 43, 9, 141),
+            Trans(3, 47, 9, 141),
+            Trans(3, 49, 9, 141),
+            Trans(3, 52, 9, 141),
+            Trans(3, 71, 9, 141),
+            Trans(3, 72, 9, 141),
+            Trans(3, 73, 9, 141),
+            Trans(3, 86, 9, 141),
+            Trans(3, 87, 9, 141),
+            Trans(3, 94, 9, 141),
+            Trans(3, 103, 9, 141),
+            Trans(3, 104, 9, 141),
+            Trans(3, 105, 9, 141),
+            Trans(3, 107, 9, 141),
+            Trans(3, 109, 9, 141),
+            Trans(3, 110, 9, 141),
+            Trans(3, 111, 9, 141),
+            Trans(3, 113, 9, 141),
+            Trans(3, 114, 9, 141),
+            Trans(3, 115, 9, 141),
+            Trans(3, 116, 9, 141),
+            Trans(3, 117, 9, 141),
+            Trans(3, 118, 9, 141),
+            Trans(3, 119, 9, 141),
+            Trans(3, 120, 9, 141),
+            Trans(3, 121, 9, 141),
+            Trans(3, 122, 9, 141),
+            Trans(3, 123, 9, 141),
+            Trans(3, 124, 9, 141),
+            Trans(3, 141, 9, 141),
+            Trans(3, 142, 9, 141),
+            Trans(3, 143, 9, 141),
+            Trans(3, 144, 9, 141),
+            Trans(4, 115, 9, 141),
+            Trans(5, 7, 9, 141),
+            Trans(5, 33, 9, 141),
+            Trans(5, 44, 9, 141),
+            Trans(5, 45, 9, 141),
+            Trans(5, 60, 9, 141),
+            Trans(5, 61, 9, 141),
+            Trans(5, 62, 9, 141),
+            Trans(5, 66, 9, 141),
+            Trans(5, 69, 9, 141),
+            Trans(5, 75, 9, 141),
+            Trans(5, 99, 9, 141),
+            Trans(5, 112, 9, 141),
+            Trans(6, 7, 9, 141),
+            Trans(6, 8, 9, 141),
+            Trans(6, 12, 9, 141),
+            Trans(6, 33, 9, 141),
+            Trans(6, 44, 9, 141),
+            Trans(6, 45, 9, 141),
+            Trans(6, 46, 9, 141),
+            Trans(6, 63, 9, 141),
+            Trans(6, 65, 9, 141),
+            Trans(6, 66, 9, 141),
+            Trans(6, 75, 9, 141),
+            Trans(7, 6, 9, 141),
+            Trans(7, 7, 9, 141),
+            Trans(7, 8, 9, 141),
+            Trans(7, 9, 9, 141),
+            Trans(7, 10, 9, 141),
+            Trans(7, 11, 9, 141),
+            Trans(7, 12, 9, 141),
+            Trans(7, 13, 9, 141),
+            Trans(7, 15, 9, 141),
+            Trans(7, 16, 9, 141),
+            Trans(7, 18, 9, 141),
+            Trans(7, 19, 9, 141),
+            Trans(7, 21, 9, 141),
+            Trans(7, 22, 9, 141),
+            Trans(7, 24, 9, 141),
+            Trans(7, 25, 9, 141),
+            Trans(7, 30, 9, 141),
+            Trans(7, 31, 9, 141),
+            Trans(7, 32, 9, 141),
+            Trans(7, 33, 9, 141),
+            Trans(7, 34, 9, 141),
+            Trans(7, 35, 9, 141),
+            Trans(7, 36, 9, 141),
+            Trans(7, 38, 9, 141),
+            Trans(7, 39, 9, 141),
+            Trans(7, 40, 9, 141),
+            Trans(7, 41, 9, 141),
+            Trans(7, 43, 9, 141),
+            Trans(7, 44, 9, 141),
+            Trans(7, 45, 9, 141),
+            Trans(7, 46, 9, 141),
+            Trans(7, 47, 9, 141),
+            Trans(7, 49, 9, 141),
+            Trans(7, 52, 9, 141),
+            Trans(7, 60, 9, 141),
+            Trans(7, 61, 9, 141),
+            Trans(7, 62, 9, 141),
+            Trans(7, 63, 9, 141),
+            Trans(7, 65, 9, 141),
+            Trans(7, 66, 9, 141),
+            Trans(7, 68, 9, 141),
+            Trans(7, 71, 9, 141),
+            Trans(7, 72, 9, 141),
+            Trans(7, 73, 9, 141),
+            Trans(7, 75, 9, 141),
+            Trans(7, 77, 9, 141),
+            Trans(7, 86, 9, 141),
+            Trans(7, 87, 9, 141),
+            Trans(7, 94, 9, 141),
+            Trans(7, 99, 9, 141),
+            Trans(7, 103, 9, 141),
+            Trans(7, 104, 9, 141),
+            Trans(7, 105, 9, 141),
+            Trans(7, 107, 9, 141),
+            Trans(7, 109, 9, 141),
+            Trans(7, 110, 9, 141),
+            Trans(7, 111, 9, 141),
+            Trans(7, 112, 9, 141),
+            Trans(7, 113, 9, 141),
+            Trans(7, 114, 9, 141),
+            Trans(7, 115, 9, 141),
+            Trans(7, 116, 9, 141),
+            Trans(7, 117, 9, 141),
+            Trans(7, 118, 9, 141),
+            Trans(7, 119, 9, 141),
+            Trans(7, 120, 9, 141),
+            Trans(7, 121, 9, 141),
+            Trans(7, 122, 9, 141),
+            Trans(7, 123, 9, 141),
+            Trans(7, 124, 9, 141),
+            Trans(7, 138, 9, 141),
+            Trans(7, 139, 9, 141),
+            Trans(7, 140, 9, 141),
+            Trans(7, 141, 9, 141),
+            Trans(7, 142, 9, 141),
+            Trans(7, 143, 9, 141),
+            Trans(7, 144, 9, 141),
+            Trans(8, 0, 9, 141),
+            Trans(8, 75, 9, 141),
+            Trans(8, 77, 9, 141),
+            Trans(8, 112, 9, 141),
         ],
         k: 2,
     },
     /* 685 - "WhileStmt" */
     LookaheadDFA {
-        prod0: 227,
+        prod0: 228,
         transitions: &[],
         k: 0,
     },
     /* 686 - "Wild" */
     LookaheadDFA {
-        prod0: 954,
+        prod0: 955,
         transitions: &[],
         k: 0,
     },
 ];
 
-pub const PRODUCTIONS: &[Production; 1176] = &[
+pub const PRODUCTIONS: &[Production; 1177] = &[
     // 0 - Stmts: StmtsList /* Vec */ StmtsOpt /* Option */;
     Production {
         lhs: 619,
@@ -12896,25 +12901,31 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         production: &[ParseType::N(574), ParseType::N(293), ParseType::N(399)],
         is_push_production: false,
     },
-    // 93 - LetPattern: ProductPattern;
+    // 93 - LetPattern: Wild;
+    Production {
+        lhs: 416,
+        production: &[ParseType::N(686)],
+        is_push_production: false,
+    },
+    // 94 - LetPattern: ProductPattern;
     Production {
         lhs: 416,
         production: &[ParseType::N(560)],
         is_push_production: false,
     },
-    // 94 - LetPattern: ListPattern;
+    // 95 - LetPattern: ListPattern;
     Production {
         lhs: 416,
         production: &[ParseType::N(423)],
         is_push_production: false,
     },
-    // 95 - LetPattern: LabelPattern;
+    // 96 - LetPattern: LabelPattern;
     Production {
         lhs: 416,
         production: &[ParseType::N(400)],
         is_push_production: false,
     },
-    // 96 - VarDecl: KwVar VarDeclOpt /* Option */ BindName VarDeclOpt0 /* Option */ Assign Gap Expr;
+    // 97 - VarDecl: KwVar VarDeclOpt /* Option */ BindName VarDeclOpt0 /* Option */ Assign Gap Expr;
     Production {
         lhs: 666,
         production: &[
@@ -12928,43 +12939,43 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 97 - VarDeclOpt0: Colon Type;
+    // 98 - VarDeclOpt0: Colon Type;
     Production {
         lhs: 668,
         production: &[ParseType::N(655), ParseType::N(87)],
         is_push_production: false,
     },
-    // 98 - VarDeclOpt0: ;
+    // 99 - VarDeclOpt0: ;
     Production {
         lhs: 668,
         production: &[],
         is_push_production: false,
     },
-    // 99 - VarDeclOpt: LetProps;
+    // 100 - VarDeclOpt: LetProps;
     Production {
         lhs: 667,
         production: &[ParseType::N(417)],
         is_push_production: false,
     },
-    // 100 - VarDeclOpt: ;
+    // 101 - VarDeclOpt: ;
     Production {
         lhs: 667,
         production: &[],
         is_push_production: false,
     },
-    // 101 - FnPhase: KwOpaque;
+    // 102 - FnPhase: KwOpaque;
     Production {
         lhs: 256,
         production: &[ParseType::N(379)],
         is_push_production: false,
     },
-    // 102 - FnPhase: KwGhost;
+    // 103 - FnPhase: KwGhost;
     Production {
         lhs: 256,
         production: &[ParseType::N(362)],
         is_push_production: false,
     },
-    // 103 - FnDecl: FnDeclOpt /* Option */ KwFn FnName FnDeclOpt0 /* Option */ LParen FnDeclOpt1 /* Option */ RParen FnDeclOpt2 /* Option */ FnDeclOpt3 /* Option */ FnDeclOpt4 /* Option */ FnDeclOpt5 /* Option */ FnDeclOpt6 /* Option */ FnDeclOpt7 /* Option */ Block;
+    // 104 - FnDecl: FnDeclOpt /* Option */ KwFn FnName FnDeclOpt0 /* Option */ LParen FnDeclOpt1 /* Option */ RParen FnDeclOpt2 /* Option */ FnDeclOpt3 /* Option */ FnDeclOpt4 /* Option */ FnDeclOpt5 /* Option */ FnDeclOpt6 /* Option */ FnDeclOpt7 /* Option */ Block;
     Production {
         lhs: 242,
         production: &[
@@ -12985,151 +12996,151 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 104 - FnDeclOpt7: Generates;
+    // 105 - FnDeclOpt7: Generates;
     Production {
         lhs: 252,
         production: &[ParseType::N(264)],
         is_push_production: false,
     },
-    // 105 - FnDeclOpt7: ;
+    // 106 - FnDeclOpt7: ;
     Production {
         lhs: 252,
         production: &[],
         is_push_production: false,
     },
-    // 106 - FnDeclOpt6: DecreasingBy;
+    // 107 - FnDeclOpt6: DecreasingBy;
     Production {
         lhs: 251,
         production: &[ParseType::N(121)],
         is_push_production: false,
     },
-    // 107 - FnDeclOpt6: ;
+    // 108 - FnDeclOpt6: ;
     Production {
         lhs: 251,
         production: &[],
         is_push_production: false,
     },
-    // 108 - FnDeclOpt5: DeclBudget;
+    // 109 - FnDeclOpt5: DeclBudget;
     Production {
         lhs: 250,
         production: &[ParseType::N(119)],
         is_push_production: false,
     },
-    // 109 - FnDeclOpt5: ;
+    // 110 - FnDeclOpt5: ;
     Production {
         lhs: 250,
         production: &[],
         is_push_production: false,
     },
-    // 110 - FnDeclOpt4: WhereClause;
+    // 111 - FnDeclOpt4: WhereClause;
     Production {
         lhs: 249,
         production: &[ParseType::N(683)],
         is_push_production: false,
     },
-    // 111 - FnDeclOpt4: ;
+    // 112 - FnDeclOpt4: ;
     Production {
         lhs: 249,
         production: &[],
         is_push_production: false,
     },
-    // 112 - FnDeclOpt3: FnBorrows;
+    // 113 - FnDeclOpt3: FnBorrows;
     Production {
         lhs: 248,
         production: &[ParseType::N(239)],
         is_push_production: false,
     },
-    // 113 - FnDeclOpt3: ;
+    // 114 - FnDeclOpt3: ;
     Production {
         lhs: 248,
         production: &[],
         is_push_production: false,
     },
-    // 114 - FnDeclOpt2: FnResult;
+    // 115 - FnDeclOpt2: FnResult;
     Production {
         lhs: 247,
         production: &[ParseType::N(257)],
         is_push_production: false,
     },
-    // 115 - FnDeclOpt2: ;
+    // 116 - FnDeclOpt2: ;
     Production {
         lhs: 247,
         production: &[],
         is_push_production: false,
     },
-    // 116 - FnDeclOpt1: Param FnDeclOpt1List /* Vec */ FnDeclOpt8 /* Option */;
+    // 117 - FnDeclOpt1: Param FnDeclOpt1List /* Vec */ FnDeclOpt8 /* Option */;
     Production {
         lhs: 245,
         production: &[ParseType::N(253), ParseType::N(246), ParseType::N(525)],
         is_push_production: false,
     },
-    // 117 - FnDeclOpt1List: Comma Param FnDeclOpt1List;
+    // 118 - FnDeclOpt1List: Comma Param FnDeclOpt1List;
     Production {
         lhs: 246,
         production: &[ParseType::N(246), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 118 - FnDeclOpt1List: ;
+    // 119 - FnDeclOpt1List: ;
     Production {
         lhs: 246,
         production: &[],
         is_push_production: false,
     },
-    // 119 - FnDeclOpt8: Comma;
+    // 120 - FnDeclOpt8: Comma;
     Production {
         lhs: 253,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 120 - FnDeclOpt8: ;
+    // 121 - FnDeclOpt8: ;
     Production {
         lhs: 253,
         production: &[],
         is_push_production: false,
     },
-    // 121 - FnDeclOpt1: ;
+    // 122 - FnDeclOpt1: ;
     Production {
         lhs: 245,
         production: &[],
         is_push_production: false,
     },
-    // 122 - FnDeclOpt0: Generics;
+    // 123 - FnDeclOpt0: Generics;
     Production {
         lhs: 244,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 123 - FnDeclOpt0: ;
+    // 124 - FnDeclOpt0: ;
     Production {
         lhs: 244,
         production: &[],
         is_push_production: false,
     },
-    // 124 - FnDeclOpt: FnPhase;
+    // 125 - FnDeclOpt: FnPhase;
     Production {
         lhs: 243,
         production: &[ParseType::N(256)],
         is_push_production: false,
     },
-    // 125 - FnDeclOpt: ;
+    // 126 - FnDeclOpt: ;
     Production {
         lhs: 243,
         production: &[],
         is_push_production: false,
     },
-    // 126 - DecreasingBy: KwDecreasingBy Cond;
+    // 127 - DecreasingBy: KwDecreasingBy Cond;
     Production {
         lhs: 121,
         production: &[ParseType::N(90), ParseType::N(348)],
         is_push_production: false,
     },
-    // 127 - DeclBudget: KwBudget Integer;
+    // 128 - DeclBudget: KwBudget Integer;
     Production {
         lhs: 119,
         production: &[ParseType::N(334), ParseType::N(343)],
         is_push_production: false,
     },
-    // 128 - FnBorrows: KwBorrows LParen BorrowPath FnBorrowsList /* Vec */ FnBorrowsOpt /* Option */ RParen;
+    // 129 - FnBorrows: KwBorrows LParen BorrowPath FnBorrowsList /* Vec */ FnBorrowsOpt /* Option */ RParen;
     Production {
         lhs: 239,
         production: &[
@@ -13142,79 +13153,79 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 129 - FnBorrowsList: Comma BorrowPath FnBorrowsList;
+    // 130 - FnBorrowsList: Comma BorrowPath FnBorrowsList;
     Production {
         lhs: 240,
         production: &[ParseType::N(240), ParseType::N(52), ParseType::N(88)],
         is_push_production: true,
     },
-    // 130 - FnBorrowsList: ;
+    // 131 - FnBorrowsList: ;
     Production {
         lhs: 240,
         production: &[],
         is_push_production: false,
     },
-    // 131 - FnBorrowsOpt: Comma;
+    // 132 - FnBorrowsOpt: Comma;
     Production {
         lhs: 241,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 132 - FnBorrowsOpt: ;
+    // 133 - FnBorrowsOpt: ;
     Production {
         lhs: 241,
         production: &[],
         is_push_production: false,
     },
-    // 133 - BorrowPath: Ident BorrowPathList /* Vec */ BorrowPathOpt /* Option */;
+    // 134 - BorrowPath: Ident BorrowPathList /* Vec */ BorrowPathOpt /* Option */;
     Production {
         lhs: 52,
         production: &[ParseType::N(54), ParseType::N(53), ParseType::N(293)],
         is_push_production: false,
     },
-    // 134 - BorrowPathList: Dot Ident BorrowPathList;
+    // 135 - BorrowPathList: Dot Ident BorrowPathList;
     Production {
         lhs: 53,
         production: &[ParseType::N(53), ParseType::N(293), ParseType::N(129)],
         is_push_production: true,
     },
-    // 135 - BorrowPathList: ;
+    // 136 - BorrowPathList: ;
     Production {
         lhs: 53,
         production: &[],
         is_push_production: false,
     },
-    // 136 - BorrowPathOpt: TypeCall;
+    // 137 - BorrowPathOpt: TypeCall;
     Production {
         lhs: 54,
         production: &[ParseType::N(656)],
         is_push_production: false,
     },
-    // 137 - BorrowPathOpt: ;
+    // 138 - BorrowPathOpt: ;
     Production {
         lhs: 54,
         production: &[],
         is_push_production: false,
     },
-    // 138 - WhereClause: KwWhere Constraint WhereClauseList /* Vec */;
+    // 139 - WhereClause: KwWhere Constraint WhereClauseList /* Vec */;
     Production {
         lhs: 683,
         production: &[ParseType::N(684), ParseType::N(100), ParseType::N(393)],
         is_push_production: false,
     },
-    // 139 - WhereClauseList: Comma Constraint WhereClauseList;
+    // 140 - WhereClauseList: Comma Constraint WhereClauseList;
     Production {
         lhs: 684,
         production: &[ParseType::N(684), ParseType::N(100), ParseType::N(88)],
         is_push_production: true,
     },
-    // 140 - WhereClauseList: ;
+    // 141 - WhereClauseList: ;
     Production {
         lhs: 684,
         production: &[],
         is_push_production: false,
     },
-    // 141 - Constraint: Ident LParen Type ConstraintList /* Vec */ ConstraintOpt /* Option */ RParen;
+    // 142 - Constraint: Ident LParen Type ConstraintList /* Vec */ ConstraintOpt /* Option */ RParen;
     Production {
         lhs: 100,
         production: &[
@@ -13227,169 +13238,169 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 142 - ConstraintList: Comma Type ConstraintList;
+    // 143 - ConstraintList: Comma Type ConstraintList;
     Production {
         lhs: 101,
         production: &[ParseType::N(101), ParseType::N(655), ParseType::N(88)],
         is_push_production: true,
     },
-    // 143 - ConstraintList: ;
+    // 144 - ConstraintList: ;
     Production {
         lhs: 101,
         production: &[],
         is_push_production: false,
     },
-    // 144 - ConstraintOpt: Comma;
+    // 145 - ConstraintOpt: Comma;
     Production {
         lhs: 102,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 145 - ConstraintOpt: ;
+    // 146 - ConstraintOpt: ;
     Production {
         lhs: 102,
         production: &[],
         is_push_production: false,
     },
-    // 146 - FnResult: Colon BodyType;
+    // 147 - FnResult: Colon BodyType;
     Production {
         lhs: 257,
         production: &[ParseType::N(46), ParseType::N(87)],
         is_push_production: false,
     },
-    // 147 - FnResult: EffectRow;
+    // 148 - FnResult: EffectRow;
     Production {
         lhs: 257,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 148 - EffectRow: Bang EffectRowSuffix;
+    // 149 - EffectRow: Bang EffectRowSuffix;
     Production {
         lhs: 157,
         production: &[ParseType::N(158), ParseType::N(39)],
         is_push_production: false,
     },
-    // 149 - EffectRowSuffix: EffectSet;
+    // 150 - EffectRowSuffix: EffectSet;
     Production {
         lhs: 158,
         production: &[ParseType::N(159)],
         is_push_production: false,
     },
-    // 150 - EffectRowSuffix: Question;
+    // 151 - EffectRowSuffix: Question;
     Production {
         lhs: 158,
         production: &[ParseType::N(569)],
         is_push_production: false,
     },
-    // 151 - EffectSet: EffectTerm EffectSetList /* Vec */;
+    // 152 - EffectSet: EffectTerm EffectSetList /* Vec */;
     Production {
         lhs: 159,
         production: &[ParseType::N(160), ParseType::N(163)],
         is_push_production: false,
     },
-    // 152 - EffectSetList: CupSign EffectTerm EffectSetList;
+    // 153 - EffectSetList: CupSign EffectTerm EffectSetList;
     Production {
         lhs: 160,
         production: &[ParseType::N(160), ParseType::N(163), ParseType::N(117)],
         is_push_production: true,
     },
-    // 153 - EffectSetList: ;
+    // 154 - EffectSetList: ;
     Production {
         lhs: 160,
         production: &[],
         is_push_production: false,
     },
-    // 154 - EffectTerm: EffectLit;
+    // 155 - EffectTerm: EffectLit;
     Production {
         lhs: 163,
         production: &[ParseType::N(140)],
         is_push_production: false,
     },
-    // 155 - EffectTerm: Ident;
+    // 156 - EffectTerm: Ident;
     Production {
         lhs: 163,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 156 - EffectLit: LBrace EffectNames RBrace;
+    // 157 - EffectLit: LBrace EffectNames RBrace;
     Production {
         lhs: 140,
         production: &[ParseType::N(572), ParseType::N(146), ParseType::N(396)],
         is_push_production: false,
     },
-    // 157 - EffectNames: EffectNamesList /* Vec */ EffectNamesOpt /* Option */;
+    // 158 - EffectNames: EffectNamesList /* Vec */ EffectNamesOpt /* Option */;
     Production {
         lhs: 146,
         production: &[ParseType::N(148), ParseType::N(147)],
         is_push_production: false,
     },
-    // 158 - EffectNamesList: MemberSep EffectNamesList;
+    // 159 - EffectNamesList: MemberSep EffectNamesList;
     Production {
         lhs: 147,
         production: &[ParseType::N(147), ParseType::N(489)],
         is_push_production: true,
     },
-    // 159 - EffectNamesList: ;
+    // 160 - EffectNamesList: ;
     Production {
         lhs: 147,
         production: &[],
         is_push_production: false,
     },
-    // 160 - EffectNamesOpt: EffectName EffectNamesTail;
+    // 161 - EffectNamesOpt: EffectName EffectNamesTail;
     Production {
         lhs: 148,
         production: &[ParseType::N(149), ParseType::N(142)],
         is_push_production: false,
     },
-    // 161 - EffectNamesOpt: ;
+    // 162 - EffectNamesOpt: ;
     Production {
         lhs: 148,
         production: &[],
         is_push_production: false,
     },
-    // 162 - EffectNamesTail: EffectNamesTailOpt /* Option */;
+    // 163 - EffectNamesTail: EffectNamesTailOpt /* Option */;
     Production {
         lhs: 149,
         production: &[ParseType::N(150)],
         is_push_production: false,
     },
-    // 163 - EffectNamesTailOpt: MemberSep EffectNamesTailOptList /* Vec */ EffectNamesTailOpt0 /* Option */;
+    // 164 - EffectNamesTailOpt: MemberSep EffectNamesTailOptList /* Vec */ EffectNamesTailOpt0 /* Option */;
     Production {
         lhs: 150,
         production: &[ParseType::N(151), ParseType::N(152), ParseType::N(489)],
         is_push_production: false,
     },
-    // 164 - EffectNamesTailOptList: MemberSep EffectNamesTailOptList;
+    // 165 - EffectNamesTailOptList: MemberSep EffectNamesTailOptList;
     Production {
         lhs: 152,
         production: &[ParseType::N(152), ParseType::N(489)],
         is_push_production: true,
     },
-    // 165 - EffectNamesTailOptList: ;
+    // 166 - EffectNamesTailOptList: ;
     Production {
         lhs: 152,
         production: &[],
         is_push_production: false,
     },
-    // 166 - EffectNamesTailOpt0: EffectName EffectNamesTail;
+    // 167 - EffectNamesTailOpt0: EffectName EffectNamesTail;
     Production {
         lhs: 151,
         production: &[ParseType::N(149), ParseType::N(142)],
         is_push_production: false,
     },
-    // 167 - EffectNamesTailOpt0: ;
+    // 168 - EffectNamesTailOpt0: ;
     Production {
         lhs: 151,
         production: &[],
         is_push_production: false,
     },
-    // 168 - EffectNamesTailOpt: ;
+    // 169 - EffectNamesTailOpt: ;
     Production {
         lhs: 150,
         production: &[],
         is_push_production: false,
     },
-    // 169 - EffectName: EffectNameOpt /* Option */ EffectNameOpt0 /* Option */ Ident EffectNameOpt1 /* Option */;
+    // 170 - EffectName: EffectNameOpt /* Option */ EffectNameOpt0 /* Option */ Ident EffectNameOpt1 /* Option */;
     Production {
         lhs: 142,
         production: &[
@@ -13400,43 +13411,43 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 170 - EffectNameOpt1: TypeCall;
+    // 171 - EffectNameOpt1: TypeCall;
     Production {
         lhs: 145,
         production: &[ParseType::N(656)],
         is_push_production: false,
     },
-    // 171 - EffectNameOpt1: ;
+    // 172 - EffectNameOpt1: ;
     Production {
         lhs: 145,
         production: &[],
         is_push_production: false,
     },
-    // 172 - EffectNameOpt0: EffectForall;
+    // 173 - EffectNameOpt0: EffectForall;
     Production {
         lhs: 144,
         production: &[ParseType::N(138)],
         is_push_production: false,
     },
-    // 173 - EffectNameOpt0: ;
+    // 174 - EffectNameOpt0: ;
     Production {
         lhs: 144,
         production: &[],
         is_push_production: false,
     },
-    // 174 - EffectNameOpt: Caret;
+    // 175 - EffectNameOpt: Caret;
     Production {
         lhs: 143,
         production: &[ParseType::N(73)],
         is_push_production: false,
     },
-    // 175 - EffectNameOpt: ;
+    // 176 - EffectNameOpt: ;
     Production {
         lhs: 143,
         production: &[],
         is_push_production: false,
     },
-    // 176 - EffectForall: KwForall Ident EffectForallList /* Vec */ QDot;
+    // 177 - EffectForall: KwForall Ident EffectForallList /* Vec */ QDot;
     Production {
         lhs: 138,
         production: &[
@@ -13447,109 +13458,109 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 177 - EffectForallList: Comma Ident EffectForallList;
+    // 178 - EffectForallList: Comma Ident EffectForallList;
     Production {
         lhs: 139,
         production: &[ParseType::N(139), ParseType::N(293), ParseType::N(88)],
         is_push_production: true,
     },
-    // 178 - EffectForallList: ;
+    // 179 - EffectForallList: ;
     Production {
         lhs: 139,
         production: &[],
         is_push_production: false,
     },
-    // 179 - FnName: BindName;
+    // 180 - FnName: BindName;
     Production {
         lhs: 255,
         production: &[ParseType::N(41)],
         is_push_production: false,
     },
-    // 180 - Param: ParamOpt /* Option */ BindName ParamOpt0 /* Option */;
+    // 181 - Param: ParamOpt /* Option */ BindName ParamOpt0 /* Option */;
     Production {
         lhs: 525,
         production: &[ParseType::N(527), ParseType::N(41), ParseType::N(526)],
         is_push_production: false,
     },
-    // 181 - ParamOpt0: Colon Type;
+    // 182 - ParamOpt0: Colon Type;
     Production {
         lhs: 527,
         production: &[ParseType::N(655), ParseType::N(87)],
         is_push_production: false,
     },
-    // 182 - ParamOpt0: ;
+    // 183 - ParamOpt0: ;
     Production {
         lhs: 527,
         production: &[],
         is_push_production: false,
     },
-    // 183 - ParamOpt: Borrow;
+    // 184 - ParamOpt: Borrow;
     Production {
         lhs: 526,
         production: &[ParseType::N(49)],
         is_push_production: false,
     },
-    // 184 - ParamOpt: ;
+    // 185 - ParamOpt: ;
     Production {
         lhs: 526,
         production: &[],
         is_push_production: false,
     },
-    // 185 - Borrow: Amp BorrowOpt /* Option */;
+    // 186 - Borrow: Amp BorrowOpt /* Option */;
     Production {
         lhs: 49,
         production: &[ParseType::N(51), ParseType::N(0)],
         is_push_production: false,
     },
-    // 186 - Borrow: AmpRc;
+    // 187 - Borrow: AmpRc;
     Production {
         lhs: 49,
         production: &[ParseType::N(2)],
         is_push_production: false,
     },
-    // 187 - BorrowOpt: BorrowMode;
+    // 188 - BorrowOpt: BorrowMode;
     Production {
         lhs: 51,
         production: &[ParseType::N(50)],
         is_push_production: false,
     },
-    // 188 - BorrowOpt: ;
+    // 189 - BorrowOpt: ;
     Production {
         lhs: 51,
         production: &[],
         is_push_production: false,
     },
-    // 189 - BorrowMode: KwMut;
+    // 190 - BorrowMode: KwMut;
     Production {
         lhs: 50,
         production: &[ParseType::N(377)],
         is_push_production: false,
     },
-    // 190 - BorrowMode: KwOrig;
+    // 191 - BorrowMode: KwOrig;
     Production {
         lhs: 50,
         production: &[ParseType::N(380)],
         is_push_production: false,
     },
-    // 191 - BindName: BindNameOpt /* Option */ Ident;
+    // 192 - BindName: BindNameOpt /* Option */ Ident;
     Production {
         lhs: 41,
         production: &[ParseType::N(293), ParseType::N(42)],
         is_push_production: false,
     },
-    // 192 - BindNameOpt: Caret;
+    // 193 - BindNameOpt: Caret;
     Production {
         lhs: 42,
         production: &[ParseType::N(73)],
         is_push_production: false,
     },
-    // 193 - BindNameOpt: ;
+    // 194 - BindNameOpt: ;
     Production {
         lhs: 42,
         production: &[],
         is_push_production: false,
     },
-    // 194 - Generics: Lt Generic GenericsList /* Vec */ GenericsOpt /* Option */ Gt;
+    // 195 - Generics: Lt Generic GenericsList /* Vec */ GenericsOpt /* Option */ Gt;
     Production {
         lhs: 273,
         production: &[
@@ -13561,103 +13572,103 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 195 - GenericsList: Comma Generic GenericsList;
+    // 196 - GenericsList: Comma Generic GenericsList;
     Production {
         lhs: 274,
         production: &[ParseType::N(274), ParseType::N(268), ParseType::N(88)],
         is_push_production: true,
     },
-    // 196 - GenericsList: ;
+    // 197 - GenericsList: ;
     Production {
         lhs: 274,
         production: &[],
         is_push_production: false,
     },
-    // 197 - GenericsOpt: Comma;
+    // 198 - GenericsOpt: Comma;
     Production {
         lhs: 275,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 198 - GenericsOpt: ;
+    // 199 - GenericsOpt: ;
     Production {
         lhs: 275,
         production: &[],
         is_push_production: false,
     },
-    // 199 - Generic: Bang Ident GenericOpt /* Option */;
+    // 200 - Generic: Bang Ident GenericOpt /* Option */;
     Production {
         lhs: 268,
         production: &[ParseType::N(271), ParseType::N(293), ParseType::N(39)],
         is_push_production: false,
     },
-    // 200 - Generic: BindName GenericOpt0 /* Option */;
+    // 201 - Generic: BindName GenericOpt0 /* Option */;
     Production {
         lhs: 268,
         production: &[ParseType::N(272), ParseType::N(41)],
         is_push_production: false,
     },
-    // 201 - GenericOpt0: Colon GenericKind;
+    // 202 - GenericOpt0: Colon GenericKind;
     Production {
         lhs: 272,
         production: &[ParseType::N(269), ParseType::N(87)],
         is_push_production: false,
     },
-    // 202 - GenericOpt0: ;
+    // 203 - GenericOpt0: ;
     Production {
         lhs: 272,
         production: &[],
         is_push_production: false,
     },
-    // 203 - GenericOpt: Colon RowBound;
+    // 204 - GenericOpt: Colon RowBound;
     Production {
         lhs: 271,
         production: &[ParseType::N(592), ParseType::N(87)],
         is_push_production: false,
     },
-    // 204 - GenericOpt: ;
+    // 205 - GenericOpt: ;
     Production {
         lhs: 271,
         production: &[],
         is_push_production: false,
     },
-    // 205 - GenericKind: AngleType GenericKindList /* Vec */;
+    // 206 - GenericKind: AngleType GenericKindList /* Vec */;
     Production {
         lhs: 269,
         production: &[ParseType::N(270), ParseType::N(6)],
         is_push_production: false,
     },
-    // 206 - GenericKindList: Plus AngleType GenericKindList;
+    // 207 - GenericKindList: Plus AngleType GenericKindList;
     Production {
         lhs: 270,
         production: &[ParseType::N(270), ParseType::N(6), ParseType::N(550)],
         is_push_production: true,
     },
-    // 207 - GenericKindList: ;
+    // 208 - GenericKindList: ;
     Production {
         lhs: 270,
         production: &[],
         is_push_production: false,
     },
-    // 208 - RowBound: Le Integer;
+    // 209 - RowBound: Le Integer;
     Production {
         lhs: 592,
         production: &[ParseType::N(334), ParseType::N(407)],
         is_push_production: false,
     },
-    // 209 - RowBound: KwDirect;
+    // 210 - RowBound: KwDirect;
     Production {
         lhs: 592,
         production: &[ParseType::N(350)],
         is_push_production: false,
     },
-    // 210 - RowBound: Ident;
+    // 211 - RowBound: Ident;
     Production {
         lhs: 592,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 211 - TypeParams: LParen TypeParam TypeParamsList /* Vec */ TypeParamsOpt /* Option */ RParen;
+    // 212 - TypeParams: LParen TypeParam TypeParamsList /* Vec */ TypeParamsOpt /* Option */ RParen;
     Production {
         lhs: 663,
         production: &[
@@ -13669,103 +13680,103 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 212 - TypeParamsList: Comma TypeParam TypeParamsList;
+    // 213 - TypeParamsList: Comma TypeParam TypeParamsList;
     Production {
         lhs: 664,
         production: &[ParseType::N(664), ParseType::N(661), ParseType::N(88)],
         is_push_production: true,
     },
-    // 213 - TypeParamsList: ;
+    // 214 - TypeParamsList: ;
     Production {
         lhs: 664,
         production: &[],
         is_push_production: false,
     },
-    // 214 - TypeParamsOpt: Comma;
+    // 215 - TypeParamsOpt: Comma;
     Production {
         lhs: 665,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 215 - TypeParamsOpt: ;
+    // 216 - TypeParamsOpt: ;
     Production {
         lhs: 665,
         production: &[],
         is_push_production: false,
     },
-    // 216 - TypeParam: Bang Ident TypeParamOpt /* Option */;
+    // 217 - TypeParam: Bang Ident TypeParamOpt /* Option */;
     Production {
         lhs: 661,
         production: &[ParseType::N(662), ParseType::N(293), ParseType::N(39)],
         is_push_production: false,
     },
-    // 217 - TypeParam: BindName Colon GenericKind;
+    // 218 - TypeParam: BindName Colon GenericKind;
     Production {
         lhs: 661,
         production: &[ParseType::N(269), ParseType::N(87), ParseType::N(41)],
         is_push_production: false,
     },
-    // 218 - TypeParamOpt: Colon RowBound;
+    // 219 - TypeParamOpt: Colon RowBound;
     Production {
         lhs: 662,
         production: &[ParseType::N(592), ParseType::N(87)],
         is_push_production: false,
     },
-    // 219 - TypeParamOpt: ;
+    // 220 - TypeParamOpt: ;
     Production {
         lhs: 662,
         production: &[],
         is_push_production: false,
     },
-    // 220 - ReturnStmt: KwReturn ReturnStmtOpt /* Option */;
+    // 221 - ReturnStmt: KwReturn ReturnStmtOpt /* Option */;
     Production {
         lhs: 590,
         production: &[ParseType::N(591), ParseType::N(387)],
         is_push_production: false,
     },
-    // 221 - ReturnStmtOpt: Expr;
+    // 222 - ReturnStmtOpt: Expr;
     Production {
         lhs: 591,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 222 - ReturnStmtOpt: ;
+    // 223 - ReturnStmtOpt: ;
     Production {
         lhs: 591,
         production: &[],
         is_push_production: false,
     },
-    // 223 - BreakStmt: KwBreak BreakStmtOpt /* Option */;
+    // 224 - BreakStmt: KwBreak BreakStmtOpt /* Option */;
     Production {
         lhs: 58,
         production: &[ParseType::N(59), ParseType::N(342)],
         is_push_production: false,
     },
-    // 224 - BreakStmtOpt: Expr;
+    // 225 - BreakStmtOpt: Expr;
     Production {
         lhs: 59,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 225 - BreakStmtOpt: ;
+    // 226 - BreakStmtOpt: ;
     Production {
         lhs: 59,
         production: &[],
         is_push_production: false,
     },
-    // 226 - ContinueStmt: KwContinue;
+    // 227 - ContinueStmt: KwContinue;
     Production {
         lhs: 116,
         production: &[ParseType::N(347)],
         is_push_production: false,
     },
-    // 227 - WhileStmt: KwWhile Cond Block;
+    // 228 - WhileStmt: KwWhile Cond Block;
     Production {
         lhs: 685,
         production: &[ParseType::N(45), ParseType::N(90), ParseType::N(394)],
         is_push_production: false,
     },
-    // 228 - ForStmt: KwFor PatternAlt KwIn Cond Block;
+    // 229 - ForStmt: KwFor PatternAlt KwIn Cond Block;
     Production {
         lhs: 258,
         production: &[
@@ -13777,25 +13788,25 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 229 - ExprStmt: Expr ExprStmtOpt /* Option */;
+    // 230 - ExprStmt: Expr ExprStmtOpt /* Option */;
     Production {
         lhs: 176,
         production: &[ParseType::N(177), ParseType::N(172)],
         is_push_production: false,
     },
-    // 230 - ExprStmtOpt: Assign Gap Expr;
+    // 231 - ExprStmtOpt: Assign Gap Expr;
     Production {
         lhs: 177,
         production: &[ParseType::N(172), ParseType::N(259), ParseType::N(25)],
         is_push_production: false,
     },
-    // 231 - ExprStmtOpt: ;
+    // 232 - ExprStmtOpt: ;
     Production {
         lhs: 177,
         production: &[],
         is_push_production: false,
     },
-    // 232 - StructDecl: StructHead StructDeclOpt /* Option */ Ident StructDeclOpt0 /* Option */ StructBody;
+    // 233 - StructDecl: StructHead StructDeclOpt /* Option */ Ident StructDeclOpt0 /* Option */ StructBody;
     Production {
         lhs: 627,
         production: &[
@@ -13807,151 +13818,151 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 233 - StructDeclOpt0: TypeParams;
+    // 234 - StructDeclOpt0: TypeParams;
     Production {
         lhs: 629,
         production: &[ParseType::N(663)],
         is_push_production: false,
     },
-    // 234 - StructDeclOpt0: ;
+    // 235 - StructDeclOpt0: ;
     Production {
         lhs: 629,
         production: &[],
         is_push_production: false,
     },
-    // 235 - StructDeclOpt: Amp;
+    // 236 - StructDeclOpt: Amp;
     Production {
         lhs: 628,
         production: &[ParseType::N(0)],
         is_push_production: false,
     },
-    // 236 - StructDeclOpt: ;
+    // 237 - StructDeclOpt: ;
     Production {
         lhs: 628,
         production: &[],
         is_push_production: false,
     },
-    // 237 - StructHead: KwInductive KwStruct StructHeadOpt /* Option */;
+    // 238 - StructHead: KwInductive KwStruct StructHeadOpt /* Option */;
     Production {
         lhs: 630,
         production: &[ParseType::N(631), ParseType::N(388), ParseType::N(367)],
         is_push_production: false,
     },
-    // 238 - StructHead: KwStruct StructHeadOpt0 /* Option */;
+    // 239 - StructHead: KwStruct StructHeadOpt0 /* Option */;
     Production {
         lhs: 630,
         production: &[ParseType::N(632), ParseType::N(388)],
         is_push_production: false,
     },
-    // 239 - StructHeadOpt0: DeclProps;
+    // 240 - StructHeadOpt0: DeclProps;
     Production {
         lhs: 632,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 240 - StructHeadOpt0: ;
+    // 241 - StructHeadOpt0: ;
     Production {
         lhs: 632,
         production: &[],
         is_push_production: false,
     },
-    // 241 - StructHeadOpt: DeclProps;
+    // 242 - StructHeadOpt: DeclProps;
     Production {
         lhs: 631,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 242 - StructHeadOpt: ;
+    // 243 - StructHeadOpt: ;
     Production {
         lhs: 631,
         production: &[],
         is_push_production: false,
     },
-    // 243 - DeclProps: LParen Kind RParen;
+    // 244 - DeclProps: LParen Kind RParen;
     Production {
         lhs: 120,
         production: &[ParseType::N(574), ParseType::N(338), ParseType::N(399)],
         is_push_production: false,
     },
-    // 244 - StructBody: LBrace Fields RBrace;
+    // 245 - StructBody: LBrace Fields RBrace;
     Production {
         lhs: 626,
         production: &[ParseType::N(572), ParseType::N(231), ParseType::N(396)],
         is_push_production: false,
     },
-    // 245 - Fields: FieldsList /* Vec */ FieldsOpt /* Option */;
+    // 246 - Fields: FieldsList /* Vec */ FieldsOpt /* Option */;
     Production {
         lhs: 231,
         production: &[ParseType::N(233), ParseType::N(232)],
         is_push_production: false,
     },
-    // 246 - FieldsList: MemberSep FieldsList;
+    // 247 - FieldsList: MemberSep FieldsList;
     Production {
         lhs: 232,
         production: &[ParseType::N(232), ParseType::N(489)],
         is_push_production: true,
     },
-    // 247 - FieldsList: ;
+    // 248 - FieldsList: ;
     Production {
         lhs: 232,
         production: &[],
         is_push_production: false,
     },
-    // 248 - FieldsOpt: FieldDecl FieldsTail;
+    // 249 - FieldsOpt: FieldDecl FieldsTail;
     Production {
         lhs: 233,
         production: &[ParseType::N(234), ParseType::N(218)],
         is_push_production: false,
     },
-    // 249 - FieldsOpt: ;
+    // 250 - FieldsOpt: ;
     Production {
         lhs: 233,
         production: &[],
         is_push_production: false,
     },
-    // 250 - FieldsTail: FieldsTailOpt /* Option */;
+    // 251 - FieldsTail: FieldsTailOpt /* Option */;
     Production {
         lhs: 234,
         production: &[ParseType::N(235)],
         is_push_production: false,
     },
-    // 251 - FieldsTailOpt: MemberSep FieldsTailOptList /* Vec */ FieldsTailOpt0 /* Option */;
+    // 252 - FieldsTailOpt: MemberSep FieldsTailOptList /* Vec */ FieldsTailOpt0 /* Option */;
     Production {
         lhs: 235,
         production: &[ParseType::N(236), ParseType::N(237), ParseType::N(489)],
         is_push_production: false,
     },
-    // 252 - FieldsTailOptList: MemberSep FieldsTailOptList;
+    // 253 - FieldsTailOptList: MemberSep FieldsTailOptList;
     Production {
         lhs: 237,
         production: &[ParseType::N(237), ParseType::N(489)],
         is_push_production: true,
     },
-    // 253 - FieldsTailOptList: ;
+    // 254 - FieldsTailOptList: ;
     Production {
         lhs: 237,
         production: &[],
         is_push_production: false,
     },
-    // 254 - FieldsTailOpt0: FieldDecl FieldsTail;
+    // 255 - FieldsTailOpt0: FieldDecl FieldsTail;
     Production {
         lhs: 236,
         production: &[ParseType::N(234), ParseType::N(218)],
         is_push_production: false,
     },
-    // 255 - FieldsTailOpt0: ;
+    // 256 - FieldsTailOpt0: ;
     Production {
         lhs: 236,
         production: &[],
         is_push_production: false,
     },
-    // 256 - FieldsTailOpt: ;
+    // 257 - FieldsTailOpt: ;
     Production {
         lhs: 235,
         production: &[],
         is_push_production: false,
     },
-    // 257 - FieldDecl: FieldDeclOpt /* Option */ FieldDeclOpt0 /* Option */ Ident Colon Type;
+    // 258 - FieldDecl: FieldDeclOpt /* Option */ FieldDeclOpt0 /* Option */ Ident Colon Type;
     Production {
         lhs: 218,
         production: &[
@@ -13963,85 +13974,85 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 258 - FieldDeclOpt0: Caret;
+    // 259 - FieldDeclOpt0: Caret;
     Production {
         lhs: 220,
         production: &[ParseType::N(73)],
         is_push_production: false,
     },
-    // 259 - FieldDeclOpt0: ;
+    // 260 - FieldDeclOpt0: ;
     Production {
         lhs: 220,
         production: &[],
         is_push_production: false,
     },
-    // 260 - FieldDeclOpt: FieldCoerce;
+    // 261 - FieldDeclOpt: FieldCoerce;
     Production {
         lhs: 219,
         production: &[ParseType::N(216)],
         is_push_production: false,
     },
-    // 261 - FieldDeclOpt: ;
+    // 262 - FieldDeclOpt: ;
     Production {
         lhs: 219,
         production: &[],
         is_push_production: false,
     },
-    // 262 - FieldCoerce: KwCoerce FieldCoerceOpt /* Option */;
+    // 263 - FieldCoerce: KwCoerce FieldCoerceOpt /* Option */;
     Production {
         lhs: 216,
         production: &[ParseType::N(217), ParseType::N(346)],
         is_push_production: false,
     },
-    // 263 - FieldCoerceOpt: LParen CoerceLevel RParen;
+    // 264 - FieldCoerceOpt: LParen CoerceLevel RParen;
     Production {
         lhs: 217,
         production: &[ParseType::N(574), ParseType::N(86), ParseType::N(399)],
         is_push_production: false,
     },
-    // 264 - FieldCoerceOpt: ;
+    // 265 - FieldCoerceOpt: ;
     Production {
         lhs: 217,
         production: &[],
         is_push_production: false,
     },
-    // 265 - CoerceLevel: KwMut;
+    // 266 - CoerceLevel: KwMut;
     Production {
         lhs: 86,
         production: &[ParseType::N(377)],
         is_push_production: false,
     },
-    // 266 - CoerceLevel: Ident;
+    // 267 - CoerceLevel: Ident;
     Production {
         lhs: 86,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 267 - MemberSep: Nl;
+    // 268 - MemberSep: Nl;
     Production {
         lhs: 489,
         production: &[ParseType::N(503)],
         is_push_production: false,
     },
-    // 268 - MemberSep: Comma;
+    // 269 - MemberSep: Comma;
     Production {
         lhs: 489,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 269 - Kind: KwKind;
+    // 270 - Kind: KwKind;
     Production {
         lhs: 338,
         production: &[ParseType::N(371)],
         is_push_production: false,
     },
-    // 270 - Kind: KwFnKind;
+    // 271 - Kind: KwFnKind;
     Production {
         lhs: 338,
         production: &[ParseType::N(358)],
         is_push_production: false,
     },
-    // 271 - EnumDecl: EnumHead Ident EnumDeclOpt /* Option */ LBrace Variants RBrace;
+    // 272 - EnumDecl: EnumHead Ident EnumDeclOpt /* Option */ LBrace Variants RBrace;
     Production {
         lhs: 165,
         production: &[
@@ -14054,193 +14065,193 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 272 - EnumDeclOpt: TypeParams;
+    // 273 - EnumDeclOpt: TypeParams;
     Production {
         lhs: 166,
         production: &[ParseType::N(663)],
         is_push_production: false,
     },
-    // 273 - EnumDeclOpt: ;
+    // 274 - EnumDeclOpt: ;
     Production {
         lhs: 166,
         production: &[],
         is_push_production: false,
     },
-    // 274 - EnumHead: KwInductive KwEnum EnumHeadOpt /* Option */;
+    // 275 - EnumHead: KwInductive KwEnum EnumHeadOpt /* Option */;
     Production {
         lhs: 167,
         production: &[ParseType::N(168), ParseType::N(353), ParseType::N(367)],
         is_push_production: false,
     },
-    // 275 - EnumHead: KwEnum EnumHeadOpt0 /* Option */;
+    // 276 - EnumHead: KwEnum EnumHeadOpt0 /* Option */;
     Production {
         lhs: 167,
         production: &[ParseType::N(169), ParseType::N(353)],
         is_push_production: false,
     },
-    // 276 - EnumHeadOpt0: DeclProps;
+    // 277 - EnumHeadOpt0: DeclProps;
     Production {
         lhs: 169,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 277 - EnumHeadOpt0: ;
+    // 278 - EnumHeadOpt0: ;
     Production {
         lhs: 169,
         production: &[],
         is_push_production: false,
     },
-    // 278 - EnumHeadOpt: DeclProps;
+    // 279 - EnumHeadOpt: DeclProps;
     Production {
         lhs: 168,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 279 - EnumHeadOpt: ;
+    // 280 - EnumHeadOpt: ;
     Production {
         lhs: 168,
         production: &[],
         is_push_production: false,
     },
-    // 280 - Variants: VariantsList /* Vec */ VariantsOpt /* Option */;
+    // 281 - Variants: VariantsList /* Vec */ VariantsOpt /* Option */;
     Production {
         lhs: 675,
         production: &[ParseType::N(677), ParseType::N(676)],
         is_push_production: false,
     },
-    // 281 - VariantsList: MemberSep VariantsList;
+    // 282 - VariantsList: MemberSep VariantsList;
     Production {
         lhs: 676,
         production: &[ParseType::N(676), ParseType::N(489)],
         is_push_production: true,
     },
-    // 282 - VariantsList: ;
+    // 283 - VariantsList: ;
     Production {
         lhs: 676,
         production: &[],
         is_push_production: false,
     },
-    // 283 - VariantsOpt: Variant VariantsTail;
+    // 284 - VariantsOpt: Variant VariantsTail;
     Production {
         lhs: 677,
         production: &[ParseType::N(678), ParseType::N(669)],
         is_push_production: false,
     },
-    // 284 - VariantsOpt: ;
+    // 285 - VariantsOpt: ;
     Production {
         lhs: 677,
         production: &[],
         is_push_production: false,
     },
-    // 285 - VariantsTail: VariantsTailOpt /* Option */;
+    // 286 - VariantsTail: VariantsTailOpt /* Option */;
     Production {
         lhs: 678,
         production: &[ParseType::N(679)],
         is_push_production: false,
     },
-    // 286 - VariantsTailOpt: MemberSep VariantsTailOptList /* Vec */ VariantsTailOpt0 /* Option */;
+    // 287 - VariantsTailOpt: MemberSep VariantsTailOptList /* Vec */ VariantsTailOpt0 /* Option */;
     Production {
         lhs: 679,
         production: &[ParseType::N(680), ParseType::N(681), ParseType::N(489)],
         is_push_production: false,
     },
-    // 287 - VariantsTailOptList: MemberSep VariantsTailOptList;
+    // 288 - VariantsTailOptList: MemberSep VariantsTailOptList;
     Production {
         lhs: 681,
         production: &[ParseType::N(681), ParseType::N(489)],
         is_push_production: true,
     },
-    // 288 - VariantsTailOptList: ;
+    // 289 - VariantsTailOptList: ;
     Production {
         lhs: 681,
         production: &[],
         is_push_production: false,
     },
-    // 289 - VariantsTailOpt0: Variant VariantsTail;
+    // 290 - VariantsTailOpt0: Variant VariantsTail;
     Production {
         lhs: 680,
         production: &[ParseType::N(678), ParseType::N(669)],
         is_push_production: false,
     },
-    // 290 - VariantsTailOpt0: ;
+    // 291 - VariantsTailOpt0: ;
     Production {
         lhs: 680,
         production: &[],
         is_push_production: false,
     },
-    // 291 - VariantsTailOpt: ;
+    // 292 - VariantsTailOpt: ;
     Production {
         lhs: 679,
         production: &[],
         is_push_production: false,
     },
-    // 292 - Variant: Ident VariantOpt /* Option */;
+    // 293 - Variant: Ident VariantOpt /* Option */;
     Production {
         lhs: 669,
         production: &[ParseType::N(674), ParseType::N(293)],
         is_push_production: false,
     },
-    // 293 - VariantOpt: VariantBody;
+    // 294 - VariantOpt: VariantBody;
     Production {
         lhs: 674,
         production: &[ParseType::N(670)],
         is_push_production: false,
     },
-    // 294 - VariantOpt: ;
+    // 295 - VariantOpt: ;
     Production {
         lhs: 674,
         production: &[],
         is_push_production: false,
     },
-    // 295 - VariantBody: LParen VariantBodyOpt /* Option */ RParen;
+    // 296 - VariantBody: LParen VariantBodyOpt /* Option */ RParen;
     Production {
         lhs: 670,
         production: &[ParseType::N(574), ParseType::N(671), ParseType::N(399)],
         is_push_production: false,
     },
-    // 296 - VariantBody: LBrace Fields RBrace;
+    // 297 - VariantBody: LBrace Fields RBrace;
     Production {
         lhs: 670,
         production: &[ParseType::N(572), ParseType::N(231), ParseType::N(396)],
         is_push_production: false,
     },
-    // 297 - VariantBodyOpt: Type VariantBodyOptList /* Vec */ VariantBodyOpt0 /* Option */;
+    // 298 - VariantBodyOpt: Type VariantBodyOptList /* Vec */ VariantBodyOpt0 /* Option */;
     Production {
         lhs: 671,
         production: &[ParseType::N(672), ParseType::N(673), ParseType::N(655)],
         is_push_production: false,
     },
-    // 298 - VariantBodyOptList: Comma Type VariantBodyOptList;
+    // 299 - VariantBodyOptList: Comma Type VariantBodyOptList;
     Production {
         lhs: 673,
         production: &[ParseType::N(673), ParseType::N(655), ParseType::N(88)],
         is_push_production: true,
     },
-    // 299 - VariantBodyOptList: ;
+    // 300 - VariantBodyOptList: ;
     Production {
         lhs: 673,
         production: &[],
         is_push_production: false,
     },
-    // 300 - VariantBodyOpt0: Comma;
+    // 301 - VariantBodyOpt0: Comma;
     Production {
         lhs: 672,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 301 - VariantBodyOpt0: ;
+    // 302 - VariantBodyOpt0: ;
     Production {
         lhs: 672,
         production: &[],
         is_push_production: false,
     },
-    // 302 - VariantBodyOpt: ;
+    // 303 - VariantBodyOpt: ;
     Production {
         lhs: 671,
         production: &[],
         is_push_production: false,
     },
-    // 303 - EffectDecl: KwEffect Ident EffectDeclOpt /* Option */ EffectDeclOpt0 /* Option */ EffectBody;
+    // 304 - EffectDecl: KwEffect Ident EffectDeclOpt /* Option */ EffectDeclOpt0 /* Option */ EffectBody;
     Production {
         lhs: 135,
         production: &[
@@ -14252,133 +14263,133 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 304 - EffectDeclOpt0: EffectParams;
+    // 305 - EffectDeclOpt0: EffectParams;
     Production {
         lhs: 137,
         production: &[ParseType::N(153)],
         is_push_production: false,
     },
-    // 305 - EffectDeclOpt0: ;
+    // 306 - EffectDeclOpt0: ;
     Production {
         lhs: 137,
         production: &[],
         is_push_production: false,
     },
-    // 306 - EffectDeclOpt: Generics;
+    // 307 - EffectDeclOpt: Generics;
     Production {
         lhs: 136,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 307 - EffectDeclOpt: ;
+    // 308 - EffectDeclOpt: ;
     Production {
         lhs: 136,
         production: &[],
         is_push_production: false,
     },
-    // 308 - EffectParams: LParen EffectParamsOpt /* Option */ RParen;
+    // 309 - EffectParams: LParen EffectParamsOpt /* Option */ RParen;
     Production {
         lhs: 153,
         production: &[ParseType::N(574), ParseType::N(154), ParseType::N(399)],
         is_push_production: false,
     },
-    // 309 - EffectParamsOpt: Param EffectParamsOptList /* Vec */ EffectParamsOpt0 /* Option */;
+    // 310 - EffectParamsOpt: Param EffectParamsOptList /* Vec */ EffectParamsOpt0 /* Option */;
     Production {
         lhs: 154,
         production: &[ParseType::N(155), ParseType::N(156), ParseType::N(525)],
         is_push_production: false,
     },
-    // 310 - EffectParamsOptList: Comma Param EffectParamsOptList;
+    // 311 - EffectParamsOptList: Comma Param EffectParamsOptList;
     Production {
         lhs: 156,
         production: &[ParseType::N(156), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 311 - EffectParamsOptList: ;
+    // 312 - EffectParamsOptList: ;
     Production {
         lhs: 156,
         production: &[],
         is_push_production: false,
     },
-    // 312 - EffectParamsOpt0: Comma;
+    // 313 - EffectParamsOpt0: Comma;
     Production {
         lhs: 155,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 313 - EffectParamsOpt0: ;
+    // 314 - EffectParamsOpt0: ;
     Production {
         lhs: 155,
         production: &[],
         is_push_production: false,
     },
-    // 314 - EffectParamsOpt: ;
+    // 315 - EffectParamsOpt: ;
     Production {
         lhs: 154,
         production: &[],
         is_push_production: false,
     },
-    // 315 - EffectBody: EffectSignature;
+    // 316 - EffectBody: EffectSignature;
     Production {
         lhs: 134,
         production: &[ParseType::N(161)],
         is_push_production: false,
     },
-    // 316 - EffectBody: EffectAlias;
+    // 317 - EffectBody: EffectAlias;
     Production {
         lhs: 134,
         production: &[ParseType::N(131)],
         is_push_production: false,
     },
-    // 317 - EffectSignature: Colon Type EffectSignatureOpt /* Option */;
+    // 318 - EffectSignature: Colon Type EffectSignatureOpt /* Option */;
     Production {
         lhs: 161,
         production: &[ParseType::N(162), ParseType::N(655), ParseType::N(87)],
         is_push_production: false,
     },
-    // 318 - EffectSignatureOpt: EffectMode;
+    // 319 - EffectSignatureOpt: EffectMode;
     Production {
         lhs: 162,
         production: &[ParseType::N(141)],
         is_push_production: false,
     },
-    // 319 - EffectSignatureOpt: ;
+    // 320 - EffectSignatureOpt: ;
     Production {
         lhs: 162,
         production: &[],
         is_push_production: false,
     },
-    // 320 - EffectMode: KwResume Quant;
+    // 321 - EffectMode: KwResume Quant;
     Production {
         lhs: 141,
         production: &[ParseType::N(567), ParseType::N(386)],
         is_push_production: false,
     },
-    // 321 - EffectMode: KwDirect;
+    // 322 - EffectMode: KwDirect;
     Production {
         lhs: 141,
         production: &[ParseType::N(350)],
         is_push_production: false,
     },
-    // 322 - Quant: Integer;
+    // 323 - Quant: Integer;
     Production {
         lhs: 567,
         production: &[ParseType::N(334)],
         is_push_production: false,
     },
-    // 323 - Quant: Le Integer;
+    // 324 - Quant: Le Integer;
     Production {
         lhs: 567,
         production: &[ParseType::N(334), ParseType::N(407)],
         is_push_production: false,
     },
-    // 324 - Quant: Omega;
+    // 325 - Quant: Omega;
     Production {
         lhs: 567,
         production: &[ParseType::N(506)],
         is_push_production: false,
     },
-    // 325 - EffectAlias: LBrace Gap EffectAliasOpt /* Option */ RBrace;
+    // 326 - EffectAlias: LBrace Gap EffectAliasOpt /* Option */ RBrace;
     Production {
         lhs: 131,
         production: &[
@@ -14389,13 +14400,13 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 326 - EffectAliasOpt: EffectName EffectAliasOptList /* Vec */ Gap;
+    // 327 - EffectAliasOpt: EffectName EffectAliasOptList /* Vec */ Gap;
     Production {
         lhs: 132,
         production: &[ParseType::N(259), ParseType::N(133), ParseType::N(142)],
         is_push_production: false,
     },
-    // 327 - EffectAliasOptList: Comma Gap EffectName EffectAliasOptList;
+    // 328 - EffectAliasOptList: Comma Gap EffectName EffectAliasOptList;
     Production {
         lhs: 133,
         production: &[
@@ -14406,61 +14417,61 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 328 - EffectAliasOptList: ;
+    // 329 - EffectAliasOptList: ;
     Production {
         lhs: 133,
         production: &[],
         is_push_production: false,
     },
-    // 329 - EffectAliasOpt: ;
+    // 330 - EffectAliasOpt: ;
     Production {
         lhs: 132,
         production: &[],
         is_push_production: false,
     },
-    // 330 - Gap: GapList /* Vec */;
+    // 331 - Gap: GapList /* Vec */;
     Production {
         lhs: 259,
         production: &[ParseType::N(260)],
         is_push_production: false,
     },
-    // 331 - GapList: Nl GapList;
+    // 332 - GapList: Nl GapList;
     Production {
         lhs: 260,
         production: &[ParseType::N(260), ParseType::N(503)],
         is_push_production: true,
     },
-    // 332 - GapList: ;
+    // 333 - GapList: ;
     Production {
         lhs: 260,
         production: &[],
         is_push_production: false,
     },
-    // 333 - ModuleDecl: KwModule Ident Block;
+    // 334 - ModuleDecl: KwModule Ident Block;
     Production {
         lhs: 491,
         production: &[ParseType::N(45), ParseType::N(293), ParseType::N(376)],
         is_push_production: false,
     },
-    // 334 - TagPrefix: At Ident;
+    // 335 - TagPrefix: At Ident;
     Production {
         lhs: 641,
         production: &[ParseType::N(293), ParseType::N(26)],
         is_push_production: false,
     },
-    // 335 - Type: Seq;
+    // 336 - Type: Seq;
     Production {
         lhs: 655,
         production: &[ParseType::N(595)],
         is_push_production: false,
     },
-    // 336 - BodyType: CondOperand BodyTypeList /* Vec */ BodyTypeOpt /* Option */;
+    // 337 - BodyType: CondOperand BodyTypeList /* Vec */ BodyTypeOpt /* Option */;
     Production {
         lhs: 46,
         production: &[ParseType::N(48), ParseType::N(47), ParseType::N(93)],
         is_push_production: false,
     },
-    // 337 - BodyTypeList: Op Gap CondOperand BodyTypeList;
+    // 338 - BodyTypeList: Op Gap CondOperand BodyTypeList;
     Production {
         lhs: 47,
         production: &[
@@ -14471,31 +14482,31 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 338 - BodyTypeList: ;
+    // 339 - BodyTypeList: ;
     Production {
         lhs: 47,
         production: &[],
         is_push_production: false,
     },
-    // 339 - BodyTypeOpt: EffectRow;
+    // 340 - BodyTypeOpt: EffectRow;
     Production {
         lhs: 48,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 340 - BodyTypeOpt: ;
+    // 341 - BodyTypeOpt: ;
     Production {
         lhs: 48,
         production: &[],
         is_push_production: false,
     },
-    // 341 - Seq: Operand SeqList /* Vec */ SeqOpt /* Option */;
+    // 342 - Seq: Operand SeqList /* Vec */ SeqOpt /* Option */;
     Production {
         lhs: 595,
         production: &[ParseType::N(597), ParseType::N(596), ParseType::N(508)],
         is_push_production: false,
     },
-    // 342 - SeqList: Op Gap Operand SeqList;
+    // 343 - SeqList: Op Gap Operand SeqList;
     Production {
         lhs: 596,
         production: &[
@@ -14506,301 +14517,301 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 343 - SeqList: ;
+    // 344 - SeqList: ;
     Production {
         lhs: 596,
         production: &[],
         is_push_production: false,
     },
-    // 344 - SeqOpt: EffectRow;
+    // 345 - SeqOpt: EffectRow;
     Production {
         lhs: 597,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 345 - SeqOpt: ;
+    // 346 - SeqOpt: ;
     Production {
         lhs: 597,
         production: &[],
         is_push_production: false,
     },
-    // 346 - Op: CondOp;
+    // 347 - Op: CondOp;
     Production {
         lhs: 507,
         production: &[ParseType::N(92)],
         is_push_production: false,
     },
-    // 347 - Op: ThinArrow;
+    // 348 - Op: ThinArrow;
     Production {
         lhs: 507,
         production: &[ParseType::N(651)],
         is_push_production: false,
     },
-    // 348 - CondOp: Plus;
+    // 349 - CondOp: Plus;
     Production {
         lhs: 92,
         production: &[ParseType::N(550)],
         is_push_production: false,
     },
-    // 349 - CondOp: Minus;
+    // 350 - CondOp: Minus;
     Production {
         lhs: 92,
         production: &[ParseType::N(490)],
         is_push_production: false,
     },
-    // 350 - CondOp: Star;
+    // 351 - CondOp: Star;
     Production {
         lhs: 92,
         production: &[ParseType::N(601)],
         is_push_production: false,
     },
-    // 351 - CondOp: Slash;
+    // 352 - CondOp: Slash;
     Production {
         lhs: 92,
         production: &[ParseType::N(598)],
         is_push_production: false,
     },
-    // 352 - CondOp: Eq;
+    // 353 - CondOp: Eq;
     Production {
         lhs: 92,
         production: &[ParseType::N(170)],
         is_push_production: false,
     },
-    // 353 - CondOp: EqEq;
+    // 354 - CondOp: EqEq;
     Production {
         lhs: 92,
         production: &[ParseType::N(171)],
         is_push_production: false,
     },
-    // 354 - CondOp: BangEq;
+    // 355 - CondOp: BangEq;
     Production {
         lhs: 92,
         production: &[ParseType::N(40)],
         is_push_production: false,
     },
-    // 355 - CondOp: Le;
+    // 356 - CondOp: Le;
     Production {
         lhs: 92,
         production: &[ParseType::N(407)],
         is_push_production: false,
     },
-    // 356 - CondOp: Ge;
+    // 357 - CondOp: Ge;
     Production {
         lhs: 92,
         production: &[ParseType::N(261)],
         is_push_production: false,
     },
-    // 357 - CondOp: Lt;
+    // 358 - CondOp: Lt;
     Production {
         lhs: 92,
         production: &[ParseType::N(434)],
         is_push_production: false,
     },
-    // 358 - CondOp: Gt;
+    // 359 - CondOp: Gt;
     Production {
         lhs: 92,
         production: &[ParseType::N(277)],
         is_push_production: false,
     },
-    // 359 - CondOp: AmpAmp;
+    // 360 - CondOp: AmpAmp;
     Production {
         lhs: 92,
         production: &[ParseType::N(1)],
         is_push_production: false,
     },
-    // 360 - CondOp: PipePipe;
+    // 361 - CondOp: PipePipe;
     Production {
         lhs: 92,
         production: &[ParseType::N(549)],
         is_push_production: false,
     },
-    // 361 - CondOp: TimesSign;
+    // 362 - CondOp: TimesSign;
     Production {
         lhs: 92,
         production: &[ParseType::N(652)],
         is_push_production: false,
     },
-    // 362 - CondOp: AndSign;
+    // 363 - CondOp: AndSign;
     Production {
         lhs: 92,
         production: &[ParseType::N(3)],
         is_push_production: false,
     },
-    // 363 - CondOp: OrSign;
+    // 364 - CondOp: OrSign;
     Production {
         lhs: 92,
         production: &[ParseType::N(523)],
         is_push_production: false,
     },
-    // 364 - CondOp: IffSign;
+    // 365 - CondOp: IffSign;
     Production {
         lhs: 92,
         production: &[ParseType::N(296)],
         is_push_production: false,
     },
-    // 365 - CondOp: Pipe;
+    // 366 - CondOp: Pipe;
     Production {
         lhs: 92,
         production: &[ParseType::N(548)],
         is_push_production: false,
     },
-    // 366 - FnKind: KwFnKind;
+    // 367 - FnKind: KwFnKind;
     Production {
         lhs: 254,
         production: &[ParseType::N(358)],
         is_push_production: false,
     },
-    // 367 - TypeCall: LParen TypeCallOpt /* Option */ RParen;
+    // 368 - TypeCall: LParen TypeCallOpt /* Option */ RParen;
     Production {
         lhs: 656,
         production: &[ParseType::N(574), ParseType::N(658), ParseType::N(399)],
         is_push_production: false,
     },
-    // 368 - TypeCallOpt: TypeCallArg TypeCallOptList /* Vec */ TypeCallOpt0 /* Option */;
+    // 369 - TypeCallOpt: TypeCallArg TypeCallOptList /* Vec */ TypeCallOpt0 /* Option */;
     Production {
         lhs: 658,
         production: &[ParseType::N(659), ParseType::N(660), ParseType::N(657)],
         is_push_production: false,
     },
-    // 369 - TypeCallOptList: Comma TypeCallArg TypeCallOptList;
+    // 370 - TypeCallOptList: Comma TypeCallArg TypeCallOptList;
     Production {
         lhs: 660,
         production: &[ParseType::N(660), ParseType::N(657), ParseType::N(88)],
         is_push_production: true,
     },
-    // 370 - TypeCallOptList: ;
+    // 371 - TypeCallOptList: ;
     Production {
         lhs: 660,
         production: &[],
         is_push_production: false,
     },
-    // 371 - TypeCallOpt0: Comma;
+    // 372 - TypeCallOpt0: Comma;
     Production {
         lhs: 659,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 372 - TypeCallOpt0: ;
+    // 373 - TypeCallOpt0: ;
     Production {
         lhs: 659,
         production: &[],
         is_push_production: false,
     },
-    // 373 - TypeCallOpt: ;
+    // 374 - TypeCallOpt: ;
     Production {
         lhs: 658,
         production: &[],
         is_push_production: false,
     },
-    // 374 - TypeCallArg: Expr;
+    // 375 - TypeCallArg: Expr;
     Production {
         lhs: 657,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 375 - TypeCallArg: EffectRow;
+    // 376 - TypeCallArg: EffectRow;
     Production {
         lhs: 657,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 376 - AngleType: Postfix AngleTypeList /* Vec */ AngleTypeOpt /* Option */;
+    // 377 - AngleType: Postfix AngleTypeList /* Vec */ AngleTypeOpt /* Option */;
     Production {
         lhs: 6,
         production: &[ParseType::N(8), ParseType::N(7), ParseType::N(552)],
         is_push_production: false,
     },
-    // 377 - AngleTypeList: TimesSign Postfix AngleTypeList;
+    // 378 - AngleTypeList: TimesSign Postfix AngleTypeList;
     Production {
         lhs: 7,
         production: &[ParseType::N(7), ParseType::N(552), ParseType::N(652)],
         is_push_production: true,
     },
-    // 378 - AngleTypeList: ;
+    // 379 - AngleTypeList: ;
     Production {
         lhs: 7,
         production: &[],
         is_push_production: false,
     },
-    // 379 - AngleTypeOpt: ThinArrow AngleType;
+    // 380 - AngleTypeOpt: ThinArrow AngleType;
     Production {
         lhs: 8,
         production: &[ParseType::N(6), ParseType::N(651)],
         is_push_production: false,
     },
-    // 380 - AngleTypeOpt: ;
+    // 381 - AngleTypeOpt: ;
     Production {
         lhs: 8,
         production: &[],
         is_push_production: false,
     },
-    // 381 - AngleExpr: AngleType AngleExprOpt /* Option */;
+    // 382 - AngleExpr: AngleType AngleExprOpt /* Option */;
     Production {
         lhs: 4,
         production: &[ParseType::N(5), ParseType::N(6)],
         is_push_production: false,
     },
-    // 382 - AngleExprOpt: FatArrow Gap AngleType;
+    // 383 - AngleExprOpt: FatArrow Gap AngleType;
     Production {
         lhs: 5,
         production: &[ParseType::N(6), ParseType::N(259), ParseType::N(214)],
         is_push_production: false,
     },
-    // 383 - AngleExprOpt: ;
+    // 384 - AngleExprOpt: ;
     Production {
         lhs: 5,
         production: &[],
         is_push_production: false,
     },
-    // 384 - Expr: GoalExpr;
+    // 385 - Expr: GoalExpr;
     Production {
         lhs: 172,
         production: &[ParseType::N(276)],
         is_push_production: false,
     },
-    // 385 - Expr: Seq ExprOpt /* Option */;
+    // 386 - Expr: Seq ExprOpt /* Option */;
     Production {
         lhs: 172,
         production: &[ParseType::N(173), ParseType::N(595)],
         is_push_production: false,
     },
-    // 386 - ExprOpt: FatArrow Gap ExprOptGroup;
+    // 387 - ExprOpt: FatArrow Gap ExprOptGroup;
     Production {
         lhs: 173,
         production: &[ParseType::N(174), ParseType::N(259), ParseType::N(214)],
         is_push_production: false,
     },
-    // 387 - ExprOptGroup: Expr;
+    // 388 - ExprOptGroup: Expr;
     Production {
         lhs: 174,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 388 - ExprOptGroup: Generated ExprOptGroupList /* Vec */;
+    // 389 - ExprOptGroup: Generated ExprOptGroupList /* Vec */;
     Production {
         lhs: 174,
         production: &[ParseType::N(175), ParseType::N(262)],
         is_push_production: false,
     },
-    // 389 - ExprOptGroupList: Comma Generated ExprOptGroupList;
+    // 390 - ExprOptGroupList: Comma Generated ExprOptGroupList;
     Production {
         lhs: 175,
         production: &[ParseType::N(175), ParseType::N(262), ParseType::N(88)],
         is_push_production: true,
     },
-    // 390 - ExprOptGroupList: ;
+    // 391 - ExprOptGroupList: ;
     Production {
         lhs: 175,
         production: &[],
         is_push_production: false,
     },
-    // 391 - ExprOpt: ;
+    // 392 - ExprOpt: ;
     Production {
         lhs: 173,
         production: &[],
         is_push_production: false,
     },
-    // 392 - GoalExpr: Turnstile BodyType KwFrom Gap Expr;
+    // 393 - GoalExpr: Turnstile BodyType KwFrom Gap Expr;
     Production {
         lhs: 276,
         production: &[
@@ -14812,73 +14823,73 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 393 - Operand: OperandList /* Vec */ Postfix;
+    // 394 - Operand: OperandList /* Vec */ Postfix;
     Production {
         lhs: 508,
         production: &[ParseType::N(552), ParseType::N(509)],
         is_push_production: false,
     },
-    // 394 - OperandList: PrefixOp OperandList;
+    // 395 - OperandList: PrefixOp OperandList;
     Production {
         lhs: 509,
         production: &[ParseType::N(509), ParseType::N(554)],
         is_push_production: true,
     },
-    // 395 - OperandList: ;
+    // 396 - OperandList: ;
     Production {
         lhs: 509,
         production: &[],
         is_push_production: false,
     },
-    // 396 - PrefixOp: Minus;
+    // 397 - PrefixOp: Minus;
     Production {
         lhs: 554,
         production: &[ParseType::N(490)],
         is_push_production: false,
     },
-    // 397 - PrefixOp: Plus;
+    // 398 - PrefixOp: Plus;
     Production {
         lhs: 554,
         production: &[ParseType::N(550)],
         is_push_production: false,
     },
-    // 398 - PrefixOp: Star;
+    // 399 - PrefixOp: Star;
     Production {
         lhs: 554,
         production: &[ParseType::N(601)],
         is_push_production: false,
     },
-    // 399 - PrefixOp: TagPrefix;
+    // 400 - PrefixOp: TagPrefix;
     Production {
         lhs: 554,
         production: &[ParseType::N(641)],
         is_push_production: false,
     },
-    // 400 - PrefixOp: Borrow;
+    // 401 - PrefixOp: Borrow;
     Production {
         lhs: 554,
         production: &[ParseType::N(49)],
         is_push_production: false,
     },
-    // 401 - PrefixOp: NotSign;
+    // 402 - PrefixOp: NotSign;
     Production {
         lhs: 554,
         production: &[ParseType::N(504)],
         is_push_production: false,
     },
-    // 402 - PrefixOp: FnKind;
+    // 403 - PrefixOp: FnKind;
     Production {
         lhs: 554,
         production: &[ParseType::N(254)],
         is_push_production: false,
     },
-    // 403 - PrefixOp: Binder;
+    // 404 - PrefixOp: Binder;
     Production {
         lhs: 554,
         production: &[ParseType::N(43)],
         is_push_production: false,
     },
-    // 404 - Binder: Quantifier BindName Colon Type BinderList /* Vec */ QDot;
+    // 405 - Binder: Quantifier BindName Colon Type BinderList /* Vec */ QDot;
     Production {
         lhs: 43,
         production: &[
@@ -14891,7 +14902,7 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 405 - BinderList: Comma BindName Colon Type BinderList;
+    // 406 - BinderList: Comma BindName Colon Type BinderList;
     Production {
         lhs: 44,
         production: &[
@@ -14903,163 +14914,163 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 406 - BinderList: ;
+    // 407 - BinderList: ;
     Production {
         lhs: 44,
         production: &[],
         is_push_production: false,
     },
-    // 407 - Quantifier: KwForall;
+    // 408 - Quantifier: KwForall;
     Production {
         lhs: 568,
         production: &[ParseType::N(360)],
         is_push_production: false,
     },
-    // 408 - Quantifier: KwExists;
+    // 409 - Quantifier: KwExists;
     Production {
         lhs: 568,
         production: &[ParseType::N(355)],
         is_push_production: false,
     },
-    // 409 - Postfix: Primary PostfixList /* Vec */;
+    // 410 - Postfix: Primary PostfixList /* Vec */;
     Production {
         lhs: 552,
         production: &[ParseType::N(553), ParseType::N(555)],
         is_push_production: false,
     },
-    // 410 - PostfixList: PostOp PostfixList;
+    // 411 - PostfixList: PostOp PostfixList;
     Production {
         lhs: 553,
         production: &[ParseType::N(553), ParseType::N(551)],
         is_push_production: true,
     },
-    // 411 - PostfixList: ;
+    // 412 - PostfixList: ;
     Production {
         lhs: 553,
         production: &[],
         is_push_production: false,
     },
-    // 412 - PostOp: Call;
+    // 413 - PostOp: Call;
     Production {
         lhs: 551,
         production: &[ParseType::N(60)],
         is_push_production: false,
     },
-    // 413 - PostOp: Field;
+    // 414 - PostOp: Field;
     Production {
         lhs: 551,
         production: &[ParseType::N(215)],
         is_push_production: false,
     },
-    // 414 - PostOp: Member;
+    // 415 - PostOp: Member;
     Production {
         lhs: 551,
         production: &[ParseType::N(487)],
         is_push_production: false,
     },
-    // 415 - Call: LParen CallOpt /* Option */ RParen;
+    // 416 - Call: LParen CallOpt /* Option */ RParen;
     Production {
         lhs: 60,
         production: &[ParseType::N(574), ParseType::N(65), ParseType::N(399)],
         is_push_production: false,
     },
-    // 416 - CallOpt: CallOptGroup;
+    // 417 - CallOpt: CallOptGroup;
     Production {
         lhs: 65,
         production: &[ParseType::N(71)],
         is_push_production: false,
     },
-    // 417 - CallOptGroup: CallImplicits CallOpt0 /* Option */;
+    // 418 - CallOptGroup: CallImplicits CallOpt0 /* Option */;
     Production {
         lhs: 71,
         production: &[ParseType::N(66), ParseType::N(62)],
         is_push_production: false,
     },
-    // 418 - CallOptGroup: Item CallOptGroupList /* Vec */ CallOpt1 /* Option */;
+    // 419 - CallOptGroup: Item CallOptGroupList /* Vec */ CallOpt1 /* Option */;
     Production {
         lhs: 71,
         production: &[ParseType::N(67), ParseType::N(72), ParseType::N(335)],
         is_push_production: false,
     },
-    // 419 - CallOptGroupList: Comma Item CallOptGroupList;
+    // 420 - CallOptGroupList: Comma Item CallOptGroupList;
     Production {
         lhs: 72,
         production: &[ParseType::N(72), ParseType::N(335), ParseType::N(88)],
         is_push_production: true,
     },
-    // 420 - CallOptGroupList: ;
+    // 421 - CallOptGroupList: ;
     Production {
         lhs: 72,
         production: &[],
         is_push_production: false,
     },
-    // 421 - CallOpt1: Comma;
+    // 422 - CallOpt1: Comma;
     Production {
         lhs: 67,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 422 - CallOpt1: ;
+    // 423 - CallOpt1: ;
     Production {
         lhs: 67,
         production: &[],
         is_push_production: false,
     },
-    // 423 - CallOpt0: Comma CallOpt2 /* Option */;
+    // 424 - CallOpt0: Comma CallOpt2 /* Option */;
     Production {
         lhs: 66,
         production: &[ParseType::N(68), ParseType::N(88)],
         is_push_production: false,
     },
-    // 424 - CallOpt2: Item CallOpt2List /* Vec */ CallOpt3 /* Option */;
+    // 425 - CallOpt2: Item CallOpt2List /* Vec */ CallOpt3 /* Option */;
     Production {
         lhs: 68,
         production: &[ParseType::N(70), ParseType::N(69), ParseType::N(335)],
         is_push_production: false,
     },
-    // 425 - CallOpt2List: Comma Item CallOpt2List;
+    // 426 - CallOpt2List: Comma Item CallOpt2List;
     Production {
         lhs: 69,
         production: &[ParseType::N(69), ParseType::N(335), ParseType::N(88)],
         is_push_production: true,
     },
-    // 426 - CallOpt2List: ;
+    // 427 - CallOpt2List: ;
     Production {
         lhs: 69,
         production: &[],
         is_push_production: false,
     },
-    // 427 - CallOpt3: Comma;
+    // 428 - CallOpt3: Comma;
     Production {
         lhs: 70,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 428 - CallOpt3: ;
+    // 429 - CallOpt3: ;
     Production {
         lhs: 70,
         production: &[],
         is_push_production: false,
     },
-    // 429 - CallOpt2: ;
+    // 430 - CallOpt2: ;
     Production {
         lhs: 68,
         production: &[],
         is_push_production: false,
     },
-    // 430 - CallOpt0: ;
+    // 431 - CallOpt0: ;
     Production {
         lhs: 66,
         production: &[],
         is_push_production: false,
     },
-    // 431 - CallOpt: ;
+    // 432 - CallOpt: ;
     Production {
         lhs: 65,
         production: &[],
         is_push_production: false,
     },
-    // 432 - CallImplicits: Lt CallImplicit CallImplicitsList /* Vec */ CallImplicitsOpt /* Option */ Gt;
+    // 433 - CallImplicits: Lt CallImplicit CallImplicitsList /* Vec */ CallImplicitsOpt /* Option */ Gt;
     Production {
         lhs: 62,
         production: &[
@@ -15071,103 +15082,103 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 433 - CallImplicitsList: Comma CallImplicit CallImplicitsList;
+    // 434 - CallImplicitsList: Comma CallImplicit CallImplicitsList;
     Production {
         lhs: 63,
         production: &[ParseType::N(63), ParseType::N(61), ParseType::N(88)],
         is_push_production: true,
     },
-    // 434 - CallImplicitsList: ;
+    // 435 - CallImplicitsList: ;
     Production {
         lhs: 63,
         production: &[],
         is_push_production: false,
     },
-    // 435 - CallImplicitsOpt: Comma;
+    // 436 - CallImplicitsOpt: Comma;
     Production {
         lhs: 64,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 436 - CallImplicitsOpt: ;
+    // 437 - CallImplicitsOpt: ;
     Production {
         lhs: 64,
         production: &[],
         is_push_production: false,
     },
-    // 437 - CallImplicit: Ident Colon AngleExpr;
+    // 438 - CallImplicit: Ident Colon AngleExpr;
     Production {
         lhs: 61,
         production: &[ParseType::N(4), ParseType::N(87), ParseType::N(293)],
         is_push_production: false,
     },
-    // 438 - Item: Caret Ident ItemOpt /* Option */;
+    // 439 - Item: Caret Ident ItemOpt /* Option */;
     Production {
         lhs: 335,
         production: &[ParseType::N(336), ParseType::N(293), ParseType::N(73)],
         is_push_production: false,
     },
-    // 439 - Item: Wild;
+    // 440 - Item: Wild;
     Production {
         lhs: 335,
         production: &[ParseType::N(686)],
         is_push_production: false,
     },
-    // 440 - Item: Expr ItemOpt0 /* Option */;
+    // 441 - Item: Expr ItemOpt0 /* Option */;
     Production {
         lhs: 335,
         production: &[ParseType::N(337), ParseType::N(172)],
         is_push_production: false,
     },
-    // 441 - Item: EffectRow;
+    // 442 - Item: EffectRow;
     Production {
         lhs: 335,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 442 - ItemOpt0: Colon Type;
+    // 443 - ItemOpt0: Colon Type;
     Production {
         lhs: 337,
         production: &[ParseType::N(655), ParseType::N(87)],
         is_push_production: false,
     },
-    // 443 - ItemOpt0: ;
+    // 444 - ItemOpt0: ;
     Production {
         lhs: 337,
         production: &[],
         is_push_production: false,
     },
-    // 444 - ItemOpt: Colon Type;
+    // 445 - ItemOpt: Colon Type;
     Production {
         lhs: 336,
         production: &[ParseType::N(655), ParseType::N(87)],
         is_push_production: false,
     },
-    // 445 - ItemOpt: ;
+    // 446 - ItemOpt: ;
     Production {
         lhs: 336,
         production: &[],
         is_push_production: false,
     },
-    // 446 - Field: Dot Ident;
+    // 447 - Field: Dot Ident;
     Production {
         lhs: 215,
         production: &[ParseType::N(293), ParseType::N(129)],
         is_push_production: false,
     },
-    // 447 - Member: MemberName;
+    // 448 - Member: MemberName;
     Production {
         lhs: 487,
         production: &[ParseType::N(488)],
         is_push_production: false,
     },
-    // 448 - Cond: CondOperand CondList /* Vec */;
+    // 449 - Cond: CondOperand CondList /* Vec */;
     Production {
         lhs: 90,
         production: &[ParseType::N(91), ParseType::N(93)],
         is_push_production: false,
     },
-    // 449 - CondList: CondOp Gap CondOperand CondList;
+    // 450 - CondList: CondOp Gap CondOperand CondList;
     Production {
         lhs: 91,
         production: &[
@@ -15178,451 +15189,451 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 450 - CondList: ;
+    // 451 - CondList: ;
     Production {
         lhs: 91,
         production: &[],
         is_push_production: false,
     },
-    // 451 - CondOperand: CondOperandList /* Vec */ CondPostfix;
+    // 452 - CondOperand: CondOperandList /* Vec */ CondPostfix;
     Production {
         lhs: 93,
         production: &[ParseType::N(96), ParseType::N(94)],
         is_push_production: false,
     },
-    // 452 - CondOperandList: PrefixOp CondOperandList;
+    // 453 - CondOperandList: PrefixOp CondOperandList;
     Production {
         lhs: 94,
         production: &[ParseType::N(94), ParseType::N(554)],
         is_push_production: true,
     },
-    // 453 - CondOperandList: ;
+    // 454 - CondOperandList: ;
     Production {
         lhs: 94,
         production: &[],
         is_push_production: false,
     },
-    // 454 - CondPostfix: CondPrimary CondPostfixList /* Vec */;
+    // 455 - CondPostfix: CondPrimary CondPostfixList /* Vec */;
     Production {
         lhs: 96,
         production: &[ParseType::N(97), ParseType::N(98)],
         is_push_production: false,
     },
-    // 455 - CondPostfixList: PostOp CondPostfixList;
+    // 456 - CondPostfixList: PostOp CondPostfixList;
     Production {
         lhs: 97,
         production: &[ParseType::N(97), ParseType::N(551)],
         is_push_production: true,
     },
-    // 456 - CondPostfixList: ;
+    // 457 - CondPostfixList: ;
     Production {
         lhs: 97,
         production: &[],
         is_push_production: false,
     },
-    // 457 - CondPrimary: Number;
+    // 458 - CondPrimary: Number;
     Production {
         lhs: 98,
         production: &[ParseType::N(505)],
         is_push_production: false,
     },
-    // 458 - CondPrimary: Text;
+    // 459 - CondPrimary: Text;
     Production {
         lhs: 98,
         production: &[ParseType::N(642)],
         is_push_production: false,
     },
-    // 459 - CondPrimary: True;
+    // 460 - CondPrimary: True;
     Production {
         lhs: 98,
         production: &[ParseType::N(653)],
         is_push_production: false,
     },
-    // 460 - CondPrimary: False;
+    // 461 - CondPrimary: False;
     Production {
         lhs: 98,
         production: &[ParseType::N(213)],
         is_push_production: false,
     },
-    // 461 - CondPrimary: CondPath;
+    // 462 - CondPrimary: CondPath;
     Production {
         lhs: 98,
         production: &[ParseType::N(95)],
         is_push_production: false,
     },
-    // 462 - CondPrimary: Paren;
+    // 463 - CondPrimary: Paren;
     Production {
         lhs: 98,
         production: &[ParseType::N(528)],
         is_push_production: false,
     },
-    // 463 - CondPrimary: Brace;
+    // 464 - CondPrimary: Brace;
     Production {
         lhs: 98,
         production: &[ParseType::N(56)],
         is_push_production: false,
     },
-    // 464 - CondPrimary: IfExpr;
+    // 465 - CondPrimary: IfExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(294)],
         is_push_production: false,
     },
-    // 465 - CondPrimary: MatchExpr;
+    // 466 - CondPrimary: MatchExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(484)],
         is_push_production: false,
     },
-    // 466 - CondPrimary: LoopExpr;
+    // 467 - CondPrimary: LoopExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(433)],
         is_push_production: false,
     },
-    // 467 - CondPrimary: PerformExpr;
+    // 468 - CondPrimary: PerformExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(547)],
         is_push_production: false,
     },
-    // 468 - CondPrimary: HandleExpr;
+    // 469 - CondPrimary: HandleExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(278)],
         is_push_production: false,
     },
-    // 469 - CondPrimary: HoleExpr;
+    // 470 - CondPrimary: HoleExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(292)],
         is_push_production: false,
     },
-    // 470 - CondPrimary: SyntaxLit;
+    // 471 - CondPrimary: SyntaxLit;
     Production {
         lhs: 98,
         production: &[ParseType::N(636)],
         is_push_production: false,
     },
-    // 471 - CondPrimary: MacroCall;
+    // 472 - CondPrimary: MacroCall;
     Production {
         lhs: 98,
         production: &[ParseType::N(456)],
         is_push_production: false,
     },
-    // 472 - CondPrimary: QuoteExpr;
+    // 473 - CondPrimary: QuoteExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(570)],
         is_push_production: false,
     },
-    // 473 - CondPrimary: SpliceExpr;
+    // 474 - CondPrimary: SpliceExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(599)],
         is_push_production: false,
     },
-    // 474 - CondPrimary: StepExpr;
+    // 475 - CondPrimary: StepExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(614)],
         is_push_production: false,
     },
-    // 475 - CondPrimary: ListLit;
+    // 476 - CondPrimary: ListLit;
     Production {
         lhs: 98,
         production: &[ParseType::N(421)],
         is_push_production: false,
     },
-    // 476 - CondPrimary: ProductLit;
+    // 477 - CondPrimary: ProductLit;
     Production {
         lhs: 98,
         production: &[ParseType::N(556)],
         is_push_production: false,
     },
-    // 477 - CondPrimary: CongrExpr;
+    // 478 - CondPrimary: CongrExpr;
     Production {
         lhs: 98,
         production: &[ParseType::N(99)],
         is_push_production: false,
     },
-    // 478 - CondPrimary: BoxHole;
+    // 479 - CondPrimary: BoxHole;
     Production {
         lhs: 98,
         production: &[ParseType::N(55)],
         is_push_production: false,
     },
-    // 479 - CondPath: Ident;
+    // 480 - CondPath: Ident;
     Production {
         lhs: 95,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 480 - Primary: Number;
+    // 481 - Primary: Number;
     Production {
         lhs: 555,
         production: &[ParseType::N(505)],
         is_push_production: false,
     },
-    // 481 - Primary: Text;
+    // 482 - Primary: Text;
     Production {
         lhs: 555,
         production: &[ParseType::N(642)],
         is_push_production: false,
     },
-    // 482 - Primary: True;
+    // 483 - Primary: True;
     Production {
         lhs: 555,
         production: &[ParseType::N(653)],
         is_push_production: false,
     },
-    // 483 - Primary: False;
+    // 484 - Primary: False;
     Production {
         lhs: 555,
         production: &[ParseType::N(213)],
         is_push_production: false,
     },
-    // 484 - Primary: PathExpr;
+    // 485 - Primary: PathExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(532)],
         is_push_production: false,
     },
-    // 485 - Primary: Paren;
+    // 486 - Primary: Paren;
     Production {
         lhs: 555,
         production: &[ParseType::N(528)],
         is_push_production: false,
     },
-    // 486 - Primary: Brace;
+    // 487 - Primary: Brace;
     Production {
         lhs: 555,
         production: &[ParseType::N(56)],
         is_push_production: false,
     },
-    // 487 - Primary: IfExpr;
+    // 488 - Primary: IfExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(294)],
         is_push_production: false,
     },
-    // 488 - Primary: MatchExpr;
+    // 489 - Primary: MatchExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(484)],
         is_push_production: false,
     },
-    // 489 - Primary: LoopExpr;
+    // 490 - Primary: LoopExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(433)],
         is_push_production: false,
     },
-    // 490 - Primary: PerformExpr;
+    // 491 - Primary: PerformExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(547)],
         is_push_production: false,
     },
-    // 491 - Primary: HandleExpr;
+    // 492 - Primary: HandleExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(278)],
         is_push_production: false,
     },
-    // 492 - Primary: HoleExpr;
+    // 493 - Primary: HoleExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(292)],
         is_push_production: false,
     },
-    // 493 - Primary: SyntaxLit;
+    // 494 - Primary: SyntaxLit;
     Production {
         lhs: 555,
         production: &[ParseType::N(636)],
         is_push_production: false,
     },
-    // 494 - Primary: MacroCall;
+    // 495 - Primary: MacroCall;
     Production {
         lhs: 555,
         production: &[ParseType::N(456)],
         is_push_production: false,
     },
-    // 495 - Primary: QuoteExpr;
+    // 496 - Primary: QuoteExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(570)],
         is_push_production: false,
     },
-    // 496 - Primary: SpliceExpr;
+    // 497 - Primary: SpliceExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(599)],
         is_push_production: false,
     },
-    // 497 - Primary: StepExpr;
+    // 498 - Primary: StepExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(614)],
         is_push_production: false,
     },
-    // 498 - Primary: ListLit;
+    // 499 - Primary: ListLit;
     Production {
         lhs: 555,
         production: &[ParseType::N(421)],
         is_push_production: false,
     },
-    // 499 - Primary: ProductLit;
+    // 500 - Primary: ProductLit;
     Production {
         lhs: 555,
         production: &[ParseType::N(556)],
         is_push_production: false,
     },
-    // 500 - Primary: CongrExpr;
+    // 501 - Primary: CongrExpr;
     Production {
         lhs: 555,
         production: &[ParseType::N(99)],
         is_push_production: false,
     },
-    // 501 - Primary: BoxHole;
+    // 502 - Primary: BoxHole;
     Production {
         lhs: 555,
         production: &[ParseType::N(55)],
         is_push_production: false,
     },
-    // 502 - ProductLit: ProductStart ProductLitOpt /* Option */ RParen;
+    // 503 - ProductLit: ProductStart ProductLitOpt /* Option */ RParen;
     Production {
         lhs: 556,
         production: &[ParseType::N(574), ParseType::N(557), ParseType::N(564)],
         is_push_production: false,
     },
-    // 503 - ProductLitOpt: Item ProductLitOptList /* Vec */ ProductLitOpt0 /* Option */;
+    // 504 - ProductLitOpt: Item ProductLitOptList /* Vec */ ProductLitOpt0 /* Option */;
     Production {
         lhs: 557,
         production: &[ParseType::N(558), ParseType::N(559), ParseType::N(335)],
         is_push_production: false,
     },
-    // 504 - ProductLitOptList: Comma Item ProductLitOptList;
+    // 505 - ProductLitOptList: Comma Item ProductLitOptList;
     Production {
         lhs: 559,
         production: &[ParseType::N(559), ParseType::N(335), ParseType::N(88)],
         is_push_production: true,
     },
-    // 505 - ProductLitOptList: ;
+    // 506 - ProductLitOptList: ;
     Production {
         lhs: 559,
         production: &[],
         is_push_production: false,
     },
-    // 506 - ProductLitOpt0: Comma;
+    // 507 - ProductLitOpt0: Comma;
     Production {
         lhs: 558,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 507 - ProductLitOpt0: ;
+    // 508 - ProductLitOpt0: ;
     Production {
         lhs: 558,
         production: &[],
         is_push_production: false,
     },
-    // 508 - ProductLitOpt: ;
+    // 509 - ProductLitOpt: ;
     Production {
         lhs: 557,
         production: &[],
         is_push_production: false,
     },
-    // 509 - CongrExpr: LLBracket Expr RRBracket;
+    // 510 - CongrExpr: LLBracket Expr RRBracket;
     Production {
         lhs: 99,
         production: &[ParseType::N(575), ParseType::N(172), ParseType::N(398)],
         is_push_production: false,
     },
-    // 510 - BoxHole: Square;
+    // 511 - BoxHole: Square;
     Production {
         lhs: 55,
         production: &[ParseType::N(600)],
         is_push_production: false,
     },
-    // 511 - ListLit: LBracket ListLitOpt /* Option */ RBracket;
+    // 512 - ListLit: LBracket ListLitOpt /* Option */ RBracket;
     Production {
         lhs: 421,
         production: &[ParseType::N(573), ParseType::N(422), ParseType::N(397)],
         is_push_production: false,
     },
-    // 512 - ListLitOpt: ListItems;
+    // 513 - ListLitOpt: ListItems;
     Production {
         lhs: 422,
         production: &[ParseType::N(418)],
         is_push_production: false,
     },
-    // 513 - ListLitOpt: ;
+    // 514 - ListLitOpt: ;
     Production {
         lhs: 422,
         production: &[],
         is_push_production: false,
     },
-    // 514 - ListItems: ListRest;
+    // 515 - ListItems: ListRest;
     Production {
         lhs: 418,
         production: &[ParseType::N(430)],
         is_push_production: false,
     },
-    // 515 - ListItems: Expr ListItemsOpt /* Option */;
+    // 516 - ListItems: Expr ListItemsOpt /* Option */;
     Production {
         lhs: 418,
         production: &[ParseType::N(419), ParseType::N(172)],
         is_push_production: false,
     },
-    // 516 - ListItemsOpt: Comma ListItemsOpt0 /* Option */;
+    // 517 - ListItemsOpt: Comma ListItemsOpt0 /* Option */;
     Production {
         lhs: 419,
         production: &[ParseType::N(420), ParseType::N(88)],
         is_push_production: false,
     },
-    // 517 - ListItemsOpt0: ListItems;
+    // 518 - ListItemsOpt0: ListItems;
     Production {
         lhs: 420,
         production: &[ParseType::N(418)],
         is_push_production: false,
     },
-    // 518 - ListItemsOpt0: ;
+    // 519 - ListItemsOpt0: ;
     Production {
         lhs: 420,
         production: &[],
         is_push_production: false,
     },
-    // 519 - ListItemsOpt: ;
+    // 520 - ListItemsOpt: ;
     Production {
         lhs: 419,
         production: &[],
         is_push_production: false,
     },
-    // 520 - ListRest: DotDot Expr;
+    // 521 - ListRest: DotDot Expr;
     Production {
         lhs: 430,
         production: &[ParseType::N(172), ParseType::N(130)],
         is_push_production: false,
     },
-    // 521 - HoleExpr: Hole;
+    // 522 - HoleExpr: Hole;
     Production {
         lhs: 292,
         production: &[ParseType::N(291)],
         is_push_production: false,
     },
-    // 522 - PerformExpr: KwPerform OperationName Call;
+    // 523 - PerformExpr: KwPerform OperationName Call;
     Production {
         lhs: 547,
         production: &[ParseType::N(60), ParseType::N(518), ParseType::N(381)],
         is_push_production: false,
     },
-    // 523 - OperationName: Ident;
+    // 524 - OperationName: Ident;
     Production {
         lhs: 518,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 524 - OperationTypes: Lt OperationType OperationTypesList /* Vec */ OperationTypesOpt /* Option */ Gt;
+    // 525 - OperationTypes: Lt OperationType OperationTypesList /* Vec */ OperationTypesOpt /* Option */ Gt;
     Production {
         lhs: 520,
         production: &[
@@ -15634,223 +15645,223 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 525 - OperationTypesList: Comma OperationType OperationTypesList;
+    // 526 - OperationTypesList: Comma OperationType OperationTypesList;
     Production {
         lhs: 521,
         production: &[ParseType::N(521), ParseType::N(519), ParseType::N(88)],
         is_push_production: true,
     },
-    // 526 - OperationTypesList: ;
+    // 527 - OperationTypesList: ;
     Production {
         lhs: 521,
         production: &[],
         is_push_production: false,
     },
-    // 527 - OperationTypesOpt: Comma;
+    // 528 - OperationTypesOpt: Comma;
     Production {
         lhs: 522,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 528 - OperationTypesOpt: ;
+    // 529 - OperationTypesOpt: ;
     Production {
         lhs: 522,
         production: &[],
         is_push_production: false,
     },
-    // 529 - OperationType: AngleType;
+    // 530 - OperationType: AngleType;
     Production {
         lhs: 519,
         production: &[ParseType::N(6)],
         is_push_production: false,
     },
-    // 530 - OperationType: EffectRow;
+    // 531 - OperationType: EffectRow;
     Production {
         lhs: 519,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 531 - PathExpr: Ident PathExprOpt /* Option */;
+    // 532 - PathExpr: Ident PathExprOpt /* Option */;
     Production {
         lhs: 532,
         production: &[ParseType::N(533), ParseType::N(293)],
         is_push_production: false,
     },
-    // 532 - PathExprOpt: RecordBody;
+    // 533 - PathExprOpt: RecordBody;
     Production {
         lhs: 533,
         production: &[ParseType::N(578)],
         is_push_production: false,
     },
-    // 533 - PathExprOpt: ;
+    // 534 - PathExprOpt: ;
     Production {
         lhs: 533,
         production: &[],
         is_push_production: false,
     },
-    // 534 - Number: Float;
+    // 535 - Number: Float;
     Production {
         lhs: 505,
         production: &[ParseType::N(238)],
         is_push_production: false,
     },
-    // 535 - Number: Decimal;
+    // 536 - Number: Decimal;
     Production {
         lhs: 505,
         production: &[ParseType::N(118)],
         is_push_production: false,
     },
-    // 536 - Number: Integer;
+    // 537 - Number: Integer;
     Production {
         lhs: 505,
         production: &[ParseType::N(334)],
         is_push_production: false,
     },
-    // 537 - Paren: LParen ParenOpt /* Option */ RParen;
+    // 538 - Paren: LParen ParenOpt /* Option */ RParen;
     Production {
         lhs: 528,
         production: &[ParseType::N(574), ParseType::N(529), ParseType::N(399)],
         is_push_production: false,
     },
-    // 538 - ParenOpt: Item ParenOptList /* Vec */ ParenOpt0 /* Option */;
+    // 539 - ParenOpt: Item ParenOptList /* Vec */ ParenOpt0 /* Option */;
     Production {
         lhs: 529,
         production: &[ParseType::N(530), ParseType::N(531), ParseType::N(335)],
         is_push_production: false,
     },
-    // 539 - ParenOptList: Comma Item ParenOptList;
+    // 540 - ParenOptList: Comma Item ParenOptList;
     Production {
         lhs: 531,
         production: &[ParseType::N(531), ParseType::N(335), ParseType::N(88)],
         is_push_production: true,
     },
-    // 540 - ParenOptList: ;
+    // 541 - ParenOptList: ;
     Production {
         lhs: 531,
         production: &[],
         is_push_production: false,
     },
-    // 541 - ParenOpt0: Comma;
+    // 542 - ParenOpt0: Comma;
     Production {
         lhs: 530,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 542 - ParenOpt0: ;
+    // 543 - ParenOpt0: ;
     Production {
         lhs: 530,
         production: &[],
         is_push_production: false,
     },
-    // 543 - ParenOpt: ;
+    // 544 - ParenOpt: ;
     Production {
         lhs: 529,
         production: &[],
         is_push_production: false,
     },
-    // 544 - Brace: AnonRecord;
+    // 545 - Brace: AnonRecord;
     Production {
         lhs: 56,
         production: &[ParseType::N(9)],
         is_push_production: false,
     },
-    // 545 - Brace: LBrace BraceBody;
+    // 546 - Brace: LBrace BraceBody;
     Production {
         lhs: 56,
         production: &[ParseType::N(57), ParseType::N(396)],
         is_push_production: false,
     },
-    // 546 - BraceBody: Nl BraceBody;
+    // 547 - BraceBody: Nl BraceBody;
     Production {
         lhs: 57,
         production: &[ParseType::N(57), ParseType::N(503)],
         is_push_production: false,
     },
-    // 547 - BraceBody: RecordType;
+    // 548 - BraceBody: RecordType;
     Production {
         lhs: 57,
         production: &[ParseType::N(585)],
         is_push_production: false,
     },
-    // 548 - BraceBody: Semi Stmts RBrace;
+    // 549 - BraceBody: Semi Stmts RBrace;
     Production {
         lhs: 57,
         production: &[ParseType::N(572), ParseType::N(619), ParseType::N(593)],
         is_push_production: false,
     },
-    // 549 - BraceBody: Stmt StmtsTail RBrace;
+    // 550 - BraceBody: Stmt StmtsTail RBrace;
     Production {
         lhs: 57,
         production: &[ParseType::N(572), ParseType::N(622), ParseType::N(616)],
         is_push_production: false,
     },
-    // 550 - BraceBody: RBrace;
+    // 551 - BraceBody: RBrace;
     Production {
         lhs: 57,
         production: &[ParseType::N(572)],
         is_push_production: false,
     },
-    // 551 - RecordType: FieldDecl RecordTypeTail RBrace;
+    // 552 - RecordType: FieldDecl RecordTypeTail RBrace;
     Production {
         lhs: 585,
         production: &[ParseType::N(572), ParseType::N(586), ParseType::N(218)],
         is_push_production: false,
     },
-    // 552 - RecordTypeTail: RecordTypeTailList /* Vec */ RecordTypeTailOpt /* Option */;
+    // 553 - RecordTypeTail: RecordTypeTailList /* Vec */ RecordTypeTailOpt /* Option */;
     Production {
         lhs: 586,
         production: &[ParseType::N(588), ParseType::N(587)],
         is_push_production: false,
     },
-    // 553 - RecordTypeTailList: MemberSep RecordTypeTailList;
+    // 554 - RecordTypeTailList: MemberSep RecordTypeTailList;
     Production {
         lhs: 587,
         production: &[ParseType::N(587), ParseType::N(489)],
         is_push_production: true,
     },
-    // 554 - RecordTypeTailList: ;
+    // 555 - RecordTypeTailList: ;
     Production {
         lhs: 587,
         production: &[],
         is_push_production: false,
     },
-    // 555 - RecordTypeTailOpt: FieldDecl RecordTypeTail;
+    // 556 - RecordTypeTailOpt: FieldDecl RecordTypeTail;
     Production {
         lhs: 588,
         production: &[ParseType::N(586), ParseType::N(218)],
         is_push_production: false,
     },
-    // 556 - RecordTypeTailOpt: ;
+    // 557 - RecordTypeTailOpt: ;
     Production {
         lhs: 588,
         production: &[],
         is_push_production: false,
     },
-    // 557 - Block: LBrace Stmts RBrace;
+    // 558 - Block: LBrace Stmts RBrace;
     Production {
         lhs: 45,
         production: &[ParseType::N(572), ParseType::N(619), ParseType::N(396)],
         is_push_production: false,
     },
-    // 558 - RecordBody: LBrace Gap RecordBodyGroup;
+    // 559 - RecordBody: LBrace Gap RecordBodyGroup;
     Production {
         lhs: 578,
         production: &[ParseType::N(579), ParseType::N(259), ParseType::N(396)],
         is_push_production: false,
     },
-    // 559 - RecordBodyGroup: RBrace;
+    // 560 - RecordBodyGroup: RBrace;
     Production {
         lhs: 579,
         production: &[ParseType::N(572)],
         is_push_production: false,
     },
-    // 560 - RecordBodyGroup: FieldInit RecordTail RBrace;
+    // 561 - RecordBodyGroup: FieldInit RecordTail RBrace;
     Production {
         lhs: 579,
         production: &[ParseType::N(572), ParseType::N(581), ParseType::N(221)],
         is_push_production: false,
     },
-    // 561 - AnonRecord: RecordStart Gap FieldInit RecordTail RBrace;
+    // 562 - AnonRecord: RecordStart Gap FieldInit RecordTail RBrace;
     Production {
         lhs: 9,
         production: &[
@@ -15862,67 +15873,67 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 562 - RecordTail: RecordTailList /* Vec */ RecordTailOpt /* Option */;
+    // 563 - RecordTail: RecordTailList /* Vec */ RecordTailOpt /* Option */;
     Production {
         lhs: 581,
         production: &[ParseType::N(583), ParseType::N(582)],
         is_push_production: false,
     },
-    // 563 - RecordTailList: MemberSep RecordTailList;
+    // 564 - RecordTailList: MemberSep RecordTailList;
     Production {
         lhs: 582,
         production: &[ParseType::N(582), ParseType::N(489)],
         is_push_production: true,
     },
-    // 564 - RecordTailList: ;
+    // 565 - RecordTailList: ;
     Production {
         lhs: 582,
         production: &[],
         is_push_production: false,
     },
-    // 565 - RecordTailOpt: RecordTailOptGroup;
+    // 566 - RecordTailOpt: RecordTailOptGroup;
     Production {
         lhs: 583,
         production: &[ParseType::N(584)],
         is_push_production: false,
     },
-    // 566 - RecordTailOptGroup: FieldInit RecordTail;
+    // 567 - RecordTailOptGroup: FieldInit RecordTail;
     Production {
         lhs: 584,
         production: &[ParseType::N(581), ParseType::N(221)],
         is_push_production: false,
     },
-    // 567 - RecordTailOptGroup: RecordBase;
+    // 568 - RecordTailOptGroup: RecordBase;
     Production {
         lhs: 584,
         production: &[ParseType::N(576)],
         is_push_production: false,
     },
-    // 568 - RecordTailOpt: ;
+    // 569 - RecordTailOpt: ;
     Production {
         lhs: 583,
         production: &[],
         is_push_production: false,
     },
-    // 569 - RecordBase: DotDot Expr RecordBaseList /* Vec */;
+    // 570 - RecordBase: DotDot Expr RecordBaseList /* Vec */;
     Production {
         lhs: 576,
         production: &[ParseType::N(577), ParseType::N(172), ParseType::N(130)],
         is_push_production: false,
     },
-    // 570 - RecordBaseList: MemberSep RecordBaseList;
+    // 571 - RecordBaseList: MemberSep RecordBaseList;
     Production {
         lhs: 577,
         production: &[ParseType::N(577), ParseType::N(489)],
         is_push_production: true,
     },
-    // 571 - RecordBaseList: ;
+    // 572 - RecordBaseList: ;
     Production {
         lhs: 577,
         production: &[],
         is_push_production: false,
     },
-    // 572 - FieldInit: Ident Colon Gap Expr;
+    // 573 - FieldInit: Ident Colon Gap Expr;
     Production {
         lhs: 221,
         production: &[
@@ -15933,7 +15944,7 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 573 - IfExpr: KwIf Cond Block IfExprOpt /* Option */;
+    // 574 - IfExpr: KwIf Cond Block IfExprOpt /* Option */;
     Production {
         lhs: 294,
         production: &[
@@ -15944,37 +15955,37 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 574 - IfExprOpt: KwElse ElseBranch;
+    // 575 - IfExprOpt: KwElse ElseBranch;
     Production {
         lhs: 295,
         production: &[ParseType::N(164), ParseType::N(352)],
         is_push_production: false,
     },
-    // 575 - IfExprOpt: ;
+    // 576 - IfExprOpt: ;
     Production {
         lhs: 295,
         production: &[],
         is_push_production: false,
     },
-    // 576 - ElseBranch: IfExpr;
+    // 577 - ElseBranch: IfExpr;
     Production {
         lhs: 164,
         production: &[ParseType::N(294)],
         is_push_production: false,
     },
-    // 577 - ElseBranch: Block;
+    // 578 - ElseBranch: Block;
     Production {
         lhs: 164,
         production: &[ParseType::N(45)],
         is_push_production: false,
     },
-    // 578 - LoopExpr: KwLoop Block;
+    // 579 - LoopExpr: KwLoop Block;
     Production {
         lhs: 433,
         production: &[ParseType::N(45), ParseType::N(373)],
         is_push_production: false,
     },
-    // 579 - MatchExpr: KwMatch Cond MatchExprOpt /* Option */ MatchExprOpt0 /* Option */ LBrace Arms RBrace;
+    // 580 - MatchExpr: KwMatch Cond MatchExprOpt /* Option */ MatchExprOpt0 /* Option */ LBrace Arms RBrace;
     Production {
         lhs: 484,
         production: &[
@@ -15988,31 +15999,31 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 580 - MatchExprOpt0: KwEqn BindName;
+    // 581 - MatchExprOpt0: KwEqn BindName;
     Production {
         lhs: 486,
         production: &[ParseType::N(41), ParseType::N(354)],
         is_push_production: false,
     },
-    // 581 - MatchExprOpt0: ;
+    // 582 - MatchExprOpt0: ;
     Production {
         lhs: 486,
         production: &[],
         is_push_production: false,
     },
-    // 582 - MatchExprOpt: Colon BodyType;
+    // 583 - MatchExprOpt: Colon BodyType;
     Production {
         lhs: 485,
         production: &[ParseType::N(46), ParseType::N(87)],
         is_push_production: false,
     },
-    // 583 - MatchExprOpt: ;
+    // 584 - MatchExprOpt: ;
     Production {
         lhs: 485,
         production: &[],
         is_push_production: false,
     },
-    // 584 - ExternDecl: KwExtern LBrace ExternItems RBrace;
+    // 585 - ExternDecl: KwExtern LBrace ExternItems RBrace;
     Production {
         lhs: 178,
         production: &[
@@ -16023,127 +16034,127 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 585 - ExternItems: ExternItemsList /* Vec */ ExternItemsOpt /* Option */;
+    // 586 - ExternItems: ExternItemsList /* Vec */ ExternItemsOpt /* Option */;
     Production {
         lhs: 195,
         production: &[ParseType::N(197), ParseType::N(196)],
         is_push_production: false,
     },
-    // 586 - ExternItemsList: MemberSep ExternItemsList;
+    // 587 - ExternItemsList: MemberSep ExternItemsList;
     Production {
         lhs: 196,
         production: &[ParseType::N(196), ParseType::N(489)],
         is_push_production: true,
     },
-    // 587 - ExternItemsList: ;
+    // 588 - ExternItemsList: ;
     Production {
         lhs: 196,
         production: &[],
         is_push_production: false,
     },
-    // 588 - ExternItemsOpt: ExternItem ExternTail;
+    // 589 - ExternItemsOpt: ExternItem ExternTail;
     Production {
         lhs: 197,
         production: &[ParseType::N(205), ParseType::N(194)],
         is_push_production: false,
     },
-    // 589 - ExternItemsOpt: ;
+    // 590 - ExternItemsOpt: ;
     Production {
         lhs: 197,
         production: &[],
         is_push_production: false,
     },
-    // 590 - ExternTail: ExternTailOpt /* Option */;
+    // 591 - ExternTail: ExternTailOpt /* Option */;
     Production {
         lhs: 205,
         production: &[ParseType::N(206)],
         is_push_production: false,
     },
-    // 591 - ExternTailOpt: MemberSep ExternTailOptList /* Vec */ ExternTailOpt0 /* Option */;
+    // 592 - ExternTailOpt: MemberSep ExternTailOptList /* Vec */ ExternTailOpt0 /* Option */;
     Production {
         lhs: 206,
         production: &[ParseType::N(207), ParseType::N(208), ParseType::N(489)],
         is_push_production: false,
     },
-    // 592 - ExternTailOptList: MemberSep ExternTailOptList;
+    // 593 - ExternTailOptList: MemberSep ExternTailOptList;
     Production {
         lhs: 208,
         production: &[ParseType::N(208), ParseType::N(489)],
         is_push_production: true,
     },
-    // 593 - ExternTailOptList: ;
+    // 594 - ExternTailOptList: ;
     Production {
         lhs: 208,
         production: &[],
         is_push_production: false,
     },
-    // 594 - ExternTailOpt0: ExternItem ExternTail;
+    // 595 - ExternTailOpt0: ExternItem ExternTail;
     Production {
         lhs: 207,
         production: &[ParseType::N(205), ParseType::N(194)],
         is_push_production: false,
     },
-    // 595 - ExternTailOpt0: ;
+    // 596 - ExternTailOpt0: ;
     Production {
         lhs: 207,
         production: &[],
         is_push_production: false,
     },
-    // 596 - ExternTailOpt: ;
+    // 597 - ExternTailOpt: ;
     Production {
         lhs: 206,
         production: &[],
         is_push_production: false,
     },
-    // 597 - ExternItem: ExternFnItem;
+    // 598 - ExternItem: ExternFnItem;
     Production {
         lhs: 194,
         production: &[ParseType::N(183)],
         is_push_production: false,
     },
-    // 598 - ExternItem: ExternInstance;
+    // 599 - ExternItem: ExternInstance;
     Production {
         lhs: 194,
         production: &[ParseType::N(193)],
         is_push_production: false,
     },
-    // 599 - ExternItem: ExternType;
+    // 600 - ExternItem: ExternType;
     Production {
         lhs: 194,
         production: &[ParseType::N(209)],
         is_push_production: false,
     },
-    // 600 - ExternItem: ExternStructItem;
+    // 601 - ExternItem: ExternStructItem;
     Production {
         lhs: 194,
         production: &[ParseType::N(201)],
         is_push_production: false,
     },
-    // 601 - ExternItem: ExternEnumItem;
+    // 602 - ExternItem: ExternEnumItem;
     Production {
         lhs: 194,
         production: &[ParseType::N(179)],
         is_push_production: false,
     },
-    // 602 - ExternFnItem: ExternFnItemOpt /* Option */ ExternFn;
+    // 603 - ExternFnItem: ExternFnItemOpt /* Option */ ExternFn;
     Production {
         lhs: 183,
         production: &[ParseType::N(182), ParseType::N(184)],
         is_push_production: false,
     },
-    // 603 - ExternFnItemOpt: Visibility;
+    // 604 - ExternFnItemOpt: Visibility;
     Production {
         lhs: 184,
         production: &[ParseType::N(682)],
         is_push_production: false,
     },
-    // 604 - ExternFnItemOpt: ;
+    // 605 - ExternFnItemOpt: ;
     Production {
         lhs: 184,
         production: &[],
         is_push_production: false,
     },
-    // 605 - ExternInstance: KwInstance Ident LParen Type RParen;
+    // 606 - ExternInstance: KwInstance Ident LParen Type RParen;
     Production {
         lhs: 193,
         production: &[
@@ -16155,7 +16166,7 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 606 - ExternType: ExternTypeOpt /* Option */ KwType ExternTypeOpt0 /* Option */ Ident ExternTypeOpt1 /* Option */;
+    // 607 - ExternType: ExternTypeOpt /* Option */ KwType ExternTypeOpt0 /* Option */ Ident ExternTypeOpt1 /* Option */;
     Production {
         lhs: 209,
         production: &[
@@ -16167,73 +16178,73 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 607 - ExternTypeOpt1: TypeParams;
+    // 608 - ExternTypeOpt1: TypeParams;
     Production {
         lhs: 212,
         production: &[ParseType::N(663)],
         is_push_production: false,
     },
-    // 608 - ExternTypeOpt1: ;
+    // 609 - ExternTypeOpt1: ;
     Production {
         lhs: 212,
         production: &[],
         is_push_production: false,
     },
-    // 609 - ExternTypeOpt0: ExternProps;
+    // 610 - ExternTypeOpt0: ExternProps;
     Production {
         lhs: 211,
         production: &[ParseType::N(200)],
         is_push_production: false,
     },
-    // 610 - ExternTypeOpt0: ;
+    // 611 - ExternTypeOpt0: ;
     Production {
         lhs: 211,
         production: &[],
         is_push_production: false,
     },
-    // 611 - ExternTypeOpt: Visibility;
+    // 612 - ExternTypeOpt: Visibility;
     Production {
         lhs: 210,
         production: &[ParseType::N(682)],
         is_push_production: false,
     },
-    // 612 - ExternTypeOpt: ;
+    // 613 - ExternTypeOpt: ;
     Production {
         lhs: 210,
         production: &[],
         is_push_production: false,
     },
-    // 613 - ExternProps: LParen ExternProp RParen;
+    // 614 - ExternProps: LParen ExternProp RParen;
     Production {
         lhs: 200,
         production: &[ParseType::N(574), ParseType::N(198), ParseType::N(399)],
         is_push_production: false,
     },
-    // 614 - ExternProp: Kind ExternPropOpt /* Option */;
+    // 615 - ExternProp: Kind ExternPropOpt /* Option */;
     Production {
         lhs: 198,
         production: &[ParseType::N(199), ParseType::N(338)],
         is_push_production: false,
     },
-    // 615 - ExternProp: KwBorrowKind;
+    // 616 - ExternProp: KwBorrowKind;
     Production {
         lhs: 198,
         production: &[ParseType::N(340)],
         is_push_production: false,
     },
-    // 616 - ExternPropOpt: Comma KwBorrowKind;
+    // 617 - ExternPropOpt: Comma KwBorrowKind;
     Production {
         lhs: 199,
         production: &[ParseType::N(340), ParseType::N(88)],
         is_push_production: false,
     },
-    // 617 - ExternPropOpt: ;
+    // 618 - ExternPropOpt: ;
     Production {
         lhs: 199,
         production: &[],
         is_push_production: false,
     },
-    // 618 - ExternStructItem: ExternStructItemOpt /* Option */ KwStruct ExternStructItemOpt0 /* Option */ Ident ExternStructItemOpt1 /* Option */ StructBody;
+    // 619 - ExternStructItem: ExternStructItemOpt /* Option */ KwStruct ExternStructItemOpt0 /* Option */ Ident ExternStructItemOpt1 /* Option */ StructBody;
     Production {
         lhs: 201,
         production: &[
@@ -16246,43 +16257,43 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 619 - ExternStructItemOpt1: TypeParams;
+    // 620 - ExternStructItemOpt1: TypeParams;
     Production {
         lhs: 204,
         production: &[ParseType::N(663)],
         is_push_production: false,
     },
-    // 620 - ExternStructItemOpt1: ;
+    // 621 - ExternStructItemOpt1: ;
     Production {
         lhs: 204,
         production: &[],
         is_push_production: false,
     },
-    // 621 - ExternStructItemOpt0: DeclProps;
+    // 622 - ExternStructItemOpt0: DeclProps;
     Production {
         lhs: 203,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 622 - ExternStructItemOpt0: ;
+    // 623 - ExternStructItemOpt0: ;
     Production {
         lhs: 203,
         production: &[],
         is_push_production: false,
     },
-    // 623 - ExternStructItemOpt: Visibility;
+    // 624 - ExternStructItemOpt: Visibility;
     Production {
         lhs: 202,
         production: &[ParseType::N(682)],
         is_push_production: false,
     },
-    // 624 - ExternStructItemOpt: ;
+    // 625 - ExternStructItemOpt: ;
     Production {
         lhs: 202,
         production: &[],
         is_push_production: false,
     },
-    // 625 - ExternEnumItem: ExternEnumItemOpt /* Option */ KwEnum ExternEnumItemOpt0 /* Option */ Ident LBrace Variants RBrace;
+    // 626 - ExternEnumItem: ExternEnumItemOpt /* Option */ KwEnum ExternEnumItemOpt0 /* Option */ Ident LBrace Variants RBrace;
     Production {
         lhs: 179,
         production: &[
@@ -16296,31 +16307,31 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 626 - ExternEnumItemOpt0: DeclProps;
+    // 627 - ExternEnumItemOpt0: DeclProps;
     Production {
         lhs: 181,
         production: &[ParseType::N(120)],
         is_push_production: false,
     },
-    // 627 - ExternEnumItemOpt0: ;
+    // 628 - ExternEnumItemOpt0: ;
     Production {
         lhs: 181,
         production: &[],
         is_push_production: false,
     },
-    // 628 - ExternEnumItemOpt: Visibility;
+    // 629 - ExternEnumItemOpt: Visibility;
     Production {
         lhs: 180,
         production: &[ParseType::N(682)],
         is_push_production: false,
     },
-    // 629 - ExternEnumItemOpt: ;
+    // 630 - ExternEnumItemOpt: ;
     Production {
         lhs: 180,
         production: &[],
         is_push_production: false,
     },
-    // 630 - ClassDecl: ClassDeclOpt /* Option */ KwClass Ident TypeParams ClassDeclOpt0 /* Option */ ClassBody;
+    // 631 - ClassDecl: ClassDeclOpt /* Option */ KwClass Ident TypeParams ClassDeclOpt0 /* Option */ ClassBody;
     Production {
         lhs: 75,
         production: &[
@@ -16333,121 +16344,121 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 631 - ClassDeclOpt0: WhereClause;
+    // 632 - ClassDeclOpt0: WhereClause;
     Production {
         lhs: 77,
         production: &[ParseType::N(683)],
         is_push_production: false,
     },
-    // 632 - ClassDeclOpt0: ;
+    // 633 - ClassDeclOpt0: ;
     Production {
         lhs: 77,
         production: &[],
         is_push_production: false,
     },
-    // 633 - ClassDeclOpt: KwInductive;
+    // 634 - ClassDeclOpt: KwInductive;
     Production {
         lhs: 76,
         production: &[ParseType::N(367)],
         is_push_production: false,
     },
-    // 634 - ClassDeclOpt: ;
+    // 635 - ClassDeclOpt: ;
     Production {
         lhs: 76,
         production: &[],
         is_push_production: false,
     },
-    // 635 - ClassBody: LBrace ClassItems RBrace;
+    // 636 - ClassBody: LBrace ClassItems RBrace;
     Production {
         lhs: 74,
         production: &[ParseType::N(572), ParseType::N(79), ParseType::N(396)],
         is_push_production: false,
     },
-    // 636 - ClassItems: ClassItemsList /* Vec */ ClassItemsOpt /* Option */;
+    // 637 - ClassItems: ClassItemsList /* Vec */ ClassItemsOpt /* Option */;
     Production {
         lhs: 79,
         production: &[ParseType::N(81), ParseType::N(80)],
         is_push_production: false,
     },
-    // 637 - ClassItemsList: MemberSep ClassItemsList;
+    // 638 - ClassItemsList: MemberSep ClassItemsList;
     Production {
         lhs: 80,
         production: &[ParseType::N(80), ParseType::N(489)],
         is_push_production: true,
     },
-    // 638 - ClassItemsList: ;
+    // 639 - ClassItemsList: ;
     Production {
         lhs: 80,
         production: &[],
         is_push_production: false,
     },
-    // 639 - ClassItemsOpt: ClassItem ClassItemsTail;
+    // 640 - ClassItemsOpt: ClassItem ClassItemsTail;
     Production {
         lhs: 81,
         production: &[ParseType::N(82), ParseType::N(78)],
         is_push_production: false,
     },
-    // 640 - ClassItemsOpt: ;
+    // 641 - ClassItemsOpt: ;
     Production {
         lhs: 81,
         production: &[],
         is_push_production: false,
     },
-    // 641 - ClassItemsTail: ClassItemsTailOpt /* Option */;
+    // 642 - ClassItemsTail: ClassItemsTailOpt /* Option */;
     Production {
         lhs: 82,
         production: &[ParseType::N(83)],
         is_push_production: false,
     },
-    // 642 - ClassItemsTailOpt: MemberSep ClassItemsTailOptList /* Vec */ ClassItemsTailOpt0 /* Option */;
+    // 643 - ClassItemsTailOpt: MemberSep ClassItemsTailOptList /* Vec */ ClassItemsTailOpt0 /* Option */;
     Production {
         lhs: 83,
         production: &[ParseType::N(84), ParseType::N(85), ParseType::N(489)],
         is_push_production: false,
     },
-    // 643 - ClassItemsTailOptList: MemberSep ClassItemsTailOptList;
+    // 644 - ClassItemsTailOptList: MemberSep ClassItemsTailOptList;
     Production {
         lhs: 85,
         production: &[ParseType::N(85), ParseType::N(489)],
         is_push_production: true,
     },
-    // 644 - ClassItemsTailOptList: ;
+    // 645 - ClassItemsTailOptList: ;
     Production {
         lhs: 85,
         production: &[],
         is_push_production: false,
     },
-    // 645 - ClassItemsTailOpt0: ClassItem ClassItemsTail;
+    // 646 - ClassItemsTailOpt0: ClassItem ClassItemsTail;
     Production {
         lhs: 84,
         production: &[ParseType::N(82), ParseType::N(78)],
         is_push_production: false,
     },
-    // 646 - ClassItemsTailOpt0: ;
+    // 647 - ClassItemsTailOpt0: ;
     Production {
         lhs: 84,
         production: &[],
         is_push_production: false,
     },
-    // 647 - ClassItemsTailOpt: ;
+    // 648 - ClassItemsTailOpt: ;
     Production {
         lhs: 83,
         production: &[],
         is_push_production: false,
     },
-    // 648 - ClassItem: ExternFn;
+    // 649 - ClassItem: ExternFn;
     Production {
         lhs: 78,
         production: &[ParseType::N(182)],
         is_push_production: false,
     },
-    // 649 - ClassItem: LawDecl;
+    // 650 - ClassItem: LawDecl;
     Production {
         lhs: 78,
         production: &[ParseType::N(401)],
         is_push_production: false,
     },
-    // 650 - LawDecl: KwTheorem BindName LawDeclOpt /* Option */ LParen LawDeclOpt0 /* Option */ RParen Colon BodyType LawDeclOpt1 /* Option */;
+    // 651 - LawDecl: KwTheorem BindName LawDeclOpt /* Option */ LParen LawDeclOpt0 /* Option */ RParen Colon BodyType LawDeclOpt1 /* Option */;
     Production {
         lhs: 401,
         production: &[
@@ -16463,67 +16474,67 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 651 - LawDeclOpt1: Block;
+    // 652 - LawDeclOpt1: Block;
     Production {
         lhs: 405,
         production: &[ParseType::N(45)],
         is_push_production: false,
     },
-    // 652 - LawDeclOpt1: ;
+    // 653 - LawDeclOpt1: ;
     Production {
         lhs: 405,
         production: &[],
         is_push_production: false,
     },
-    // 653 - LawDeclOpt0: Param LawDeclOpt0List /* Vec */ LawDeclOpt2 /* Option */;
+    // 654 - LawDeclOpt0: Param LawDeclOpt0List /* Vec */ LawDeclOpt2 /* Option */;
     Production {
         lhs: 403,
         production: &[ParseType::N(406), ParseType::N(404), ParseType::N(525)],
         is_push_production: false,
     },
-    // 654 - LawDeclOpt0List: Comma Param LawDeclOpt0List;
+    // 655 - LawDeclOpt0List: Comma Param LawDeclOpt0List;
     Production {
         lhs: 404,
         production: &[ParseType::N(404), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 655 - LawDeclOpt0List: ;
+    // 656 - LawDeclOpt0List: ;
     Production {
         lhs: 404,
         production: &[],
         is_push_production: false,
     },
-    // 656 - LawDeclOpt2: Comma;
+    // 657 - LawDeclOpt2: Comma;
     Production {
         lhs: 406,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 657 - LawDeclOpt2: ;
+    // 658 - LawDeclOpt2: ;
     Production {
         lhs: 406,
         production: &[],
         is_push_production: false,
     },
-    // 658 - LawDeclOpt0: ;
+    // 659 - LawDeclOpt0: ;
     Production {
         lhs: 403,
         production: &[],
         is_push_production: false,
     },
-    // 659 - LawDeclOpt: Generics;
+    // 660 - LawDeclOpt: Generics;
     Production {
         lhs: 402,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 660 - LawDeclOpt: ;
+    // 661 - LawDeclOpt: ;
     Production {
         lhs: 402,
         production: &[],
         is_push_production: false,
     },
-    // 661 - InstanceDecl: KwInstance InstanceDeclOpt /* Option */ Ident LParen Type InstanceDeclList /* Vec */ InstanceDeclOpt0 /* Option */ RParen InstanceDeclOpt1 /* Option */ InstanceDeclOpt2 /* Option */ InstanceBody;
+    // 662 - InstanceDecl: KwInstance InstanceDeclOpt /* Option */ Ident LParen Type InstanceDeclList /* Vec */ InstanceDeclOpt0 /* Option */ RParen InstanceDeclOpt1 /* Option */ InstanceDeclOpt2 /* Option */ InstanceBody;
     Production {
         lhs: 320,
         production: &[
@@ -16541,211 +16552,211 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 662 - InstanceDeclList: Comma Type InstanceDeclList;
+    // 663 - InstanceDeclList: Comma Type InstanceDeclList;
     Production {
         lhs: 321,
         production: &[ParseType::N(321), ParseType::N(655), ParseType::N(88)],
         is_push_production: true,
     },
-    // 663 - InstanceDeclList: ;
+    // 664 - InstanceDeclList: ;
     Production {
         lhs: 321,
         production: &[],
         is_push_production: false,
     },
-    // 664 - InstanceDeclOpt2: WhereClause;
+    // 665 - InstanceDeclOpt2: WhereClause;
     Production {
         lhs: 325,
         production: &[ParseType::N(683)],
         is_push_production: false,
     },
-    // 665 - InstanceDeclOpt2: ;
+    // 666 - InstanceDeclOpt2: ;
     Production {
         lhs: 325,
         production: &[],
         is_push_production: false,
     },
-    // 666 - InstanceDeclOpt1: InferFrom;
+    // 667 - InstanceDeclOpt1: InferFrom;
     Production {
         lhs: 324,
         production: &[ParseType::N(316)],
         is_push_production: false,
     },
-    // 667 - InstanceDeclOpt1: ;
+    // 668 - InstanceDeclOpt1: ;
     Production {
         lhs: 324,
         production: &[],
         is_push_production: false,
     },
-    // 668 - InstanceDeclOpt0: Comma;
+    // 669 - InstanceDeclOpt0: Comma;
     Production {
         lhs: 323,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 669 - InstanceDeclOpt0: ;
+    // 670 - InstanceDeclOpt0: ;
     Production {
         lhs: 323,
         production: &[],
         is_push_production: false,
     },
-    // 670 - InstanceDeclOpt: Generics;
+    // 671 - InstanceDeclOpt: Generics;
     Production {
         lhs: 322,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 671 - InstanceDeclOpt: ;
+    // 672 - InstanceDeclOpt: ;
     Production {
         lhs: 322,
         production: &[],
         is_push_production: false,
     },
-    // 672 - InferFrom: KwInfer KwFrom InferOr;
+    // 673 - InferFrom: KwInfer KwFrom InferOr;
     Production {
         lhs: 316,
         production: &[ParseType::N(317), ParseType::N(361), ParseType::N(369)],
         is_push_production: false,
     },
-    // 673 - InferOr: InferAnd InferOrList /* Vec */;
+    // 674 - InferOr: InferAnd InferOrList /* Vec */;
     Production {
         lhs: 317,
         production: &[ParseType::N(318), ParseType::N(313)],
         is_push_production: false,
     },
-    // 674 - InferOrList: OrSign InferAnd InferOrList;
+    // 675 - InferOrList: OrSign InferAnd InferOrList;
     Production {
         lhs: 318,
         production: &[ParseType::N(318), ParseType::N(313), ParseType::N(523)],
         is_push_production: true,
     },
-    // 675 - InferOrList: ;
+    // 676 - InferOrList: ;
     Production {
         lhs: 318,
         production: &[],
         is_push_production: false,
     },
-    // 676 - InferAnd: InferAtom InferAndList /* Vec */;
+    // 677 - InferAnd: InferAtom InferAndList /* Vec */;
     Production {
         lhs: 313,
         production: &[ParseType::N(314), ParseType::N(315)],
         is_push_production: false,
     },
-    // 677 - InferAndList: AndSign InferAtom InferAndList;
+    // 678 - InferAndList: AndSign InferAtom InferAndList;
     Production {
         lhs: 314,
         production: &[ParseType::N(314), ParseType::N(315), ParseType::N(3)],
         is_push_production: true,
     },
-    // 678 - InferAndList: ;
+    // 679 - InferAndList: ;
     Production {
         lhs: 314,
         production: &[],
         is_push_production: false,
     },
-    // 679 - InferAtom: Ident;
+    // 680 - InferAtom: Ident;
     Production {
         lhs: 315,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 680 - InferAtom: LParen InferOr RParen;
+    // 681 - InferAtom: LParen InferOr RParen;
     Production {
         lhs: 315,
         production: &[ParseType::N(574), ParseType::N(317), ParseType::N(399)],
         is_push_production: false,
     },
-    // 681 - InstanceBody: LBrace InstanceItems RBrace;
+    // 682 - InstanceBody: LBrace InstanceItems RBrace;
     Production {
         lhs: 319,
         production: &[ParseType::N(572), ParseType::N(327), ParseType::N(396)],
         is_push_production: false,
     },
-    // 682 - InstanceItems: InstanceItemsList /* Vec */ InstanceItemsOpt /* Option */;
+    // 683 - InstanceItems: InstanceItemsList /* Vec */ InstanceItemsOpt /* Option */;
     Production {
         lhs: 327,
         production: &[ParseType::N(329), ParseType::N(328)],
         is_push_production: false,
     },
-    // 683 - InstanceItemsList: MemberSep InstanceItemsList;
+    // 684 - InstanceItemsList: MemberSep InstanceItemsList;
     Production {
         lhs: 328,
         production: &[ParseType::N(328), ParseType::N(489)],
         is_push_production: true,
     },
-    // 684 - InstanceItemsList: ;
+    // 685 - InstanceItemsList: ;
     Production {
         lhs: 328,
         production: &[],
         is_push_production: false,
     },
-    // 685 - InstanceItemsOpt: InstanceItem InstanceItemsTail;
+    // 686 - InstanceItemsOpt: InstanceItem InstanceItemsTail;
     Production {
         lhs: 329,
         production: &[ParseType::N(330), ParseType::N(326)],
         is_push_production: false,
     },
-    // 686 - InstanceItemsOpt: ;
+    // 687 - InstanceItemsOpt: ;
     Production {
         lhs: 329,
         production: &[],
         is_push_production: false,
     },
-    // 687 - InstanceItemsTail: InstanceItemsTailOpt /* Option */;
+    // 688 - InstanceItemsTail: InstanceItemsTailOpt /* Option */;
     Production {
         lhs: 330,
         production: &[ParseType::N(331)],
         is_push_production: false,
     },
-    // 688 - InstanceItemsTailOpt: MemberSep InstanceItemsTailOptList /* Vec */ InstanceItemsTailOpt0 /* Option */;
+    // 689 - InstanceItemsTailOpt: MemberSep InstanceItemsTailOptList /* Vec */ InstanceItemsTailOpt0 /* Option */;
     Production {
         lhs: 331,
         production: &[ParseType::N(332), ParseType::N(333), ParseType::N(489)],
         is_push_production: false,
     },
-    // 689 - InstanceItemsTailOptList: MemberSep InstanceItemsTailOptList;
+    // 690 - InstanceItemsTailOptList: MemberSep InstanceItemsTailOptList;
     Production {
         lhs: 333,
         production: &[ParseType::N(333), ParseType::N(489)],
         is_push_production: true,
     },
-    // 690 - InstanceItemsTailOptList: ;
+    // 691 - InstanceItemsTailOptList: ;
     Production {
         lhs: 333,
         production: &[],
         is_push_production: false,
     },
-    // 691 - InstanceItemsTailOpt0: InstanceItem InstanceItemsTail;
+    // 692 - InstanceItemsTailOpt0: InstanceItem InstanceItemsTail;
     Production {
         lhs: 332,
         production: &[ParseType::N(330), ParseType::N(326)],
         is_push_production: false,
     },
-    // 692 - InstanceItemsTailOpt0: ;
+    // 693 - InstanceItemsTailOpt0: ;
     Production {
         lhs: 332,
         production: &[],
         is_push_production: false,
     },
-    // 693 - InstanceItemsTailOpt: ;
+    // 694 - InstanceItemsTailOpt: ;
     Production {
         lhs: 331,
         production: &[],
         is_push_production: false,
     },
-    // 694 - InstanceItem: FnDecl;
+    // 695 - InstanceItem: FnDecl;
     Production {
         lhs: 326,
         production: &[ParseType::N(242)],
         is_push_production: false,
     },
-    // 695 - InstanceItem: LawDecl;
+    // 696 - InstanceItem: LawDecl;
     Production {
         lhs: 326,
         production: &[ParseType::N(401)],
         is_push_production: false,
     },
-    // 696 - ExternFn: KwFn FnName ExternFnOpt /* Option */ LParen ExternFnOpt0 /* Option */ RParen ExternFnOpt1 /* Option */ ExternFnOpt2 /* Option */ ExternFnOpt3 /* Option */ ExternFnOpt4 /* Option */;
+    // 697 - ExternFn: KwFn FnName ExternFnOpt /* Option */ LParen ExternFnOpt0 /* Option */ RParen ExternFnOpt1 /* Option */ ExternFnOpt2 /* Option */ ExternFnOpt3 /* Option */ ExternFnOpt4 /* Option */;
     Production {
         lhs: 182,
         production: &[
@@ -16762,175 +16773,175 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 697 - ExternFnOpt4: Block;
+    // 698 - ExternFnOpt4: Block;
     Production {
         lhs: 191,
         production: &[ParseType::N(45)],
         is_push_production: false,
     },
-    // 698 - ExternFnOpt4: ;
+    // 699 - ExternFnOpt4: ;
     Production {
         lhs: 191,
         production: &[],
         is_push_production: false,
     },
-    // 699 - ExternFnOpt3: WhereClause;
+    // 700 - ExternFnOpt3: WhereClause;
     Production {
         lhs: 190,
         production: &[ParseType::N(683)],
         is_push_production: false,
     },
-    // 700 - ExternFnOpt3: ;
+    // 701 - ExternFnOpt3: ;
     Production {
         lhs: 190,
         production: &[],
         is_push_production: false,
     },
-    // 701 - ExternFnOpt2: FnBorrows;
+    // 702 - ExternFnOpt2: FnBorrows;
     Production {
         lhs: 189,
         production: &[ParseType::N(239)],
         is_push_production: false,
     },
-    // 702 - ExternFnOpt2: ;
+    // 703 - ExternFnOpt2: ;
     Production {
         lhs: 189,
         production: &[],
         is_push_production: false,
     },
-    // 703 - ExternFnOpt1: FnResult;
+    // 704 - ExternFnOpt1: FnResult;
     Production {
         lhs: 188,
         production: &[ParseType::N(257)],
         is_push_production: false,
     },
-    // 704 - ExternFnOpt1: ;
+    // 705 - ExternFnOpt1: ;
     Production {
         lhs: 188,
         production: &[],
         is_push_production: false,
     },
-    // 705 - ExternFnOpt0: Param ExternFnOpt0List /* Vec */ ExternFnOpt5 /* Option */;
+    // 706 - ExternFnOpt0: Param ExternFnOpt0List /* Vec */ ExternFnOpt5 /* Option */;
     Production {
         lhs: 186,
         production: &[ParseType::N(192), ParseType::N(187), ParseType::N(525)],
         is_push_production: false,
     },
-    // 706 - ExternFnOpt0List: Comma Param ExternFnOpt0List;
+    // 707 - ExternFnOpt0List: Comma Param ExternFnOpt0List;
     Production {
         lhs: 187,
         production: &[ParseType::N(187), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 707 - ExternFnOpt0List: ;
+    // 708 - ExternFnOpt0List: ;
     Production {
         lhs: 187,
         production: &[],
         is_push_production: false,
     },
-    // 708 - ExternFnOpt5: Comma;
+    // 709 - ExternFnOpt5: Comma;
     Production {
         lhs: 192,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 709 - ExternFnOpt5: ;
+    // 710 - ExternFnOpt5: ;
     Production {
         lhs: 192,
         production: &[],
         is_push_production: false,
     },
-    // 710 - ExternFnOpt0: ;
+    // 711 - ExternFnOpt0: ;
     Production {
         lhs: 186,
         production: &[],
         is_push_production: false,
     },
-    // 711 - ExternFnOpt: Generics;
+    // 712 - ExternFnOpt: Generics;
     Production {
         lhs: 185,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 712 - ExternFnOpt: ;
+    // 713 - ExternFnOpt: ;
     Production {
         lhs: 185,
         production: &[],
         is_push_production: false,
     },
-    // 713 - Arms: ArmsList /* Vec */ ArmsOpt /* Option */;
+    // 714 - Arms: ArmsList /* Vec */ ArmsOpt /* Option */;
     Production {
         lhs: 18,
         production: &[ParseType::N(20), ParseType::N(19)],
         is_push_production: false,
     },
-    // 714 - ArmsList: MemberSep ArmsList;
+    // 715 - ArmsList: MemberSep ArmsList;
     Production {
         lhs: 19,
         production: &[ParseType::N(19), ParseType::N(489)],
         is_push_production: true,
     },
-    // 715 - ArmsList: ;
+    // 716 - ArmsList: ;
     Production {
         lhs: 19,
         production: &[],
         is_push_production: false,
     },
-    // 716 - ArmsOpt: Arm ArmsTail;
+    // 717 - ArmsOpt: Arm ArmsTail;
     Production {
         lhs: 20,
         production: &[ParseType::N(21), ParseType::N(10)],
         is_push_production: false,
     },
-    // 717 - ArmsOpt: ;
+    // 718 - ArmsOpt: ;
     Production {
         lhs: 20,
         production: &[],
         is_push_production: false,
     },
-    // 718 - ArmsTail: ArmsTailOpt /* Option */;
+    // 719 - ArmsTail: ArmsTailOpt /* Option */;
     Production {
         lhs: 21,
         production: &[ParseType::N(22)],
         is_push_production: false,
     },
-    // 719 - ArmsTailOpt: MemberSep ArmsTailOptList /* Vec */ ArmsTailOpt0 /* Option */;
+    // 720 - ArmsTailOpt: MemberSep ArmsTailOptList /* Vec */ ArmsTailOpt0 /* Option */;
     Production {
         lhs: 22,
         production: &[ParseType::N(23), ParseType::N(24), ParseType::N(489)],
         is_push_production: false,
     },
-    // 720 - ArmsTailOptList: MemberSep ArmsTailOptList;
+    // 721 - ArmsTailOptList: MemberSep ArmsTailOptList;
     Production {
         lhs: 24,
         production: &[ParseType::N(24), ParseType::N(489)],
         is_push_production: true,
     },
-    // 721 - ArmsTailOptList: ;
+    // 722 - ArmsTailOptList: ;
     Production {
         lhs: 24,
         production: &[],
         is_push_production: false,
     },
-    // 722 - ArmsTailOpt0: Arm ArmsTail;
+    // 723 - ArmsTailOpt0: Arm ArmsTail;
     Production {
         lhs: 23,
         production: &[ParseType::N(21), ParseType::N(10)],
         is_push_production: false,
     },
-    // 723 - ArmsTailOpt0: ;
+    // 724 - ArmsTailOpt0: ;
     Production {
         lhs: 23,
         production: &[],
         is_push_production: false,
     },
-    // 724 - ArmsTailOpt: ;
+    // 725 - ArmsTailOpt: ;
     Production {
         lhs: 22,
         production: &[],
         is_push_production: false,
     },
-    // 725 - Arm: Pattern ArmOpt /* Option */ ArmOpt0 /* Option */ FatArrow Gap ArmBody;
+    // 726 - Arm: Pattern ArmOpt /* Option */ ArmOpt0 /* Option */ FatArrow Gap ArmBody;
     Production {
         lhs: 10,
         production: &[
@@ -16943,37 +16954,37 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 726 - ArmOpt0: KwIf Cond;
+    // 727 - ArmOpt0: KwIf Cond;
     Production {
         lhs: 13,
         production: &[ParseType::N(90), ParseType::N(364)],
         is_push_production: false,
     },
-    // 727 - ArmOpt0: ;
+    // 728 - ArmOpt0: ;
     Production {
         lhs: 13,
         production: &[],
         is_push_production: false,
     },
-    // 728 - ArmOpt: ArmType;
+    // 729 - ArmOpt: ArmType;
     Production {
         lhs: 12,
         production: &[ParseType::N(14)],
         is_push_production: false,
     },
-    // 729 - ArmOpt: ;
+    // 730 - ArmOpt: ;
     Production {
         lhs: 12,
         production: &[],
         is_push_production: false,
     },
-    // 730 - ArmBody: Expr;
+    // 731 - ArmBody: Expr;
     Production {
         lhs: 11,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 731 - ArmType: Colon CondOperand ArmTypeList /* Vec */ ArmTypeOpt /* Option */;
+    // 732 - ArmType: Colon CondOperand ArmTypeList /* Vec */ ArmTypeOpt /* Option */;
     Production {
         lhs: 14,
         production: &[
@@ -16984,7 +16995,7 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 732 - ArmTypeList: ArmTypeOp Gap CondOperand ArmTypeList;
+    // 733 - ArmTypeList: ArmTypeOp Gap CondOperand ArmTypeList;
     Production {
         lhs: 15,
         production: &[
@@ -16995,37 +17006,37 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: true,
     },
-    // 733 - ArmTypeList: ;
+    // 734 - ArmTypeList: ;
     Production {
         lhs: 15,
         production: &[],
         is_push_production: false,
     },
-    // 734 - ArmTypeOpt: EffectRow;
+    // 735 - ArmTypeOpt: EffectRow;
     Production {
         lhs: 17,
         production: &[ParseType::N(157)],
         is_push_production: false,
     },
-    // 735 - ArmTypeOpt: ;
+    // 736 - ArmTypeOpt: ;
     Production {
         lhs: 17,
         production: &[],
         is_push_production: false,
     },
-    // 736 - ArmTypeOp: TimesSign;
+    // 737 - ArmTypeOp: TimesSign;
     Production {
         lhs: 16,
         production: &[ParseType::N(652)],
         is_push_production: false,
     },
-    // 737 - ArmTypeOp: ThinArrow;
+    // 738 - ArmTypeOp: ThinArrow;
     Production {
         lhs: 16,
         production: &[ParseType::N(651)],
         is_push_production: false,
     },
-    // 738 - StepExpr: KwBy MacroCall StepExprOpt /* Option */ StepBody;
+    // 739 - StepExpr: KwBy MacroCall StepExprOpt /* Option */ StepBody;
     Production {
         lhs: 614,
         production: &[
@@ -17036,97 +17047,97 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 739 - StepExprOpt: Colon BodyType;
+    // 740 - StepExprOpt: Colon BodyType;
     Production {
         lhs: 615,
         production: &[ParseType::N(46), ParseType::N(87)],
         is_push_production: false,
     },
-    // 740 - StepExprOpt: ;
+    // 741 - StepExprOpt: ;
     Production {
         lhs: 615,
         production: &[],
         is_push_production: false,
     },
-    // 741 - StepBody: LBrace StepArms RBrace;
+    // 742 - StepBody: LBrace StepArms RBrace;
     Production {
         lhs: 613,
         production: &[ParseType::N(572), ParseType::N(605), ParseType::N(396)],
         is_push_production: false,
     },
-    // 742 - StepArms: StepArmsList /* Vec */ StepArmsOpt /* Option */;
+    // 743 - StepArms: StepArmsList /* Vec */ StepArmsOpt /* Option */;
     Production {
         lhs: 605,
         production: &[ParseType::N(607), ParseType::N(606)],
         is_push_production: false,
     },
-    // 743 - StepArmsList: MemberSep StepArmsList;
+    // 744 - StepArmsList: MemberSep StepArmsList;
     Production {
         lhs: 606,
         production: &[ParseType::N(606), ParseType::N(489)],
         is_push_production: true,
     },
-    // 744 - StepArmsList: ;
+    // 745 - StepArmsList: ;
     Production {
         lhs: 606,
         production: &[],
         is_push_production: false,
     },
-    // 745 - StepArmsOpt: StepArm StepArmsTail;
+    // 746 - StepArmsOpt: StepArm StepArmsTail;
     Production {
         lhs: 607,
         production: &[ParseType::N(608), ParseType::N(602)],
         is_push_production: false,
     },
-    // 746 - StepArmsOpt: ;
+    // 747 - StepArmsOpt: ;
     Production {
         lhs: 607,
         production: &[],
         is_push_production: false,
     },
-    // 747 - StepArmsTail: StepArmsTailOpt /* Option */;
+    // 748 - StepArmsTail: StepArmsTailOpt /* Option */;
     Production {
         lhs: 608,
         production: &[ParseType::N(609)],
         is_push_production: false,
     },
-    // 748 - StepArmsTailOpt: MemberSep StepArmsTailOptList /* Vec */ StepArmsTailOpt0 /* Option */;
+    // 749 - StepArmsTailOpt: MemberSep StepArmsTailOptList /* Vec */ StepArmsTailOpt0 /* Option */;
     Production {
         lhs: 609,
         production: &[ParseType::N(610), ParseType::N(611), ParseType::N(489)],
         is_push_production: false,
     },
-    // 749 - StepArmsTailOptList: MemberSep StepArmsTailOptList;
+    // 750 - StepArmsTailOptList: MemberSep StepArmsTailOptList;
     Production {
         lhs: 611,
         production: &[ParseType::N(611), ParseType::N(489)],
         is_push_production: true,
     },
-    // 750 - StepArmsTailOptList: ;
+    // 751 - StepArmsTailOptList: ;
     Production {
         lhs: 611,
         production: &[],
         is_push_production: false,
     },
-    // 751 - StepArmsTailOpt0: StepArm StepArmsTail;
+    // 752 - StepArmsTailOpt0: StepArm StepArmsTail;
     Production {
         lhs: 610,
         production: &[ParseType::N(608), ParseType::N(602)],
         is_push_production: false,
     },
-    // 752 - StepArmsTailOpt0: ;
+    // 753 - StepArmsTailOpt0: ;
     Production {
         lhs: 610,
         production: &[],
         is_push_production: false,
     },
-    // 753 - StepArmsTailOpt: ;
+    // 754 - StepArmsTailOpt: ;
     Production {
         lhs: 609,
         production: &[],
         is_push_production: false,
     },
-    // 754 - StepArm: StepArmOpt /* Option */ Turnstile BodyType KwFrom Gap Expr;
+    // 755 - StepArm: StepArmOpt /* Option */ Turnstile BodyType KwFrom Gap Expr;
     Production {
         lhs: 602,
         production: &[
@@ -17139,91 +17150,91 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 755 - StepArmOpt: StepBinder StepArmOptList /* Vec */;
+    // 756 - StepArmOpt: StepBinder StepArmOptList /* Vec */;
     Production {
         lhs: 603,
         production: &[ParseType::N(604), ParseType::N(612)],
         is_push_production: false,
     },
-    // 756 - StepArmOptList: Comma StepBinder StepArmOptList;
+    // 757 - StepArmOptList: Comma StepBinder StepArmOptList;
     Production {
         lhs: 604,
         production: &[ParseType::N(604), ParseType::N(612), ParseType::N(88)],
         is_push_production: true,
     },
-    // 757 - StepArmOptList: ;
+    // 758 - StepArmOptList: ;
     Production {
         lhs: 604,
         production: &[],
         is_push_production: false,
     },
-    // 758 - StepArmOpt: ;
+    // 759 - StepArmOpt: ;
     Production {
         lhs: 603,
         production: &[],
         is_push_production: false,
     },
-    // 759 - StepBinder: BindName Colon Type;
+    // 760 - StepBinder: BindName Colon Type;
     Production {
         lhs: 612,
         production: &[ParseType::N(655), ParseType::N(87), ParseType::N(41)],
         is_push_production: false,
     },
-    // 760 - Pattern: PatternAlt PatternList /* Vec */;
+    // 761 - Pattern: PatternAlt PatternList /* Vec */;
     Production {
         lhs: 537,
         production: &[ParseType::N(546), ParseType::N(538)],
         is_push_production: false,
     },
-    // 761 - PatternList: Pipe PatternAlt PatternList;
+    // 762 - PatternList: Pipe PatternAlt PatternList;
     Production {
         lhs: 546,
         production: &[ParseType::N(546), ParseType::N(538), ParseType::N(548)],
         is_push_production: true,
     },
-    // 762 - PatternList: ;
+    // 763 - PatternList: ;
     Production {
         lhs: 546,
         production: &[],
         is_push_production: false,
     },
-    // 763 - PatternAlt: PathPattern;
+    // 764 - PatternAlt: PathPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(534)],
         is_push_production: false,
     },
-    // 764 - PatternAlt: LentPattern;
+    // 765 - PatternAlt: LentPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(408)],
         is_push_production: false,
     },
-    // 765 - PatternAlt: LiteralPattern;
+    // 766 - PatternAlt: LiteralPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(431)],
         is_push_production: false,
     },
-    // 766 - PatternAlt: ProductPattern;
+    // 767 - PatternAlt: ProductPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(560)],
         is_push_production: false,
     },
-    // 767 - PatternAlt: ListPattern;
+    // 768 - PatternAlt: ListPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(423)],
         is_push_production: false,
     },
-    // 768 - PatternAlt: LabelPattern;
+    // 769 - PatternAlt: LabelPattern;
     Production {
         lhs: 538,
         production: &[ParseType::N(400)],
         is_push_production: false,
     },
-    // 769 - LentPattern: Amp Ident LBrace FieldPatterns RBrace;
+    // 770 - LentPattern: Amp Ident LBrace FieldPatterns RBrace;
     Production {
         lhs: 408,
         production: &[
@@ -17235,163 +17246,163 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 770 - ListPattern: LBracket ListPatternOpt /* Option */ RBracket;
+    // 771 - ListPattern: LBracket ListPatternOpt /* Option */ RBracket;
     Production {
         lhs: 423,
         production: &[ParseType::N(573), ParseType::N(427), ParseType::N(397)],
         is_push_production: false,
     },
-    // 771 - ListPatternOpt: ListPatternItems;
+    // 772 - ListPatternOpt: ListPatternItems;
     Production {
         lhs: 427,
         production: &[ParseType::N(424)],
         is_push_production: false,
     },
-    // 772 - ListPatternOpt: ;
+    // 773 - ListPatternOpt: ;
     Production {
         lhs: 427,
         production: &[],
         is_push_production: false,
     },
-    // 773 - ListPatternItems: ListPatternRest;
+    // 774 - ListPatternItems: ListPatternRest;
     Production {
         lhs: 424,
         production: &[ParseType::N(428)],
         is_push_production: false,
     },
-    // 774 - ListPatternItems: Pattern ListPatternItemsOpt /* Option */;
+    // 775 - ListPatternItems: Pattern ListPatternItemsOpt /* Option */;
     Production {
         lhs: 424,
         production: &[ParseType::N(425), ParseType::N(537)],
         is_push_production: false,
     },
-    // 775 - ListPatternItemsOpt: Comma ListPatternItemsOpt0 /* Option */;
+    // 776 - ListPatternItemsOpt: Comma ListPatternItemsOpt0 /* Option */;
     Production {
         lhs: 425,
         production: &[ParseType::N(426), ParseType::N(88)],
         is_push_production: false,
     },
-    // 776 - ListPatternItemsOpt0: ListPatternItems;
+    // 777 - ListPatternItemsOpt0: ListPatternItems;
     Production {
         lhs: 426,
         production: &[ParseType::N(424)],
         is_push_production: false,
     },
-    // 777 - ListPatternItemsOpt0: ;
+    // 778 - ListPatternItemsOpt0: ;
     Production {
         lhs: 426,
         production: &[],
         is_push_production: false,
     },
-    // 778 - ListPatternItemsOpt: ;
+    // 779 - ListPatternItemsOpt: ;
     Production {
         lhs: 425,
         production: &[],
         is_push_production: false,
     },
-    // 779 - ListPatternRest: DotDot ListPatternRestSuffix;
+    // 780 - ListPatternRest: DotDot ListPatternRestSuffix;
     Production {
         lhs: 428,
         production: &[ParseType::N(429), ParseType::N(130)],
         is_push_production: false,
     },
-    // 780 - ListPatternRestSuffix: BindName;
+    // 781 - ListPatternRestSuffix: BindName;
     Production {
         lhs: 429,
         production: &[ParseType::N(41)],
         is_push_production: false,
     },
-    // 781 - ListPatternRestSuffix: Wild;
+    // 782 - ListPatternRestSuffix: Wild;
     Production {
         lhs: 429,
         production: &[ParseType::N(686)],
         is_push_production: false,
     },
-    // 782 - LabelPattern: TagPrefix PatternAlt;
+    // 783 - LabelPattern: TagPrefix PatternAlt;
     Production {
         lhs: 400,
         production: &[ParseType::N(538), ParseType::N(641)],
         is_push_production: false,
     },
-    // 783 - ProductPattern: ProductStart ProductPatternOpt /* Option */ RParen;
+    // 784 - ProductPattern: ProductStart ProductPatternOpt /* Option */ RParen;
     Production {
         lhs: 560,
         production: &[ParseType::N(574), ParseType::N(561), ParseType::N(564)],
         is_push_production: false,
     },
-    // 784 - ProductPatternOpt: Pattern ProductPatternOptList /* Vec */ ProductPatternOpt0 /* Option */;
+    // 785 - ProductPatternOpt: Pattern ProductPatternOptList /* Vec */ ProductPatternOpt0 /* Option */;
     Production {
         lhs: 561,
         production: &[ParseType::N(562), ParseType::N(563), ParseType::N(537)],
         is_push_production: false,
     },
-    // 785 - ProductPatternOptList: Comma Pattern ProductPatternOptList;
+    // 786 - ProductPatternOptList: Comma Pattern ProductPatternOptList;
     Production {
         lhs: 563,
         production: &[ParseType::N(563), ParseType::N(537), ParseType::N(88)],
         is_push_production: true,
     },
-    // 786 - ProductPatternOptList: ;
+    // 787 - ProductPatternOptList: ;
     Production {
         lhs: 563,
         production: &[],
         is_push_production: false,
     },
-    // 787 - ProductPatternOpt0: Comma;
+    // 788 - ProductPatternOpt0: Comma;
     Production {
         lhs: 562,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 788 - ProductPatternOpt0: ;
+    // 789 - ProductPatternOpt0: ;
     Production {
         lhs: 562,
         production: &[],
         is_push_production: false,
     },
-    // 789 - ProductPatternOpt: ;
+    // 790 - ProductPatternOpt: ;
     Production {
         lhs: 561,
         production: &[],
         is_push_production: false,
     },
-    // 790 - PathPattern: BindName PathPatternOpt /* Option */ PathPatternOpt0 /* Option */;
+    // 791 - PathPattern: BindName PathPatternOpt /* Option */ PathPatternOpt0 /* Option */;
     Production {
         lhs: 534,
         production: &[ParseType::N(536), ParseType::N(535), ParseType::N(41)],
         is_push_production: false,
     },
-    // 791 - PathPattern: Wild;
+    // 792 - PathPattern: Wild;
     Production {
         lhs: 534,
         production: &[ParseType::N(686)],
         is_push_production: false,
     },
-    // 792 - PathPatternOpt0: PatternArgs;
+    // 793 - PathPatternOpt0: PatternArgs;
     Production {
         lhs: 536,
         production: &[ParseType::N(539)],
         is_push_production: false,
     },
-    // 793 - PathPatternOpt0: ;
+    // 794 - PathPatternOpt0: ;
     Production {
         lhs: 536,
         production: &[],
         is_push_production: false,
     },
-    // 794 - PathPatternOpt: PatternImplicits;
+    // 795 - PathPatternOpt: PatternImplicits;
     Production {
         lhs: 535,
         production: &[ParseType::N(543)],
         is_push_production: false,
     },
-    // 795 - PathPatternOpt: ;
+    // 796 - PathPatternOpt: ;
     Production {
         lhs: 535,
         production: &[],
         is_push_production: false,
     },
-    // 796 - PatternImplicits: Lt PatternImplicit PatternImplicitsList /* Vec */ PatternImplicitsOpt /* Option */ Gt;
+    // 797 - PatternImplicits: Lt PatternImplicit PatternImplicitsList /* Vec */ PatternImplicitsOpt /* Option */ Gt;
     Production {
         lhs: 543,
         production: &[
@@ -17403,37 +17414,37 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 797 - PatternImplicitsList: Comma PatternImplicit PatternImplicitsList;
+    // 798 - PatternImplicitsList: Comma PatternImplicit PatternImplicitsList;
     Production {
         lhs: 544,
         production: &[ParseType::N(544), ParseType::N(542), ParseType::N(88)],
         is_push_production: true,
     },
-    // 798 - PatternImplicitsList: ;
+    // 799 - PatternImplicitsList: ;
     Production {
         lhs: 544,
         production: &[],
         is_push_production: false,
     },
-    // 799 - PatternImplicitsOpt: Comma;
+    // 800 - PatternImplicitsOpt: Comma;
     Production {
         lhs: 545,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 800 - PatternImplicitsOpt: ;
+    // 801 - PatternImplicitsOpt: ;
     Production {
         lhs: 545,
         production: &[],
         is_push_production: false,
     },
-    // 801 - PatternImplicit: Ident Colon Pattern;
+    // 802 - PatternImplicit: Ident Colon Pattern;
     Production {
         lhs: 542,
         production: &[ParseType::N(537), ParseType::N(87), ParseType::N(293)],
         is_push_production: false,
     },
-    // 802 - PatternArgs: LParen Pattern PatternArgsList /* Vec */ PatternArgsOpt /* Option */ RParen;
+    // 803 - PatternArgs: LParen Pattern PatternArgsList /* Vec */ PatternArgsOpt /* Option */ RParen;
     Production {
         lhs: 539,
         production: &[
@@ -17445,193 +17456,193 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 803 - PatternArgsList: Comma Pattern PatternArgsList;
+    // 804 - PatternArgsList: Comma Pattern PatternArgsList;
     Production {
         lhs: 540,
         production: &[ParseType::N(540), ParseType::N(537), ParseType::N(88)],
         is_push_production: true,
     },
-    // 804 - PatternArgsList: ;
+    // 805 - PatternArgsList: ;
     Production {
         lhs: 540,
         production: &[],
         is_push_production: false,
     },
-    // 805 - PatternArgs: LBrace FieldPatterns RBrace;
+    // 806 - PatternArgs: LBrace FieldPatterns RBrace;
     Production {
         lhs: 539,
         production: &[ParseType::N(572), ParseType::N(224), ParseType::N(396)],
         is_push_production: false,
     },
-    // 806 - PatternArgsOpt: Comma;
+    // 807 - PatternArgsOpt: Comma;
     Production {
         lhs: 541,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 807 - PatternArgsOpt: ;
+    // 808 - PatternArgsOpt: ;
     Production {
         lhs: 541,
         production: &[],
         is_push_production: false,
     },
-    // 808 - FieldPatterns: FieldPatternsList /* Vec */ FieldPatternsOpt /* Option */;
+    // 809 - FieldPatterns: FieldPatternsList /* Vec */ FieldPatternsOpt /* Option */;
     Production {
         lhs: 224,
         production: &[ParseType::N(226), ParseType::N(225)],
         is_push_production: false,
     },
-    // 809 - FieldPatternsList: MemberSep FieldPatternsList;
+    // 810 - FieldPatternsList: MemberSep FieldPatternsList;
     Production {
         lhs: 225,
         production: &[ParseType::N(225), ParseType::N(489)],
         is_push_production: true,
     },
-    // 810 - FieldPatternsList: ;
+    // 811 - FieldPatternsList: ;
     Production {
         lhs: 225,
         production: &[],
         is_push_production: false,
     },
-    // 811 - FieldPatternsOpt: FieldPattern FieldPatternsTail;
+    // 812 - FieldPatternsOpt: FieldPattern FieldPatternsTail;
     Production {
         lhs: 226,
         production: &[ParseType::N(227), ParseType::N(222)],
         is_push_production: false,
     },
-    // 812 - FieldPatternsOpt: ;
+    // 813 - FieldPatternsOpt: ;
     Production {
         lhs: 226,
         production: &[],
         is_push_production: false,
     },
-    // 813 - FieldPatternsTail: FieldPatternsTailOpt /* Option */;
+    // 814 - FieldPatternsTail: FieldPatternsTailOpt /* Option */;
     Production {
         lhs: 227,
         production: &[ParseType::N(228)],
         is_push_production: false,
     },
-    // 814 - FieldPatternsTailOpt: MemberSep FieldPatternsTailOptList /* Vec */ FieldPatternsTailOpt0 /* Option */;
+    // 815 - FieldPatternsTailOpt: MemberSep FieldPatternsTailOptList /* Vec */ FieldPatternsTailOpt0 /* Option */;
     Production {
         lhs: 228,
         production: &[ParseType::N(229), ParseType::N(230), ParseType::N(489)],
         is_push_production: false,
     },
-    // 815 - FieldPatternsTailOptList: MemberSep FieldPatternsTailOptList;
+    // 816 - FieldPatternsTailOptList: MemberSep FieldPatternsTailOptList;
     Production {
         lhs: 230,
         production: &[ParseType::N(230), ParseType::N(489)],
         is_push_production: true,
     },
-    // 816 - FieldPatternsTailOptList: ;
+    // 817 - FieldPatternsTailOptList: ;
     Production {
         lhs: 230,
         production: &[],
         is_push_production: false,
     },
-    // 817 - FieldPatternsTailOpt0: FieldPattern FieldPatternsTail;
+    // 818 - FieldPatternsTailOpt0: FieldPattern FieldPatternsTail;
     Production {
         lhs: 229,
         production: &[ParseType::N(227), ParseType::N(222)],
         is_push_production: false,
     },
-    // 818 - FieldPatternsTailOpt0: ;
+    // 819 - FieldPatternsTailOpt0: ;
     Production {
         lhs: 229,
         production: &[],
         is_push_production: false,
     },
-    // 819 - FieldPatternsTailOpt: ;
+    // 820 - FieldPatternsTailOpt: ;
     Production {
         lhs: 228,
         production: &[],
         is_push_production: false,
     },
-    // 820 - FieldPattern: BindName FieldPatternOpt /* Option */;
+    // 821 - FieldPattern: BindName FieldPatternOpt /* Option */;
     Production {
         lhs: 222,
         production: &[ParseType::N(223), ParseType::N(41)],
         is_push_production: false,
     },
-    // 821 - FieldPatternOpt: Colon Pattern;
+    // 822 - FieldPatternOpt: Colon Pattern;
     Production {
         lhs: 223,
         production: &[ParseType::N(537), ParseType::N(87)],
         is_push_production: false,
     },
-    // 822 - FieldPatternOpt: ;
+    // 823 - FieldPatternOpt: ;
     Production {
         lhs: 223,
         production: &[],
         is_push_production: false,
     },
-    // 823 - LiteralPattern: LiteralPatternOpt /* Option */ Number;
+    // 824 - LiteralPattern: LiteralPatternOpt /* Option */ Number;
     Production {
         lhs: 431,
         production: &[ParseType::N(505), ParseType::N(432)],
         is_push_production: false,
     },
-    // 824 - LiteralPattern: Text;
+    // 825 - LiteralPattern: Text;
     Production {
         lhs: 431,
         production: &[ParseType::N(642)],
         is_push_production: false,
     },
-    // 825 - LiteralPattern: True;
+    // 826 - LiteralPattern: True;
     Production {
         lhs: 431,
         production: &[ParseType::N(653)],
         is_push_production: false,
     },
-    // 826 - LiteralPattern: False;
+    // 827 - LiteralPattern: False;
     Production {
         lhs: 431,
         production: &[ParseType::N(213)],
         is_push_production: false,
     },
-    // 827 - LiteralPatternOpt: Minus;
+    // 828 - LiteralPatternOpt: Minus;
     Production {
         lhs: 432,
         production: &[ParseType::N(490)],
         is_push_production: false,
     },
-    // 828 - LiteralPatternOpt: ;
+    // 829 - LiteralPatternOpt: ;
     Production {
         lhs: 432,
         production: &[],
         is_push_production: false,
     },
-    // 829 - HandleExpr: KwHandle HandleSubject;
+    // 830 - HandleExpr: KwHandle HandleSubject;
     Production {
         lhs: 278,
         production: &[ParseType::N(279), ParseType::N(363)],
         is_push_production: false,
     },
-    // 830 - HandleSubject: Block HandleTail;
+    // 831 - HandleSubject: Block HandleTail;
     Production {
         lhs: 279,
         production: &[ParseType::N(280), ParseType::N(45)],
         is_push_production: false,
     },
-    // 831 - HandleTail: HandleWith HandleTailList /* Vec */;
+    // 832 - HandleTail: HandleWith HandleTailList /* Vec */;
     Production {
         lhs: 280,
         production: &[ParseType::N(281), ParseType::N(282)],
         is_push_production: false,
     },
-    // 832 - HandleTailList: HandleWith HandleTailList;
+    // 833 - HandleTailList: HandleWith HandleTailList;
     Production {
         lhs: 281,
         production: &[ParseType::N(281), ParseType::N(282)],
         is_push_production: true,
     },
-    // 833 - HandleTailList: ;
+    // 834 - HandleTailList: ;
     Production {
         lhs: 281,
         production: &[],
         is_push_production: false,
     },
-    // 834 - HandleWith: KwWith LBrace Handlers RBrace;
+    // 835 - HandleWith: KwWith LBrace Handlers RBrace;
     Production {
         lhs: 282,
         production: &[
@@ -17642,91 +17653,91 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 835 - Handlers: HandlersList /* Vec */ HandlersOpt /* Option */;
+    // 836 - Handlers: HandlersList /* Vec */ HandlersOpt /* Option */;
     Production {
         lhs: 284,
         production: &[ParseType::N(286), ParseType::N(285)],
         is_push_production: false,
     },
-    // 836 - HandlersList: MemberSep HandlersList;
+    // 837 - HandlersList: MemberSep HandlersList;
     Production {
         lhs: 285,
         production: &[ParseType::N(285), ParseType::N(489)],
         is_push_production: true,
     },
-    // 837 - HandlersList: ;
+    // 838 - HandlersList: ;
     Production {
         lhs: 285,
         production: &[],
         is_push_production: false,
     },
-    // 838 - HandlersOpt: Handler HandlersTail;
+    // 839 - HandlersOpt: Handler HandlersTail;
     Production {
         lhs: 286,
         production: &[ParseType::N(287), ParseType::N(283)],
         is_push_production: false,
     },
-    // 839 - HandlersOpt: ;
+    // 840 - HandlersOpt: ;
     Production {
         lhs: 286,
         production: &[],
         is_push_production: false,
     },
-    // 840 - HandlersTail: HandlersTailOpt /* Option */;
+    // 841 - HandlersTail: HandlersTailOpt /* Option */;
     Production {
         lhs: 287,
         production: &[ParseType::N(288)],
         is_push_production: false,
     },
-    // 841 - HandlersTailOpt: MemberSep HandlersTailOptList /* Vec */ HandlersTailOpt0 /* Option */;
+    // 842 - HandlersTailOpt: MemberSep HandlersTailOptList /* Vec */ HandlersTailOpt0 /* Option */;
     Production {
         lhs: 288,
         production: &[ParseType::N(289), ParseType::N(290), ParseType::N(489)],
         is_push_production: false,
     },
-    // 842 - HandlersTailOptList: MemberSep HandlersTailOptList;
+    // 843 - HandlersTailOptList: MemberSep HandlersTailOptList;
     Production {
         lhs: 290,
         production: &[ParseType::N(290), ParseType::N(489)],
         is_push_production: true,
     },
-    // 843 - HandlersTailOptList: ;
+    // 844 - HandlersTailOptList: ;
     Production {
         lhs: 290,
         production: &[],
         is_push_production: false,
     },
-    // 844 - HandlersTailOpt0: Handler HandlersTail;
+    // 845 - HandlersTailOpt0: Handler HandlersTail;
     Production {
         lhs: 289,
         production: &[ParseType::N(287), ParseType::N(283)],
         is_push_production: false,
     },
-    // 845 - HandlersTailOpt0: ;
+    // 846 - HandlersTailOpt0: ;
     Production {
         lhs: 289,
         production: &[],
         is_push_production: false,
     },
-    // 846 - HandlersTailOpt: ;
+    // 847 - HandlersTailOpt: ;
     Production {
         lhs: 288,
         production: &[],
         is_push_production: false,
     },
-    // 847 - Handler: OperationHandler;
+    // 848 - Handler: OperationHandler;
     Production {
         lhs: 283,
         production: &[ParseType::N(510)],
         is_push_production: false,
     },
-    // 848 - Handler: ReturnHandler;
+    // 849 - Handler: ReturnHandler;
     Production {
         lhs: 283,
         production: &[ParseType::N(589)],
         is_push_production: false,
     },
-    // 849 - OperationHandler: OperationHandlerOpt /* Option */ OperationName OperationHandlerOpt0 /* Option */ LParen OperationHandlerOpt1 /* Option */ RParen OperationHandlerOpt2 /* Option */ OperationHandlerOpt3 /* Option */ FatArrow Gap Expr;
+    // 850 - OperationHandler: OperationHandlerOpt /* Option */ OperationName OperationHandlerOpt0 /* Option */ LParen OperationHandlerOpt1 /* Option */ RParen OperationHandlerOpt2 /* Option */ OperationHandlerOpt3 /* Option */ FatArrow Gap Expr;
     Production {
         lhs: 510,
         production: &[
@@ -17744,91 +17755,91 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 850 - OperationHandlerOpt3: KwIf Cond;
+    // 851 - OperationHandlerOpt3: KwIf Cond;
     Production {
         lhs: 516,
         production: &[ParseType::N(90), ParseType::N(364)],
         is_push_production: false,
     },
-    // 851 - OperationHandlerOpt3: ;
+    // 852 - OperationHandlerOpt3: ;
     Production {
         lhs: 516,
         production: &[],
         is_push_production: false,
     },
-    // 852 - OperationHandlerOpt2: Comma BindName;
+    // 853 - OperationHandlerOpt2: Comma BindName;
     Production {
         lhs: 515,
         production: &[ParseType::N(41), ParseType::N(88)],
         is_push_production: false,
     },
-    // 853 - OperationHandlerOpt2: ;
+    // 854 - OperationHandlerOpt2: ;
     Production {
         lhs: 515,
         production: &[],
         is_push_production: false,
     },
-    // 854 - OperationHandlerOpt1: Pattern OperationHandlerOpt1List /* Vec */ OperationHandlerOpt4 /* Option */;
+    // 855 - OperationHandlerOpt1: Pattern OperationHandlerOpt1List /* Vec */ OperationHandlerOpt4 /* Option */;
     Production {
         lhs: 513,
         production: &[ParseType::N(517), ParseType::N(514), ParseType::N(537)],
         is_push_production: false,
     },
-    // 855 - OperationHandlerOpt1List: Comma Pattern OperationHandlerOpt1List;
+    // 856 - OperationHandlerOpt1List: Comma Pattern OperationHandlerOpt1List;
     Production {
         lhs: 514,
         production: &[ParseType::N(514), ParseType::N(537), ParseType::N(88)],
         is_push_production: true,
     },
-    // 856 - OperationHandlerOpt1List: ;
+    // 857 - OperationHandlerOpt1List: ;
     Production {
         lhs: 514,
         production: &[],
         is_push_production: false,
     },
-    // 857 - OperationHandlerOpt4: Comma;
+    // 858 - OperationHandlerOpt4: Comma;
     Production {
         lhs: 517,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 858 - OperationHandlerOpt4: ;
+    // 859 - OperationHandlerOpt4: ;
     Production {
         lhs: 517,
         production: &[],
         is_push_production: false,
     },
-    // 859 - OperationHandlerOpt1: ;
+    // 860 - OperationHandlerOpt1: ;
     Production {
         lhs: 513,
         production: &[],
         is_push_production: false,
     },
-    // 860 - OperationHandlerOpt0: OperationTypes;
+    // 861 - OperationHandlerOpt0: OperationTypes;
     Production {
         lhs: 512,
         production: &[ParseType::N(520)],
         is_push_production: false,
     },
-    // 861 - OperationHandlerOpt0: ;
+    // 862 - OperationHandlerOpt0: ;
     Production {
         lhs: 512,
         production: &[],
         is_push_production: false,
     },
-    // 862 - OperationHandlerOpt: EffectForall;
+    // 863 - OperationHandlerOpt: EffectForall;
     Production {
         lhs: 511,
         production: &[ParseType::N(138)],
         is_push_production: false,
     },
-    // 863 - OperationHandlerOpt: ;
+    // 864 - OperationHandlerOpt: ;
     Production {
         lhs: 511,
         production: &[],
         is_push_production: false,
     },
-    // 864 - ReturnHandler: KwReturn Pattern FatArrow Gap Expr;
+    // 865 - ReturnHandler: KwReturn Pattern FatArrow Gap Expr;
     Production {
         lhs: 589,
         production: &[
@@ -17840,1063 +17851,1063 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 865 - KwTheorem: 'theorem';
+    // 866 - KwTheorem: 'theorem';
     Production {
         lhs: 390,
         production: &[ParseType::T(7)],
         is_push_production: false,
     },
-    // 866 - KwDef: 'def';
+    // 867 - KwDef: 'def';
     Production {
         lhs: 349,
         production: &[ParseType::T(8)],
         is_push_production: false,
     },
-    // 867 - KwImport: 'import';
+    // 868 - KwImport: 'import';
     Production {
         lhs: 365,
         production: &[ParseType::T(9)],
         is_push_production: false,
     },
-    // 868 - KwMutual: 'mutual';
+    // 869 - KwMutual: 'mutual';
     Production {
         lhs: 378,
         production: &[ParseType::T(10)],
         is_push_production: false,
     },
-    // 869 - KwAxiom: 'axiom';
+    // 870 - KwAxiom: 'axiom';
     Production {
         lhs: 339,
         production: &[ParseType::T(11)],
         is_push_production: false,
     },
-    // 870 - KwInductive: 'inductive';
+    // 871 - KwInductive: 'inductive';
     Production {
         lhs: 367,
         production: &[ParseType::T(12)],
         is_push_production: false,
     },
-    // 871 - KwFrom: 'from';
+    // 872 - KwFrom: 'from';
     Production {
         lhs: 361,
         production: &[ParseType::T(13)],
         is_push_production: false,
     },
-    // 872 - CupSign: /∪|\\cup/;
+    // 873 - CupSign: /∪|\\cup/;
     Production {
         lhs: 117,
         production: &[ParseType::T(14)],
         is_push_production: false,
     },
-    // 873 - KwForall: /∀|\\forall/;
+    // 874 - KwForall: /∀|\\forall/;
     Production {
         lhs: 360,
         production: &[ParseType::T(15)],
         is_push_production: false,
     },
-    // 874 - KwExists: /∃|\\exists/;
+    // 875 - KwExists: /∃|\\exists/;
     Production {
         lhs: 355,
         production: &[ParseType::T(16)],
         is_push_production: false,
     },
-    // 875 - KwDecreasingBy: 'decreasing_by';
+    // 876 - KwDecreasingBy: 'decreasing_by';
     Production {
         lhs: 348,
         production: &[ParseType::T(17)],
         is_push_production: false,
     },
-    // 876 - KwOpaque: 'opaque';
+    // 877 - KwOpaque: 'opaque';
     Production {
         lhs: 379,
         production: &[ParseType::T(18)],
         is_push_production: false,
     },
-    // 877 - KwGhost: 'ghost';
+    // 878 - KwGhost: 'ghost';
     Production {
         lhs: 362,
         production: &[ParseType::T(19)],
         is_push_production: false,
     },
-    // 878 - KwEqn: 'eqn';
+    // 879 - KwEqn: 'eqn';
     Production {
         lhs: 354,
         production: &[ParseType::T(20)],
         is_push_production: false,
     },
-    // 879 - KwBy: 'by';
+    // 880 - KwBy: 'by';
     Production {
         lhs: 344,
         production: &[ParseType::T(21)],
         is_push_production: false,
     },
-    // 880 - LLBracket: /⟦|\\llbracket/;
+    // 881 - LLBracket: /⟦|\\llbracket/;
     Production {
         lhs: 398,
         production: &[ParseType::T(22)],
         is_push_production: false,
     },
-    // 881 - RRBracket: /⟧|\\rrbracket/;
+    // 882 - RRBracket: /⟧|\\rrbracket/;
     Production {
         lhs: 575,
         production: &[ParseType::T(23)],
         is_push_production: false,
     },
-    // 882 - Square: /□|\\square/;
+    // 883 - Square: /□|\\square/;
     Production {
         lhs: 600,
         production: &[ParseType::T(24)],
         is_push_production: false,
     },
-    // 883 - Turnstile: /⊢|\\vdash/;
+    // 884 - Turnstile: /⊢|\\vdash/;
     Production {
         lhs: 654,
         production: &[ParseType::T(25)],
         is_push_production: false,
     },
-    // 884 - TimesSign: /×|\\times/;
+    // 885 - TimesSign: /×|\\times/;
     Production {
         lhs: 652,
         production: &[ParseType::T(26)],
         is_push_production: false,
     },
-    // 885 - AndSign: /∧|\\land/;
+    // 886 - AndSign: /∧|\\land/;
     Production {
         lhs: 3,
         production: &[ParseType::T(27)],
         is_push_production: false,
     },
-    // 886 - OrSign: /∨|\\lor/;
+    // 887 - OrSign: /∨|\\lor/;
     Production {
         lhs: 523,
         production: &[ParseType::T(28)],
         is_push_production: false,
     },
-    // 887 - IffSign: /↔|\\iff/;
+    // 888 - IffSign: /↔|\\iff/;
     Production {
         lhs: 296,
         production: &[ParseType::T(29)],
         is_push_production: false,
     },
-    // 888 - NotSign: /¬|\\neg/;
+    // 889 - NotSign: /¬|\\neg/;
     Production {
         lhs: 504,
         production: &[ParseType::T(30)],
         is_push_production: false,
     },
-    // 889 - KwLet: 'let';
+    // 890 - KwLet: 'let';
     Production {
         lhs: 372,
         production: &[ParseType::T(31)],
         is_push_production: false,
     },
-    // 890 - KwVar: 'var';
+    // 891 - KwVar: 'var';
     Production {
         lhs: 392,
         production: &[ParseType::T(32)],
         is_push_production: false,
     },
-    // 891 - KwFn: 'fn';
+    // 892 - KwFn: 'fn';
     Production {
         lhs: 357,
         production: &[ParseType::T(33)],
         is_push_production: false,
     },
-    // 892 - KwReturn: 'return';
+    // 893 - KwReturn: 'return';
     Production {
         lhs: 387,
         production: &[ParseType::T(34)],
         is_push_production: false,
     },
-    // 893 - KwWhile: 'while';
+    // 894 - KwWhile: 'while';
     Production {
         lhs: 394,
         production: &[ParseType::T(35)],
         is_push_production: false,
     },
-    // 894 - KwFor: 'for';
+    // 895 - KwFor: 'for';
     Production {
         lhs: 359,
         production: &[ParseType::T(36)],
         is_push_production: false,
     },
-    // 895 - KwIn: 'in';
+    // 896 - KwIn: 'in';
     Production {
         lhs: 366,
         production: &[ParseType::T(37)],
         is_push_production: false,
     },
-    // 896 - KwLoop: 'loop';
+    // 897 - KwLoop: 'loop';
     Production {
         lhs: 373,
         production: &[ParseType::T(38)],
         is_push_production: false,
     },
-    // 897 - KwBreak: 'break';
+    // 898 - KwBreak: 'break';
     Production {
         lhs: 342,
         production: &[ParseType::T(39)],
         is_push_production: false,
     },
-    // 898 - KwContinue: 'continue';
+    // 899 - KwContinue: 'continue';
     Production {
         lhs: 347,
         production: &[ParseType::T(40)],
         is_push_production: false,
     },
-    // 899 - KwIf: 'if';
+    // 900 - KwIf: 'if';
     Production {
         lhs: 364,
         production: &[ParseType::T(41)],
         is_push_production: false,
     },
-    // 900 - KwElse: 'else';
+    // 901 - KwElse: 'else';
     Production {
         lhs: 352,
         production: &[ParseType::T(42)],
         is_push_production: false,
     },
-    // 901 - KwMatch: 'match';
+    // 902 - KwMatch: 'match';
     Production {
         lhs: 375,
         production: &[ParseType::T(43)],
         is_push_production: false,
     },
-    // 902 - KwStruct: 'struct';
+    // 903 - KwStruct: 'struct';
     Production {
         lhs: 388,
         production: &[ParseType::T(44)],
         is_push_production: false,
     },
-    // 903 - KwEnum: 'enum';
+    // 904 - KwEnum: 'enum';
     Production {
         lhs: 353,
         production: &[ParseType::T(45)],
         is_push_production: false,
     },
-    // 904 - KwEffect: 'effect';
+    // 905 - KwEffect: 'effect';
     Production {
         lhs: 351,
         production: &[ParseType::T(46)],
         is_push_production: false,
     },
-    // 905 - KwHandle: 'handle';
+    // 906 - KwHandle: 'handle';
     Production {
         lhs: 363,
         production: &[ParseType::T(47)],
         is_push_production: false,
     },
-    // 906 - KwWith: 'with';
+    // 907 - KwWith: 'with';
     Production {
         lhs: 395,
         production: &[ParseType::T(48)],
         is_push_production: false,
     },
-    // 907 - KwPerform: 'perform';
+    // 908 - KwPerform: 'perform';
     Production {
         lhs: 381,
         production: &[ParseType::T(49)],
         is_push_production: false,
     },
-    // 908 - KwBudget: 'budget';
+    // 909 - KwBudget: 'budget';
     Production {
         lhs: 343,
         production: &[ParseType::T(50)],
         is_push_production: false,
     },
-    // 909 - KwKind: /copy|shared/;
+    // 910 - KwKind: /copy|shared/;
     Production {
         lhs: 371,
         production: &[ParseType::T(51)],
         is_push_production: false,
     },
-    // 910 - KwFnKind: /affine|linear/;
+    // 911 - KwFnKind: /affine|linear/;
     Production {
         lhs: 358,
         production: &[ParseType::T(52)],
         is_push_production: false,
     },
-    // 911 - KwBorrowKind: 'borrow';
+    // 912 - KwBorrowKind: 'borrow';
     Production {
         lhs: 340,
         production: &[ParseType::T(53)],
         is_push_production: false,
     },
-    // 912 - KwBorrows: 'borrows';
+    // 913 - KwBorrows: 'borrows';
     Production {
         lhs: 341,
         production: &[ParseType::T(54)],
         is_push_production: false,
     },
-    // 913 - KwResume: 'resume';
+    // 914 - KwResume: 'resume';
     Production {
         lhs: 386,
         production: &[ParseType::T(55)],
         is_push_production: false,
     },
-    // 914 - KwDirect: 'direct';
+    // 915 - KwDirect: 'direct';
     Production {
         lhs: 350,
         production: &[ParseType::T(56)],
         is_push_production: false,
     },
-    // 915 - KwMut: 'mut';
+    // 916 - KwMut: 'mut';
     Production {
         lhs: 377,
         production: &[ParseType::T(57)],
         is_push_production: false,
     },
-    // 916 - KwOrig: 'orig';
+    // 917 - KwOrig: 'orig';
     Production {
         lhs: 380,
         production: &[ParseType::T(58)],
         is_push_production: false,
     },
-    // 917 - KwCoerce: 'coerce';
+    // 918 - KwCoerce: 'coerce';
     Production {
         lhs: 346,
         production: &[ParseType::T(59)],
         is_push_production: false,
     },
-    // 918 - KwPubOpen: /pub\(open\)/;
+    // 919 - KwPubOpen: /pub\(open\)/;
     Production {
         lhs: 384,
         production: &[ParseType::T(60)],
         is_push_production: false,
     },
-    // 919 - KwPubHandle: /pub\(handle\)/;
+    // 920 - KwPubHandle: /pub\(handle\)/;
     Production {
         lhs: 383,
         production: &[ParseType::T(61)],
         is_push_production: false,
     },
-    // 920 - KwPub: 'pub';
+    // 921 - KwPub: 'pub';
     Production {
         lhs: 382,
         production: &[ParseType::T(62)],
         is_push_production: false,
     },
-    // 921 - KwModule: 'module';
+    // 922 - KwModule: 'module';
     Production {
         lhs: 376,
         production: &[ParseType::T(63)],
         is_push_production: false,
     },
-    // 922 - KwWhere: 'where';
+    // 923 - KwWhere: 'where';
     Production {
         lhs: 393,
         production: &[ParseType::T(64)],
         is_push_production: false,
     },
-    // 923 - KwClass: 'class';
+    // 924 - KwClass: 'class';
     Production {
         lhs: 345,
         production: &[ParseType::T(65)],
         is_push_production: false,
     },
-    // 924 - KwInstance: 'instance';
+    // 925 - KwInstance: 'instance';
     Production {
         lhs: 370,
         production: &[ParseType::T(66)],
         is_push_production: false,
     },
-    // 925 - KwInfer: 'infer';
+    // 926 - KwInfer: 'infer';
     Production {
         lhs: 369,
         production: &[ParseType::T(67)],
         is_push_production: false,
     },
-    // 926 - KwExtern: 'extern';
+    // 927 - KwExtern: 'extern';
     Production {
         lhs: 356,
         production: &[ParseType::T(68)],
         is_push_production: false,
     },
-    // 927 - KwType: 'type';
+    // 928 - KwType: 'type';
     Production {
         lhs: 391,
         production: &[ParseType::T(69)],
         is_push_production: false,
     },
-    // 928 - Omega: /ω|\\omega/;
+    // 929 - Omega: /ω|\\omega/;
     Production {
         lhs: 506,
         production: &[ParseType::T(70)],
         is_push_production: false,
     },
-    // 929 - True: 'true';
+    // 930 - True: 'true';
     Production {
         lhs: 653,
         production: &[ParseType::T(71)],
         is_push_production: false,
     },
-    // 930 - False: 'false';
+    // 931 - False: 'false';
     Production {
         lhs: 213,
         production: &[ParseType::T(72)],
         is_push_production: false,
     },
-    // 931 - Hole: /\?[\p{XID_Start}_][\p{XID_Continue}]*/;
+    // 932 - Hole: /\?[\p{XID_Start}_][\p{XID_Continue}]*/;
     Production {
         lhs: 291,
         production: &[ParseType::T(73)],
         is_push_production: false,
     },
-    // 932 - Question: '?';
+    // 933 - Question: '?';
     Production {
         lhs: 569,
         production: &[ParseType::T(74)],
         is_push_production: false,
     },
-    // 933 - Nl: /\r?\n([ \t]*\r?\n)*/;
+    // 934 - Nl: /\r?\n([ \t]*\r?\n)*/;
     Production {
         lhs: 503,
         production: &[ParseType::T(75)],
         is_push_production: false,
     },
-    // 934 - Comment: /\/\/[^\r\n]*/;
+    // 935 - Comment: /\/\/[^\r\n]*/;
     Production {
         lhs: 89,
         production: &[ParseType::T(76)],
         is_push_production: false,
     },
-    // 935 - Semi: ';';
+    // 936 - Semi: ';';
     Production {
         lhs: 593,
         production: &[ParseType::T(77)],
         is_push_production: false,
     },
-    // 936 - Assign: ':=';
+    // 937 - Assign: ':=';
     Production {
         lhs: 25,
         production: &[ParseType::T(78)],
         is_push_production: false,
     },
-    // 937 - ThinArrow: '->';
+    // 938 - ThinArrow: '->';
     Production {
         lhs: 651,
         production: &[ParseType::T(79)],
         is_push_production: false,
     },
-    // 938 - FatArrow: '=>';
+    // 939 - FatArrow: '=>';
     Production {
         lhs: 214,
         production: &[ParseType::T(80)],
         is_push_production: false,
     },
-    // 939 - EqEq: '==';
+    // 940 - EqEq: '==';
     Production {
         lhs: 171,
         production: &[ParseType::T(81)],
         is_push_production: false,
     },
-    // 940 - BangEq: '!=';
+    // 941 - BangEq: '!=';
     Production {
         lhs: 40,
         production: &[ParseType::T(82)],
         is_push_production: false,
     },
-    // 941 - Le: '<=';
+    // 942 - Le: '<=';
     Production {
         lhs: 407,
         production: &[ParseType::T(83)],
         is_push_production: false,
     },
-    // 942 - Ge: '>=';
+    // 943 - Ge: '>=';
     Production {
         lhs: 261,
         production: &[ParseType::T(84)],
         is_push_production: false,
     },
-    // 943 - AmpAmp: '&&';
+    // 944 - AmpAmp: '&&';
     Production {
         lhs: 1,
         production: &[ParseType::T(85)],
         is_push_production: false,
     },
-    // 944 - AmpRc: '&rc';
+    // 945 - AmpRc: '&rc';
     Production {
         lhs: 2,
         production: &[ParseType::T(86)],
         is_push_production: false,
     },
-    // 945 - Amp: '&';
+    // 946 - Amp: '&';
     Production {
         lhs: 0,
         production: &[ParseType::T(87)],
         is_push_production: false,
     },
-    // 946 - PipePipe: '||';
+    // 947 - PipePipe: '||';
     Production {
         lhs: 549,
         production: &[ParseType::T(88)],
         is_push_production: false,
     },
-    // 947 - Lt: '<';
+    // 948 - Lt: '<';
     Production {
         lhs: 434,
         production: &[ParseType::T(89)],
         is_push_production: false,
     },
-    // 948 - Gt: '>';
+    // 949 - Gt: '>';
     Production {
         lhs: 277,
         production: &[ParseType::T(90)],
         is_push_production: false,
     },
-    // 949 - Eq: '=';
+    // 950 - Eq: '=';
     Production {
         lhs: 170,
         production: &[ParseType::T(91)],
         is_push_production: false,
     },
-    // 950 - Bang: '!';
+    // 951 - Bang: '!';
     Production {
         lhs: 39,
         production: &[ParseType::T(92)],
         is_push_production: false,
     },
-    // 951 - Pipe: '|';
+    // 952 - Pipe: '|';
     Production {
         lhs: 548,
         production: &[ParseType::T(93)],
         is_push_production: false,
     },
-    // 952 - At: '@';
+    // 953 - At: '@';
     Production {
         lhs: 26,
         production: &[ParseType::T(94)],
         is_push_production: false,
     },
-    // 953 - Caret: '^';
+    // 954 - Caret: '^';
     Production {
         lhs: 73,
         production: &[ParseType::T(95)],
         is_push_production: false,
     },
-    // 954 - Wild: '_';
+    // 955 - Wild: '_';
     Production {
         lhs: 686,
         production: &[ParseType::T(96)],
         is_push_production: false,
     },
-    // 955 - MemberName: /::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*/;
+    // 956 - MemberName: /::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*/;
     Production {
         lhs: 488,
         production: &[ParseType::T(97)],
         is_push_production: false,
     },
-    // 956 - Colon: ':';
+    // 957 - Colon: ':';
     Production {
         lhs: 87,
         production: &[ParseType::T(98)],
         is_push_production: false,
     },
-    // 957 - Comma: ',';
+    // 958 - Comma: ',';
     Production {
         lhs: 88,
         production: &[ParseType::T(99)],
         is_push_production: false,
     },
-    // 958 - QDot: '.';
+    // 959 - QDot: '.';
     Production {
         lhs: 566,
         production: &[ParseType::T(100)],
         is_push_production: false,
     },
-    // 959 - DotDot: '..';
+    // 960 - DotDot: '..';
     Production {
         lhs: 130,
         production: &[ParseType::T(101)],
         is_push_production: false,
     },
-    // 960 - Dot: '.';
+    // 961 - Dot: '.';
     Production {
         lhs: 129,
         production: &[ParseType::T(102)],
         is_push_production: false,
     },
-    // 961 - Plus: '+';
+    // 962 - Plus: '+';
     Production {
         lhs: 550,
         production: &[ParseType::T(103)],
         is_push_production: false,
     },
-    // 962 - Minus: '-';
+    // 963 - Minus: '-';
     Production {
         lhs: 490,
         production: &[ParseType::T(104)],
         is_push_production: false,
     },
-    // 963 - Star: '*';
+    // 964 - Star: '*';
     Production {
         lhs: 601,
         production: &[ParseType::T(105)],
         is_push_production: false,
     },
-    // 964 - Slash: '/';
+    // 965 - Slash: '/';
     Production {
         lhs: 598,
         production: &[ParseType::T(106)],
         is_push_production: false,
     },
-    // 965 - LParen: '(';
+    // 966 - LParen: '(';
     Production {
         lhs: 399,
         production: &[ParseType::T(107)],
         is_push_production: false,
     },
-    // 966 - RParen: ')';
+    // 967 - RParen: ')';
     Production {
         lhs: 574,
         production: &[ParseType::T(108)],
         is_push_production: false,
     },
-    // 967 - RecordStart: '#{';
+    // 968 - RecordStart: '#{';
     Production {
         lhs: 580,
         production: &[ParseType::T(109)],
         is_push_production: false,
     },
-    // 968 - ProductStart: '#(';
+    // 969 - ProductStart: '#(';
     Production {
         lhs: 564,
         production: &[ParseType::T(110)],
         is_push_production: false,
     },
-    // 969 - LBrace: '{';
+    // 970 - LBrace: '{';
     Production {
         lhs: 396,
         production: &[ParseType::T(111)],
         is_push_production: false,
     },
-    // 970 - RBrace: '}';
+    // 971 - RBrace: '}';
     Production {
         lhs: 572,
         production: &[ParseType::T(112)],
         is_push_production: false,
     },
-    // 971 - Float: /[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/;
+    // 972 - Float: /[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+/;
     Production {
         lhs: 238,
         production: &[ParseType::T(113)],
         is_push_production: false,
     },
-    // 972 - Decimal: /[0-9]+\.[0-9]+/;
+    // 973 - Decimal: /[0-9]+\.[0-9]+/;
     Production {
         lhs: 118,
         production: &[ParseType::T(114)],
         is_push_production: false,
     },
-    // 973 - Integer: /[0-9]+(_[0-9]+)*/;
+    // 974 - Integer: /[0-9]+(_[0-9]+)*/;
     Production {
         lhs: 334,
         production: &[ParseType::T(115)],
         is_push_production: false,
     },
-    // 974 - Text: /"([^"\\]|\\[\\"'nrt0]|\\u\{[0-9a-fA-F]{1,6}\})*"|'[^']*'|plaintext`[^`\r\n]*`/;
+    // 975 - Text: /"([^"\\]|\\[\\"'nrt0]|\\u\{[0-9a-fA-F]{1,6}\})*"|'[^']*'|plaintext`[^`\r\n]*`/;
     Production {
         lhs: 642,
         production: &[ParseType::T(116)],
         is_push_production: false,
     },
-    // 975 - MacroText: /([\p{XID_Start}_][\p{XID_Continue}]*)?`[^`\r\n]*`/;
+    // 976 - MacroText: /([\p{XID_Start}_][\p{XID_Continue}]*)?`[^`\r\n]*`/;
     Production {
         lhs: 478,
         production: &[ParseType::T(117)],
         is_push_production: false,
     },
-    // 976 - MacroDelimStart3: /([\p{XID_Start}_][\p{XID_Continue}]*)?<<<`/;
+    // 977 - MacroDelimStart3: /([\p{XID_Start}_][\p{XID_Continue}]*)?<<<`/;
     Production {
         lhs: 475,
         production: &[ParseType::T(118)],
         is_push_production: false,
     },
-    // 977 - MacroDelimStart2: /([\p{XID_Start}_][\p{XID_Continue}]*)?<<`/;
+    // 978 - MacroDelimStart2: /([\p{XID_Start}_][\p{XID_Continue}]*)?<<`/;
     Production {
         lhs: 474,
         production: &[ParseType::T(119)],
         is_push_production: false,
     },
-    // 978 - MacroDelimStart1: /([\p{XID_Start}_][\p{XID_Continue}]*)?<`/;
+    // 979 - MacroDelimStart1: /([\p{XID_Start}_][\p{XID_Continue}]*)?<`/;
     Production {
         lhs: 473,
         production: &[ParseType::T(120)],
         is_push_production: false,
     },
-    // 979 - MacroBlockStart3: /`{3}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
+    // 980 - MacroBlockStart3: /`{3}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
     Production {
         lhs: 452,
         production: &[ParseType::T(121)],
         is_push_production: false,
     },
-    // 980 - MacroBlockStart4: /`{4}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
+    // 981 - MacroBlockStart4: /`{4}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
     Production {
         lhs: 453,
         production: &[ParseType::T(122)],
         is_push_production: false,
     },
-    // 981 - MacroBlockStart5: /`{5}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
+    // 982 - MacroBlockStart5: /`{5}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
     Production {
         lhs: 454,
         production: &[ParseType::T(123)],
         is_push_production: false,
     },
-    // 982 - MacroBlockStart6: /`{6}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
+    // 983 - MacroBlockStart6: /`{6}([\p{XID_Start}_][\p{XID_Continue}]*)?[ \t]*\r?\n/;
     Production {
         lhs: 455,
         production: &[ParseType::T(124)],
         is_push_production: false,
     },
-    // 983 - MacroDelimEnd3: '`>>>';
+    // 984 - MacroDelimEnd3: '`>>>';
     Production {
         lhs: 472,
         production: &[ParseType::T(125)],
         is_push_production: false,
     },
-    // 984 - MacroDelimEnd2: '`>>';
+    // 985 - MacroDelimEnd2: '`>>';
     Production {
         lhs: 471,
         production: &[ParseType::T(126)],
         is_push_production: false,
     },
-    // 985 - MacroDelimEnd1: '`>';
+    // 986 - MacroDelimEnd1: '`>';
     Production {
         lhs: 470,
         production: &[ParseType::T(127)],
         is_push_production: false,
     },
-    // 986 - MacroTick: '`';
+    // 987 - MacroTick: '`';
     Production {
         lhs: 479,
         production: &[ParseType::T(128)],
         is_push_production: false,
     },
-    // 987 - MacroBlockEnd3: /`{3}/;
+    // 988 - MacroBlockEnd3: /`{3}/;
     Production {
         lhs: 448,
         production: &[ParseType::T(129)],
         is_push_production: false,
     },
-    // 988 - MacroTicks2: /`{1,2}/;
+    // 989 - MacroTicks2: /`{1,2}/;
     Production {
         lhs: 480,
         production: &[ParseType::T(130)],
         is_push_production: false,
     },
-    // 989 - MacroBlockEnd4: /`{4}/;
+    // 990 - MacroBlockEnd4: /`{4}/;
     Production {
         lhs: 449,
         production: &[ParseType::T(131)],
         is_push_production: false,
     },
-    // 990 - MacroTicks3: /`{1,3}/;
+    // 991 - MacroTicks3: /`{1,3}/;
     Production {
         lhs: 481,
         production: &[ParseType::T(132)],
         is_push_production: false,
     },
-    // 991 - MacroBlockEnd5: /`{5}/;
+    // 992 - MacroBlockEnd5: /`{5}/;
     Production {
         lhs: 450,
         production: &[ParseType::T(133)],
         is_push_production: false,
     },
-    // 992 - MacroTicks4: /`{1,4}/;
+    // 993 - MacroTicks4: /`{1,4}/;
     Production {
         lhs: 482,
         production: &[ParseType::T(134)],
         is_push_production: false,
     },
-    // 993 - MacroBlockEnd6: /`{6}/;
+    // 994 - MacroBlockEnd6: /`{6}/;
     Production {
         lhs: 451,
         production: &[ParseType::T(135)],
         is_push_production: false,
     },
-    // 994 - MacroTicks5: /`{1,5}/;
+    // 995 - MacroTicks5: /`{1,5}/;
     Production {
         lhs: 483,
         production: &[ParseType::T(136)],
         is_push_production: false,
     },
-    // 995 - MacroChunk: /[^`]+/;
+    // 996 - MacroChunk: /[^`]+/;
     Production {
         lhs: 459,
         production: &[ParseType::T(137)],
         is_push_production: false,
     },
-    // 996 - SyntaxLit: MacroText;
+    // 997 - SyntaxLit: MacroText;
     Production {
         lhs: 636,
         production: &[ParseType::N(478)],
         is_push_production: false,
     },
-    // 997 - SyntaxLit: MacroDelim;
+    // 998 - SyntaxLit: MacroDelim;
     Production {
         lhs: 636,
         production: &[ParseType::N(460)],
         is_push_production: false,
     },
-    // 998 - SyntaxLit: MacroBlock;
+    // 999 - SyntaxLit: MacroBlock;
     Production {
         lhs: 636,
         production: &[ParseType::N(435)],
         is_push_production: false,
     },
-    // 999 - MacroDelim: MacroDelim3;
+    // 1000 - MacroDelim: MacroDelim3;
     Production {
         lhs: 460,
         production: &[ParseType::N(467)],
         is_push_production: false,
     },
-    // 1000 - MacroDelim: MacroDelim2;
+    // 1001 - MacroDelim: MacroDelim2;
     Production {
         lhs: 460,
         production: &[ParseType::N(464)],
         is_push_production: false,
     },
-    // 1001 - MacroDelim: MacroDelim1;
+    // 1002 - MacroDelim: MacroDelim1;
     Production {
         lhs: 460,
         production: &[ParseType::N(461)],
         is_push_production: false,
     },
-    // 1002 - MacroDelim1: MacroDelimStart1 MacroDelim1List /* Vec */ MacroDelimEnd1;
+    // 1003 - MacroDelim1: MacroDelimStart1 MacroDelim1List /* Vec */ MacroDelimEnd1;
     Production {
         lhs: 461,
         production: &[ParseType::N(470), ParseType::N(462), ParseType::N(473)],
         is_push_production: false,
     },
-    // 1003 - MacroDelim1List: MacroDelim1ListGroup MacroDelim1List;
+    // 1004 - MacroDelim1List: MacroDelim1ListGroup MacroDelim1List;
     Production {
         lhs: 462,
         production: &[ParseType::N(462), ParseType::N(463)],
         is_push_production: true,
     },
-    // 1004 - MacroDelim1ListGroup: MacroChunk;
+    // 1005 - MacroDelim1ListGroup: MacroChunk;
     Production {
         lhs: 463,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1005 - MacroDelim1ListGroup: MacroTick;
+    // 1006 - MacroDelim1ListGroup: MacroTick;
     Production {
         lhs: 463,
         production: &[ParseType::N(479)],
         is_push_production: false,
     },
-    // 1006 - MacroDelim1List: ;
+    // 1007 - MacroDelim1List: ;
     Production {
         lhs: 462,
         production: &[],
         is_push_production: false,
     },
-    // 1007 - MacroDelim2: MacroDelimStart2 MacroDelim2List /* Vec */ MacroDelimEnd2;
+    // 1008 - MacroDelim2: MacroDelimStart2 MacroDelim2List /* Vec */ MacroDelimEnd2;
     Production {
         lhs: 464,
         production: &[ParseType::N(471), ParseType::N(465), ParseType::N(474)],
         is_push_production: false,
     },
-    // 1008 - MacroDelim2List: MacroDelim2ListGroup MacroDelim2List;
+    // 1009 - MacroDelim2List: MacroDelim2ListGroup MacroDelim2List;
     Production {
         lhs: 465,
         production: &[ParseType::N(465), ParseType::N(466)],
         is_push_production: true,
     },
-    // 1009 - MacroDelim2ListGroup: MacroChunk;
+    // 1010 - MacroDelim2ListGroup: MacroChunk;
     Production {
         lhs: 466,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1010 - MacroDelim2ListGroup: MacroTick;
+    // 1011 - MacroDelim2ListGroup: MacroTick;
     Production {
         lhs: 466,
         production: &[ParseType::N(479)],
         is_push_production: false,
     },
-    // 1011 - MacroDelim2List: ;
+    // 1012 - MacroDelim2List: ;
     Production {
         lhs: 465,
         production: &[],
         is_push_production: false,
     },
-    // 1012 - MacroDelim3: MacroDelimStart3 MacroDelim3List /* Vec */ MacroDelimEnd3;
+    // 1013 - MacroDelim3: MacroDelimStart3 MacroDelim3List /* Vec */ MacroDelimEnd3;
     Production {
         lhs: 467,
         production: &[ParseType::N(472), ParseType::N(468), ParseType::N(475)],
         is_push_production: false,
     },
-    // 1013 - MacroDelim3List: MacroDelim3ListGroup MacroDelim3List;
+    // 1014 - MacroDelim3List: MacroDelim3ListGroup MacroDelim3List;
     Production {
         lhs: 468,
         production: &[ParseType::N(468), ParseType::N(469)],
         is_push_production: true,
     },
-    // 1014 - MacroDelim3ListGroup: MacroChunk;
+    // 1015 - MacroDelim3ListGroup: MacroChunk;
     Production {
         lhs: 469,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1015 - MacroDelim3ListGroup: MacroTick;
+    // 1016 - MacroDelim3ListGroup: MacroTick;
     Production {
         lhs: 469,
         production: &[ParseType::N(479)],
         is_push_production: false,
     },
-    // 1016 - MacroDelim3List: ;
+    // 1017 - MacroDelim3List: ;
     Production {
         lhs: 468,
         production: &[],
         is_push_production: false,
     },
-    // 1017 - MacroBlock: MacroBlock3;
+    // 1018 - MacroBlock: MacroBlock3;
     Production {
         lhs: 435,
         production: &[ParseType::N(436)],
         is_push_production: false,
     },
-    // 1018 - MacroBlock: MacroBlock4;
+    // 1019 - MacroBlock: MacroBlock4;
     Production {
         lhs: 435,
         production: &[ParseType::N(439)],
         is_push_production: false,
     },
-    // 1019 - MacroBlock: MacroBlock5;
+    // 1020 - MacroBlock: MacroBlock5;
     Production {
         lhs: 435,
         production: &[ParseType::N(442)],
         is_push_production: false,
     },
-    // 1020 - MacroBlock: MacroBlock6;
+    // 1021 - MacroBlock: MacroBlock6;
     Production {
         lhs: 435,
         production: &[ParseType::N(445)],
         is_push_production: false,
     },
-    // 1021 - MacroBlock3: MacroBlockStart3 MacroBlock3List /* Vec */ MacroBlockEnd3;
+    // 1022 - MacroBlock3: MacroBlockStart3 MacroBlock3List /* Vec */ MacroBlockEnd3;
     Production {
         lhs: 436,
         production: &[ParseType::N(448), ParseType::N(437), ParseType::N(452)],
         is_push_production: false,
     },
-    // 1022 - MacroBlock3List: MacroBlock3ListGroup MacroBlock3List;
+    // 1023 - MacroBlock3List: MacroBlock3ListGroup MacroBlock3List;
     Production {
         lhs: 437,
         production: &[ParseType::N(437), ParseType::N(438)],
         is_push_production: true,
     },
-    // 1023 - MacroBlock3ListGroup: MacroChunk;
+    // 1024 - MacroBlock3ListGroup: MacroChunk;
     Production {
         lhs: 438,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1024 - MacroBlock3ListGroup: MacroTicks2;
+    // 1025 - MacroBlock3ListGroup: MacroTicks2;
     Production {
         lhs: 438,
         production: &[ParseType::N(480)],
         is_push_production: false,
     },
-    // 1025 - MacroBlock3List: ;
+    // 1026 - MacroBlock3List: ;
     Production {
         lhs: 437,
         production: &[],
         is_push_production: false,
     },
-    // 1026 - MacroBlock4: MacroBlockStart4 MacroBlock4List /* Vec */ MacroBlockEnd4;
+    // 1027 - MacroBlock4: MacroBlockStart4 MacroBlock4List /* Vec */ MacroBlockEnd4;
     Production {
         lhs: 439,
         production: &[ParseType::N(449), ParseType::N(440), ParseType::N(453)],
         is_push_production: false,
     },
-    // 1027 - MacroBlock4List: MacroBlock4ListGroup MacroBlock4List;
+    // 1028 - MacroBlock4List: MacroBlock4ListGroup MacroBlock4List;
     Production {
         lhs: 440,
         production: &[ParseType::N(440), ParseType::N(441)],
         is_push_production: true,
     },
-    // 1028 - MacroBlock4ListGroup: MacroChunk;
+    // 1029 - MacroBlock4ListGroup: MacroChunk;
     Production {
         lhs: 441,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1029 - MacroBlock4ListGroup: MacroTicks3;
+    // 1030 - MacroBlock4ListGroup: MacroTicks3;
     Production {
         lhs: 441,
         production: &[ParseType::N(481)],
         is_push_production: false,
     },
-    // 1030 - MacroBlock4List: ;
+    // 1031 - MacroBlock4List: ;
     Production {
         lhs: 440,
         production: &[],
         is_push_production: false,
     },
-    // 1031 - MacroBlock5: MacroBlockStart5 MacroBlock5List /* Vec */ MacroBlockEnd5;
+    // 1032 - MacroBlock5: MacroBlockStart5 MacroBlock5List /* Vec */ MacroBlockEnd5;
     Production {
         lhs: 442,
         production: &[ParseType::N(450), ParseType::N(443), ParseType::N(454)],
         is_push_production: false,
     },
-    // 1032 - MacroBlock5List: MacroBlock5ListGroup MacroBlock5List;
+    // 1033 - MacroBlock5List: MacroBlock5ListGroup MacroBlock5List;
     Production {
         lhs: 443,
         production: &[ParseType::N(443), ParseType::N(444)],
         is_push_production: true,
     },
-    // 1033 - MacroBlock5ListGroup: MacroChunk;
+    // 1034 - MacroBlock5ListGroup: MacroChunk;
     Production {
         lhs: 444,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1034 - MacroBlock5ListGroup: MacroTicks4;
+    // 1035 - MacroBlock5ListGroup: MacroTicks4;
     Production {
         lhs: 444,
         production: &[ParseType::N(482)],
         is_push_production: false,
     },
-    // 1035 - MacroBlock5List: ;
+    // 1036 - MacroBlock5List: ;
     Production {
         lhs: 443,
         production: &[],
         is_push_production: false,
     },
-    // 1036 - MacroBlock6: MacroBlockStart6 MacroBlock6List /* Vec */ MacroBlockEnd6;
+    // 1037 - MacroBlock6: MacroBlockStart6 MacroBlock6List /* Vec */ MacroBlockEnd6;
     Production {
         lhs: 445,
         production: &[ParseType::N(451), ParseType::N(446), ParseType::N(455)],
         is_push_production: false,
     },
-    // 1037 - MacroBlock6List: MacroBlock6ListGroup MacroBlock6List;
+    // 1038 - MacroBlock6List: MacroBlock6ListGroup MacroBlock6List;
     Production {
         lhs: 446,
         production: &[ParseType::N(446), ParseType::N(447)],
         is_push_production: true,
     },
-    // 1038 - MacroBlock6ListGroup: MacroChunk;
+    // 1039 - MacroBlock6ListGroup: MacroChunk;
     Production {
         lhs: 447,
         production: &[ParseType::N(459)],
         is_push_production: false,
     },
-    // 1039 - MacroBlock6ListGroup: MacroTicks5;
+    // 1040 - MacroBlock6ListGroup: MacroTicks5;
     Production {
         lhs: 447,
         production: &[ParseType::N(483)],
         is_push_production: false,
     },
-    // 1040 - MacroBlock6List: ;
+    // 1041 - MacroBlock6List: ;
     Production {
         lhs: 446,
         production: &[],
         is_push_production: false,
     },
-    // 1041 - SyntaxDecl: SyntaxMacro LParen Expr Comma Expr SyntaxDeclOpt /* Option */ RParen Generates;
+    // 1042 - SyntaxDecl: SyntaxMacro LParen Expr Comma Expr SyntaxDeclOpt /* Option */ RParen Generates;
     Production {
         lhs: 633,
         production: &[
@@ -18911,43 +18922,43 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1042 - SyntaxDeclOpt: Comma SyntaxDeclOpt0 /* Option */;
+    // 1043 - SyntaxDeclOpt: Comma SyntaxDeclOpt0 /* Option */;
     Production {
         lhs: 634,
         production: &[ParseType::N(635), ParseType::N(88)],
         is_push_production: false,
     },
-    // 1043 - SyntaxDeclOpt0: SyntaxWith;
+    // 1044 - SyntaxDeclOpt0: SyntaxWith;
     Production {
         lhs: 635,
         production: &[ParseType::N(638)],
         is_push_production: false,
     },
-    // 1044 - SyntaxDeclOpt0: ;
+    // 1045 - SyntaxDeclOpt0: ;
     Production {
         lhs: 635,
         production: &[],
         is_push_production: false,
     },
-    // 1045 - SyntaxDeclOpt: ;
+    // 1046 - SyntaxDeclOpt: ;
     Production {
         lhs: 634,
         production: &[],
         is_push_production: false,
     },
-    // 1046 - SyntaxMacro: KwSyntaxMacro;
+    // 1047 - SyntaxMacro: KwSyntaxMacro;
     Production {
         lhs: 637,
         production: &[ParseType::N(389)],
         is_push_production: false,
     },
-    // 1047 - SyntaxMacro: KwInductiveSyntaxMacro;
+    // 1048 - SyntaxMacro: KwInductiveSyntaxMacro;
     Production {
         lhs: 637,
         production: &[ParseType::N(368)],
         is_push_production: false,
     },
-    // 1048 - SyntaxWith: KwWith LParen Item SyntaxWithList /* Vec */ SyntaxWithOpt /* Option */ RParen;
+    // 1049 - SyntaxWith: KwWith LParen Item SyntaxWithList /* Vec */ SyntaxWithOpt /* Option */ RParen;
     Production {
         lhs: 638,
         production: &[
@@ -18960,121 +18971,121 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1049 - SyntaxWithList: Comma Item SyntaxWithList;
+    // 1050 - SyntaxWithList: Comma Item SyntaxWithList;
     Production {
         lhs: 639,
         production: &[ParseType::N(639), ParseType::N(335), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1050 - SyntaxWithList: ;
+    // 1051 - SyntaxWithList: ;
     Production {
         lhs: 639,
         production: &[],
         is_push_production: false,
     },
-    // 1051 - SyntaxWithOpt: Comma;
+    // 1052 - SyntaxWithOpt: Comma;
     Production {
         lhs: 640,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1052 - SyntaxWithOpt: ;
+    // 1053 - SyntaxWithOpt: ;
     Production {
         lhs: 640,
         production: &[],
         is_push_production: false,
     },
-    // 1053 - KwSyntaxMacro: 'syntax!';
+    // 1054 - KwSyntaxMacro: 'syntax!';
     Production {
         lhs: 389,
         production: &[ParseType::T(138)],
         is_push_production: false,
     },
-    // 1054 - KwInductiveSyntaxMacro: 'inductive_syntax!';
+    // 1055 - KwInductiveSyntaxMacro: 'inductive_syntax!';
     Production {
         lhs: 368,
         production: &[ParseType::T(139)],
         is_push_production: false,
     },
-    // 1055 - KwMacro: 'macro';
+    // 1056 - KwMacro: 'macro';
     Production {
         lhs: 374,
         production: &[ParseType::T(140)],
         is_push_production: false,
     },
-    // 1056 - MacroFnDecl: KwMacro FnDecl;
+    // 1057 - MacroFnDecl: KwMacro FnDecl;
     Production {
         lhs: 476,
         production: &[ParseType::N(242), ParseType::N(374)],
         is_push_production: false,
     },
-    // 1057 - MacroName: /[\p{XID_Start}_][\p{XID_Continue}]*(::[\p{XID_Start}_][\p{XID_Continue}]*)*!/;
+    // 1058 - MacroName: /[\p{XID_Start}_][\p{XID_Continue}]*(::[\p{XID_Start}_][\p{XID_Continue}]*)*!/;
     Production {
         lhs: 477,
         production: &[ParseType::T(141)],
         is_push_production: false,
     },
-    // 1058 - MacroCall: MacroName MacroCallGroup;
+    // 1059 - MacroCall: MacroName MacroCallGroup;
     Production {
         lhs: 456,
         production: &[ParseType::N(457), ParseType::N(477)],
         is_push_production: false,
     },
-    // 1059 - MacroCallGroup: LParen MacroCallOpt /* Option */ RParen;
+    // 1060 - MacroCallGroup: LParen MacroCallOpt /* Option */ RParen;
     Production {
         lhs: 457,
         production: &[ParseType::N(574), ParseType::N(458), ParseType::N(399)],
         is_push_production: false,
     },
-    // 1060 - MacroCallGroup: SyntaxLit;
+    // 1061 - MacroCallGroup: SyntaxLit;
     Production {
         lhs: 457,
         production: &[ParseType::N(636)],
         is_push_production: false,
     },
-    // 1061 - MacroCallOpt: Expr;
+    // 1062 - MacroCallOpt: Expr;
     Production {
         lhs: 458,
         production: &[ParseType::N(172)],
         is_push_production: false,
     },
-    // 1062 - MacroCallOpt: ;
+    // 1063 - MacroCallOpt: ;
     Production {
         lhs: 458,
         production: &[],
         is_push_production: false,
     },
-    // 1063 - KwQuote: 'quote';
+    // 1064 - KwQuote: 'quote';
     Production {
         lhs: 385,
         production: &[ParseType::T(142)],
         is_push_production: false,
     },
-    // 1064 - QuoteExpr: KwQuote QuoteExprOpt /* Option */ Block;
+    // 1065 - QuoteExpr: KwQuote QuoteExprOpt /* Option */ Block;
     Production {
         lhs: 570,
         production: &[ParseType::N(45), ParseType::N(571), ParseType::N(385)],
         is_push_production: false,
     },
-    // 1065 - QuoteExprOpt: Ident;
+    // 1066 - QuoteExprOpt: Ident;
     Production {
         lhs: 571,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 1066 - QuoteExprOpt: ;
+    // 1067 - QuoteExprOpt: ;
     Production {
         lhs: 571,
         production: &[],
         is_push_production: false,
     },
-    // 1067 - Dollar: /\$/;
+    // 1068 - Dollar: /\$/;
     Production {
         lhs: 128,
         production: &[ParseType::T(143)],
         is_push_production: false,
     },
-    // 1068 - SpliceExpr: Dollar LParen Expr RParen;
+    // 1069 - SpliceExpr: Dollar LParen Expr RParen;
     Production {
         lhs: 599,
         production: &[
@@ -19085,19 +19096,19 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1069 - Ident: /\$(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\.\.\.|\$\{(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\}|\$r#[\p{XID_Start}_][\p{XID_Continue}]*|\$?[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*|r#[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*/;
+    // 1070 - Ident: /\$(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\.\.\.|\$\{(r#)?[\p{XID_Start}_][\p{XID_Continue}]*\}|\$r#[\p{XID_Start}_][\p{XID_Continue}]*|\$?[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*|r#[\p{XID_Start}_][\p{XID_Continue}]*(::(r#)?[\p{XID_Start}_][\p{XID_Continue}]*)*/;
     Production {
         lhs: 293,
         production: &[ParseType::T(144)],
         is_push_production: false,
     },
-    // 1070 - Program: Stmts;
+    // 1071 - Program: Stmts;
     Production {
         lhs: 565,
         production: &[ParseType::N(619)],
         is_push_production: false,
     },
-    // 1071 - TheoremDecl: KwTheorem BindName TheoremDeclOpt /* Option */ LParen TheoremDeclOpt0 /* Option */ RParen Colon BodyType TheoremDeclOpt1 /* Option */ TheoremDeclOpt2 /* Option */ TheoremDeclOpt3 /* Option */ Block;
+    // 1072 - TheoremDecl: KwTheorem BindName TheoremDeclOpt /* Option */ LParen TheoremDeclOpt0 /* Option */ RParen Colon BodyType TheoremDeclOpt1 /* Option */ TheoremDeclOpt2 /* Option */ TheoremDeclOpt3 /* Option */ Block;
     Production {
         lhs: 643,
         production: &[
@@ -19116,91 +19127,91 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1072 - TheoremDeclOpt3: DecreasingBy;
+    // 1073 - TheoremDeclOpt3: DecreasingBy;
     Production {
         lhs: 649,
         production: &[ParseType::N(121)],
         is_push_production: false,
     },
-    // 1073 - TheoremDeclOpt3: ;
+    // 1074 - TheoremDeclOpt3: ;
     Production {
         lhs: 649,
         production: &[],
         is_push_production: false,
     },
-    // 1074 - TheoremDeclOpt2: DeclBudget;
+    // 1075 - TheoremDeclOpt2: DeclBudget;
     Production {
         lhs: 648,
         production: &[ParseType::N(119)],
         is_push_production: false,
     },
-    // 1075 - TheoremDeclOpt2: ;
+    // 1076 - TheoremDeclOpt2: ;
     Production {
         lhs: 648,
         production: &[],
         is_push_production: false,
     },
-    // 1076 - TheoremDeclOpt1: WhereClause;
+    // 1077 - TheoremDeclOpt1: WhereClause;
     Production {
         lhs: 647,
         production: &[ParseType::N(683)],
         is_push_production: false,
     },
-    // 1077 - TheoremDeclOpt1: ;
+    // 1078 - TheoremDeclOpt1: ;
     Production {
         lhs: 647,
         production: &[],
         is_push_production: false,
     },
-    // 1078 - TheoremDeclOpt0: Param TheoremDeclOpt0List /* Vec */ TheoremDeclOpt4 /* Option */;
+    // 1079 - TheoremDeclOpt0: Param TheoremDeclOpt0List /* Vec */ TheoremDeclOpt4 /* Option */;
     Production {
         lhs: 645,
         production: &[ParseType::N(650), ParseType::N(646), ParseType::N(525)],
         is_push_production: false,
     },
-    // 1079 - TheoremDeclOpt0List: Comma Param TheoremDeclOpt0List;
+    // 1080 - TheoremDeclOpt0List: Comma Param TheoremDeclOpt0List;
     Production {
         lhs: 646,
         production: &[ParseType::N(646), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1080 - TheoremDeclOpt0List: ;
+    // 1081 - TheoremDeclOpt0List: ;
     Production {
         lhs: 646,
         production: &[],
         is_push_production: false,
     },
-    // 1081 - TheoremDeclOpt4: Comma;
+    // 1082 - TheoremDeclOpt4: Comma;
     Production {
         lhs: 650,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1082 - TheoremDeclOpt4: ;
+    // 1083 - TheoremDeclOpt4: ;
     Production {
         lhs: 650,
         production: &[],
         is_push_production: false,
     },
-    // 1083 - TheoremDeclOpt0: ;
+    // 1084 - TheoremDeclOpt0: ;
     Production {
         lhs: 645,
         production: &[],
         is_push_production: false,
     },
-    // 1084 - TheoremDeclOpt: Generics;
+    // 1085 - TheoremDeclOpt: Generics;
     Production {
         lhs: 644,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 1085 - TheoremDeclOpt: ;
+    // 1086 - TheoremDeclOpt: ;
     Production {
         lhs: 644,
         production: &[],
         is_push_production: false,
     },
-    // 1086 - MutualDecl: KwMutual LBrace MutualItems RBrace;
+    // 1087 - MutualDecl: KwMutual LBrace MutualItems RBrace;
     Production {
         lhs: 492,
         production: &[
@@ -19211,223 +19222,223 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1087 - MutualItems: MutualItemsList /* Vec */ MutualItemsOpt /* Option */;
+    // 1088 - MutualItems: MutualItemsList /* Vec */ MutualItemsOpt /* Option */;
     Production {
         lhs: 495,
         production: &[ParseType::N(497), ParseType::N(496)],
         is_push_production: false,
     },
-    // 1088 - MutualItemsList: MemberSep MutualItemsList;
+    // 1089 - MutualItemsList: MemberSep MutualItemsList;
     Production {
         lhs: 496,
         production: &[ParseType::N(496), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1089 - MutualItemsList: ;
+    // 1090 - MutualItemsList: ;
     Production {
         lhs: 496,
         production: &[],
         is_push_production: false,
     },
-    // 1090 - MutualItemsOpt: MutualItem MutualTail;
+    // 1091 - MutualItemsOpt: MutualItem MutualTail;
     Production {
         lhs: 497,
         production: &[ParseType::N(499), ParseType::N(493)],
         is_push_production: false,
     },
-    // 1091 - MutualItemsOpt: ;
+    // 1092 - MutualItemsOpt: ;
     Production {
         lhs: 497,
         production: &[],
         is_push_production: false,
     },
-    // 1092 - MutualTail: MutualTailOpt /* Option */;
+    // 1093 - MutualTail: MutualTailOpt /* Option */;
     Production {
         lhs: 499,
         production: &[ParseType::N(500)],
         is_push_production: false,
     },
-    // 1093 - MutualTailOpt: MemberSep MutualTailOptList /* Vec */ MutualTailOpt0 /* Option */;
+    // 1094 - MutualTailOpt: MemberSep MutualTailOptList /* Vec */ MutualTailOpt0 /* Option */;
     Production {
         lhs: 500,
         production: &[ParseType::N(501), ParseType::N(502), ParseType::N(489)],
         is_push_production: false,
     },
-    // 1094 - MutualTailOptList: MemberSep MutualTailOptList;
+    // 1095 - MutualTailOptList: MemberSep MutualTailOptList;
     Production {
         lhs: 502,
         production: &[ParseType::N(502), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1095 - MutualTailOptList: ;
+    // 1096 - MutualTailOptList: ;
     Production {
         lhs: 502,
         production: &[],
         is_push_production: false,
     },
-    // 1096 - MutualTailOpt0: MutualItem MutualTail;
+    // 1097 - MutualTailOpt0: MutualItem MutualTail;
     Production {
         lhs: 501,
         production: &[ParseType::N(499), ParseType::N(493)],
         is_push_production: false,
     },
-    // 1097 - MutualTailOpt0: ;
+    // 1098 - MutualTailOpt0: ;
     Production {
         lhs: 501,
         production: &[],
         is_push_production: false,
     },
-    // 1098 - MutualTailOpt: ;
+    // 1099 - MutualTailOpt: ;
     Production {
         lhs: 500,
         production: &[],
         is_push_production: false,
     },
-    // 1099 - MutualItem: MutualItemOpt /* Option */ MutualMember;
+    // 1100 - MutualItem: MutualItemOpt /* Option */ MutualMember;
     Production {
         lhs: 493,
         production: &[ParseType::N(498), ParseType::N(494)],
         is_push_production: false,
     },
-    // 1100 - MutualItemOpt: Visibility;
+    // 1101 - MutualItemOpt: Visibility;
     Production {
         lhs: 494,
         production: &[ParseType::N(682)],
         is_push_production: false,
     },
-    // 1101 - MutualItemOpt: ;
+    // 1102 - MutualItemOpt: ;
     Production {
         lhs: 494,
         production: &[],
         is_push_production: false,
     },
-    // 1102 - MutualMember: InductiveDecl;
+    // 1103 - MutualMember: InductiveDecl;
     Production {
         lhs: 498,
         production: &[ParseType::N(308)],
         is_push_production: false,
     },
-    // 1103 - MutualMember: FnDecl;
+    // 1104 - MutualMember: FnDecl;
     Production {
         lhs: 498,
         production: &[ParseType::N(242)],
         is_push_production: false,
     },
-    // 1104 - MutualMember: TheoremDecl;
+    // 1105 - MutualMember: TheoremDecl;
     Production {
         lhs: 498,
         production: &[ParseType::N(643)],
         is_push_production: false,
     },
-    // 1105 - ImportDecl: KwImport ImportDeclGroup ImportDeclOpt /* Option */;
+    // 1106 - ImportDecl: KwImport ImportDeclGroup ImportDeclOpt /* Option */;
     Production {
         lhs: 297,
         production: &[ParseType::N(299), ParseType::N(298), ParseType::N(365)],
         is_push_production: false,
     },
-    // 1106 - ImportDeclGroup: Text;
+    // 1107 - ImportDeclGroup: Text;
     Production {
         lhs: 298,
         production: &[ParseType::N(642)],
         is_push_production: false,
     },
-    // 1107 - ImportDeclGroup: Ident;
+    // 1108 - ImportDeclGroup: Ident;
     Production {
         lhs: 298,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 1108 - ImportDeclOpt: ImportList;
+    // 1109 - ImportDeclOpt: ImportList;
     Production {
         lhs: 299,
         production: &[ParseType::N(300)],
         is_push_production: false,
     },
-    // 1109 - ImportDeclOpt: ;
+    // 1110 - ImportDeclOpt: ;
     Production {
         lhs: 299,
         production: &[],
         is_push_production: false,
     },
-    // 1110 - ImportList: LBrace ImportNames RBrace;
+    // 1111 - ImportList: LBrace ImportNames RBrace;
     Production {
         lhs: 300,
         production: &[ParseType::N(572), ParseType::N(301), ParseType::N(396)],
         is_push_production: false,
     },
-    // 1111 - ImportNames: ImportNamesList /* Vec */ ImportNamesOpt /* Option */;
+    // 1112 - ImportNames: ImportNamesList /* Vec */ ImportNamesOpt /* Option */;
     Production {
         lhs: 301,
         production: &[ParseType::N(303), ParseType::N(302)],
         is_push_production: false,
     },
-    // 1112 - ImportNamesList: MemberSep ImportNamesList;
+    // 1113 - ImportNamesList: MemberSep ImportNamesList;
     Production {
         lhs: 302,
         production: &[ParseType::N(302), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1113 - ImportNamesList: ;
+    // 1114 - ImportNamesList: ;
     Production {
         lhs: 302,
         production: &[],
         is_push_production: false,
     },
-    // 1114 - ImportNamesOpt: Ident ImportNamesTail;
+    // 1115 - ImportNamesOpt: Ident ImportNamesTail;
     Production {
         lhs: 303,
         production: &[ParseType::N(304), ParseType::N(293)],
         is_push_production: false,
     },
-    // 1115 - ImportNamesOpt: ;
+    // 1116 - ImportNamesOpt: ;
     Production {
         lhs: 303,
         production: &[],
         is_push_production: false,
     },
-    // 1116 - ImportNamesTail: ImportNamesTailOpt /* Option */;
+    // 1117 - ImportNamesTail: ImportNamesTailOpt /* Option */;
     Production {
         lhs: 304,
         production: &[ParseType::N(305)],
         is_push_production: false,
     },
-    // 1117 - ImportNamesTailOpt: MemberSep ImportNamesTailOptList /* Vec */ ImportNamesTailOpt0 /* Option */;
+    // 1118 - ImportNamesTailOpt: MemberSep ImportNamesTailOptList /* Vec */ ImportNamesTailOpt0 /* Option */;
     Production {
         lhs: 305,
         production: &[ParseType::N(306), ParseType::N(307), ParseType::N(489)],
         is_push_production: false,
     },
-    // 1118 - ImportNamesTailOptList: MemberSep ImportNamesTailOptList;
+    // 1119 - ImportNamesTailOptList: MemberSep ImportNamesTailOptList;
     Production {
         lhs: 307,
         production: &[ParseType::N(307), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1119 - ImportNamesTailOptList: ;
+    // 1120 - ImportNamesTailOptList: ;
     Production {
         lhs: 307,
         production: &[],
         is_push_production: false,
     },
-    // 1120 - ImportNamesTailOpt0: Ident ImportNamesTail;
+    // 1121 - ImportNamesTailOpt0: Ident ImportNamesTail;
     Production {
         lhs: 306,
         production: &[ParseType::N(304), ParseType::N(293)],
         is_push_production: false,
     },
-    // 1121 - ImportNamesTailOpt0: ;
+    // 1122 - ImportNamesTailOpt0: ;
     Production {
         lhs: 306,
         production: &[],
         is_push_production: false,
     },
-    // 1122 - ImportNamesTailOpt: ;
+    // 1123 - ImportNamesTailOpt: ;
     Production {
         lhs: 305,
         production: &[],
         is_push_production: false,
     },
-    // 1123 - DefDecl: KwDef BindName DefDeclOpt /* Option */ LParen DefDeclOpt0 /* Option */ RParen Colon Type DefDeclOpt1 /* Option */ Assign Gap Type;
+    // 1124 - DefDecl: KwDef BindName DefDeclOpt /* Option */ LParen DefDeclOpt0 /* Option */ RParen Colon Type DefDeclOpt1 /* Option */ Assign Gap Type;
     Production {
         lhs: 122,
         production: &[
@@ -19446,67 +19457,67 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1124 - DefDeclOpt1: DeclBudget;
+    // 1125 - DefDeclOpt1: DeclBudget;
     Production {
         lhs: 126,
         production: &[ParseType::N(119)],
         is_push_production: false,
     },
-    // 1125 - DefDeclOpt1: ;
+    // 1126 - DefDeclOpt1: ;
     Production {
         lhs: 126,
         production: &[],
         is_push_production: false,
     },
-    // 1126 - DefDeclOpt0: Param DefDeclOpt0List /* Vec */ DefDeclOpt2 /* Option */;
+    // 1127 - DefDeclOpt0: Param DefDeclOpt0List /* Vec */ DefDeclOpt2 /* Option */;
     Production {
         lhs: 124,
         production: &[ParseType::N(127), ParseType::N(125), ParseType::N(525)],
         is_push_production: false,
     },
-    // 1127 - DefDeclOpt0List: Comma Param DefDeclOpt0List;
+    // 1128 - DefDeclOpt0List: Comma Param DefDeclOpt0List;
     Production {
         lhs: 125,
         production: &[ParseType::N(125), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1128 - DefDeclOpt0List: ;
+    // 1129 - DefDeclOpt0List: ;
     Production {
         lhs: 125,
         production: &[],
         is_push_production: false,
     },
-    // 1129 - DefDeclOpt2: Comma;
+    // 1130 - DefDeclOpt2: Comma;
     Production {
         lhs: 127,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1130 - DefDeclOpt2: ;
+    // 1131 - DefDeclOpt2: ;
     Production {
         lhs: 127,
         production: &[],
         is_push_production: false,
     },
-    // 1131 - DefDeclOpt0: ;
+    // 1132 - DefDeclOpt0: ;
     Production {
         lhs: 124,
         production: &[],
         is_push_production: false,
     },
-    // 1132 - DefDeclOpt: Generics;
+    // 1133 - DefDeclOpt: Generics;
     Production {
         lhs: 123,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 1133 - DefDeclOpt: ;
+    // 1134 - DefDeclOpt: ;
     Production {
         lhs: 123,
         production: &[],
         is_push_production: false,
     },
-    // 1134 - AxiomDecl: KwAxiom BindName AxiomDeclOpt /* Option */ LParen AxiomDeclOpt0 /* Option */ RParen Colon Type;
+    // 1135 - AxiomDecl: KwAxiom BindName AxiomDeclOpt /* Option */ LParen AxiomDeclOpt0 /* Option */ RParen Colon Type;
     Production {
         lhs: 34,
         production: &[
@@ -19521,55 +19532,55 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1135 - AxiomDeclOpt0: Param AxiomDeclOpt0List /* Vec */ AxiomDeclOpt1 /* Option */;
+    // 1136 - AxiomDeclOpt0: Param AxiomDeclOpt0List /* Vec */ AxiomDeclOpt1 /* Option */;
     Production {
         lhs: 36,
         production: &[ParseType::N(38), ParseType::N(37), ParseType::N(525)],
         is_push_production: false,
     },
-    // 1136 - AxiomDeclOpt0List: Comma Param AxiomDeclOpt0List;
+    // 1137 - AxiomDeclOpt0List: Comma Param AxiomDeclOpt0List;
     Production {
         lhs: 37,
         production: &[ParseType::N(37), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1137 - AxiomDeclOpt0List: ;
+    // 1138 - AxiomDeclOpt0List: ;
     Production {
         lhs: 37,
         production: &[],
         is_push_production: false,
     },
-    // 1138 - AxiomDeclOpt1: Comma;
+    // 1139 - AxiomDeclOpt1: Comma;
     Production {
         lhs: 38,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1139 - AxiomDeclOpt1: ;
+    // 1140 - AxiomDeclOpt1: ;
     Production {
         lhs: 38,
         production: &[],
         is_push_production: false,
     },
-    // 1140 - AxiomDeclOpt0: ;
+    // 1141 - AxiomDeclOpt0: ;
     Production {
         lhs: 36,
         production: &[],
         is_push_production: false,
     },
-    // 1141 - AxiomDeclOpt: Generics;
+    // 1142 - AxiomDeclOpt: Generics;
     Production {
         lhs: 35,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 1142 - AxiomDeclOpt: ;
+    // 1143 - AxiomDeclOpt: ;
     Production {
         lhs: 35,
         production: &[],
         is_push_production: false,
     },
-    // 1143 - InductiveDecl: KwInductive Ident InductiveDeclOpt /* Option */ Colon BodyType InductiveDeclOpt0 /* Option */ LBrace Constructors RBrace;
+    // 1144 - InductiveDecl: KwInductive Ident InductiveDeclOpt /* Option */ Colon BodyType InductiveDeclOpt0 /* Option */ LBrace Constructors RBrace;
     Production {
         lhs: 308,
         production: &[
@@ -19585,19 +19596,19 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1144 - InductiveDeclOpt0: Generates;
+    // 1145 - InductiveDeclOpt0: Generates;
     Production {
         lhs: 310,
         production: &[ParseType::N(264)],
         is_push_production: false,
     },
-    // 1145 - InductiveDeclOpt0: ;
+    // 1146 - InductiveDeclOpt0: ;
     Production {
         lhs: 310,
         production: &[],
         is_push_production: false,
     },
-    // 1146 - InductiveDeclOpt: LParen Param InductiveDeclOptList /* Vec */ InductiveDeclOpt1 /* Option */ RParen;
+    // 1147 - InductiveDeclOpt: LParen Param InductiveDeclOptList /* Vec */ InductiveDeclOpt1 /* Option */ RParen;
     Production {
         lhs: 309,
         production: &[
@@ -19609,109 +19620,109 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1147 - InductiveDeclOptList: Comma Param InductiveDeclOptList;
+    // 1148 - InductiveDeclOptList: Comma Param InductiveDeclOptList;
     Production {
         lhs: 312,
         production: &[ParseType::N(312), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1148 - InductiveDeclOptList: ;
+    // 1149 - InductiveDeclOptList: ;
     Production {
         lhs: 312,
         production: &[],
         is_push_production: false,
     },
-    // 1149 - InductiveDeclOpt1: Comma;
+    // 1150 - InductiveDeclOpt1: Comma;
     Production {
         lhs: 311,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1150 - InductiveDeclOpt1: ;
+    // 1151 - InductiveDeclOpt1: ;
     Production {
         lhs: 311,
         production: &[],
         is_push_production: false,
     },
-    // 1151 - InductiveDeclOpt: ;
+    // 1152 - InductiveDeclOpt: ;
     Production {
         lhs: 309,
         production: &[],
         is_push_production: false,
     },
-    // 1152 - Constructors: ConstructorsList /* Vec */ ConstructorsOpt /* Option */;
+    // 1153 - Constructors: ConstructorsList /* Vec */ ConstructorsOpt /* Option */;
     Production {
         lhs: 109,
         production: &[ParseType::N(111), ParseType::N(110)],
         is_push_production: false,
     },
-    // 1153 - ConstructorsList: MemberSep ConstructorsList;
+    // 1154 - ConstructorsList: MemberSep ConstructorsList;
     Production {
         lhs: 110,
         production: &[ParseType::N(110), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1154 - ConstructorsList: ;
+    // 1155 - ConstructorsList: ;
     Production {
         lhs: 110,
         production: &[],
         is_push_production: false,
     },
-    // 1155 - ConstructorsOpt: Constructor ConstructorsTail;
+    // 1156 - ConstructorsOpt: Constructor ConstructorsTail;
     Production {
         lhs: 111,
         production: &[ParseType::N(112), ParseType::N(103)],
         is_push_production: false,
     },
-    // 1156 - ConstructorsOpt: ;
+    // 1157 - ConstructorsOpt: ;
     Production {
         lhs: 111,
         production: &[],
         is_push_production: false,
     },
-    // 1157 - ConstructorsTail: ConstructorsTailOpt /* Option */;
+    // 1158 - ConstructorsTail: ConstructorsTailOpt /* Option */;
     Production {
         lhs: 112,
         production: &[ParseType::N(113)],
         is_push_production: false,
     },
-    // 1158 - ConstructorsTailOpt: MemberSep ConstructorsTailOptList /* Vec */ ConstructorsTailOpt0 /* Option */;
+    // 1159 - ConstructorsTailOpt: MemberSep ConstructorsTailOptList /* Vec */ ConstructorsTailOpt0 /* Option */;
     Production {
         lhs: 113,
         production: &[ParseType::N(114), ParseType::N(115), ParseType::N(489)],
         is_push_production: false,
     },
-    // 1159 - ConstructorsTailOptList: MemberSep ConstructorsTailOptList;
+    // 1160 - ConstructorsTailOptList: MemberSep ConstructorsTailOptList;
     Production {
         lhs: 115,
         production: &[ParseType::N(115), ParseType::N(489)],
         is_push_production: true,
     },
-    // 1160 - ConstructorsTailOptList: ;
+    // 1161 - ConstructorsTailOptList: ;
     Production {
         lhs: 115,
         production: &[],
         is_push_production: false,
     },
-    // 1161 - ConstructorsTailOpt0: Constructor ConstructorsTail;
+    // 1162 - ConstructorsTailOpt0: Constructor ConstructorsTail;
     Production {
         lhs: 114,
         production: &[ParseType::N(112), ParseType::N(103)],
         is_push_production: false,
     },
-    // 1162 - ConstructorsTailOpt0: ;
+    // 1163 - ConstructorsTailOpt0: ;
     Production {
         lhs: 114,
         production: &[],
         is_push_production: false,
     },
-    // 1163 - ConstructorsTailOpt: ;
+    // 1164 - ConstructorsTailOpt: ;
     Production {
         lhs: 113,
         production: &[],
         is_push_production: false,
     },
-    // 1164 - Constructor: ConstructorGroup ConstructorOpt /* Option */ ConstructorOpt0 /* Option */ Colon Type;
+    // 1165 - Constructor: ConstructorGroup ConstructorOpt /* Option */ ConstructorOpt0 /* Option */ Colon Type;
     Production {
         lhs: 103,
         production: &[
@@ -19723,25 +19734,25 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1165 - ConstructorGroup: Ident;
+    // 1166 - ConstructorGroup: Ident;
     Production {
         lhs: 104,
         production: &[ParseType::N(293)],
         is_push_production: false,
     },
-    // 1166 - ConstructorGroup: True;
+    // 1167 - ConstructorGroup: True;
     Production {
         lhs: 104,
         production: &[ParseType::N(653)],
         is_push_production: false,
     },
-    // 1167 - ConstructorGroup: False;
+    // 1168 - ConstructorGroup: False;
     Production {
         lhs: 104,
         production: &[ParseType::N(213)],
         is_push_production: false,
     },
-    // 1168 - ConstructorOpt0: LParen Param ConstructorOpt0List /* Vec */ ConstructorOpt1 /* Option */ RParen;
+    // 1169 - ConstructorOpt0: LParen Param ConstructorOpt0List /* Vec */ ConstructorOpt1 /* Option */ RParen;
     Production {
         lhs: 106,
         production: &[
@@ -19753,43 +19764,43 @@ pub const PRODUCTIONS: &[Production; 1176] = &[
         ],
         is_push_production: false,
     },
-    // 1169 - ConstructorOpt0List: Comma Param ConstructorOpt0List;
+    // 1170 - ConstructorOpt0List: Comma Param ConstructorOpt0List;
     Production {
         lhs: 107,
         production: &[ParseType::N(107), ParseType::N(525), ParseType::N(88)],
         is_push_production: true,
     },
-    // 1170 - ConstructorOpt0List: ;
+    // 1171 - ConstructorOpt0List: ;
     Production {
         lhs: 107,
         production: &[],
         is_push_production: false,
     },
-    // 1171 - ConstructorOpt1: Comma;
+    // 1172 - ConstructorOpt1: Comma;
     Production {
         lhs: 108,
         production: &[ParseType::N(88)],
         is_push_production: false,
     },
-    // 1172 - ConstructorOpt1: ;
+    // 1173 - ConstructorOpt1: ;
     Production {
         lhs: 108,
         production: &[],
         is_push_production: false,
     },
-    // 1173 - ConstructorOpt0: ;
+    // 1174 - ConstructorOpt0: ;
     Production {
         lhs: 106,
         production: &[],
         is_push_production: false,
     },
-    // 1174 - ConstructorOpt: Generics;
+    // 1175 - ConstructorOpt: Generics;
     Production {
         lhs: 105,
         production: &[ParseType::N(273)],
         is_push_production: false,
     },
-    // 1175 - ConstructorOpt: ;
+    // 1176 - ConstructorOpt: ;
     Production {
         lhs: 105,
         production: &[],

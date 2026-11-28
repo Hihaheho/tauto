@@ -30,8 +30,6 @@ pub fn finish_literal_magnitude(x: TyLiteral): Nat { x.magnitude }
 
 pub fn finish_literal_span(x: TyLiteral): TySpan { span_at(x.start, x.end) }
 
-pub fn finish_closure_ty(x: TyClosure): Ty { x.ty }
-
 pub fn finish_closure_span(x: TyClosure): TySpan { span_at(x.start, x.end) }
 
 pub fn finish_bound_ty(x: TyBound): Ty { x.ty }

@@ -31,7 +31,7 @@ pub fn show<A: Linear>(a: &A): Unit ! {Show} where Debug(A) {
   every file that can name the type: the type is private or `pub(open)`. A
   `pub` type shows as `Name { .. }`.
 - `Show` names what `show` performs, so a row can write `! {Show}` without
-  importing `std::builtin::os`.
+  importing `std::builtin::host`.
 - The `where` of the compiler's instance is inferred from the fields (below).
   `where` on functions is still written.
 

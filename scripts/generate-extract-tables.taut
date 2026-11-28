@@ -4,7 +4,7 @@
 // With --check, writes nothing and fails if a file is out of date.
 //   tauto gen-extract-tables [--check]
 import "lib/sh.taut" { sh_process, sh_root, sh_run }
-import std::builtin::os { argv, exit }
+import std::builtin::host { argv, exit }
 import std::base { List }
 
 let root := sh_root()

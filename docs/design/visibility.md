@@ -103,13 +103,12 @@ the re-export by its short name. Effect aliases preserve operation permissions.
   `Pair`, `Ordering`, `Result`, `fail`, `test`, the `List` functions `map`,
   `each`, `fold` and `fold_once`, `Text`'s `concat` and `words`, the width conversions,
   and the containers `Array`, `Bytes`, `Map`, `Vec`, `Slice` and `Buf`
-  (`std/prelude/std.taut`, `collections.taut`, `text.taut`, `num.taut`): a prelude
+  (`std/prelude/std.taut`, `entry.taut`, `collections.taut`, `text.taut`, `num.taut`): a prelude
   is what a file sees without an import.
 - The files of `std/builtin/` are the library tauto comes with that a file sees
   only by importing it, the path being the module name: `classes` (`ToText`,
-  `join`), `macro` (`Syn*`), `ord`, `os` (standard effects, `IoError`), `par`
-  (`Task`, `spawn`, `Mutex`, `MutexGuard`), `region` and `secret`
-  (`import std::builtin::os`). Every file under `std/prelude/` is core, so
+  `join`), `macro` (`Syn*`), `ord`, `host` (standard effects, `IoError`, `Task`, `spawn`, `Mutex`, `MutexGuard`), `region` and `secret`
+  (`import std::builtin::host`). Every file under `std/prelude/` is core, so
   nothing under `std::prelude` needs an import. Using a builtin name without
   import is an error naming the module. Declaring the same name without
   importing is fine; importing then makes it ambiguous. A module of the
@@ -118,6 +117,11 @@ the re-export by its short name. Effect aliases preserve operation permissions.
   Non-`pub` builtin names (e.g. `Par`'s `Signal`) are never visible. Their full
   names stay `std::prelude::…` (`std::prelude::print`): the files share the
   prelude's one module, and only how a file imports them differs.
+- A core name that another file of the same tote also declares, where the file
+  imports neither, is ambiguous: write the full name, or import the file meant.
+  A file of a tote this one depends on is not seen without import, so a core
+  name it declares (`And`, `Unit`) leaves the core one as it is: what a file's
+  names mean is set by its own imports, not by what a dependency declares.
 - The literals are core on the proof side too. A text literal is a `Text` and a
   float literal a `Float` wherever the file sees the prelude, so a file whose
   `theorem` or `def` states one reads the model the kernel reads it through
@@ -128,7 +132,7 @@ the re-export by its short name. Effect aliases preserve operation permissions.
   models such as `std/text.taut` sit beside built-ins).
 - `package { prelude = false }` in `Tauto.eure` removes the core names
   declared in `std/prelude/` (`Option`, `List`, `Pair`, `not`, …); import them
-  from `std::prelude::std`, `text`, `num`. The kernel prelude and language types
+  from `std::prelude::std`, `entry` (`main`, `test`, `check`), `text`, `num`. The kernel prelude and language types
   stay. The standard library itself has no prelude.
 - The tote named `std` is the library's source: its files are the modules
   `std::…`, with the library's privileges (language types, models of

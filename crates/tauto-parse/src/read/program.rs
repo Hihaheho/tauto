@@ -312,6 +312,16 @@ impl Reader<'_> {
 
     fn let_pattern(&self, decl: NodeId) -> Pattern {
         match self.first(decl, Nt::LetPattern) {
+            // `let _ := e`: the pattern is the `Wild` token alone.
+            Some(p)
+                if self
+                    .cst
+                    .children(p)
+                    .into_iter()
+                    .any(|c| self.nt(c) == Some(Nt::Wild)) =>
+            {
+                Pattern::Wild
+            }
             Some(p) => self.pattern_alt(p),
             None => self.path_pattern(decl),
         }
@@ -804,6 +814,7 @@ impl Reader<'_> {
                             unused_generics: self.unused_generics_of(t),
                             unused_fields: Vec::new(),
                             rows: self.generic_rows(t),
+                            no_borrow: Vec::new(),
                             constructors: vec![DataConstructor {
                                 name: tauto_surface::identity::Name::Spelled(name),
                                 fields: Vec::new(),
@@ -1580,6 +1591,20 @@ impl Reader<'_> {
             .collect()
     }
 
+    /// Whether each type parameter of `node` is bounded by `NoBorrow`
+    /// (`T: Shared + NoBorrow`); empty when none is.
+    fn generic_no_borrow(&self, node: NodeId) -> Vec<bool> {
+        let (_, bounds) = self.generic_bounds(node);
+        let flags: Vec<bool> = bounds
+            .iter()
+            .map(|b| {
+                b.as_deref()
+                    .is_some_and(|b| b.split('+').any(|w| w == "noborrow"))
+            })
+            .collect();
+        if flags.iter().any(|f| *f) { flags } else { Vec::new() }
+    }
+
     /// Where `^` is written before each type parameter of `node`.
     fn unused_generics_of(&self, node: NodeId) -> Vec<Option<Span>> {
         let Some(generics) = self.generic_node(node) else {
@@ -1795,6 +1820,7 @@ impl Reader<'_> {
             unused_generics: self.unused_generics_of(decl),
             unused_fields,
             rows: self.generic_rows(decl),
+            no_borrow: self.generic_no_borrow(decl),
             constructors: vec![DataConstructor {
                 name: tauto_surface::identity::Name::Spelled(name),
                 fields,
@@ -1859,6 +1885,7 @@ impl Reader<'_> {
             unused_generics: self.unused_generics_of(decl),
             unused_fields: Vec::new(),
             rows: self.generic_rows(decl),
+            no_borrow: self.generic_no_borrow(decl),
             constructors,
             host: false,
             borrowed: false,
@@ -1869,6 +1896,32 @@ impl Reader<'_> {
 
     /// `<A, n: Nat>` or `(A: Type, n: Nat)`: the generics, typed `Type`
     /// unless a kind is written; `Shared` is read as `Type`.
+    /// The generics of `node` written with a kind that can be copied.
+    fn copy_generics(&self, node: NodeId) -> Vec<Name> {
+        let Some(generics) = self.generic_node(node) else {
+            return Vec::new();
+        };
+        self.generic_items(generics)
+            .into_iter()
+            .filter_map(|g| {
+                let k = self.first(g, Nt::GenericKind)?;
+                let TermKind::Var(n) = &*self.term(k).kind else { return None };
+                if !matches!(n.as_str(), "Copy" | "Shared") {
+                    return None;
+                }
+                let (name, _) = self.bind_name_of(g).unwrap_or_else(|| {
+                    (
+                        self.first(g, Nt::Ident)
+                            .map(|i| Name::Spelled(self.name_of(i)))
+                            .unwrap_or_default(),
+                        None,
+                    )
+                });
+                Some(name)
+            })
+            .collect()
+    }
+
     fn generics(&self, node: NodeId) -> Vec<(Name, SurfaceTerm)> {
         let Some(generics) = self.generic_node(node) else {
             return Vec::new();
@@ -2114,6 +2167,7 @@ impl Reader<'_> {
         let mut unused_params = self.unused_generics_of(decl);
         unused_params.resize(params.len(), None);
         let n_generics = params.len();
+        let copy_generics = self.copy_generics(decl);
         // `where C(T)` is a parameter after the generics, the record of the
         // class (`crates/tauto-kernel/src/check/classes.rs`).
         for (i, c) in self.where_clause(decl).into_iter().enumerate() {
@@ -2158,6 +2212,7 @@ impl Reader<'_> {
             .and_then(|d| self.first(d, Nt::Cond))
             .map(|c| self.term(c));
         Stmt::Theorem(TheoremDecl {
+            copy_generics,
             vis: Vis::Private,
             name,
             unused,

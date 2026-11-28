@@ -1,0 +1,27 @@
+// A constructor of an `inductive` may take a proof about its earlier
+// arguments. Two values that differ only in that proof are the same value, and
+// a program that builds and reads one runs without it.
+@ cases.constructor-proof-argument-is-irrelevant-and-not-run
+description = "`Box::Mk(n, h1) = Box::Mk(n, h2)` holds by `Refl` for any two proofs, and the program prints the field on every backend."
+source = ```tauto
+inductive Small(n: Nat): Prop {
+  Mk(h: n < 10 = true): Small(n)
+}
+
+inductive Box: Type {
+  Mk(n: Nat, ok: Small(n)): Box
+}
+
+fn three(): Box { Box::Mk(3, Small::Mk(Refl)) }
+
+fn get(b: Box): Nat { match b { Mk(n, ok) => n } }
+
+theorem get_three(): get(three()) = 3 { Refl }
+
+theorem same_box(n: Nat, h1: Small(n), h2: Small(n)): Box::Mk(n, h1) = Box::Mk(n, h2) { Refl }
+
+show(&get(three()))
+```
+checks."get_three" = "ok"
+checks."same_box" = "ok"
+stdout = "3\n"

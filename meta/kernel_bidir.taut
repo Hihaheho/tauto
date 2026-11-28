@@ -1,0 +1,551 @@
+import "kernel.taut" {
+  CheckR,
+  InferR,
+  Job,
+  KConv,
+  KLook,
+  KSub,
+  KTm,
+  KTyping,
+  Out,
+  PiR,
+  Red1,
+  Reds,
+  SortR,
+  SubR,
+  WhnfR,
+  accepted,
+  app_case,
+  app_fin,
+  ck_fin,
+  ck_fin2,
+  ck_fin3,
+  get_chk,
+  get_inf,
+  imax,
+  lam_fin,
+  lam_fin3,
+  pi_case,
+  pi_of,
+  redex_case,
+  redex_fin,
+  reds_conv,
+  sort_fin,
+  sort_of,
+  subtype,
+  succ_case,
+  tc,
+  whnf
+}
+import std::std { plus }
+import std::prelude::std { List }
+
+// Formation of a dependent Π when its domain and codomain synthesize sorts.
+// Both calls use the same remaining fuel, in their respective contexts.
+theorem sort_from_inference(
+  G: List(KTm),
+  t: KTm,
+  level: Nat,
+  k: Nat,
+  h: KTyping(G, t, Ksort(level)),
+  inferred: tc(Succ(k), Jinfer(G, t)) = OInf(h)
+): sort_of(Succ(k), G, t, j => tc(Succ(k), j)) = Srt(h) {
+  Eq::congr(r => sort_fin(G, t, get_inf(G, t, r), T => whnf(Succ(k), T)), inferred)
+}
+
+pub theorem pi_from_inference(
+  G: List(KTm),
+  A: KTm,
+  B: KTm,
+  i: Nat,
+  j: Nat,
+  k: Nat,
+  ha: KTyping(G, A, Ksort(i)),
+  hb: KTyping(Cons(A, G), B, Ksort(j)),
+  domain: tc(Succ(k), Jinfer(G, A)) = OInf(ha),
+  codomain_ok: tc(Succ(k), Jinfer(Cons(A, G), B)) = OInf(hb)
+): tc(Succ(Succ(k)), Jinfer(G, Kpi(A, B))) = OInf(TyPi(ha, hb)) {
+  Eq::trans(
+    Eq::congr(
+      r => pi_case(G, A, B, r, sort_of(Succ(k), Cons(A, G), B, job => tc(Succ(k), job))),
+      sort_from_inference(G, A, i, k, ha, domain)
+    ),
+    Eq::congr(
+      r => pi_case(G, A, B, Srt(ha), r),
+      sort_from_inference(Cons(A, G), B, j, k, hb, codomain_ok)
+    )
+  )
+}
+
+// The domain sort may be Prop. The codomain refers back across the local
+// value binder to the type variable in the outer binder.
+theorem poly_id_formation(
+  G: List(KTm),
+  level: Nat
+): KTyping(
+  G,
+  Kpi(Ksort(level), Kpi(Kvar(0), Kvar(1))),
+  Ksort(imax(Succ(level), imax(level, level)))
+) {
+  TyPi(
+    TySort(G, level),
+    TyPi(
+      TyVar(LkZero(G, Ksort(level))),
+      TyVar(LkSucc(Kvar(0), 0, Ksort(level), LkZero(G, Ksort(level))))
+    )
+  )
+}
+
+pub theorem poly_id_inferred(
+  G: List(KTm),
+  level: Nat,
+  extra: Nat
+): tc(
+  plus(4, extra),
+  Jinfer(G, Kpi(Ksort(level), Kpi(Kvar(0), Kvar(1))))
+) = OInf(poly_id_formation(G, level)) {
+  pi_from_inference(
+    G,
+    Ksort(level),
+    Kpi(Kvar(0), Kvar(1)),
+    Succ(level),
+    imax(level, level),
+    plus(2, extra),
+    TySort(G, level),
+    TyPi(
+      TyVar(LkZero(G, Ksort(level))),
+      TyVar(LkSucc(Kvar(0), 0, Ksort(level), LkZero(G, Ksort(level))))
+    ),
+    Refl,
+    Refl
+  )
+}
+
+// A lambda checks after the expected type reduces to a Π, its formation
+// checks succeed, and the body checks under its domain.
+pub theorem lambda_from_body(
+  G: List(KTm),
+  b: KTm,
+  T: KTm,
+  X: KTm,
+  B: KTm,
+  k: Nat,
+  i: Nat,
+  j: Nat,
+  path: Reds(T, Kpi(X, B)),
+  ht: KTyping(G, T, Ksort(i)),
+  hx: KTyping(G, X, Ksort(j)),
+  hb: KTyping(Cons(X, G), b, B),
+  head: whnf(k, T) = Wh(path),
+  formed: sort_of(k, G, T, job => tc(k, job)) = Srt(ht),
+  domain: sort_of(k, G, X, job => tc(k, job)) = Srt(hx),
+  body: tc(k, Jcheck(Cons(X, G), b, B)) = OChk(hb)
+): tc(
+  Succ(k),
+  Jcheck(G, Klam(b), T)
+) = OChk(TySub(TyLam(hx, hb), ht, SbConv(CvSymm(reds_conv(path))))) {
+  let checked: CheckR(Cons(X, G), b, B) := get_chk(
+    Cons(X, G),
+    b,
+    B,
+    tc(k, Jcheck(Cons(X, G), b, B))
+  )
+  let expected_sort: SortR(G, T) := sort_of(k, G, T, job => tc(k, job))
+  let under: ∀ U: KTm. SortR(G, U) := U => sort_of(k, G, U, job => tc(k, job))
+  let check_body: ∀ U: KTm, V: KTm. CheckR(Cons(U, G), b, V) :=
+  U => V => get_chk(Cons(U, G), b, V, tc(k, Jcheck(Cons(U, G), b, V)))
+  let exposed: tc(Succ(k), Jcheck(G, Klam(b), T)) =
+  lam_fin3(G, b, T, X, B, reds_conv(path), expected_sort, under(X), checked) :=
+  Eq::congr(w => lam_fin(G, b, T, w, expected_sort, under, check_body), head)
+  Eq::trans(
+    exposed,
+    Eq::trans(
+      Eq::congr(r => lam_fin3(G, b, T, X, B, reds_conv(path), r, under(X), checked), formed),
+      Eq::trans(
+        Eq::congr(r => lam_fin3(G, b, T, X, B, reds_conv(path), Srt(ht), r, checked), domain),
+        Eq::congr(
+          r => lam_fin3(
+            G,
+            b,
+            T,
+            X,
+            B,
+            reds_conv(path),
+            Srt(ht),
+            Srt(hx),
+            get_chk(Cons(X, G), b, B, r)
+          ),
+          body
+        )
+      )
+    )
+  )
+}
+
+// pi_of also verifies that the weak-head Π is well formed. A syntactic
+// lambda head has a separate inference rule.
+pub theorem app_from_argument(
+  G: List(KTm),
+  f: KTm,
+  a: KTm,
+  X: KTm,
+  B: KTm,
+  k: Nat,
+  ordinary: ∀ b: KTm. (f = Klam(b)) -> False,
+  hf: KTyping(G, f, Kpi(X, B)),
+  ha: KTyping(G, a, X),
+  function: pi_of(k, G, f, job => tc(k, job)) = Pir(hf),
+  argument: tc(k, Jcheck(G, a, X)) = OChk(ha)
+): tc(Succ(k), Jinfer(G, Kapp(f, a))) = OInf(TyApp(hf, ha)) {
+  let rule: app_case(
+    G,
+    f,
+    a,
+    pi_of(k, G, f, job => tc(k, job)),
+    T => get_chk(G, a, T, tc(k, Jcheck(G, a, T)))
+  ) = OInf(TyApp(hf, ha)) :=
+  Eq::trans(
+    Eq::congr(r => app_case(G, f, a, r, T => get_chk(G, a, T, tc(k, Jcheck(G, a, T)))), function),
+    Eq::congr(r => app_fin(G, f, a, X, B, hf, get_chk(G, a, X, r)), argument)
+  )
+  match f {
+    Kvar(i) => rule
+    Ksort(n) => rule
+    Kpi(p, q) => rule
+    Klam(b) => False::elim(ordinary(b, Refl))
+    Kapp(g, v) => rule
+    Knat => rule
+    Kzero => rule
+    Ksucc(n) => rule
+    KnatRec(P, z, s, n) => rule
+  }
+}
+
+// A β-redex synthesizes its argument first. Its type determines the context
+// for the body, whose inferred type is instantiated with the argument.
+pub theorem redex_from_inference(
+  G: List(KTm),
+  b: KTm,
+  a: KTm,
+  A: KTm,
+  B: KTm,
+  s: Nat,
+  k: Nat,
+  ha: KTyping(G, a, A),
+  hA: KTyping(G, A, Ksort(s)),
+  hb: KTyping(Cons(A, G), b, B),
+  argument: tc(k, Jinfer(G, a)) = OInf(ha),
+  domain: sort_of(k, G, A, j => tc(k, j)) = Srt(hA),
+  body: tc(k, Jinfer(Cons(A, G), b)) = OInf(hb)
+): tc(Succ(k), Jinfer(G, Kapp(Klam(b), a))) = OInf(TyApp(TyLam(hA, hb), ha)) {
+  let sorts: ∀ X: KTm. SortR(G, X) := X => sort_of(k, G, X, j => tc(k, j))
+  let bodies: ∀ X: KTm. InferR(Cons(X, G), b) :=
+  X => get_inf(Cons(X, G), b, tc(k, Jinfer(Cons(X, G), b)))
+  Eq::trans(
+    Eq::congr(r => redex_case(G, b, a, get_inf(G, a, r), sorts, bodies), argument),
+    Eq::trans(
+      Eq::congr(r => redex_fin(G, b, a, A, ha, r, bodies(A)), domain),
+      Eq::congr(r => redex_fin(G, b, a, A, ha, Srt(hA), get_inf(Cons(A, G), b, r)), body)
+    )
+  )
+}
+
+pub theorem redex_identity_universe(
+  G: List(KTm),
+  u: Nat,
+  extra: Nat
+): tc(
+  plus(4, extra),
+  Jinfer(G, Kapp(Klam(Kvar(0)), Ksort(u)))
+) = OInf(TyApp(TyLam(TySort(G, Succ(u)), TyVar(LkZero(G, Ksort(Succ(u))))), TySort(G, u))) {
+  Refl
+}
+
+// Discarding an argument in the reduct does not bypass argument synthesis.
+pub theorem redex_unsynthesizable_argument(
+  G: List(KTm),
+  b: KTm,
+  arg: KTm,
+  k: Nat
+): tc(k, Jinfer(G, Kapp(Klam(b), Klam(arg)))) = OFail(Jinfer(G, Kapp(Klam(b), Klam(arg)))) {
+  match k {
+    Zero => Refl
+    Succ(n) => match n {
+      Zero => Refl
+      Succ(m) => Refl
+    }
+  }
+}
+
+// Natural expressions under f : Nat -> Nat. Applications synthesize their
+// function type from the context and check their arguments against Nat.
+pub(open) inductive NatBody: Type {
+  BZero: NatBody
+  BSucc(body: NatBody): NatBody
+  BApply(body: NatBody): NatBody
+}
+
+pub fn body_term(t: NatBody): KTm {
+  match t {
+    BZero => Kzero
+    BSucc(b) => Ksucc(body_term(b))
+    BApply(b) => Kapp(Kvar(0), body_term(b))
+  }
+}
+
+pub fn body_fuel(t: NatBody, extra: Nat): Nat {
+  match t {
+    BZero => extra
+    BSucc(b) => Succ(Succ(body_fuel(b, extra)))
+    BApply(b) => Succ(Succ(body_fuel(b, extra)))
+  }
+}
+
+fn inferred_as(
+  G: List(KTm),
+  t: KTm,
+  A: KTm,
+  k: Nat,
+  inferred: Out(Jinfer(G, t))
+): Out(Jcheck(G, t, A)) {
+  ck_fin(G, t, A, get_inf(G, t, inferred), T => subtype(k, T, A), sort_of(k, G, A, j => tc(k, j)))
+}
+
+pub theorem sub_from_inference(
+  G: List(KTm),
+  t: KTm,
+  T: KTm,
+  A: KTm,
+  k: Nat,
+  i: Nat,
+  ht: KTyping(G, t, T),
+  ha: KTyping(G, A, Ksort(i)),
+  sub: KSub(T, A),
+  inferred: tc(k, Jinfer(G, t)) = OInf(ht),
+  subtype_ok: subtype(k, T, A) = Subyes(sub),
+  formed: sort_of(k, G, A, job => tc(k, job)) = Srt(ha)
+): tc(Succ(k), Jcheck(G, t, A)) = OChk(TySub(ht, ha, sub)) {
+  let right: inferred_as(G, t, A, k, tc(k, Jinfer(G, t))) = OChk(TySub(ht, ha, sub)) :=
+  Eq::trans(
+    Eq::congr(r => inferred_as(G, t, A, k, r), inferred),
+    Eq::trans(
+      Eq::congr(r => ck_fin2(G, t, A, T, ht, r, sort_of(k, G, A, job => tc(k, job))), subtype_ok),
+      Eq::congr(r => ck_fin3(G, t, A, T, ht, sub, r), formed)
+    )
+  )
+  match t {
+    Kvar(i1) => right
+    Ksort(n) => right
+    Kpi(x, y) => right
+    Klam(b) => match k {
+      Zero => False::elim(
+        Nat::noconf(False, 0, 1, Eq::congr(r => accepted(Jinfer(G, Klam(b)), r), inferred))
+      )
+      Succ(k1) => False::elim(
+        Nat::noconf(False, 0, 1, Eq::congr(r => accepted(Jinfer(G, Klam(b)), r), inferred))
+      )
+    }
+    Kapp(f, a) => right
+    Knat => right
+    Kzero => right
+    Ksucc(n) => right
+    KnatRec(P, z, s, n) => right
+  }
+}
+
+theorem check_body_uses_inference(
+  t: NatBody,
+  A: KTm,
+  k: Nat
+): tc(
+  Succ(k),
+  Jcheck([Kpi(Knat, Knat)], body_term(t), A)
+) = inferred_as(
+  [Kpi(Knat, Knat)],
+  body_term(t),
+  A,
+  k,
+  tc(k, Jinfer([Kpi(Knat, Knat)], body_term(t)))
+) {
+  match t { BZero => Refl, BSucc(b) => Refl, BApply(b) => Refl }
+}
+
+theorem f_typed(): KTyping(
+  [Kpi(Knat, Knat)],
+  Kvar(0),
+  Kpi(Knat, Knat)
+) { TyVar(LkZero(Nil, Kpi(Knat, Knat))) }
+
+theorem body_typing(t: NatBody): KTyping([Kpi(Knat, Knat)], body_term(t), Knat) {
+  match t {
+    BZero => TyZero([Kpi(Knat, Knat)])
+    BSucc(b) => TySucc(body_typing(b))
+    BApply(b) => TyApp(f_typed(), body_typing(b))
+  }
+}
+
+theorem checks_nat(
+  t: NatBody,
+  k: Nat,
+  ih: tc(plus(8, k), Jinfer([Kpi(Knat, Knat)], body_term(t))) = OInf(body_typing(t))
+): tc(plus(9, k), Jcheck([Kpi(Knat, Knat)], body_term(t), Knat)) = OChk(body_typing(t)) {
+  Eq::trans(
+    check_body_uses_inference(t, Knat, plus(8, k)),
+    Eq::congr(r => inferred_as([Kpi(Knat, Knat)], body_term(t), Knat, plus(8, k), r), ih)
+  )
+}
+
+theorem succ_inferred(
+  t: KTm,
+  tail: Nat,
+  h: KTyping([Kpi(Knat, Knat)], t, Knat),
+  ih: tc(plus(9, tail), Jcheck([Kpi(Knat, Knat)], t, Knat)) = OChk(h)
+): tc(plus(10, tail), Jinfer([Kpi(Knat, Knat)], Ksucc(t))) = OInf(TySucc(h)) {
+  Eq::congr(r => succ_case([Kpi(Knat, Knat)], t, get_chk([Kpi(Knat, Knat)], t, Knat, r)), ih)
+}
+
+theorem app_inferred(
+  t: KTm,
+  tail: Nat,
+  h: KTyping([Kpi(Knat, Knat)], t, Knat),
+  ih: tc(plus(9, tail), Jcheck([Kpi(Knat, Knat)], t, Knat)) = OChk(h)
+): tc(plus(10, tail), Jinfer([Kpi(Knat, Knat)], Kapp(Kvar(0), t))) = OInf(TyApp(f_typed(), h)) {
+  app_from_argument(
+    [Kpi(Knat, Knat)],
+    Kvar(0),
+    t,
+    Knat,
+    Knat,
+    plus(9, tail),
+    b => bad => match bad {},
+    f_typed(),
+    h,
+    Refl,
+    ih
+  )
+}
+
+pub theorem body_inferred(
+  t: NatBody,
+  extra: Nat
+): tc(plus(8, body_fuel(t, extra)), Jinfer([Kpi(Knat, Knat)], body_term(t))) = OInf(body_typing(t)) {
+  match t {
+    BZero => Refl
+    BSucc(b) => succ_inferred(
+      body_term(b),
+      body_fuel(b, extra),
+      body_typing(b),
+      checks_nat(b, body_fuel(b, extra), body_inferred(b, extra))
+    )
+    BApply(b) => app_inferred(
+      body_term(b),
+      body_fuel(b, extra),
+      body_typing(b),
+      checks_nat(b, body_fuel(b, extra), body_inferred(b, extra))
+    )
+  }
+}
+
+pub(open) inductive BodyGoal: Type { Natural: BodyGoal, Converted: BodyGoal, WrongSort: BodyGoal }
+
+fn codomain(g: BodyGoal): KTm {
+  match g { Natural => Knat, Converted => Knat, WrongSort => Ksort(1) }
+}
+
+pub fn expected(g: BodyGoal): KTm {
+  let pi_ty: KTm := Kpi(Kpi(Knat, Knat), codomain(g))
+  match g {
+    Natural => pi_ty
+    Converted => Kapp(Klam(Kvar(0)), pi_ty)
+    WrongSort => pi_ty
+  }
+}
+
+pub fn verdict(g: BodyGoal): Nat {
+  match g { Natural => 1, Converted => 1, WrongSort => 0 }
+}
+
+theorem target_conversion(g: BodyGoal): KConv(expected(g), Kpi(Kpi(Knat, Knat), codomain(g))) {
+  match g {
+    Natural => CvRefl(expected(Natural))
+    Converted => CvStep(R1Beta(Kvar(0), Kpi(Kpi(Knat, Knat), Knat)))
+    WrongSort => CvRefl(expected(WrongSort))
+  }
+}
+
+fn close_body(
+  t: KTm,
+  g: BodyGoal,
+  k: Nat,
+  result: Out(Jcheck([Kpi(Knat, Knat)], t, codomain(g)))
+): Nat {
+  accepted(
+    Jcheck(Nil, Klam(t), expected(g)),
+    lam_fin3(
+      Nil,
+      t,
+      expected(g),
+      Kpi(Knat, Knat),
+      codomain(g),
+      target_conversion(g),
+      sort_of(k, Nil, expected(g), j => tc(k, j)),
+      sort_of(k, Nil, Kpi(Knat, Knat), j => tc(k, j)),
+      get_chk([Kpi(Knat, Knat)], t, codomain(g), result)
+    )
+  )
+}
+
+theorem closure_dispatch(
+  t: KTm,
+  g: BodyGoal,
+  k: Nat
+): accepted(Jcheck(Nil, Klam(t), expected(g)), tc(plus(10, k), Jcheck(Nil, Klam(t), expected(g)))) =
+close_body(t, g, plus(9, k), tc(plus(9, k), Jcheck([Kpi(Knat, Knat)], t, codomain(g)))) {
+  match g { Natural => Refl, Converted => Refl, WrongSort => Refl }
+}
+
+theorem closure_verdict(
+  t: KTm,
+  g: BodyGoal,
+  k: Nat,
+  h: KTyping([Kpi(Knat, Knat)], t, Knat)
+): close_body(
+  t,
+  g,
+  plus(9, k),
+  inferred_as([Kpi(Knat, Knat)], t, codomain(g), plus(8, k), OInf(h))
+) = verdict(g) {
+  match g { Natural => Refl, Converted => Refl, WrongSort => Refl }
+}
+
+pub theorem check_closure(
+  t: NatBody,
+  g: BodyGoal,
+  extra: Nat
+): accepted(
+  Jcheck(Nil, Klam(body_term(t)), expected(g)),
+  tc(plus(10, body_fuel(t, extra)), Jcheck(Nil, Klam(body_term(t)), expected(g)))
+) = verdict(g) {
+  let k: Nat := body_fuel(t, extra)
+  let body_ok: tc(plus(9, k), Jcheck([Kpi(Knat, Knat)], body_term(t), codomain(g))) =
+  inferred_as(
+    [Kpi(Knat, Knat)],
+    body_term(t),
+    codomain(g),
+    plus(8, k),
+    OInf(body_typing(t))
+  ) := Eq::trans(
+    check_body_uses_inference(t, codomain(g), plus(8, k)),
+    Eq::congr(
+      r => inferred_as([Kpi(Knat, Knat)], body_term(t), codomain(g), plus(8, k), r),
+      body_inferred(t, extra)
+    )
+  )
+  Eq::trans(
+    closure_dispatch(body_term(t), g, k),
+    Eq::trans(
+      Eq::congr(r => close_body(body_term(t), g, plus(9, k), r), body_ok),
+      closure_verdict(body_term(t), g, k, body_typing(t))
+    )
+  )
+}

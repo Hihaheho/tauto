@@ -2,7 +2,7 @@ import "strict.taut"
 import "ledger.taut"
 import "source.taut"
 import "cache.taut"
-import std::builtin::os
+import std::builtin::host
 import totebag::spec
 import eure::value
 import std::base
@@ -95,7 +95,7 @@ pub fn tb_render_point(name: Text, p: TbPoint): Text {
   tb_cat(["  ", name, " = \"", p.rev, "\"\n  ", digest, " = \"", p.digest, "\"\n"])
 }
 
-pub fn tb_render_ledger(l: TbLedger): Text {
+pub fn tb_render_ledger(l: TbLedger): Text ! {div, overflow} {
   let frozen := match l.frozen {
     Some(why) => tb_cat(["  frozen = ", tb_quote(why), "\n"])
     None => ""
@@ -107,25 +107,25 @@ pub fn tb_render_ledger(l: TbLedger): Text {
   tb_cat(["\n@ indexes[] {\n  index = \"", l.index, "\"\n  git = ", tb_quote(l.url), "\n  ref = ", tb_quote(l.reference), "\n", tb_render_point("pin", l.pin), tb_render_point("prefix", l.prefix), frozen, checked, "}\n"])
 }
 
-pub fn tb_render_receipt(r: TbReceipt): Text {
+pub fn tb_render_receipt(r: TbReceipt): Text ! {div, overflow} {
   tb_cat(["\n@ receipts[] {\n  index = \"", r.index, "\"\n  git = ", tb_quote(r.url), "\n  ref = ", tb_quote(r.reference), "\n", tb_render_point("rev", r.point), "  first_seen_at = \"", tb_time_text(r.first_seen_at), "\"\n}\n"])
 }
 
-pub fn tb_render_ledgers(l: List(TbLedger)): Text {
+pub fn tb_render_ledgers(l: List(TbLedger)): Text ! {div, overflow} {
   match l {
     Nil => ""
     Cons(x, rest) => Text::concat(tb_render_ledger(x), tb_render_ledgers(rest))
   }
 }
 
-pub fn tb_render_receipts(l: List(TbReceipt)): Text {
+pub fn tb_render_receipts(l: List(TbReceipt)): Text ! {div, overflow} {
   match l {
     Nil => ""
     Cons(x, rest) => Text::concat(tb_render_receipt(x), tb_render_receipts(rest))
   }
 }
 
-pub fn tb_render_state(s: TbState): Text {
+pub fn tb_render_state(s: TbState): Text ! {div, overflow} {
   let head := tb_cat(["// Written by tauto: what this machine has established about the indexes\n// it trusts. Do not edit it.\nformat = 1\nkind = \"index-state\"\nevaluated_at = \"", tb_time_text(s.evaluated_at), "\"\n"])
   let ls := match s.ledgers {
     Nil => "indexes = []\n"
@@ -145,7 +145,7 @@ pub fn tb_check_any_url(s: Text): Result(Text, Text) {
   }
 }
 
-pub fn tb_read_point(fs: List(Text × Node), name: Text): Result(TbPoint × List(Text × Node), Text) {
+pub fn tb_read_point(fs: List(Text × Node), name: Text): Result(TbPoint × List(Text × Node), Text) ! {div, overflow} {
   let r := match tb_field_as(fs, name, tb_check_rev_state) {
     Ok(p) => p
     Err(e) => {
@@ -163,7 +163,7 @@ pub fn tb_check_rev_state(s: Text): Result(Text, Text) {
 }
 
 // `index`, `git` and `ref`.
-pub fn tb_origin(fs: List(Text × Node)): Result(Text × (Text × (Text × List(Text × Node))), Text) {
+pub fn tb_origin(fs: List(Text × Node)): Result(Text × (Text × (Text × List(Text × Node))), Text) ! {div, overflow} {
   let ix := match tb_field_as(fs, "index", tb_sha256) {
     Ok(p) => p
     Err(e) => {
@@ -182,7 +182,7 @@ pub fn tb_origin(fs: List(Text × Node)): Result(Text × (Text × (Text × List(
   }
 }
 
-pub fn tb_state_ledger_of(n: Node, before: List(TbLedger)): Result(TbLedger, Text) {
+pub fn tb_state_ledger_of(n: Node, before: List(TbLedger)): Result(TbLedger, Text) ! {div, overflow} {
   let f0 := match tb_fields(n) {
     Ok(f) => f
     Err(e) => {
@@ -265,7 +265,7 @@ pub fn tb_state_ledger_of(n: Node, before: List(TbLedger)): Result(TbLedger, Tex
   Ok(TbLedger { index: o.fst, url: o.snd.fst, reference: o.snd.snd.fst, pin: pin.fst, prefix: prefix.fst, frozen: frozen, checked: checked, checked_at: checked_at })
 }
 
-pub fn tb_state_receipt_of(n: Node): Result(TbReceipt, Text) {
+pub fn tb_state_receipt_of(n: Node): Result(TbReceipt, Text) ! {div, overflow} {
   let f0 := match tb_fields(n) {
     Ok(f) => f
     Err(e) => {
@@ -297,7 +297,7 @@ pub fn tb_state_receipt_of(n: Node): Result(TbReceipt, Text) {
 }
 
 // `rev` and `digest`.
-pub fn tb_read_point_rev(fs: List(Text × Node)): Result(TbPoint × List(Text × Node), Text) {
+pub fn tb_read_point_rev(fs: List(Text × Node)): Result(TbPoint × List(Text × Node), Text) ! {div, overflow} {
   let r := match tb_field_as(fs, "rev", tb_check_rev_state) {
     Ok(p) => p
     Err(e) => {
@@ -328,7 +328,7 @@ pub fn tb_expect_state(s: Text): Result(Text, Text) {
   if s == "index-state" { Ok(s) } else { Err("totebag-expected-value") }
 }
 
-pub fn tb_parse_state(bytes: Bytes): Result(TbState, Text) {
+pub fn tb_parse_state(bytes: Bytes): Result(TbState, Text) ! {div, overflow} {
   let f0 := match tb_strict_parse(bytes, tb_max_state()) {
     Ok(d) => match tb_fields(d) {
       Ok(f) => f
@@ -438,7 +438,7 @@ pub fn tb_parse_state(bytes: Bytes): Result(TbState, Text) {
 
 // Where the state is kept: `$TAUTO_INDEX_STATE`, else
 // `$XDG_STATE_HOME/tauto/index`, else `$HOME/.local/state/tauto/index`.
-pub fn tb_state_dir(): Result(Text, Text) {
+pub fn tb_state_dir(): Result(Text, Text) ! {env} {
   match perform env("TAUTO_INDEX_STATE") {
     Ok(Some(v)) => if v != "" {
       return Ok(v)
@@ -471,7 +471,7 @@ pub(open) struct TbHeld {
 
 // Takes the lock on the state in `dir` and reads it; an empty state when
 // there is none.
-pub fn tb_hold(dir: Text): Result(TbHeld, Text) {
+pub fn tb_hold(dir: Text): Result(TbHeld, Text) ! {div, fs_create_dir, fs_lock, fs_read_bytes, fs_stat, fs_unlock, overflow} {
   match perform fs_create_dir(dir) {
     Ok(_) => #()
     Err(_) => {
@@ -512,7 +512,7 @@ pub fn tb_hold(dir: Text): Result(TbHeld, Text) {
 }
 
 // Replaces the state file in `dir` whole with `state`, the lock held.
-pub fn tb_save(dir: Text, state: TbState): Result(Unit, Text) {
+pub fn tb_save(dir: Text, state: TbState): Result(Unit, Text) ! {div, fs_remove, fs_rename, fs_write, overflow} {
   let file := tb_join(dir, tb_state_file())
   let tmp := tb_join(dir, Text::concat(".", Text::concat(tb_state_file(), ".tmp")))
   match perform fs_write(tmp, tb_render_state(state)) {
@@ -531,6 +531,6 @@ pub fn tb_save(dir: Text, state: TbState): Result(Unit, Text) {
   }
 }
 
-pub fn tb_let_go(h: TbHeld): Unit {
+pub fn tb_let_go(h: TbHeld): Unit ! {fs_unlock} {
   perform fs_unlock(h.lock)
 }

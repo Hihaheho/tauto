@@ -89,6 +89,34 @@ fn normalize_command(command: &mut Command, keys: impl IntoIterator<Item = OsStr
     }
 }
 
+/// The cargo that builds the compiler. Under rustup it is the `cargo` proxy
+/// told to use the channel of `rust-toolchain.toml`, so that the compiler
+/// is never built with whatever toolchain the caller's own cargo came from
+/// (a different one would write into the same target directory with a
+/// rustc whose metadata the other cannot read). Without rustup it is the
+/// cargo this harness was built with.
+fn compiler_cargo(root: &Path) -> Command {
+    let pinned = fs::read_to_string(root.join("rust-toolchain.toml"))
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|l| l.trim().strip_prefix("channel = \""))
+                .and_then(|l| l.strip_suffix('"'))
+                .map(str::to_owned)
+        });
+    let proxy = executable_path("cargo".as_ref())
+        .ok()
+        .filter(|p| p.file_stem().is_some_and(|s| s == "rustup"));
+    match (pinned, proxy) {
+        (Some(channel), Some(_)) => {
+            let mut command = Command::new("cargo");
+            command.env("RUSTUP_TOOLCHAIN", channel);
+            command
+        }
+        _ => Command::new(env!("CARGO")),
+    }
+}
+
 fn compiler_environment(
     command: &mut Command,
     caller_keys: impl IntoIterator<Item = OsString>,
@@ -1348,7 +1376,7 @@ pub(super) fn build_tote(name: &str) -> Result<PathBuf> {
             reject_tree_links(&tote_target)?;
             #[cfg(test)]
             TEST_COMPILER_INVOCATIONS.fetch_add(1, Ordering::Relaxed);
-            let mut command = Command::new(env!("CARGO"));
+            let mut command = compiler_cargo(&root);
             // A tote reads and writes the files a test gives it, wherever
             // they are; what it is allowed is fixed in the binary as it is
             // built.

@@ -10,7 +10,7 @@ files."outside/secret" = "secret"
 files."outside/sub/x" = ""
 links."allowed/link" = "../outside/sub"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(inside, Cons(through, Nil)) => {
@@ -38,7 +38,7 @@ files."allowed/a.txt" = ""
 files."outside/sub/x" = ""
 links."allowed/link" = "../outside/sub"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(through, Nil) => match perform fs_write(through, "x") {
@@ -61,7 +61,7 @@ stdout = ```
 @ cases.a-url-is-checked-as-the-client-reads-it
 llvm.unimplemented = "generate: the LLVM backend does not write a call that may stop yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match http_get("http://127.0.0.1:18765\\@allowed.example/") {
   Ok(r) => show(&"sent")
@@ -80,7 +80,7 @@ stdout = ```
 @ cases.resolving-is-covered-by-the-permission-for-its-host
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `net_resolve` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform net_resolve("127.0.0.1") {
   Ok(Cons(a, Nil)) => show(&a)
@@ -100,7 +100,7 @@ stdout = ```
 @ cases.resolving-outside-the-permission-is-denied
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `net_resolve` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform net_resolve("localhost") {
   Ok(_) => show(&"resolved")
@@ -127,7 +127,7 @@ stdout = ```
 @ cases.connecting-to-an-address-outside-the-permission-is-denied
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_list` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 let r := Request { method: "GET", url: "http://allowed.example/", headers: Nil, body: Bytes::of_list(Nil) }
 match perform net_addr(r, "127.0.0.1") {
@@ -164,8 +164,7 @@ llvm.unimplemented = "generate: the LLVM backend does not write a function that 
 files."allowed/a.txt" = "inside"
 files."outside/secret" = "secret"
 files."main.nib" = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn read_in_task(path: Text): Result(Text, IoError) ! {∀ A. spawn(() -> A ! {fs_read}), wait} {
   Task::join(perform spawn(() => perform fs_read(path)))
@@ -196,8 +195,7 @@ Ok("inside")
 @ cases.a-task-needs-the-permission-before-the-run
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 files."main.nib" = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 let n := Task::join(perform spawn(() => match perform env("HOME") {
   Ok(_) => 1
@@ -213,8 +211,7 @@ run_error = "the program needs --allow-env to run"
 @ cases.a-handler-around-a-function-that-spawns-does-not-hide-the-task
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 files."main.nib" = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 fn job(): i64 ! {env} {
   match perform env("HOME") {
@@ -232,8 +229,7 @@ run_error = "the program needs --allow-env to run"
 @ cases.a-handler-around-a-spawn-does-not-answer-the-task
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 files."main.nib" = ```nib
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 
 let r := handle {
   Task::join(perform spawn(() => perform env("TAUTO_NO_SUCH_VARIABLE")))
@@ -251,7 +247,7 @@ stdout = "Ok(None)\n"
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_list` yet"
 files."allowed/keep" = ""
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(inside, Cons(outside, Nil)) => {
@@ -282,7 +278,7 @@ Ok(Bytes[0, 255, 120, 156])
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."allowed/keep" = ""
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(inside, Cons(file, Cons(outside, Nil))) => {
@@ -314,7 +310,7 @@ Ok(())
 @ cases.a-stream-connects-to-its-own-listener
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `monotonic_clock` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn bytes_text(r: Result(Bytes, IoError)): Text {
   match r {
@@ -377,7 +373,7 @@ Ok(Bytes[])
 @ cases.a-stream-echoes-what-it-reads
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `tcp_listen` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform tcp_listen("127.0.0.1:0") {
   Ok(l) => match perform tcp_connect(TcpListener::address(&l), None) {
@@ -430,7 +426,7 @@ Ok(Bytes[1, 2, 3])
 @ cases.a-stream-request-past-its-deadline-times-out
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `tcp_listen` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform tcp_listen("127.0.0.1:0") {
   Ok(l) => {
@@ -477,7 +473,7 @@ Err(TimedOut)
 @ cases.a-stream-read-past-its-deadline-takes-what-arrived
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `monotonic_clock` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn bytes_text(r: Result(Bytes, IoError)): Text {
   match r {
@@ -536,7 +532,7 @@ Err(TimedOut)
 @ cases.a-stream-outside-the-permission-is-denied
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `tcp_listen` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 show(&(match perform tcp_listen("127.0.0.1:0") {
   Ok(l) => "listening"
@@ -563,7 +559,7 @@ stdout = ```
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `tcp_listen` yet"
 files."sock/.keep" = ""
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(inside, Cons(outside, Nil)) => {
@@ -617,7 +613,7 @@ files."d/b.txt" = ""
 files."d/a.txt" = ""
 files."d/sub/c.txt" = ""
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(d, Nil) => {
@@ -645,7 +641,7 @@ Ok(["a.txt", "b.txt"])
 @ cases.a-path-is-statted-renamed-and-copied
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn kind(r: Result(Option(FileStat), IoError)): Text {
   match r {
     Ok(None) => "absent"
@@ -705,7 +701,7 @@ true
 @ cases.a-link-is-read-and-a-new-file-never-goes-through-it
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn target(r: Result(Option(Text), IoError)): Text {
   match r {
     Ok(None) => "none"
@@ -778,7 +774,7 @@ Ok("new")
 @ cases.set-mode-sets-what-stat-reads-back
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn exe(r: Result(Option(FileStat), IoError)): Text {
   match r {
     Ok(Some(st)) => if st.executable { "x" } else { "-" }
@@ -837,7 +833,7 @@ stdout = ```
 @ cases.a-file-is-read-under-its-root
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn got(r: Result(Text, IoError)): Text {
   match r {
     Ok(t) => t
@@ -885,7 +881,7 @@ stdout = ```
 @ cases.a-temporary-directory-is-the-runs-to-write
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_temp_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform fs_temp_dir() {
   Ok(d) => {
@@ -916,7 +912,7 @@ Ok(())
 @ cases.a-run-permission-names-the-program
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_text` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 let p := Process {
   program: "sh",
@@ -954,7 +950,7 @@ Some("in")
 @ cases.a-program-sees-only-the-environment-it-is-given
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `environ` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 pub fn home(env: List(Text × Text)): Text ! {proc_run} {
   let p := Process {
@@ -992,7 +988,7 @@ stdout = ```
 @ cases.a-file-lock-is-taken-let-go-and-taken-again
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `fs_create_dir` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn held(r: Result(FileLock, IoError)): Text ! {fs_unlock} {
   match r {
     Ok(l) => {
@@ -1031,7 +1027,7 @@ stdout = ```
 @ cases.a-spawned-program-is-written-read-and-waited-for
 llvm.unimplemented = "generate: the LLVM backend does not write the builtin `Bytes::of_text` yet"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 fn text(r: Result(Bytes, IoError)): Text {
   match r {
     Ok(b) => match Text::of_bytes(b) {
@@ -1092,7 +1088,7 @@ Err(TimedOut)
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `permission` yet"
 files."sub/a.txt" = "inside"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 fn resolved(path: Text): Option(Text) ! {permission, fs_canonicalize} {
   match perform fs_canonicalize(path) {
@@ -1125,7 +1121,7 @@ Some("sh")
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `permission` yet"
 files."allowed/a.txt" = "inside"
 files."main.nib" = ```nib
-import std::builtin::os
+import std::builtin::host
 
 match perform argv() {
   Cons(inside, Cons(outside, Nil)) => {
@@ -1152,11 +1148,29 @@ None
 @ cases.a-task-in-an-uncalled-function-asks-no-permission
 entry = "main.taut"
 files."main.taut" = ```tauto
-import std::builtin::os
-import std::builtin::par
+import std::builtin::host
 fn unused(): Unit ! {∀ T. spawn(() -> T ! {net_resolve})} {
   Task::detach(perform spawn(() => perform net_resolve("localhost")))
 }
 print("ok")
 ```
 stdout = "ok"
+
+// A row written `{Host}` stands for everything the host answers, but a run
+// is asked for, and needs, only what a function performs: a program that
+// only prints starts without being granted `env`, `net`, `read` or any
+// other permission.
+@ cases.a-host-row-asks-only-for-what-the-body-performs
+llvm.unimplemented = 'output: stdout: expected "\"hello\"\n"'
+files."main.nib" = ```nib
+import std::builtin::host
+
+fn serve(): Unit ! {Host} {
+  show(&"hello")
+}
+
+serve()
+```
+stdout = ```
+"hello"
+```

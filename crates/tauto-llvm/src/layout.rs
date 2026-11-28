@@ -100,6 +100,22 @@ fn short(name: &Name) -> String {
     n.rsplit("::").next().unwrap_or(n).to_string()
 }
 
+/// The number of slots a shared borrow of `Slots` lends when it lends all of
+/// them: the capacity is read when it is asked for.
+pub const SLOTS_ALL: &str = "-1";
+
+/// Whether `t` is a shared borrow of `Slots`, which carries its range.
+/// A shared borrow of one is the same borrow: it is the view, with its range.
+pub fn lent_slots(t: &Ty) -> bool {
+    match t {
+        Ty::Ref(a) => match &**a {
+            Ty::Std(StdType::Slots, _) => true,
+            inner => lent_slots(inner),
+        },
+        _ => false,
+    }
+}
+
 pub fn shape(pkg: &Package, t: &Ty) -> R<Shape> {
     Ok(match t {
         Ty::Int(w) => {
@@ -108,6 +124,16 @@ pub fn shape(pkg: &Package, t: &Ty) -> R<Shape> {
         }
         Ty::Bool => Shape::Scalar(Scalar::Bool),
         Ty::Unit | Ty::Never => Shape::Unit,
+        // A shared borrow of `Slots` is the borrow, the first slot it lends
+        // and their number (`SLOTS_ALL`: every slot), so that `Slots::part`
+        // narrows it without allocating.
+        t if lent_slots(t) => Shape::Pair(
+            field(&Ty::Ref(Box::new(Ty::Unit))),
+            field(&Ty::Pair(
+                Box::new(Ty::Int(Width::U64)),
+                Box::new(Ty::Int(Width::U64)),
+            )),
+        ),
         Ty::Ref(a) | Ty::RefMut(a) => match &**a {
             Ty::Slice(_) => return refuse("a `Slice`"),
             _ => Shape::Scalar(Scalar::Borrow),

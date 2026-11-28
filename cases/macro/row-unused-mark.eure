@@ -46,7 +46,7 @@ pub macro fn probe(tag: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error, div}
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "mac.taut" { probe }
 
 pub(open) effect query<R>(r: R): Unit resume 1

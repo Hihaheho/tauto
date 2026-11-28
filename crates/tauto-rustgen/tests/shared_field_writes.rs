@@ -22,10 +22,7 @@ show(&state.big.a)
     let expected = "\"a\"\n\"z\"\n";
     let evaluated = tauto::exec::run(source)
         .unwrap()
-        .outputs
-        .into_iter()
-        .map(|(name, value)| format!("{name} = {value}\n"))
-        .collect::<String>();
+        .stdout;
     assert_eq!(evaluated, expected, "evaluator");
     let package = tauto::nir::compile(source).unwrap();
     let st = package

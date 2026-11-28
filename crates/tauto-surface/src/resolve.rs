@@ -81,6 +81,11 @@ impl Resolver {
         self.declarations.clone()
     }
 
+    /// [`Self::declarations`] without the copy, for reading them.
+    pub fn declarations_ref(&self) -> &Declarations {
+        &self.declarations
+    }
+
     /// Retains each declaration's source spelling independently of later programs.
     pub fn source_modules(&self, modules: &[String]) {
         let modules: std::collections::HashSet<&str> = modules.iter().map(String::as_str).collect();
@@ -712,10 +717,17 @@ impl Resolver {
         for generic in &mut data.generics {
             self.bind(generic, &mut scope, owner, &mut slot);
         }
+        // A field is a parameter of the constructor of the family the
+        // kernel reads the type as: a later field's type may name it
+        // (`ok: Small(n)`), as a later parameter's type may.
         for constructor in &mut data.constructors {
             self.declaration(&mut constructor.name);
-            for (_, ty) in &mut constructor.fields {
-                self.type_term(ty, &mut scope);
+            let mut fields = scope.clone();
+            for (name, ty) in &mut constructor.fields {
+                self.type_term(ty, &mut fields);
+                if let Some(name) = name {
+                    fields.push((name.clone(), Name::Spelled(name.clone())));
+                }
             }
         }
     }

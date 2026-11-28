@@ -175,7 +175,7 @@ pub fn ck_declare_instance_at(
   let g := instance_generics(
     i.generics,
     i.bounds,
-    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil }
+    SigGenerics { generics: Nil, map: Ordmap::empty(), ctors: Nil, plain: Nil }
   )
   if not(instance_legacy_shape(i)) {
     ck_error(&mut c, instance_head_distinct_generics_message(), hspan)

@@ -8,7 +8,7 @@ pub macro fn Log::answer(value: SynExpr): SynExpr { value }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(Log::answer!(1)))
 ````
 stdout = "1\n"
@@ -21,7 +21,7 @@ pub macro fn Log::answer(value: SynExpr): SynExpr { value }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(answer!(1)))
 ````
 macro_error = "macro.unknown"
@@ -35,7 +35,7 @@ pub macro fn Trace::answer(value: SynExpr): SynExpr { quote { 2 } }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(Log::answer!(1)))
 show(&(Trace::answer!(1)))
 ````
@@ -52,7 +52,7 @@ macro fn Log::answer(value: SynExpr): SynExpr { value }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(Log::answer!(1)))
 ````
 macro_error = "macro.private"
@@ -66,7 +66,7 @@ pub macro fn Gen::keep(e: SynExpr, s: SynStmt): List(SynStmt) ! {macro_error, di
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 @Gen::keep!(1)
 fn one(): i64 { 1 }
 show(&one())

@@ -46,7 +46,7 @@ pub(open) struct TbPolicy {
   rules: List(Text × TbRule),
 }
 
-pub fn tb_rule_for(p: TbPolicy, project: Text): TbRule {
+pub fn tb_rule_for(p: TbPolicy, project: Text): TbRule ! {div} {
   var rest := p.rules
   var going := true
   while going {
@@ -112,7 +112,7 @@ pub fn tb_has_index(l: List(TbTrusted), index: Text): Bool {
   }
 }
 
-pub fn tb_one_index(n: Node, found: List(TbTrusted)): Result(TbTrusted, Text) {
+pub fn tb_one_index(n: Node, found: List(TbTrusted)): Result(TbTrusted, Text) ! {div, overflow} {
   let f0 := match tb_fields(n) {
     Ok(f) => f
     Err(e) => {
@@ -184,7 +184,7 @@ pub fn tb_one_index(n: Node, found: List(TbTrusted)): Result(TbTrusted, Text) {
 }
 
 // The `indexes` of a policy, in order.
-pub fn tb_read_indexes(items: List(Node)): Result(List(TbTrusted), Text) {
+pub fn tb_read_indexes(items: List(Node)): Result(List(TbTrusted), Text) ! {div, overflow} {
   var found: List(TbTrusted) := Nil
   var rest := items
   var going := true
@@ -210,7 +210,7 @@ pub fn tb_read_indexes(items: List(Node)): Result(List(TbTrusted), Text) {
 }
 
 // The aliases listed under `key`: at least one, none twice.
-pub fn tb_aliases(fs: List(Text × Node), key: Text): Result(List(Text) × List(Text × Node), Text) {
+pub fn tb_aliases(fs: List(Text × Node), key: Text): Result(List(Text) × List(Text × Node), Text) ! {div, overflow} {
   let p := match tb_required(fs, key) {
     Ok(p) => p
     Err(e) => {
@@ -328,7 +328,7 @@ pub fn tb_remote_indexes(l: List(TbWitness)): List(TbIndex) {
   }
 }
 
-pub fn tb_field_seconds(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) {
+pub fn tb_field_seconds(fs: List(Text × Node), key: Text): Result(u64 × List(Text × Node), Text) ! {div} {
   match tb_field_integer(fs, key) {
     Ok(p) => match tb_seconds(p.fst) {
       Ok(n) => Ok(#(n, p.snd))
@@ -338,7 +338,7 @@ pub fn tb_field_seconds(fs: List(Text × Node), key: Text): Result(u64 × List(T
   }
 }
 
-pub fn tb_rule(fs: List(Text × Node), indexes: List(TbTrusted)): Result(TbRule, Text) {
+pub fn tb_rule(fs: List(Text × Node), indexes: List(TbTrusted)): Result(TbRule, Text) ! {div, overflow} {
   let rq := match tb_field_as(fs, "require", tb_expect_all) {
     Ok(p) => p
     Err(e) => {
@@ -416,7 +416,7 @@ pub fn tb_rev_rules(l: List(Text × TbRule), acc: List(Text × TbRule)): List(Te
   }
 }
 
-pub fn tb_parse_policy(bytes: Bytes): Result(TbPolicy, Text) {
+pub fn tb_parse_policy(bytes: Bytes): Result(TbPolicy, Text) ! {div, overflow} {
   let f0 := match tb_doc_fields_policy(bytes) {
     Ok(f) => f
     Err(e) => {
@@ -520,14 +520,14 @@ pub fn tb_parse_policy(bytes: Bytes): Result(TbPolicy, Text) {
   Ok(TbPolicy { indexes: indexes, defaults: defaults, rules: tb_rev_rules(rules, Nil) })
 }
 
-pub fn tb_doc_fields_policy(bytes: Bytes): Result(List(Text × Node), Text) {
+pub fn tb_doc_fields_policy(bytes: Bytes): Result(List(Text × Node), Text) ! {div, overflow} {
   match tb_strict_parse(bytes, tb_max_policy()) {
     Ok(d) => tb_fields(d)
     Err(e) => Err(e)
   }
 }
 
-pub fn tb_project_rule(n: Node, indexes: List(TbTrusted), before: List(Text × TbRule)): Result(Text × TbRule, Text) {
+pub fn tb_project_rule(n: Node, indexes: List(TbTrusted), before: List(Text × TbRule)): Result(Text × TbRule, Text) ! {div, overflow} {
   let fs := match tb_fields(n) {
     Ok(f) => f
     Err(e) => {

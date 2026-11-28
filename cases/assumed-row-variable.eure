@@ -5,7 +5,7 @@
 // specializes it to the synchronous tier.
 @ cases.assumed-row-variable-runs
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect ask(): i64
 
@@ -52,7 +52,7 @@ rows = "error: `quiet` may perform ask but its row is {}"
 @ cases.assumed-and-supplied-row-variable-runs
 llvm.unimplemented = "generate: the LLVM backend does not write a closure that may stop yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 effect ask(): i64
 

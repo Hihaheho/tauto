@@ -1,0 +1,33 @@
+// A `def` that names a record (`def Row(): Type := { x: i64, y: i64 }`) is
+// that record in the type of a parameter of a function that runs as written
+// (one whose row has `div`, or whose body does arithmetic that can
+// overflow), as it is in a function the kernel checks: its fields are read.
+
+@ cases.a-def-record-parameter-of-a-div-function-has-its-fields
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Row(): Type := { x: i64, y: i64 }
+pub fn f(r: Row()): i64 ! {div} { r.x }
+pub fn g(r: Row): i64 ! {div} { let a := r; a.y }
+#()
+```
+check_errors = []
+
+@ cases.a-def-record-parameter-of-an-arithmetic-function-has-its-fields
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Row(): Type := { x: i64, y: i64 }
+pub fn f(r: Row()): i64 ! {overflow} { r.x + r.y }
+pub fn g(xs: List(Row())): i64 ! {overflow} { match xs { Nil => 0, Cons(r, _) => r.x + r.y } }
+#()
+```
+check_errors = []
+
+@ cases.a-def-record-parameter-of-a-div-function-has-no-other-field
+entry = "main.taut"
+files."main.taut" = ```tauto
+pub def Row(): Type := { x: i64, y: i64 }
+pub fn f(r: Row()): i64 ! {div} { r.z }
+#()
+```
+check_errors = ["@record.x.y has no field `z`"]

@@ -5,7 +5,7 @@
 @ cases.vec-index-in-a-suspending-function
 llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
 source = ```tauto
-import std::builtin::os
+import std::builtin::host
 import std::prelude::collections
 
 fn pick(v: &Vec(u64), i: u64): u64 ! {sleep, out_of_bounds, overflow} {
@@ -160,3 +160,16 @@ let r := handle { outer(&v) } with {
 show(&r)
 ```
 stdout = "21\n"
+
+@ cases.each-forwards-callback-out-of-bounds
+llvm.unimplemented = "generate: the LLVM backend does not write a `handle` with an arm that does not resume yet"
+source = ```nib
+var xs: Vec(nat) := Vec::new()
+Vec::push(&mut xs, 4)
+let reached := handle {
+  Vec::each(&xs, (x: &nat) => { perform out_of_bounds() })
+  true
+} with { out_of_bounds() => false }
+show(&reached)
+```
+stdout = "false\n"

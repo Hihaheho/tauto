@@ -160,12 +160,14 @@ fn main() -> ExitCode {
         .first()
         .is_some_and(|a| matches!(a.as_str(), "--version" | "-V" | "--help" | "-h" | "help"))
     {
-        if args.len() != 1 {
+        // `--version --json` is the only form with a second word.
+        let version_json = args.len() == 2 && args[1] == "--json";
+        if args.len() != 1 && !(version_json && matches!(args[0].as_str(), "--version" | "-V")) {
             return usage();
         }
         match args[0].as_str() {
             "--version" | "-V" => {
-                println!("tauto {}", env!("CARGO_PKG_VERSION"));
+                println!("{}", version_text(version_json));
                 return ExitCode::SUCCESS;
             }
             "--help" | "-h" | "help" => {
@@ -271,6 +273,10 @@ fn main() -> ExitCode {
         return macros::command(&args[1..]);
     }
     if args.first().is_some_and(|a| a == "fmt") {
+        let args = match expand_fmt_dirs(&args) {
+            Ok(args) => args,
+            Err(code) => return code,
+        };
         // The command written in Tauto (`totes/fmtcmd`) is run with `TAUTO_FMT=tote`, to compare
         // it with this one; `tests/fmt_tote.rs` checks that they agree.
         if std::env::var_os("TAUTO_FMT").is_some_and(|v| v == "tote") {
@@ -527,7 +533,13 @@ fn lint_paths(paths: &[String]) -> ExitCode {
         }
         let path = Path::new(p);
         if path.is_dir() {
-            taut_files(path, &mut files);
+            match dir_taut_files(path) {
+                Ok(found) => files.extend(found),
+                Err(error) => {
+                    eprintln!("{p}: {error}");
+                    return ExitCode::from(2);
+                }
+            }
         } else {
             files.push(path.to_path_buf());
         }
@@ -635,6 +647,20 @@ fn lint_json(path: &str, source: &str, shown: &str, error: bool) -> report::Json
 
 /// The `.taut` files under `dir`, in name order, leaving out hidden
 /// directories and `target`. Symbolic links are followed.
+/// The `.taut` files a directory argument of `lint`, `fmt` and `proof-status` stands for. A
+/// directory with a `Tauto.eure` is a tote: its manifest is read first, so a manifest that does
+/// not read is the same error for every command, and then every `.taut` under it is taken
+/// (not `.tauto/`, hidden directories or `target`), in name order. A directory without one is
+/// walked as it is.
+pub(crate) fn dir_taut_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
+    if dir.join("Tauto.eure").is_file() {
+        tauto::manifest::read(dir).map_err(|e| e.to_string())?;
+    }
+    let mut files = Vec::new();
+    taut_files(dir, &mut files);
+    Ok(files)
+}
+
 pub(crate) fn taut_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     walk_taut_files(dir, false, out);
 }
@@ -643,25 +669,7 @@ pub(crate) fn taut_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
 /// directories and `target` are read too and symbolic links are not followed
 /// (what `tauto audit` reads); without it, as [`taut_files`].
 pub(crate) fn walk_taut_files(dir: &Path, every_dir: bool, out: &mut Vec<std::path::PathBuf>) {
-    let Ok(read) = std::fs::read_dir(dir) else {
-        return;
-    };
-    let mut entries: Vec<_> = read
-        .flatten()
-        .filter(|e| !every_dir || !e.file_type().is_ok_and(|t| t.is_symlink()))
-        .map(|e| e.path())
-        .collect();
-    entries.sort();
-    for path in entries {
-        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        if path.is_dir() {
-            if every_dir || (!name.starts_with('.') && name != "target") {
-                walk_taut_files(&path, every_dir, out);
-            }
-        } else if path.extension().is_some_and(|e| e == "taut") {
-            out.push(path);
-        }
-    }
+    tauto::proof_status::taut_files(dir, every_dir, out);
 }
 
 /// The commands of a proof written a step at a time: `check`, `goals`, `try`
@@ -1049,7 +1057,41 @@ fn init_tote(args: &[String]) -> ExitCode {
     tauto_cli_totes::main("initcmd", tote_args).unwrap_or(ExitCode::FAILURE)
 }
 
-/// `tauto fmt [--check] FILE…` as the tote `fmtcmd` runs it, with the permissions it needs.
+/// What `tauto --version` prints: the version, and where the binary was built from. The same
+/// version number covers many commits, so the commit (`-dirty` when the tree differed from it)
+/// and its date are what tell two builds apart. A build outside a git checkout has only the
+/// version.
+fn version_text(json: bool) -> String {
+    let version = env!("CARGO_PKG_VERSION");
+    let commit = option_env!("TAUTO_BUILD_COMMIT");
+    let date = option_env!("TAUTO_BUILD_DATE").unwrap_or("");
+    let dirty = option_env!("TAUTO_BUILD_DIRTY") == Some("true");
+    if json {
+        let field = |v: Option<&str>| v.map_or(report::Json::Null, |v| report::Json::Str(v.into()));
+        return report::Json::Obj(vec![
+            ("version", report::Json::Str(version.into())),
+            ("commit", field(commit)),
+            ("short_commit", field(commit.map(|c| &c[..7]))),
+            ("date", field(commit.map(|_| date))),
+            ("dirty", report::Json::Bool(dirty)),
+        ])
+        .render();
+    }
+    match commit {
+        Some(commit) => {
+            let dirty = if dirty { "-dirty" } else { "" };
+            let date = if date.is_empty() {
+                String::new()
+            } else {
+                format!(" {date}")
+            };
+            format!("tauto {version} ({}{dirty}{date})", &commit[..7])
+        }
+        None => format!("tauto {version}"),
+    }
+}
+
+/// `tauto fmt [--check] PATH…` as the tote `fmtcmd` runs it, with the permissions it needs.
 fn fmt_tote(args: &[String]) -> ExitCode {
     tauto_cli_totes::set_fmt_usage(&usage_text());
     // The formatter of `tauto::fmt` has no step limit, and a long file would run out of the
@@ -1061,7 +1103,27 @@ fn fmt_tote(args: &[String]) -> ExitCode {
     tauto_cli_totes::main("fmtcmd", tote_args).unwrap_or(ExitCode::FAILURE)
 }
 
-/// `tauto fmt [--check] FILE…`: lays the files out again, or with `--check`
+/// `tauto fmt [--check] PATH…` with each directory replaced by the `.taut` files under it
+/// ([`dir_taut_files`]), so that the formatter, here or the tote, is only given files.
+fn expand_fmt_dirs(args: &[String]) -> Result<Vec<String>, ExitCode> {
+    let mut out = vec![args[0].clone()];
+    for a in &args[1..] {
+        if a.starts_with("--") || !Path::new(a).is_dir() {
+            out.push(a.clone());
+            continue;
+        }
+        match dir_taut_files(Path::new(a)) {
+            Ok(files) => out.extend(files.iter().map(|f| f.display().to_string())),
+            Err(error) => {
+                eprintln!("{a}: {error}");
+                return Err(ExitCode::from(2));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// `tauto fmt [--check] PATH…`: lays the files out again, or with `--check`
 /// lists the ones that would change.
 fn format_files(args: &[String]) -> ExitCode {
     let check = args.iter().any(|a| a == "--check");
@@ -1457,7 +1519,7 @@ pub(crate) fn needed_permissions(
 /// standard effects reaching its top level, and `div` when its top level may
 /// not stop (`div`), which lifts the host's step limit.
 pub(crate) fn needed_kinds(rows: &tauto::rows::RowReport) -> Vec<&'static str> {
-    let mut kinds: Vec<&'static str> = tauto::host::permissions(rows.host_effects.iter())
+    let mut kinds: Vec<&'static str> = tauto::host::permissions(rows.used_host_effects())
         .into_iter()
         .collect();
     if rows
@@ -1564,7 +1626,7 @@ fn expand_command(args: &[String]) -> ExitCode {
 }
 
 /// The syntax of every command, one entry per ` | `; its prose is in `usage_text`.
-const USAGE: &str = "tauto run [--backend niri] [--check-ownership] [--steps N] [--yes] [--approve-trust] (FILE | --tote NAME) [-- ARGS…] | tauto lint [--json] [--fix] PATH… | tauto fmt [--check] FILE…\n       \
+const USAGE: &str = "tauto run [--backend niri] [--check-ownership] [--steps N] [--yes] [--approve-trust] (FILE | --tote NAME) [-- ARGS…] | tauto lint [--json] [--fix] PATH… | tauto fmt [--check] PATH…\n       \
          tauto dev [--backend vm] [--steps N] [--yes] [--approve-trust] (FILE | --tote NAME) [-- ARGS…]\n       \
          tauto init [DIR]\n       \
          tauto add (--git URL [--branch NAME | --tag NAME] [--dir DIR [--sparse]] [--project ID] | --path DIR) [NAME] | tauto remove NAME\n       \
@@ -1575,13 +1637,13 @@ const USAGE: &str = "tauto run [--backend niri] [--check-ownership] [--steps N] 
          tauto eval FILE EXPR\n       \
          tauto check [FILE|DIR] [--json] [--verbose] [--summary] [--fix [--dry-run]] [--fresh] [--timings[=json]] [--timeout SECS]\n       \
          tauto goals FILE [--hole NAME] [--json] | tauto assumptions FILE [NAME] [--json]\n       \
-         tauto proof FILE [NAME] [--format block|node|tree|tree-html|natural|json] [--full] [--output FILE] | tauto elaborate FILE [NAME] [--json] | tauto proof-status [PATH] [--json]\n       \
+         tauto proof FILE [NAME] [--format block|node|tree|tree-html|natural|json] [--full] [--output FILE] | tauto elaborate FILE [NAME] [--json] | tauto proof-status [PATH] [--json] [--strict]\n       \
          tauto try FILE --hole NAME --with EXPR [--json] | tauto fill FILE --hole NAME --with EXPR [--json]\n       \
          tauto suggest FILE --hole NAME [--using NAME]... [--verify] [--limit N] [--json] | tauto library FILE [--json]\n       \
          tauto expand FILE --hole NAME --by (intro | match(x) | induction(x) | NAME!(arg)) [--write] [--json]\n       \
          tauto run --backend (vm | rust | javascript) [--explain-budget] PATH\n       \
          tauto COMMAND [ARGS…]\n       \
-         tauto build --backend llvm [--emit llvm|nir] [--export ENTRY]... [--verify] [-o FILE] (FILE | --tote NAME)\n       \
+         tauto build --backend llvm [--emit llvm|nir] [--steps N | --allow-div] [--export ENTRY]... [--verify] [-o FILE] (FILE | --tote NAME)\n       \
          tauto build [--backend rust|javascript] [--emit rust|javascript] [--target node|browser|wasm32-wasip1|wasm32-unknown-unknown] [--declarations] [--explain-budget] [--export ENTRY]... [--release] [--timings[=json]] [--verify] [-o DIR] PATH\n       \
          tauto trust (bundle ROOT ENTRY | verify BUNDLE [--axiom-free])\n       \
          tauto syntax (gen [--check] [DIR] | source DIR NAME | show DIR NAME)\n       \

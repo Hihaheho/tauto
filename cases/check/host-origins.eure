@@ -9,12 +9,12 @@
 @ cases.each-performing-function-is-an-origin
 entry = "main.taut"
 files."log.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 pub fn info(t: Text): Unit ! {stdout} { print(t) }
 ```
 files."clock.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 pub fn today(): Text ! {fs_write} {
   match perform fs_write("/tmp/x", "y") {
@@ -23,7 +23,7 @@ pub fn today(): Text ! {fs_write} {
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "log.taut" { info }
 import "clock.taut" { today }
 
@@ -39,7 +39,7 @@ host_origins.stdout = ["log::info", "main"]
 @ cases.a-lambda-keeps-the-origin-of-its-function
 entry = "main.taut"
 files."lib.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 
 pub fn twice<!e>(f: () -> Unit ! e): Unit ! e { f(); f() }
 pub fn quiet<!e>(f: () -> Unit ! {stdout} ∪ e): Unit ! e {
@@ -49,7 +49,7 @@ pub fn quiet<!e>(f: () -> Unit ! {stdout} ∪ e): Unit ! e {
 }
 ```
 files."main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 import "lib.taut" { twice, quiet }
 
 fn say(): Unit ! {stdout} {
@@ -59,3 +59,112 @@ say()
 quiet(() => perform stdout("hidden"))
 ```
 host_origins.stdout = ["main::say"]
+
+// A task's body that a function hands to the host is performed by the host,
+// so a handler around the call does not answer it: the function that spawns
+// it and the one that performs it are its origins.
+@ cases.a-task-body-is-not-answered-by-a-handler-around-the-spawn
+entry = "main.nib"
+files."main.nib" = ```nib
+import std::builtin::host
+
+fn job(): i64 ! {env} {
+  match perform env("HOME") {
+    Ok(_) => 1
+    Err(_) => 0
+  }
+}
+fn g(): Task(i64) ! {spawn(() -> i64 ! {env})} { perform spawn(() => job()) }
+let t := handle { g() } with { env(name), k => k(Ok(None)) }
+show(&Task::join(t))
+```
+host_origins.env = ["main::job"]
+host_origins.stdout = ["main"]
+host_origins.stdout_flush = ["main"]
+host_origins.wait = ["main"]
+
+// A guard of an arm runs when the arm is tried, so what it performs is
+// performed by the function that holds the handler.
+@ cases.a-guard-of-a-handler-arm-is-an-origin
+entry = "main.nib"
+files."main.nib" = ```nib
+import std::builtin::host
+
+fn has_home(): bool ! {env} {
+  match perform env("HOME") {
+    Ok(_) => true
+    Err(_) => false
+  }
+}
+handle { perform stdout("x") } with {
+  stdout(t), k if has_home() => k(#())
+  stdout(t), k => k(#())
+}
+```
+host_origins.env = ["main::has_home"]
+
+// A task's body is answered by the host, but a handler that answers the
+// same effect elsewhere in the program still takes it away from the function
+// it wraps.
+@ cases.a-handler-that-answers-elsewhere-is-not-a-task
+entry = "main.nib"
+files."main.nib" = ```nib
+import std::builtin::host
+
+fn job(): i64 ! {env} {
+  match perform env("HOME") {
+    Ok(_) => 1
+    Err(_) => 0
+  }
+}
+fn g(): Task(i64) ! {spawn(() -> i64 ! {env})} { perform spawn(() => job()) }
+fn f(): i64 {
+  handle {
+    match perform env("PATH") {
+      Ok(_) => 1
+      Err(_) => 0
+    }
+  } with { env(name), k => k(Ok(None)) }
+}
+let t := handle { g() } with { env(name), k => k(Ok(None)) }
+show(&(Task::join(t) + f()))
+```
+host_origins.env = ["main::job"]
+host_origins.stdout = ["main"]
+host_origins.stdout_flush = ["main"]
+host_origins.wait = ["main"]
+
+// A row that allows a task is not a task: a function whose body spawns
+// nothing performs nothing, whatever its row allows.
+@ cases.a-row-that-allows-a-spawn-is-not-an-origin
+entry = "main.nib"
+files."main.nib" = ```nib
+import std::builtin::host
+
+fn quiet(): Unit ! {spawn(() -> i64 ! {env})} { #() }
+quiet()
+show(&1)
+```
+host_origins.stdout = ["main"]
+host_origins.stdout_flush = ["main"]
+
+// The first entry into the recursive group handles stdout. A second entry
+// reaches the same writer without a handler.
+@ cases.recursive-dependency-keeps-the-origin-at-each-entry
+entry = "main.nib"
+files."log.nib" = ```nib
+import std::builtin::host
+
+pub fn first(stop: Bool): Unit ! {stdout, div} {
+  if stop { perform stdout("ready") } else { second(true) }
+}
+pub fn second(stop: Bool): Unit ! {stdout, div} { first(stop) }
+```
+files."main.nib" = ```nib
+import std::builtin::host
+import "log.nib" { first, second }
+
+handle { first(true) } with { stdout(t), k => k(#()) }
+second(true)
+```
+host_origins.stdout = ["log::first"]

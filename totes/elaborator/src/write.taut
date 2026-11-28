@@ -118,7 +118,7 @@ pub fn elab_write_items(xs: List(ElabItem)): Text {
           )
         )
         ItemInductive(params, sort, f) => Text::concat(elab_write_inductive(params, sort, f), text_newline())
-        ItemSkipped(^name, ^why) => ""
+        ItemSkipped(^name, ^why, _) => ""
         ItemAxiom(name, ty, transparent) => Text::concat(elab_words(["D", name, elab_write_term(ty), "0", elab_transparent(transparent)]), text_newline())
       }
       Text::concat(line, elab_write_items(rest))
@@ -126,16 +126,20 @@ pub fn elab_write_items(xs: List(ElabItem)): Text {
   }
 }
 
-// The declarations skipped, one line each: `skipped NAME: why`.
+// Kernel verdicts precede the functions set apart to run as written.
 pub fn elab_write_skipped(xs: List(ElabItem)): Text {
+  Text::concat(elab_skipped_phase(xs, false), elab_skipped_phase(xs, true))
+}
+
+fn elab_skipped_phase(xs: List(ElabItem), runs: Bool): Text {
   match xs {
     Nil => ""
     Cons(x, rest) => {
       let here := ⊢ Text from match x {
-        ItemSkipped(name, why) => if text_starts_with(name, "#pre ", 0) { "" } else { Text::concat_all(["skipped ", name, ": ", why, text_newline()]) }
+        ItemSkipped(name, why, runtime) => if runtime != runs || text_starts_with(name, "#pre ", 0) { "" } else { Text::concat_all(["skipped ", name, ": ", why, text_newline()]) }
         _ => ""
       }
-      Text::concat(here, elab_write_skipped(rest))
+      Text::concat(here, elab_skipped_phase(rest, runs))
     }
   }
 }

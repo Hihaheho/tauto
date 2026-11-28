@@ -163,14 +163,26 @@ pub fn Prefix::put_of(
 ): Option(Prefix) {
   match c {
     true => Some(
-      Prefix::grown(s, Bool::and_true_right(UHost::eq(i, Prefix::len(s)), UHost::lt(Prefix::len(s), Prefix::cap(s)), Eq::sym(h)))
+      Prefix::grown(
+        s,
+        Bool::and_true_right(
+          UHost::eq(i, Prefix::len(s)),
+          UHost::lt(Prefix::len(s), Prefix::cap(s)),
+          Eq::sym(h)
+        )
+      )
     )
     false => None
   }
 }
 
 pub fn Prefix::put(s: Prefix, i: UHost): Option(Prefix) {
-  Prefix::put_of(s, i, UHost::eq(i, Prefix::len(s)) && UHost::lt(Prefix::len(s), Prefix::cap(s)), Refl)
+  Prefix::put_of(
+    s,
+    i,
+    UHost::eq(i, Prefix::len(s)) && UHost::lt(Prefix::len(s), Prefix::cap(s)),
+    Refl
+  )
 }
 
 // The prefix one shorter, where `i + 1 = len`.
@@ -214,7 +226,12 @@ pub fn Prefix::take(s: Prefix, i: UHost): Option(Prefix) {
   Prefix::take_of(s, i, Nat::eq(Succ(UHost::val(i)), UHost::val(Prefix::len(s))), Refl)
 }
 
-pub fn Prefix::recap_of(s: Prefix, c: UHost, o: Bool, h: o = UHost::le(Prefix::len(s), c)): Option(Prefix) {
+pub fn Prefix::recap_of(
+  s: Prefix,
+  c: UHost,
+  o: Bool,
+  h: o = UHost::le(Prefix::len(s), c)
+): Option(Prefix) {
   match o {
     true => Some(Prefix::Mk(Prefix::len(s), c, Eq::sym(h)))
     false => None
@@ -244,7 +261,13 @@ pub theorem Prefix::put_of_inv(
       UHost::lt(
         Prefix::len(s),
         Prefix::cap(s)
-      ) = true ∧ ((UHost::val(Prefix::len(t)) = Succ(UHost::val(Prefix::len(s))) ∧ Prefix::cap(t) = Prefix::cap(s)))
+      ) = true ∧ (
+        (
+          UHost::val(
+            Prefix::len(t)
+          ) = Succ(UHost::val(Prefix::len(s))) ∧ Prefix::cap(t) = Prefix::cap(s)
+        )
+      )
     )
   )
 ) {
@@ -267,7 +290,12 @@ pub theorem Prefix::take_of_inv(
   h: c = Nat::eq(Succ(UHost::val(i)), UHost::val(Prefix::len(s))),
   t: Prefix,
   p: Prefix::take_of(s, i, c, h) = Some(t)
-): (Nat::eq(Succ(UHost::val(i)), UHost::val(Prefix::len(s))) = true ∧ ((Prefix::len(t) = i ∧ Prefix::cap(t) = Prefix::cap(s)))) {
+): (
+  Nat::eq(
+    Succ(UHost::val(i)),
+    UHost::val(Prefix::len(s))
+  ) = true ∧ ((Prefix::len(t) = i ∧ Prefix::cap(t) = Prefix::cap(s)))
+) {
   match c {
     true => AndIntro(Eq::sym(h), match p {
       Refl => AndIntro(Refl, Refl)
@@ -701,7 +729,12 @@ pub fn Table::keep(s: Table, c: Bool): Option(Table) {
   }
 }
 
-pub theorem Table::keep_inv(s: Table, c: Bool, t: Table, h: Table::keep(s, c) = Some(t)): (c = true ∧ t = s) {
+pub theorem Table::keep_inv(
+  s: Table,
+  c: Bool,
+  t: Table,
+  h: Table::keep(s, c) = Some(t)
+): (c = true ∧ t = s) {
   match c {
     true => AndIntro(Refl, match h {
       Refl => Refl
@@ -722,7 +755,12 @@ pub fn Table::take_test(s: Table, i: UHost, old: Byte, new: Byte): Bool {
 }
 
 // A capacity at least the old one: the same bytes below the old capacity, empty above.
-pub fn Table::recap_of(s: Table, c: UHost, o: Bool, h: o = UHost::le(Table::cap(s), c)): Option(Table) {
+pub fn Table::recap_of(
+  s: Table,
+  c: UHost,
+  o: Bool,
+  h: o = UHost::le(Table::cap(s), c)
+): Option(Table) {
   match o {
     true => Some(Table::Mk(c))
     false => None
@@ -1142,10 +1180,7 @@ pub theorem OccLaws::empty_cap<S, M, u: (
   S,
   UHost,
   UHost
-) -> Bool>(
-  L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu),
-  c: UHost
-): cp(em(c)) = c {
+) -> Bool>(L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu), c: UHost): cp(em(c)) = c {
   match L {
     Mk(q0, p, q1, q2, q3, qc, q4, q5, q6, qd, q7, q8, qe2, q9) => p(c)
   }
@@ -1600,18 +1635,30 @@ pub fn SlotsModel::state<S, M, A, u: (S, UHost, M) -> Bool>(r: &SlotsModel(S, M,
   }
 }
 
-pub fn SlotsModel::mark<S, M, A, u: (S, UHost, M) -> Bool>(r: &SlotsModel(S, M, A, u)): (UHost) -> M {
+pub fn SlotsModel::mark<S, M, A, u: (
+  S,
+  UHost,
+  M
+) -> Bool>(r: &SlotsModel(S, M, A, u)): (UHost) -> M {
   match r {
     Mk(s, k, f, v) => k
   }
 }
 
 // The mark of slot `i`: `mark(r)(i)` as one call (the builtin `Slots::mark`).
-pub fn SlotsModel::mark_at<S, M, A, u: (S, UHost, M) -> Bool>(r: &SlotsModel(S, M, A, u), i: UHost): M {
+pub fn SlotsModel::mark_at<S, M, A, u: (
+  S,
+  UHost,
+  M
+) -> Bool>(r: &SlotsModel(S, M, A, u), i: UHost): M {
   SlotsModel::mark(r)(i)
 }
 
-pub fn SlotsModel::at<S, M, A, u: (S, UHost, M) -> Bool>(r: &SlotsModel(S, M, A, u)): (UHost) -> Option(A) {
+pub fn SlotsModel::at<S, M, A, u: (
+  S,
+  UHost,
+  M
+) -> Bool>(r: &SlotsModel(S, M, A, u)): (UHost) -> Option(A) {
   match r {
     Mk(s, k, f, v) => f
   }
@@ -1646,7 +1693,9 @@ pub theorem SlotsModel::inv_of<S, M, A, u: (
 ): (
   (
     u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true -> some_p(SlotsModel::at(r)(j)) = true
-  ) ∧ (some_p(SlotsModel::at(r)(j)) = true -> u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true)
+  ) ∧ (
+    some_p(SlotsModel::at(r)(j)) = true -> u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true
+  )
 ) {
   match r {
     Mk(s, k, f, v) => v(j)
@@ -1665,13 +1714,16 @@ pub theorem SlotsModel::inv_via<S, M, A: Linear, u: (
   m2: M,
   e: u(t, j, m2) = u(SlotsModel::state(r), j, SlotsModel::mark(r)(j))
 ): (
-  (u(t, j, m2) = true -> some_p(SlotsModel::at(r)(j)) = true) ∧ (
-    some_p(SlotsModel::at(r)(j)) = true -> u(t, j, m2) = true
-  )
+  (
+    u(t, j, m2) = true -> some_p(SlotsModel::at(r)(j)) = true
+  ) ∧ (some_p(SlotsModel::at(r)(j)) = true -> u(t, j, m2) = true)
 ) {
   AndIntro(
     (a: u(t, j, m2) = true) => And::left(SlotsModel::inv_of(r, j))(Eq::trans(Eq::sym(e), a)),
-    (c: some_p(SlotsModel::at(r)(j)) = true) => Eq::trans(e, And::right(SlotsModel::inv_of(r, j))(c))
+    (c: some_p(SlotsModel::at(r)(j)) = true) => Eq::trans(
+      e,
+      And::right(SlotsModel::inv_of(r, j))(c)
+    )
   )
 }
 
@@ -1680,8 +1732,12 @@ pub fn SlotsModel::get<S, M, A: Linear, u: (
   S,
   UHost,
   M
-) -> Bool>(r: &SlotsModel(S, M, A, u), i: UHost, hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true): &A {
-  unwrap(SlotsModel::at(r)(i), And::left(SlotsModel::inv_of(r, i))(hu))
+) -> Bool>(
+  r: &SlotsModel(S, M, A, u),
+  i: UHost,
+  hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true
+): &A {
+  &unwrap(SlotsModel::at(r)(i), And::left(SlotsModel::inv_of(r, i))(hu))
 }
 
 // The element of a used slot, for writing in place (extracts to `Slots::get_mut`).
@@ -1690,7 +1746,11 @@ pub fn SlotsModel::get_mut<S, M, A: Linear, u: (
   S,
   UHost,
   M
-) -> Bool>(r: &mut SlotsModel(S, M, A, u), i: UHost, hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true): &mut A {
+) -> Bool>(
+  r: &mut SlotsModel(S, M, A, u),
+  i: UHost,
+  hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true
+): &mut A {
   unwrap(SlotsModel::at(r)(i), And::left(SlotsModel::inv_of(r, i))(hu))
 }
 
@@ -1801,8 +1861,16 @@ pub theorem SlotsModel::put_inv_b<S, M, A: Linear, u: (
   hb: b = UHost::eq(i, j)
 ): (
   (
-    u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true -> some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true
-  ) ∧ (some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true -> u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true)
+    u(
+      t,
+      j,
+      sel(b, m, SlotsModel::mark(r)(j))
+    ) = true -> some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true
+  ) ∧ (
+    some_p(
+      sel(b, Some(x), SlotsModel::at(r)(j))
+    ) = true -> u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true
+  )
 ) {
   match b {
     true => AndIntro(
@@ -1819,13 +1887,35 @@ pub theorem SlotsModel::put_inv_b<S, M, A: Linear, u: (
       )(
         Eq::trans(
           Eq::sym(
-            OccLaws::put_other(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, j, SlotsModel::mark(r)(j), h, Eq::sym(hb))
+            OccLaws::put_other(
+              L,
+              SlotsModel::state(r),
+              i,
+              SlotsModel::mark(r)(i),
+              m,
+              t,
+              j,
+              SlotsModel::mark(r)(j),
+              h,
+              Eq::sym(hb)
+            )
           ),
           a
         )
       ),
       (c: some_p(SlotsModel::at(r)(j)) = true) => Eq::trans(
-        OccLaws::put_other(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, j, SlotsModel::mark(r)(j), h, Eq::sym(hb)),
+        OccLaws::put_other(
+          L,
+          SlotsModel::state(r),
+          i,
+          SlotsModel::mark(r)(i),
+          m,
+          t,
+          j,
+          SlotsModel::mark(r)(j),
+          h,
+          Eq::sym(hb)
+        ),
         And::right(SlotsModel::inv_of(r, j))(c)
       )
     )
@@ -1904,8 +1994,16 @@ pub theorem SlotsModel::take_inv_b<S, M, A: Linear, u: (
   hb: b = UHost::eq(i, j)
 ): (
   (
-    u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true -> some_p(sel(b, None(<A: A>), SlotsModel::at(r)(j))) = true
-  ) ∧ (some_p(sel(b, None(<A: A>), SlotsModel::at(r)(j))) = true -> u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true)
+    u(
+      t,
+      j,
+      sel(b, m, SlotsModel::mark(r)(j))
+    ) = true -> some_p(sel(b, None(<A: A>), SlotsModel::at(r)(j))) = true
+  ) ∧ (
+    some_p(
+      sel(b, None(<A: A>), SlotsModel::at(r)(j))
+    ) = true -> u(t, j, sel(b, m, SlotsModel::mark(r)(j))) = true
+  )
 ) {
   match b {
     true => AndIntro(
@@ -1931,13 +2029,35 @@ pub theorem SlotsModel::take_inv_b<S, M, A: Linear, u: (
       )(
         Eq::trans(
           Eq::sym(
-            OccLaws::take_other(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, j, SlotsModel::mark(r)(j), h, Eq::sym(hb))
+            OccLaws::take_other(
+              L,
+              SlotsModel::state(r),
+              i,
+              SlotsModel::mark(r)(i),
+              m,
+              t,
+              j,
+              SlotsModel::mark(r)(j),
+              h,
+              Eq::sym(hb)
+            )
           ),
           a
         )
       ),
       (c: some_p(SlotsModel::at(r)(j)) = true) => Eq::trans(
-        OccLaws::take_other(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, j, SlotsModel::mark(r)(j), h, Eq::sym(hb)),
+        OccLaws::take_other(
+          L,
+          SlotsModel::state(r),
+          i,
+          SlotsModel::mark(r)(i),
+          m,
+          t,
+          j,
+          SlotsModel::mark(r)(j),
+          h,
+          Eq::sym(hb)
+        ),
         And::right(SlotsModel::inv_of(r, j))(c)
       )
     )
@@ -2012,7 +2132,54 @@ pub fn SlotsModel::take_elem<S, M, A: Linear, u: (
   L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu),
   h: ta(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = Some(t)
 ): A {
-  SlotsModel::get(r, i, OccLaws::take_live(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, h))
+  unwrap(
+    SlotsModel::at(r)(i),
+    And::left(
+      SlotsModel::inv_of(r, i)
+    )(OccLaws::take_live(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, h))
+  )
+}
+
+// The element `take_elem` takes out of a slot whose cell is `Some(x)`.
+pub theorem SlotsModel::take_elem_eq<S, M, A: Linear, u: (
+  S,
+  UHost,
+  M
+) -> Bool, em: (UHost) -> S, vac: M, cp: (S) -> UHost, pu: (
+  S,
+  UHost,
+  M,
+  M
+) -> Option(S), ta: (
+  S,
+  UHost,
+  M,
+  M
+) -> Option(S), rc: (
+  S,
+  UHost
+) -> Option(S), fu: (
+  S,
+  UHost,
+  UHost
+) -> Bool>(
+  r: SlotsModel(S, M, A, u),
+  i: UHost,
+  m: M,
+  t: S,
+  L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu),
+  h: ta(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = Some(t),
+  x: A,
+  e: SlotsModel::at(r)(i) = Some(x)
+): SlotsModel::take_elem(r, i, m, t, L, h) = x {
+  unwrap_is(
+    SlotsModel::at(r)(i),
+    And::left(
+      SlotsModel::inv_of(r, i)
+    )(OccLaws::take_live(L, SlotsModel::state(r), i, SlotsModel::mark(r)(i), m, t, h)),
+    x,
+    e
+  )
 }
 
 pub fn SlotsModel::take<S, M, A: Linear, u: (
@@ -2113,7 +2280,13 @@ pub theorem SlotsModel::resize_inv_b<S, M, A: Linear, u: (
         false_ne_true(
           Eq::trans(
             hb,
-            OccLaws::used_below(L, SlotsModel::state(r), j, SlotsModel::mark(r)(j), And::right(SlotsModel::inv_of(r, j))(c))
+            OccLaws::used_below(
+              L,
+              SlotsModel::state(r),
+              j,
+              SlotsModel::mark(r)(j),
+              And::right(SlotsModel::inv_of(r, j))(c)
+            )
           )
         )
       )
@@ -2155,7 +2328,16 @@ pub fn SlotsModel::resize<S, M, A: Linear, u: (
     t,
     (j: UHost) => sel(UHost::lt(j, cp(SlotsModel::state(r))), SlotsModel::mark(r)(j), vac),
     SlotsModel::at(r),
-    (j: UHost) => SlotsModel::resize_inv_b(r, g, t, L, h, j, UHost::lt(j, cp(SlotsModel::state(r))), Refl)
+    (j: UHost) => SlotsModel::resize_inv_b(
+      r,
+      g,
+      t,
+      L,
+      h,
+      j,
+      UHost::lt(j, cp(SlotsModel::state(r))),
+      Refl
+    )
   )
 }
 
@@ -2246,9 +2428,15 @@ pub theorem SlotsModel::swap_inv_b<S, M, A: Linear, u: (
   hb: b = UHost::eq(i, j)
 ): (
   (
-    u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true -> some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true
+    u(
+      SlotsModel::state(r),
+      j,
+      SlotsModel::mark(r)(j)
+    ) = true -> some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true
   ) ∧ (
-    some_p(sel(b, Some(x), SlotsModel::at(r)(j))) = true -> u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true
+    some_p(
+      sel(b, Some(x), SlotsModel::at(r)(j))
+    ) = true -> u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true
   )
 ) {
   match b {
@@ -2457,7 +2645,7 @@ pub fn SlotsModel::slice<S, M, A: Linear, u: (
   hi: UHost,
   L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu),
   hf: fu(SlotsModel::state(r), lo, hi) = true
-): ∀ j: UHost. (UHost::le(lo, j) = true) -> (UHost::lt(j, hi) = true) -> A {
+): ∀ j: UHost. (UHost::le(lo, j) = true) -> (UHost::lt(j, hi) = true) -> &A {
   (j: UHost) => (a: UHost::le(lo, j) = true) => (b: UHost::lt(j, hi) = true) => SlotsModel::get(
     r,
     j,
@@ -2465,7 +2653,10 @@ pub fn SlotsModel::slice<S, M, A: Linear, u: (
   )
 }
 
-pub theorem SlotsModel::unwrap_some<A: Linear>(o: Option(A), h: some_p(o) = true): o = Some(unwrap(o, h)) {
+pub theorem SlotsModel::unwrap_some<A: Linear>(
+  o: Option(A),
+  h: some_p(o) = true
+): o = Some(unwrap(o, h)) {
   match o {
     Some(x) => Refl
     None => match h {
@@ -2484,8 +2675,8 @@ pub theorem SlotsModel::get_eq<S, M, A: Linear, u: (
   hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true,
   x: A,
   e: SlotsModel::at(r)(i) = Some(x)
-): SlotsModel::get(r, i, hu) = x {
-  unwrap_is(SlotsModel::at(r)(i), And::left(SlotsModel::inv_of(r, i))(hu), x, e)
+): SlotsModel::get(r, i, hu) = &x {
+  Eq::congr(⟦&□⟧, unwrap_is(SlotsModel::at(r)(i), And::left(SlotsModel::inv_of(r, i))(hu), x, e))
 }
 
 // The element read back after a `put` of it.
@@ -2518,13 +2709,20 @@ pub theorem SlotsModel::get_put_same<S, M, A: Linear, u: (
   t: S,
   L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu),
   h: pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = Some(t),
-  hu: u(SlotsModel::state(SlotsModel::put(r, i, m, x, t, L, h)), i, SlotsModel::mark(SlotsModel::put(r, i, m, x, t, L, h))(i)) = true
-): SlotsModel::get(SlotsModel::put(r, i, m, x, t, L, h), i, hu) = x {
-  unwrap_is(
-    SlotsModel::at(SlotsModel::put(r, i, m, x, t, L, h))(i),
-    And::left(SlotsModel::inv_of(SlotsModel::put(r, i, m, x, t, L, h), i))(hu),
-    x,
-    sel_true(UHost::eq(i, i), Some(x), SlotsModel::at(r)(i), UHost::eq_refl(i))
+  hu: u(
+    SlotsModel::state(SlotsModel::put(r, i, m, x, t, L, h)),
+    i,
+    SlotsModel::mark(SlotsModel::put(r, i, m, x, t, L, h))(i)
+  ) = true
+): SlotsModel::get(SlotsModel::put(r, i, m, x, t, L, h), i, hu) = &x {
+  Eq::congr(
+    ⟦&□⟧,
+    unwrap_is(
+      SlotsModel::at(SlotsModel::put(r, i, m, x, t, L, h))(i),
+      And::left(SlotsModel::inv_of(SlotsModel::put(r, i, m, x, t, L, h), i))(hu),
+      x,
+      sel_true(UHost::eq(i, i), Some(x), SlotsModel::at(r)(i), UHost::eq_refl(i))
+    )
   )
 }
 
@@ -2561,15 +2759,22 @@ pub theorem SlotsModel::get_put_other<S, M, A: Linear, u: (
   j: UHost,
   ne: UHost::eq(i, j) = false,
   hu1: u(SlotsModel::state(r), j, SlotsModel::mark(r)(j)) = true,
-  hu2: u(SlotsModel::state(SlotsModel::put(r, i, m, x, t, L, h)), j, SlotsModel::mark(SlotsModel::put(r, i, m, x, t, L, h))(j)) = true
+  hu2: u(
+    SlotsModel::state(SlotsModel::put(r, i, m, x, t, L, h)),
+    j,
+    SlotsModel::mark(SlotsModel::put(r, i, m, x, t, L, h))(j)
+  ) = true
 ): SlotsModel::get(SlotsModel::put(r, i, m, x, t, L, h), j, hu2) = SlotsModel::get(r, j, hu1) {
-  unwrap_is(
-    SlotsModel::at(SlotsModel::put(r, i, m, x, t, L, h))(j),
-    And::left(SlotsModel::inv_of(SlotsModel::put(r, i, m, x, t, L, h), j))(hu2),
-    SlotsModel::get(r, j, hu1),
-    Eq::trans(
-      sel_false(UHost::eq(i, j), Some(x), SlotsModel::at(r)(j), ne),
-      SlotsModel::unwrap_some(SlotsModel::at(r)(j), And::left(SlotsModel::inv_of(r, j))(hu1))
+  Eq::congr(
+    ⟦&□⟧,
+    unwrap_is(
+      SlotsModel::at(SlotsModel::put(r, i, m, x, t, L, h))(j),
+      And::left(SlotsModel::inv_of(SlotsModel::put(r, i, m, x, t, L, h), j))(hu2),
+      unwrap(SlotsModel::at(r)(j), And::left(SlotsModel::inv_of(r, j))(hu1)),
+      Eq::trans(
+        sel_false(UHost::eq(i, j), Some(x), SlotsModel::at(r)(j), ne),
+        SlotsModel::unwrap_some(SlotsModel::at(r)(j), And::left(SlotsModel::inv_of(r, j))(hu1))
+      )
     )
   )
 }
@@ -2579,7 +2784,7 @@ pub fn SlotsModel::try_get<S, M, A: Linear, u: (
   S,
   UHost,
   M
-) -> Bool>(r: &SlotsModel(S, M, A, u), i: UHost): Option(A) {
+) -> Bool>(r: &SlotsModel(S, M, A, u), i: UHost): Option(&A) {
   match u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) eqn hu {
     false => None
     true => Some(SlotsModel::get(r, i, hu))
@@ -2685,7 +2890,21 @@ pub theorem SlotsModel::try_put_is_gen<S, M, A: Linear, u: (
   m: M,
   x: A,
   L: OccLaws(S, M, u, em, vac, cp, pu, ta, rc, fu)
-): SlotsModel::try_put(r, i, m, x, L) = SlotsModel::try_put_gen(r, i, m, x, L, pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m), Refl) {
+): SlotsModel::try_put(
+  r,
+  i,
+  m,
+  x,
+  L
+) = SlotsModel::try_put_gen(
+  r,
+  i,
+  m,
+  x,
+  L,
+  pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m),
+  Refl
+) {
   Refl
 }
 
@@ -2720,14 +2939,24 @@ pub theorem SlotsModel::try_put_gen_some<S, M, A: Linear, u: (
   ho: pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = o,
   t: S,
   e: o = Some(t)
-): SlotsModel::try_put_gen(r, i, m, x, L, o, ho) = Some(SlotsModel::put(r, i, m, x, t, L, Eq::trans(ho, e))) {
+): SlotsModel::try_put_gen(
+  r,
+  i,
+  m,
+  x,
+  L,
+  o,
+  ho
+) = Some(SlotsModel::put(r, i, m, x, t, L, Eq::trans(ho, e))) {
   match o {
     None => match e {
     }
     Some(t2) => Eq::subst(
       y => (
         h2: pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = Some(y)
-      ) -> Some(SlotsModel::put(r, i, m, x, t2, L, ho)) = Some(SlotsModel::put(r, i, m, x, y, L, h2)),
+      ) -> Some(
+        SlotsModel::put(r, i, m, x, t2, L, ho)
+      ) = Some(SlotsModel::put(r, i, m, x, y, L, h2)),
       SlotsModel::some_inj(t2, t, e),
       (h2: pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m) = Some(t2)) => Refl
     )(Eq::trans(ho, e))
@@ -2805,7 +3034,17 @@ pub theorem SlotsModel::try_put_some<S, M, A: Linear, u: (
 ): SlotsModel::try_put(r, i, m, x, L) = Some(SlotsModel::put(r, i, m, x, t, L, h)) {
   Eq::trans(
     SlotsModel::try_put_is_gen(r, i, m, x, L),
-    SlotsModel::try_put_gen_some(r, i, m, x, L, pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m), Refl, t, h)
+    SlotsModel::try_put_gen_some(
+      r,
+      i,
+      m,
+      x,
+      L,
+      pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m),
+      Refl,
+      t,
+      h
+    )
   )
 }
 
@@ -2841,7 +3080,16 @@ pub theorem SlotsModel::try_put_none<S, M, A: Linear, u: (
 ): SlotsModel::try_put(r, i, m, x, L) = None(<A: SlotsModel(S, M, A, u)>) {
   Eq::trans(
     SlotsModel::try_put_is_gen(r, i, m, x, L),
-    SlotsModel::try_put_gen_none(r, i, m, x, L, pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m), Refl, h)
+    SlotsModel::try_put_gen_none(
+      r,
+      i,
+      m,
+      x,
+      L,
+      pu(SlotsModel::state(r), i, SlotsModel::mark(r)(i), m),
+      Refl,
+      h
+    )
   )
 }
 
@@ -2854,7 +3102,7 @@ pub fn SlotsModel::try_get_gen<S, M, A: Linear, u: (
   i: UHost,
   b: Bool,
   hb: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = b
-): Option(A) {
+): Option(&A) {
   match b {
     false => None
     true => Some(SlotsModel::get(r, i, hb))
@@ -2868,7 +3116,10 @@ pub theorem SlotsModel::try_get_is_gen<S, M, A: Linear, u: (
 ) -> Bool>(
   r: SlotsModel(S, M, A, u),
   i: UHost
-): SlotsModel::try_get(r, i) = SlotsModel::try_get_gen(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl) {
+): SlotsModel::try_get(
+  r,
+  i
+) = SlotsModel::try_get_gen(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl) {
   Refl
 }
 
@@ -2900,7 +3151,7 @@ pub theorem SlotsModel::try_get_gen_none<S, M, A: Linear, u: (
   b: Bool,
   hb: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = b,
   e: b = false
-): SlotsModel::try_get_gen(r, i, b, hb) = None(<A: A>) {
+): SlotsModel::try_get_gen(r, i, b, hb) = None {
   match b {
     false => Refl
     true => match e {
@@ -2918,7 +3169,10 @@ pub theorem SlotsModel::try_get_some<S, M, A: Linear, u: (
   i: UHost,
   hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = true
 ): SlotsModel::try_get(r, i) = Some(SlotsModel::get(r, i, hu)) {
-  Eq::trans(SlotsModel::try_get_is_gen(r, i), SlotsModel::try_get_gen_some(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl, hu))
+  Eq::trans(
+    SlotsModel::try_get_is_gen(r, i),
+    SlotsModel::try_get_gen_some(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl, hu)
+  )
 }
 
 pub theorem SlotsModel::try_get_none<S, M, A: Linear, u: (
@@ -2929,8 +3183,11 @@ pub theorem SlotsModel::try_get_none<S, M, A: Linear, u: (
   r: SlotsModel(S, M, A, u),
   i: UHost,
   hu: u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)) = false
-): SlotsModel::try_get(r, i) = None(<A: A>) {
-  Eq::trans(SlotsModel::try_get_is_gen(r, i), SlotsModel::try_get_gen_none(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl, hu))
+): SlotsModel::try_get(r, i) = None {
+  Eq::trans(
+    SlotsModel::try_get_is_gen(r, i),
+    SlotsModel::try_get_gen_none(r, i, u(SlotsModel::state(r), i, SlotsModel::mark(r)(i)), Refl, hu)
+  )
 }
 
 pub fn SlotsModel::opt_or<A: Type>(d: A, o: Option(A)): A {
@@ -3017,10 +3274,7 @@ pub theorem occ_laws<S, M>(
       h,
       n
     ),
-    s => c => t => h => Occupancy::recap_cap(
-      <S: S, M: M, s: s, c: c, t: t, pm: pm, ps: ps>,
-      h
-    ),
+    s => c => t => h => Occupancy::recap_cap(<S: S, M: M, s: s, c: c, t: t, pm: pm, ps: ps>, h),
     s => a => b => i => m => h => lo => hi => Occupancy::full_used(
       <S: S, M: M, s: s, a: a, b: b, i: i, m: m, pm: pm, ps: ps>,
       h,

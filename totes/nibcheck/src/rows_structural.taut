@@ -3,6 +3,8 @@ import "../../ordmap/src/ordmap.taut"
 import std::base
 import std::text
 import std::map
+import std::list
+import "numeral.taut"
 import "rows_base.taut"
 import "../../identity/src/identity.taut"
 
@@ -497,8 +499,17 @@ pub fn rows_shadow_all(names: Ordmap(Text, RowSize), ns: List(Text)): Ordmap(Tex
   }
 }
 
-pub fn rows_digits_zero(digits: Text): Bool {
-  digits == "0"
+// Compare the magnitude of an Integer token. Separators and leading zeros
+// have no weight; a nonzero decrement must fit the checker's numeral range.
+pub fn rows_numeral_matches(digits: Text, zero: Bool): Bool {
+  let bytes := List::filter((b: Nat) => b != 95, Text::bytes(digits))
+  match bytes {
+    Nil => false
+    Cons(_, _) => ⊢ Bool from match List::drop_while((b: Nat) => b == 48, bytes) {
+      Nil => zero
+      Cons(first, rest) => not(zero) && nat_numeral_fits(Text::Mk(Cons(first, rest)))
+    }
+  }
 }
 
 mutual {
@@ -542,7 +553,7 @@ pub fn rows_size_minus(c: RowScan, arguments: List(SurfaceTerm), names: Ordmap(T
     Cons(a, more) => ⊢ RowSize from match more {
       Cons(b, none) => ⊢ RowSize from match none {
         Nil => ⊢ RowSize from match b.kind {
-          SkNat(digits) => ⊢ RowSize from match rows_size_is_nonzero(rows_size(c, a, names)) && not(rows_digits_zero(digits)) {
+          SkNat(digits) => ⊢ RowSize from match rows_size_is_nonzero(rows_size(c, a, names)) && rows_numeral_matches(digits, false) {
             true => SizePart
             false => SizeOther
           }
@@ -559,7 +570,7 @@ pub fn rows_size_minus(c: RowScan, arguments: List(SurfaceTerm), names: Ordmap(T
 
 pub fn rows_is_zero(t: SurfaceTerm): Bool {
   match t.kind {
-    SkNat(digits) => rows_digits_zero(digits)
+    SkNat(digits) => rows_numeral_matches(digits, true)
     _ => false
   }
 }

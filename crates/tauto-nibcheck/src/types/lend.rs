@@ -61,17 +61,26 @@ pub fn expand_lends(program: &mut Program, per_file: &mut [Vec<Stmt>]) {
     {
         return;
     }
-    let class = report
-        .classes
-        .keys()
-        .find(|n| n.as_str() == "Lend")
-        .cloned();
+    // The classes of `std::lend`, by whatever name the program reads them:
+    // a file that only uses a type with `struct &T` does not import them.
+    let named = |c: &str| {
+        let mut found: Vec<&Name> = report
+            .classes
+            .keys()
+            .filter(|n| n.as_str().rsplit("::").next() == Some(c))
+            .collect();
+        found.sort_by_key(|n| n.as_str().len());
+        found.first().map(|n| (*n).clone())
+    };
+    let class = named("Lend");
+    let clone_class = named("Clone");
     if class.is_none() && !rc {
         return;
     }
     let e = Expander {
         report: &report,
         class,
+        clone_class,
         copies: RefCell::new(report.lent_copies.clone()),
         lends: RefCell::new(report.orig_lends.clone()),
         rc_reads: RefCell::new(report.rc_reads.clone()),
@@ -91,6 +100,8 @@ pub fn expand_lends(program: &mut Program, per_file: &mut [Vec<Stmt>]) {
 struct Expander<'a> {
     report: &'a TypeReport,
     class: Option<Name>,
+    /// `Clone`, which copies a `&T` given as a duplicable `T`.
+    clone_class: Option<Name>,
     /// The spans not yet written: each is written once, at the first term
     /// of that span the walk finishes.
     copies: RefCell<HashSet<Span>>,
@@ -187,9 +198,9 @@ impl Expander<'_> {
             // `&orig x` given as `&T`.
             *t = self.call("lend", t);
         }
-        // A `&T` given as a duplicable `T` is copied by `owned`.
+        // A `&T` given as a duplicable `T` is copied by `Clone::clone`.
         if self.copies.borrow_mut().remove(&t.span) {
-            *t = self.call("owned", t);
+            *t = Self::call_of(self.clone_class.as_ref(), "clone", t);
         }
     }
 
@@ -255,7 +266,12 @@ impl Expander<'_> {
     /// `Lend::method(t)`. Without the class (a program read without the
     /// prelude) nothing is lent, and `t` stays.
     fn call(&self, method: &str, t: &SurfaceTerm) -> SurfaceTerm {
-        let Some(class) = &self.class else {
+        Self::call_of(self.class.as_ref(), method, t)
+    }
+
+    /// `class::method(t)`, or `t` without the class.
+    fn call_of(class: Option<&Name>, method: &str, t: &SurfaceTerm) -> SurfaceTerm {
+        let Some(class) = class else {
             return t.clone();
         };
         let span = t.span;

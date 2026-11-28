@@ -44,7 +44,7 @@ pub(open) inductive DisplayList: Type { Mk(items: List(Item)): DisplayList }
 ```
 files."main.taut" = ```tauto
 import std::base
-import std::builtin::os
+import std::builtin::host
 import "d.taut"
 fn paint(px: &mut Vec(u32), l: List(Item)): Unit {
   match l {
@@ -203,7 +203,7 @@ dependencies { lib { path = "../lib" } }
 ```
 files."lib/Tauto.eure" = 'package { name = "lib" }'
 files."lib/src/library.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 pub fn three(): Nat ! {stdout, stdout_flush} {
   let value := Some(3)
   show(&0)

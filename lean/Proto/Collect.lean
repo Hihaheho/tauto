@@ -77,12 +77,18 @@ theorem reach_of_erase {H : Heap Obj} {v w : Obj} (h : Reach (H.erase v) w) : Re
   | root hl hr => exact Reach.root (List.mem_of_mem_erase hl) hr
   | step _ hl he ih => exact Reach.step ih (List.mem_of_mem_erase hl) he
 
+/-- Releasing zero-count objects preserves the entire reachability relation. -/
+theorem drain_reach_iff {H H' : Heap Obj} (hd : Drain H H') {w : Obj} :
+    Reach H' w ↔ Reach H w := by
+  induction hd with
+  | done => exact Iff.rfl
+  | step H v H' _ hf _ ih =>
+    exact ih.trans ⟨reach_of_erase, reach_erase (free_not_reach hf)⟩
+
 /-- A free never takes a reachable object. -/
 theorem drain_keeps_reachable {H H' : Heap Obj} (hd : Drain H H') {w : Obj} (h : Reach H w) :
     w ∈ H'.live := by
-  induction hd with
-  | done => exact reach_live h
-  | step H v H' _ hf _ ih => exact ih (reach_erase (free_not_reach hf) h)
+  exact reach_live ((drain_reach_iff hd).mpr h)
 
 omit [DecidableEq Obj] in
 /-- The edges in a walk taken backwards. -/

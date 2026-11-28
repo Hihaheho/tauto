@@ -1,4 +1,4 @@
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 import "../bind/serde_json.taut"
 
 pub fn main() ! {stdout, stdout_flush} {

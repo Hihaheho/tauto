@@ -150,6 +150,57 @@ pub struct Slots<S, M, A> {
     items: Vec<Option<A>>,
 }
 
+/// A shared borrow of a `Slots`: the slots, the first one it lends and the
+/// number of them. Every read of a `Slots` reads through one, so `part`
+/// narrows it without copying; it is copied as the borrow it is.
+#[derive(Debug)]
+pub struct SlotsRef<'a, S, M, A> {
+    slots: &'a Slots<S, M, A>,
+    lo: usize,
+    n: usize,
+}
+
+impl<S, M, A> Clone for SlotsRef<'_, S, M, A> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<S, M, A> Copy for SlotsRef<'_, S, M, A> {}
+
+impl<'a, S, M, A> SlotsRef<'a, S, M, A> {
+    /// Every slot of `slots`.
+    pub fn of(slots: &'a Slots<S, M, A>) -> Self {
+        SlotsRef {
+            slots,
+            lo: 0,
+            n: slots.items.len(),
+        }
+    }
+
+    fn items(&self) -> &'a [Option<A>] {
+        &self.slots.items[self.lo..self.lo + self.n]
+    }
+}
+
+impl<'a, S, M, A> From<&'a Slots<S, M, A>> for SlotsRef<'a, S, M, A> {
+    fn from(slots: &'a Slots<S, M, A>) -> Self {
+        SlotsRef::of(slots)
+    }
+}
+
+impl<'a, S, M, A> From<&'a mut Slots<S, M, A>> for SlotsRef<'a, S, M, A> {
+    fn from(slots: &'a mut Slots<S, M, A>) -> Self {
+        SlotsRef::of(slots)
+    }
+}
+
+impl<'a, S, M, A> From<&'a SlotsRef<'a, S, M, A>> for SlotsRef<'a, S, M, A> {
+    fn from(r: &'a SlotsRef<'a, S, M, A>) -> Self {
+        *r
+    }
+}
+
 fn slot(i: u64, len: usize) -> usize {
     usize::try_from(i)
         .ok()
@@ -170,34 +221,60 @@ pub fn slots_new<S, M: Clone, A>(cap: u64, s0: S, m0: M) -> Slots<S, M, A> {
     }
 }
 
-/// `Slots::copy(r, s0, m0)`: the capacity of `r`, its filled places copied,
-/// every mark `m0`, state `s0`.
-pub fn slots_copy<S, M: Clone, A: Clone>(r: &Slots<S, M, A>, s0: S, m0: M) -> Slots<S, M, A> {
+/// `Slots::copy(r, s0, m0)`: as many places as `r` lends, its filled places
+/// copied, every mark `m0`, state `s0`.
+pub fn slots_copy<'a, S: 'a, M: Clone + 'a, A: Clone + 'a>(
+    r: impl Into<SlotsRef<'a, S, M, A>>,
+    s0: S,
+    m0: M,
+) -> Slots<S, M, A> {
+    let items = r.into().items().to_vec();
     Slots {
         state: s0,
-        marks: vec![m0.clone(); r.items.len()],
+        marks: vec![m0.clone(); items.len()],
         vacant: m0,
-        items: r.items.clone(),
+        items,
     }
 }
 
-pub fn slots_state<S: Clone, M, A>(r: &Slots<S, M, A>) -> S {
-    r.state.clone()
+/// `Slots::part(r, lo, n)`: the `n` places from `lo` of those `r` lends.
+pub fn slots_part<'a, S: 'a, M: 'a, A: 'a>(
+    r: impl Into<SlotsRef<'a, S, M, A>>,
+    lo: u64,
+    n: u64,
+) -> SlotsRef<'a, S, M, A> {
+    let r = r.into();
+    let lo = usize::try_from(lo).ok().filter(|&lo| lo <= r.n);
+    let n = usize::try_from(n).ok();
+    match lo.zip(n).filter(|(lo, n)| lo + n <= r.n) {
+        Some((lo, n)) => SlotsRef {
+            slots: r.slots,
+            lo: r.lo + lo,
+            n,
+        },
+        None => panic!("Slots::part: a range past the slots"),
+    }
 }
 
-pub fn slots_mark<S, M: Clone, A>(r: &Slots<S, M, A>, i: u64) -> M {
+pub fn slots_state<'a, S: Clone + 'a, M: 'a, A: 'a>(r: impl Into<SlotsRef<'a, S, M, A>>) -> S {
+    r.into().slots.state.clone()
+}
+
+pub fn slots_mark<'a, S: 'a, M: Clone + 'a, A: 'a>(r: impl Into<SlotsRef<'a, S, M, A>>, i: u64) -> M {
+    let r = r.into().slots;
     match usize::try_from(i).ok().filter(|&j| j < r.marks.len()) {
         Some(j) => r.marks[j].clone(),
         None => r.vacant.clone(),
     }
 }
 
-pub fn slots_cap<S, M, A>(r: &Slots<S, M, A>) -> u64 {
-    r.items.len() as u64
+pub fn slots_cap<'a, S: 'a, M: 'a, A: 'a>(r: impl Into<SlotsRef<'a, S, M, A>>) -> u64 {
+    r.into().n as u64
 }
 
-pub fn slots_get<S, M, A>(r: &Slots<S, M, A>, i: u64) -> &A {
-    r.items[slot(i, r.items.len())]
+pub fn slots_get<'a, S: 'a, M: 'a, A: 'a>(r: impl Into<SlotsRef<'a, S, M, A>>, i: u64) -> &'a A {
+    let items = r.into().items();
+    items[slot(i, items.len())]
         .as_ref()
         .expect("Slots::get: the slot is empty")
 }
@@ -1490,7 +1567,7 @@ pub use crate::signal::{
 };
 pub use cells::*;
 
-/// The stream requests generated code calls by name (`std/builtin/os.taut`);
+/// The stream requests generated code calls by name (`std/builtin/host.taut`);
 /// the others give a `List` and are wrapped by the generated crate.
 pub use crate::child::{os_child_close, os_child_close_stdin, os_child_read, os_child_write};
 pub use crate::http::{os_http_close, os_http_read, os_http_write};

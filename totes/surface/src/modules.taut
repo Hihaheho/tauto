@@ -88,11 +88,11 @@ pub fn surface_with_visibility(s: SurfaceStmt, v: SurfaceVis): SurfaceStmt {
     StInductive(SurfaceInductiveMk(name, params, sort, constructors, start, end, ^visibility)) => StInductive(
       SurfaceInductiveMk(name, params, sort, constructors, start, end, v)
     )
-    StStruct(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows)) => StStruct(
-      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, v, unused_generics, rows)
+    StStruct(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows, bounds)) => StStruct(
+      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, v, unused_generics, rows, bounds)
     )
-    StEnum(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows)) => StEnum(
-      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, v, unused_generics, rows)
+    StEnum(SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, ^visibility, unused_generics, rows, bounds)) => StEnum(
+      SurfaceDataMk(kind, name, generics, constructors, start, end, coerce_level, coerce_field, v, unused_generics, rows, bounds)
     )
     StEffect(SurfaceEffectMk(name, generics, params, result, r#resume, start, end, set, unused_generics, bounds, ^visibility, rows)) => StEffect(
       SurfaceEffectMk(name, generics, params, result, r#resume, start, end, set, unused_generics, bounds, v, rows)

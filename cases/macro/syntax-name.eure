@@ -15,7 +15,7 @@ pub macro fn view(value: view::Aif): SynExpr { value.tauto_expr }
 ````
 files."main.taut" = ````tauto
 import "macro.taut"
-import std::builtin::os
+import std::builtin::host
 show(&(view!(`${1} then ${2} else ${3}`)))
 ````
 stdout = "1\n"

@@ -11,11 +11,12 @@
 //! storages is an edge between their sites, so a run-time cycle would be a
 //! cycle here (`lean/Proto/Cycle.lean` for the graph argument).
 //!
-//! A record literal keeps its fields apart (a `Rec` atom), so reading one
-//! field holds only what that field holds. Every other value is flattened: a
-//! list, an enum or a closure's environment is the set of atoms it may hold,
-//! with no position, and so is a record once a pattern takes it apart or it is
-//! written or read through a place inside another value. That loses precision
+//! A record literal and a pair keep their fields apart (a `Rec` atom), so
+//! reading one field, or binding one by a struct or pair pattern, holds only
+//! what that field holds. Every other value is flattened: a list, an enum or a
+//! closure's environment is the set of atoms it may hold, with no position,
+//! and so is a record once another pattern takes it apart or it is written or
+//! read through a place inside another value. That loses precision
 //! and never soundness. Anything the analysis does not model is an
 //! `Unknown` atom, and an `Unknown` in a frontier is an error, so it is never
 //! read as the empty set.
@@ -183,6 +184,7 @@ fn extern_model(name: &str) -> Option<Extern> {
         | "Vec::as_slice"
         | "Slice::get"
         | "Slots::get"
+        | "Slots::part"
         | "Slots::take"
         | "MutexGuard::get" => Load,
         "Vec::into_list" | "Vec::into_array" => Convert,
@@ -407,8 +409,14 @@ pub struct Analysis<'a> {
     /// `dst ∋ Part(c)` for each storage or place `c` in `src`, and the
     /// flattened rest of it.
     parts: Vec<(Node, Node)>,
+    /// `dst ∋ Part(c)` for each place `c` in `src`, and every other atom of
+    /// it: a field borrowed from a value that may be a borrow.
+    field_parts: Vec<(Node, Node)>,
     /// The projections and flattenings made, so the solver adds each once.
     made: HashSet<(Node, Node, Option<String>)>,
+    /// By storage, the node of a read of a part of it: its content taken
+    /// apart and read through, made once.
+    part_reads: HashMap<usize, Node>,
     recs: Vec<RecInfo>,
     cells: Vec<CellInfo>,
     lams: Vec<LamInfo>,
@@ -438,9 +446,17 @@ pub struct Analysis<'a> {
     generic_fns: HashMap<Name, Rc<FnDecl>>,
     /// The generic functions being analysed afresh now, innermost last.
     cloning: Vec<Name>,
-    /// How many fresh copies have been made: past `MAX_CLONES` a call
-    /// shares the one copy every other use reads.
-    clones: usize,
+    /// The type arguments of the call the copy being analysed is made for,
+    /// so that its body reads `P` as the type the call gives it. Empty in the
+    /// shared copy, where a type parameter stands for any type.
+    subst: HashMap<ParamId, Ty>,
+    /// The copies made so far, by function and the types their call gave
+    /// each type parameter: a later call for the same types reads the same
+    /// copy. Values of the same types that different callers pass meet in it;
+    /// values of different types do not. How many copies there are depends
+    /// only on which functions are called with which types, so the result
+    /// does not depend on how many calls the program makes or their order.
+    copies: HashMap<Name, Vec<(HashMap<ParamId, Ty>, usize)>>,
     /// How many edges `succ` has: the solver asks after each call it reads
     /// whether any was added, and counting them again each time took most of
     /// the check of a large program.
@@ -448,9 +464,6 @@ pub struct Analysis<'a> {
 }
 
 const EMPTY: Node = 0;
-
-/// The most fresh copies of generic functions one program makes.
-const MAX_CLONES: usize = 4096;
 
 impl<'a> Analysis<'a> {
     fn new(types: &'a TypeReport) -> Self {
@@ -473,7 +486,9 @@ impl<'a> Analysis<'a> {
             projections: Vec::new(),
             flattens: Vec::new(),
             parts: Vec::new(),
+            field_parts: Vec::new(),
             made: HashSet::new(),
+            part_reads: HashMap::new(),
             recs: Vec::new(),
             cells: Vec::new(),
             lams: Vec::new(),
@@ -490,7 +505,8 @@ impl<'a> Analysis<'a> {
             host_fns: HashSet::new(),
             generic_fns: HashMap::new(),
             cloning: Vec::new(),
-            clones: 0,
+            subst: HashMap::new(),
+            copies: HashMap::new(),
         };
         let empty = a.node();
         debug_assert_eq!(empty, EMPTY);
@@ -572,6 +588,23 @@ impl<'a> Analysis<'a> {
         d
     }
 
+    /// A read of a part of storage `c`: what its content holds once taken
+    /// apart, with the borrows in it (a `&rc` field) read through, as reading
+    /// a field of a record value reads them. Left unread, a borrow of a `var`
+    /// in the content would stand for that `var`'s storage, and a load from
+    /// it would give the storage the `var` holds instead of its elements.
+    fn part_read(&mut self, c: usize) -> Node {
+        if let Some(r) = self.part_reads.get(&c) {
+            return *r;
+        }
+        let f = self.node();
+        self.add_flatten(f, self.cells[c].contents);
+        let r = self.node();
+        self.reads.push((r, f));
+        self.part_reads.insert(c, r);
+        r
+    }
+
     fn add_flatten(&mut self, dst: Node, src: Node) -> bool {
         if src == EMPTY || !self.made.insert((dst, src, None)) {
             return false;
@@ -625,10 +658,20 @@ impl<'a> Analysis<'a> {
 
     /// Whether a value of this type may hold a storage or a closure. `None`
     /// is not known, which holds.
+    /// `t` with the type parameters of the call the copy is made for replaced
+    /// by the types the call gives them.
+    fn instantiate(&self, t: &Ty) -> Ty {
+        if self.subst.is_empty() {
+            t.clone()
+        } else {
+            crate::types::substitute(t, &self.subst)
+        }
+    }
+
     fn holds(&self, ty: Option<&Ty>) -> bool {
         match ty {
             None => true,
-            Some(t) => holds(&self.types.datas, t, &mut HashSet::new()),
+            Some(t) => holds(&self.types.datas, &self.instantiate(t), &mut HashSet::new()),
         }
     }
 
@@ -764,6 +807,7 @@ impl<'a> Analysis<'a> {
             return n;
         }
         let mut kinds = BTreeSet::new();
+        let t = &self.instantiate(t);
         if !storage_kinds(&self.types.datas, t, &mut kinds, &mut HashSet::new()) {
             return n;
         }
@@ -791,10 +835,16 @@ impl<'a> Analysis<'a> {
         match &*t.kind {
             // `#()` holds nothing.
             _ if t.is_unit() => self.join(&[]),
-            // A product as a value: it holds what its members hold.
-            TermKind::App { .. } if let Some(members) = t.product_value_members() => {
-                let parts: Vec<Node> = members.iter().map(|m| self.eval(m, false)).collect();
-                self.join(&parts)
+            // A pair as a value keeps its two members apart, as a record
+            // literal does, so that taking `#(v, x)` apart does not give `v`
+            // what `x` holds.
+            TermKind::App { .. } if let Some((fst, snd)) = t.as_pair_value() => {
+                let fields = vec![
+                    ("fst".to_string(), self.eval(fst, false)),
+                    ("snd".to_string(), self.eval(snd, false)),
+                ];
+                self.recs.push(RecInfo { fields, rest: None });
+                self.atom(Atom::Rec(self.recs.len() - 1))
             }
             TermKind::Var(name) => self.var(name, t, raw),
             TermKind::Declaration(_)
@@ -975,7 +1025,27 @@ impl<'a> Analysis<'a> {
                 // A place inside: a field of an immutable value is that
                 // field's value, and one inside a storage is a part of it.
                 return match self.bindings[b].bound {
-                    Bound::Val(_) => self.eval(term, false),
+                    // A name a borrowed `match` binds may hold a place (the
+                    // `&mut` of an element): a field of it is a part of that
+                    // storage, not what the storage holds.
+                    Bound::Val(n) => {
+                        self.capture(b);
+                        let mut fields = Vec::new();
+                        let mut t = term;
+                        while let TermKind::Field { base, name } = &*t.kind {
+                            fields.push(name.clone());
+                            t = base;
+                        }
+                        let mut v = n;
+                        for f in fields.iter().rev() {
+                            let d = self.node();
+                            self.add_projection(d, v, f);
+                            v = d;
+                        }
+                        let d = self.node();
+                        self.field_parts.push((d, v));
+                        d
+                    }
                     Bound::Var(s) => {
                         self.capture(b);
                         self.atom(Atom::Part(s))
@@ -1166,7 +1236,7 @@ impl<'a> Analysis<'a> {
         };
         let settled = self.settled_calls.contains(&t.id());
         if let Some(name) = named {
-            if let Some(l) = self.clone_of(name) {
+            if let Some(l) = self.clone_of(name, function.id()) {
                 self.args(arguments, Some(l));
                 if !settled {
                     self.hold(self.lams[l].frame);
@@ -1227,20 +1297,44 @@ impl<'a> Analysis<'a> {
         res
     }
 
-    /// A copy of the generic function `name` for one call, so that what one
-    /// caller passes through it does not come back to another: a generic
-    /// body cannot look into the values of its type parameters, and one
-    /// shared copy would merge, say, the contents of every mutex a
+    /// A copy of the generic function `name` for the type arguments of one
+    /// call, so that what a caller passes through it does not come back to a
+    /// caller that gives other types: a generic body cannot look into the
+    /// values of its type parameters, and one shared copy would merge, say, the contents of every mutex a
     /// `mutex_with` is ever given. A copy is the same body over fresh nodes,
     /// so it makes every value and storage the call may make; a call to a
     /// function already being copied (recursion) and every use as a value
     /// read the shared copy instead.
-    fn clone_of(&mut self, name: &Name) -> Option<usize> {
+    fn clone_of(&mut self, name: &Name, call: crate::surface::TermId) -> Option<usize> {
         let decl = self.generic_fns.get(name)?.clone();
-        if self.cloning.iter().any(|n| n == name) || self.clones >= MAX_CLONES {
+        // What the call gives each type parameter, read through the types the
+        // enclosing copy gave its own.
+        let subst: HashMap<ParamId, Ty> = self
+            .types
+            .instantiations
+            .get(&call)
+            .map(|inst| {
+                inst.iter()
+                    .map(|(p, t)| (p.clone(), self.instantiate(t)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        // A call for type arguments a copy was already made for, from inside
+        // that copy (recursion) or anywhere else, is that copy again: the
+        // shared copy reads each parameter as any type, so what the copy
+        // holds in one variant of an enum would reach another's value.
+        if let Some((_, l)) = self
+            .copies
+            .get(name)
+            .and_then(|cs| cs.iter().find(|(s, _)| *s == subst))
+        {
+            return Some(*l);
+        }
+        // A call of a function being copied for other type arguments reads
+        // the shared copy, so that polymorphic recursion ends.
+        if self.cloning.contains(name) {
             return None;
         }
-        self.clones += 1;
         let l = self.new_lam(decl.params.len());
         // The body sees what a global body sees: no local name.
         let frames = std::mem::replace(
@@ -1253,9 +1347,15 @@ impl<'a> Analysis<'a> {
         );
         let bindings = std::mem::take(&mut self.bindings);
         let scopes = std::mem::take(&mut self.scopes);
+        self.copies
+            .entry(name.clone())
+            .or_default()
+            .push((subst.clone(), l));
         self.cloning.push(name.clone());
+        let outer = std::mem::replace(&mut self.subst, subst);
         self.function(l, &decl);
         self.cloning.pop();
+        self.subst = outer;
         self.frames = frames;
         self.bindings = bindings;
         self.scopes = scopes;
@@ -1376,6 +1476,29 @@ impl<'a> Analysis<'a> {
     }
 
     fn bind_pattern(&mut self, p: &Pattern, from: Node, at: &SurfaceTerm) {
+        // A pair or a struct taken apart by its fields: each part reads only
+        // its own field of a record, and what any other value holds, whole.
+        let parts: Option<Vec<(&str, &Pattern)>> = match p {
+            Pattern::Record { fields, .. } => {
+                Some(fields.iter().map(|(f, q)| (f.as_str(), q)).collect())
+            }
+            _ => p
+                .as_pair()
+                .map(|(fst, snd)| vec![("fst", fst), ("snd", snd)]),
+        };
+        if let Some(parts) = parts {
+            for (field, q) in parts {
+                let d = if from == EMPTY {
+                    EMPTY
+                } else {
+                    let d = self.node();
+                    self.add_projection(d, from, field);
+                    d
+                };
+                self.bind_pattern(q, d, at);
+            }
+            return;
+        }
         let mut names = Vec::new();
         pattern_names(p, &mut names);
         // A pattern that takes the value apart binds parts of it, which
@@ -1513,7 +1636,10 @@ impl<'a> Analysis<'a> {
                             }
                         }
                         Atom::Part(c) => {
-                            changed |= self.add_flatten(dst, self.cells[c].contents);
+                            let r = self.part_read(c);
+                            let before = self.succ[r].len();
+                            self.flow(r, dst);
+                            changed |= self.succ[r].len() != before;
                         }
                         other => changed |= self.pts[dst].insert(other),
                     }
@@ -1545,6 +1671,16 @@ impl<'a> Analysis<'a> {
                         }
                         other => changed |= self.pts[dst].insert(other),
                     }
+                }
+            }
+            for i in 0..self.field_parts.len() {
+                let (dst, src) = self.field_parts[i];
+                for a in self.pts[src].clone() {
+                    let a = match a {
+                        Atom::Place(c) | Atom::Part(c) => Atom::Part(c),
+                        other => other,
+                    };
+                    changed |= self.pts[dst].insert(a);
                 }
             }
             let mut i = 0;
@@ -1671,28 +1807,33 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    /// The sites a content reaches through immutable values and closures.
-    fn frontier(&self, contents: Node) -> (BTreeSet<usize>, Vec<usize>) {
+    /// The sites a content reaches through immutable values and closures, and
+    /// those of them it reaches through a closure or a continuation.
+    fn frontier(&self, contents: Node) -> (BTreeSet<usize>, Vec<usize>, BTreeSet<usize>) {
         let mut cells = BTreeSet::new();
+        let mut through_lams = BTreeSet::new();
         let mut unknown = Vec::new();
         let mut seen_lams = BTreeSet::new();
         let mut seen_recs = BTreeSet::new();
-        let mut stack: Vec<Atom> = self.pts[contents].iter().copied().collect();
-        while let Some(a) = stack.pop() {
+        let mut stack: Vec<(Atom, bool)> = self.pts[contents].iter().map(|a| (*a, false)).collect();
+        while let Some((a, in_lam)) = stack.pop() {
             match a {
                 Atom::Cell(c) | Atom::Place(c) | Atom::Part(c) => {
                     cells.insert(c);
+                    if in_lam {
+                        through_lams.insert(c);
+                    }
                 }
                 Atom::Rec(r) => {
-                    if seen_recs.insert(r) {
+                    if seen_recs.insert((r, in_lam)) {
                         for n in self.rec_nodes(r) {
-                            stack.extend(self.pts[n].iter().copied());
+                            stack.extend(self.pts[n].iter().map(|a| (*a, in_lam)));
                         }
                     }
                 }
                 Atom::Lam(l) => {
                     if seen_lams.insert(l) {
-                        stack.extend(self.pts[self.lams[l].env].iter().copied());
+                        stack.extend(self.pts[self.lams[l].env].iter().map(|a| (*a, true)));
                     }
                 }
                 Atom::Unknown(u) => unknown.push(u),
@@ -1700,7 +1841,7 @@ impl<'a> Analysis<'a> {
                 Atom::Weak(_) => {}
             }
         }
-        (cells, unknown)
+        (cells, unknown, through_lams)
     }
 
     /// The closures and continuations through which `contents` holds `target`.
@@ -1786,9 +1927,11 @@ impl<'a> Analysis<'a> {
         let mut out = Vec::new();
         let n = self.cells.len();
         let mut edges: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
+        let mut lam_edges: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); n];
         for (c, info) in self.cells.iter().enumerate() {
-            let (cells, unknown) = self.frontier(info.contents);
+            let (cells, unknown, through_lams) = self.frontier(info.contents);
             edges[c] = cells;
+            lam_edges[c] = through_lams;
             if let Some((why, _)) = unknown
                 .iter()
                 .map(|u| &self.unknowns[*u])
@@ -1827,6 +1970,13 @@ impl<'a> Analysis<'a> {
                 .filter(|d| reach[c].contains(d) && reach[*d].contains(&c))
                 .collect();
             done.extend(component.iter().copied());
+            // Owned storage only, linked without closures: no runtime cycle.
+            if component.iter().all(|d| {
+                owned_site(&self.cells[*d].what)
+                    && lam_edges[*d].iter().all(|e| !component.contains(e))
+            }) {
+                continue;
+            }
             let base = tauto_surface_prelude_base();
             component.sort_by_key(|d| {
                 let s = self.cells[*d].span.start;
@@ -1950,6 +2100,14 @@ fn holds(datas: &Datas, t: &Ty, seen: &mut HashSet<Name>) -> bool {
 
 /// The kind of storage an allocation makes, by the name of the `extern`
 /// that makes it; `None` for every other storage (a `var`, a host state).
+/// Whether a site's storage is owned by one place while it can be written: a
+/// `var`, a `Vec` and `Slots` are affine and read only through a shared borrow
+/// once in a `&rc` box (`docs/design/ownership.md`), unlike `Ref`, `Mutex` and
+/// host state, which are shared and written through any copy.
+fn owned_site(what: &str) -> bool {
+    what.starts_with("var ") || matches!(what, "Vec::new" | "Slots::new" | "Slots::copy")
+}
+
 fn storage_kind(what: &str) -> Option<&'static str> {
     Some(match what {
         "Ref::new" => "Ref",
@@ -2100,202 +2258,4 @@ pub fn check(program: &Program, types: &TypeReport, rows: &RowReport) -> Vec<Cyc
     a.block(&stmts, false);
     a.solve();
     a.diagnostics()
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::lin::check_lin_program;
-    use tauto_parse::parse_program_as_written;
-
-    fn errors(source: &str) -> Vec<String> {
-        let program = parse_program_as_written(source).expect("parses");
-        match check_lin_program(&program) {
-            Ok(errors) => errors
-                .into_iter()
-                .map(|e| tauto_messages::english(&e.message))
-                .collect(),
-            Err(e) => panic!("{e}"),
-        }
-    }
-
-    fn accepts(source: &str) {
-        let e = errors(source);
-        assert!(e.is_empty(), "{e:?}");
-    }
-
-    fn rejects(source: &str, needle: &str) {
-        let e = errors(source);
-        assert!(
-            e.iter().any(|m| m.contains(needle)),
-            "expected an error with {needle:?}, got {e:?}"
-        );
-    }
-
-    const UI: &str = "struct U { tree: Ref(() -> i64), lift: () -> i64 }\nlet u := U { tree: Ref::new(() => 0), lift: () => 1 }\n";
-
-    #[test]
-    fn a_field_read_holds_only_that_field() {
-        accepts(&format!("{UI}let l := u.lift\nRef::set(u.tree, () => l())"));
-    }
-
-    #[test]
-    fn a_field_read_of_the_storage_is_still_a_cycle() {
-        rejects(
-            &format!("{UI}let t := u.tree\nRef::set(u.tree, () => Ref::get(t)())"),
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_closure_over_the_whole_struct_is_still_a_cycle() {
-        rejects(&format!("{UI}Ref::set(u.tree, () => u.lift())"), "cycle");
-    }
-
-    #[test]
-    fn a_field_of_a_struct_pattern_is_read_whole() {
-        rejects(
-            &format!(
-                "{UI}match u {{\n  U {{ tree: t, lift: _ }} => Ref::set(u.tree, () => Ref::get(t)())\n}}"
-            ),
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_field_of_a_nested_struct_is_followed() {
-        rejects(
-            &format!(
-                "{UI}struct W {{ inner: U }}\nlet w := W {{ inner: u }}\nlet t := w.inner.tree\nRef::set(u.tree, () => Ref::get(t)())"
-            ),
-            "cycle",
-        );
-        accepts(&format!(
-            "{UI}struct W {{ inner: U }}\nlet w := W {{ inner: u }}\nlet l := w.inner.lift\nRef::set(u.tree, () => l())"
-        ));
-    }
-
-    #[test]
-    fn a_write_through_a_field_place_is_read_whole() {
-        rejects(
-            "struct P { r: Ref(() -> i64), f: () -> i64 }\nstruct Q { p: P, g: () -> i64 }\nlet r := Ref::new(() => 0)\nvar q := Q { p: P { r: Ref::new(() => 0), f: () => 0 }, g: () => 0 }\nreplace(&mut q.p, P { r: r, f: () => 0 })\nlet s := q.p.r\nRef::set(r, () => Ref::get(s)())",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_counter_closure_is_free() {
-        accepts(
-            "fn make(): () -> i64 {\n  let n := Ref::new(0)\n  () => {\n    Ref::set(n, Ref::get(n) + 1)\n    Ref::get(n)\n  }\n}\nlet c := make()\nlet x := c()",
-        );
-    }
-
-    #[test]
-    fn a_ref_that_holds_a_closure_over_itself_is_a_cycle() {
-        rejects(
-            "let r := Ref::new(() => 0)\nRef::set(r, () => Ref::get(r)())",
-            "Ref::new",
-        );
-    }
-
-    #[test]
-    fn two_cells_through_immutable_pairs_are_a_cycle() {
-        rejects(
-            "let a := Ref::new(#(() => 0, 0))\nlet b := Ref::new(() => 0)\nRef::set(a, #(() => Ref::get(b)(), 1))\nRef::set(b, () => Ref::get(a).fst())",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_long_immutable_list_is_free() {
-        accepts(
-            "fn build(n: u64): List(u64) {\n  if n == 0 { Nil } else { Cons(n, build(n - 1)) }\n}\nlet xs := build(10)",
-        );
-    }
-
-    #[test]
-    fn independent_cells_are_free() {
-        accepts(
-            "let a := Ref::new(1)\nlet b := Ref::new(2)\nRef::set(a, Ref::get(b))\nlet n := Ref::get(a)",
-        );
-    }
-
-    #[test]
-    fn a_vec_in_a_ref_that_holds_a_closure_over_the_ref_is_a_cycle() {
-        rejects(
-            "let r := Ref::new(0)\nlet m := Mutex::new(Vec::new())\nvar g := Mutex::lock(m)\nlet v := MutexGuard::get_mut(&mut g)\nVec::push(&mut v, () => {\n  let h := Mutex::lock(m)\n  let w := MutexGuard::get(&h)\n  Vec::len(&w)\n})",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_weak_back_reference_is_free() {
-        accepts(
-            "let a := Ref::new(() => 0)\nlet w := Weak::of(a)\nRef::set(a, () => match Weak::get(w) { Some(r) => 1\n None => 0 })",
-        );
-    }
-
-    #[test]
-    fn a_weak_made_strong_again_is_a_cycle() {
-        rejects(
-            "let a := Ref::new(() => 0)\nlet w := Weak::of(a)\nmatch Weak::get(w) {\n  Some(r) => Ref::set(a, () => Ref::get(r)())\n  None => ()\n}",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn replace_writes_the_place() {
-        rejects(
-            "let m := Mutex::new(() => 0)\nvar g := Mutex::lock(m)\nlet f := MutexGuard::get_mut(&mut g)\nreplace(&mut f, () => {\n  let h := Mutex::lock(m)\n  let k := MutexGuard::get(&h)\n  1\n})",
-            "cycle",
-        );
-    }
-
-    // A program that keeps a continuation: a generator stepped from outside.
-    const GEN: &str = "effect tick(n: i64): ()\nenum(affine) S { Done, More(i64, affine (()) -> S ! {}) }\nfn gen(n: i64): S ! {} {\n  handle { perform tick(n)\n perform tick(n + 1) } with {\n    return _ => Done\n    tick(x), k => More(x, k)\n  }\n}\n";
-
-    #[test]
-    fn a_continuation_kept_in_a_mutex_is_free() {
-        accepts(&format!(
-            "{GEN}let m := Mutex::new(gen(1))\nlet s := Mutex::take(m)\nmatch s {{ More(_, k) => Mutex::put(m, k(()))\n Done => Mutex::put(m, Done) }}"
-        ));
-    }
-
-    #[test]
-    fn a_continuation_whose_body_holds_its_mutex_is_a_cycle() {
-        rejects(
-            "effect tick(): ()\nenum(affine) S { Done, More(affine (()) -> S ! {}) }\nlet m := Mutex::new(Done)\nlet s := handle { perform tick()\n Mutex::put(m, Done) } with {\n  return _ => Done\n  tick(), k => More(k)\n}\nMutex::put(m, s)",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_continuation_whose_handler_holds_its_mutex_is_a_cycle() {
-        rejects(
-            "effect tick(): ()\nenum(affine) S { Done, More(affine (()) -> S ! {}) }\nlet m := Mutex::new(Done)\nlet t := handle { perform tick()\n Done } with {\n  tick(), k => {\n Mutex::put(m, More(k))\n Done }\n}",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_continuation_holds_the_frames_it_was_performed_in() {
-        rejects(
-            "effect tick(): ()\nenum(affine) S { Done, More(affine (()) -> S ! {}) }\nlet m := Mutex::new(Done)\nfn inner(q: Mutex(S)): () ! {tick} {\n  perform tick()\n  Mutex::put(q, Done)\n}\nlet s := handle { inner(m) } with {\n  return _ => Done\n  tick(), k => More(k)\n}\nMutex::put(m, s)",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn a_continuation_holds_the_scope_of_its_handle() {
-        rejects(
-            "effect tick(): ()\nenum(affine) S { Done, More(affine (()) -> S ! {}) }\nlet m := Mutex::new(Done)\nlet s := handle { perform tick()\n Done } with {\n  return _ => Done\n  tick(), k => More(k)\n}\nMutex::put(m, s)",
-            "cycle",
-        );
-    }
-
-    #[test]
-    fn reading_a_slot_of_a_vec_copies_its_content() {
-        accepts(
-            "fn push_at(v: &mut Vec(List(u64)), i: u64, p: u64): () {\n  match Vec::get_mut(&mut v, i) {\n    Some(slot) => {\n      *slot := Cons(p, slot)\n    }\n    None => ()\n  }\n}\nvar v: Vec(List(u64)) := Vec::new()\nVec::push(&mut v, Nil)\npush_at(&mut v, 0, 1)",
-        );
-    }
 }

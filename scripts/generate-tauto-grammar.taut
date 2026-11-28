@@ -1,7 +1,7 @@
 // The stage-zero grammar files are projections of Tauto's syntax declaration.
 //   tauto gen-tauto-grammar [--check]
 import "lib/sh.taut" { sh_arg1, sh_bytes, sh_process, sh_root, sh_write }
-import std::builtin::os { eprint, exit, fs_read_bytes }
+import std::builtin::host { eprint, exit, fs_read_bytes }
 import std::prelude::collections { Bytes }
 import std::text { Text }
 

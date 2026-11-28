@@ -5,7 +5,7 @@ files_tote = "app"
 tote_errors = []
 files."app/Tauto.eure" = 'package { name = "app" }'
 files."app/src/main.taut" = ```tauto
-import std::builtin::os
+import std::builtin::host
 var left := 3
 left := 2
 perform main(() => {

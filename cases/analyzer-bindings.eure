@@ -1,0 +1,43 @@
+@ cases.wrapped-binders-remain-visible-at-their-uses
+files."main.taut" = ```tauto
+struct(copy) Point { x: i64, y: i64 }
+effect ask(): i64 resume 1
+fn run(point: Point): i64 {
+  let local := 2
+  handle { perform ask() } with {
+    ask(), again => match point {
+      Point { x, y: other } => again(x + other + local)
+    }
+  }
+}
+theorem identity(): ∀ A: Prop. A -> A { (A, h) => h }
+```
+entry = "main.taut"
+hovers = [
+  { at => "again(x", contains => ["the continuation"] },
+  { at => "x + other", contains => ["pattern variable"] },
+  { at => "other + local", contains => ["pattern variable"] },
+  { at => "local)", contains => ["let local"] },
+  { at => "A -> A", contains => ["binder"] }
+]
+
+@ cases.destructuring-binds-the-names-used-in-the-body
+files."main.taut" = ```tauto
+fn first(xs: List(i64)): i64 {
+  match xs {
+    [item, ..rest] => { let #(left, right) := #(item, 1); left + right }
+    [] => 0
+  }
+}
+fn tail(xs: List(i64)): List(i64) {
+  let [head, ..tailItems] := xs
+  tailItems
+}
+```
+entry = "main.taut"
+hovers = [
+  { at => "item, 1", contains => ["pattern variable"] },
+  { at => "left + right", contains => ["pattern variable"] },
+  { at => "right }", contains => ["pattern variable"] },
+  { at => "tailItems\n}", contains => ["pattern variable"] }
+]

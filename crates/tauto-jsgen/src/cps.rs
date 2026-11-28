@@ -599,6 +599,21 @@ impl Print<'_> {
                 format!("builtin({},[{}])", quote(name), self.all(args)?)
             }
             Cps::Prim { op, args } => self.prim(op, args)?,
+            // A temporary borrowed and read back is the value itself. The
+            // runtime's references do not nest (a reference to a reference is
+            // the reference, and reading one reads through every level), so
+            // when the value is itself a borrow, the read would give what it
+            // points at instead of the borrow.
+            Cps::Map {
+                value,
+                op: Unary::Deref { .. },
+            } if let Cps::Map {
+                value: inner,
+                op: Unary::TempRef { .. },
+            } = &**value =>
+            {
+                self.cps(inner)?
+            }
             Cps::Map { value, op } => {
                 let temporary = matches!(&**value, Cps::External { .. });
                 let value = self.cps(value)?;
@@ -941,6 +956,7 @@ pub const BUILTINS: &[&str] = &[
     "Vec::swap_within",
     "Slots::new",
     "Slots::copy",
+    "Slots::part",
     "Slots::state",
     "Slots::cap",
     "Slots::mark",

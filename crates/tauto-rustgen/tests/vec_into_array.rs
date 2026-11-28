@@ -5,6 +5,13 @@ use tauto_rustgen::{Bindings, Options, Sources, workspace};
 /// Builds `name` as an example of the generated package with Cargo, so the
 /// runtime gets the dependencies its generated manifest declares.
 fn build_example(dir: &Path, name: &str, release: bool) -> std::path::PathBuf {
+    // Resolve from the workspace's lock: a fresh resolution would refuse a
+    // pinned version younger than the cooldown in `.cargo/config.toml`.
+    std::fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.lock"),
+        dir.join("Cargo.lock"),
+    )
+    .unwrap();
     let mut cmd = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
     cmd.args(["build", "--quiet", "--example", name, "--manifest-path"])
         .arg(dir.join("Cargo.toml"))
@@ -40,13 +47,14 @@ show(&Array::len(empty))
 "#
     .to_string();
     let pkg = tauto::nir::compile_with(source, true).unwrap();
-    let output = tauto::exec::run(source).unwrap().outputs;
+    let stdout = tauto::exec::run(source).unwrap().stdout;
+    let output: Vec<&str> = stdout.lines().collect();
     assert_eq!(output.len(), 5);
-    assert_eq!(output[0].1, "2");
-    assert_eq!(output[1].1, "Some(\"日本語\")");
-    assert_eq!(output[2].1, "Some(\"two\")");
-    assert_eq!(output[3].1, "None");
-    assert_eq!(output[4].1, "0");
+    assert_eq!(output[0], "2");
+    assert_eq!(output[1], "Some(\"日本語\")");
+    assert_eq!(output[2], "Some(\"two\")");
+    assert_eq!(output[3], "None");
+    assert_eq!(output[4], "0");
     let ws = workspace(
         "vec-array",
         &pkg,
@@ -101,7 +109,7 @@ fn main() {
     let javascript = tauto_jsgen::generate(&pkg).unwrap();
     std::fs::write(
         dir.join("program.mjs"),
-        format!("{javascript}\nawait run();\n"),
+        format!("{javascript}\nawait run(console.log, {{}}, {{ os_print: s => process.stdout.write(s) }});\n"),
     )
     .unwrap();
     let js = Command::new("node")

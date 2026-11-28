@@ -114,7 +114,7 @@ pub enum PendingState {
     Ready(Value),
     Running,
     /// A sleep that ends at the instant.
-    Timer(std::time::Instant),
+    Timer(tauto_rt::clock::Instant),
     /// The task ended with this runtime error.
     Failed(String),
     Taken,
@@ -140,7 +140,7 @@ impl Pending {
     /// Whether the result is there; a sleep whose time has come ends.
     pub fn ready(&self) -> bool {
         let due = match &*self.state.borrow() {
-            PendingState::Timer(at) => *at <= std::time::Instant::now(),
+            PendingState::Timer(at) => *at <= tauto_rt::clock::Instant::now(),
             PendingState::Running => false,
             _ => true,
         };
@@ -343,6 +343,9 @@ pub enum Step {
     /// A field by name, found in the constructor's names.
     Name(Rc<str>),
     Item(usize),
+    /// The slots `lo` to `lo + n` of a `Slots`, lent (`Slots::part`). The step
+    /// names the same `Slots`; the builtins read the range from it.
+    Part(usize, usize),
 }
 
 pub type R<T> = Result<T, Error>;
@@ -487,6 +490,7 @@ impl Value {
             (Value::Vec(xs) | Value::Array(xs), Step::Item(i)) => {
                 xs.get(*i).cloned().ok_or_else(|| internal("an item"))
             }
+            (Value::Slots(r), Step::Part(..)) => Ok(Value::Slots(r.clone())),
             (Value::Slots(r), Step::Item(i)) => match r.items.get(*i) {
                 Some(Value::Moved) => fail("internal: a slot that holds no value"),
                 Some(x) => Ok(x.clone()),
@@ -498,6 +502,9 @@ impl Value {
 
     /// The part of the value at one step, to change in place.
     pub fn at_mut(&mut self, step: &Step) -> R<&mut Value> {
+        if matches!((&*self, step), (Value::Slots(_), Step::Part(..))) {
+            return Ok(self);
+        }
         match (self, step) {
             (Value::Inject(_, _, x), Step::Index(0)) => Ok(Rc::make_mut(x)),
             (Value::Data(d), Step::Index(i)) => {

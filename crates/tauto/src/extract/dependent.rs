@@ -21,6 +21,15 @@ const FUN: &str = "TautoErasedFunction#r0";
 
 pub(super) struct Lowered {
     pub text: String,
+    /// Where the text is read: its terms have spans from here on, a place of
+    /// their own that no file has.
+    pub at: u32,
+    /// How many bytes from `at` the text read takes.
+    pub len: u32,
+    /// The written place the text stands for: the start of the first function
+    /// of a root file that it was made for (the root's own `fn`), so that an
+    /// error found in the text is shown in the program, not in no file.
+    pub site: Option<u32>,
     pub statements: Vec<Stmt>,
     pub functions: HashSet<Name>,
     pub families: HashSet<Name>,
@@ -74,6 +83,7 @@ pub(super) fn lower(
     input: &crate::read::ExtractionInput,
     roots: &[PathBuf],
     std: &StdNames,
+    at: u32,
 ) -> Result<Option<Lowered>, Message> {
     let checked = &input.checked;
     let mut functions = BTreeMap::new();
@@ -471,6 +481,12 @@ pub(super) fn lower(
             reachable.extend(deps.iter().cloned());
         }
     }
+    let site = seeds
+        .iter()
+        .filter(|name| root_paths.contains(&crate::program::canonical_path(&functions[*name].0)))
+        .chain(seeds.iter())
+        .map(|name| functions[name].1.span.start)
+        .next();
     let mut e = Eraser {
         references: Default::default(),
         computations,
@@ -587,7 +603,7 @@ pub(super) fn lower(
         "TautoErasedGetI64#r0".into(),
         "TautoErasedGetText#r0".into(),
     ]);
-    let (statements, generated) = e.references.statements(&text)?;
+    let (statements, generated, len) = e.references.statements(&text, at)?;
     let total = e
         .total
         .into_iter()
@@ -606,6 +622,9 @@ pub(super) fn lower(
         .collect();
     Ok(Some(Lowered {
         text,
+        at,
+        len,
+        site,
         statements,
         effects: e.effect_tags.keys().cloned().collect(),
         functions: e
@@ -800,7 +819,14 @@ impl Eraser<'_> {
             }
         }
         let mut mapped_body = None;
-        if let Some(template) = self.std.of(name).and_then(mapped_fn)
+        // A function with effects keeps its declared body: what it performs
+        // is a request in the checked value, which the operator of Nib that
+        // the template writes would perform outside it. So does a function
+        // whose template calls a function of the standard library, which is
+        // lowered here and is not in the program under that name.
+        if f.effects.as_ref().is_none_or(|row| row.is_empty())
+            && let Some(template) = self.std.of(name).and_then(mapped_fn)
+            && template_declarations(self.std, template)?.is_empty()
             && let Some(types) = self.checked.boundary_types.get(name).cloned()
             && types.len() == sig.params.len() + 1
         {
@@ -874,7 +900,18 @@ impl Eraser<'_> {
                 mutable: false,
                 term,..
             } => self.expr(term, locals),
-            TermKind::Nat(n) => Ok(format!("{NAT}({n})")),
+            // A numeral the kernel read at a fixed width (`0` at `SInt(64)`
+            // is `SInt::mk64(0, Refl)`) is that width's word.
+            TermKind::Nat(n) => match self.width_reading(t.id(), None) {
+                Some(mk) if crate::extract::width_literal(self.std.of(&mk)) => {
+                    self.width_numeral(&mk, n)
+                }
+                _ => match self.int_reading(t.id()) {
+                    // A numeral read as an `Int` is `IntOfNat` of it.
+                    Some(ctor) => self.call(&ctor, &[format!("{NAT}({n})")]),
+                    None => Ok(format!("{NAT}({n})")),
+                },
+            },
             TermKind::Bool(b) => Ok(format!("{BOOL}({b})")),
             TermKind::Text(t) => Ok(format!("TautoErasedText#r0({})", text_literal(t))),
             TermKind::Var(n) if locals.is_erased(n) => Ok(ERASED.into()),

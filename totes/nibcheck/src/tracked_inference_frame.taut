@@ -4549,16 +4549,9 @@ pub theorem inference_statement_frame_tracked(
         (bound: Unit, c2: Checker, env2: Scope) => pattern_bind_one(
           <A: Unit, B: Ty>,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2))
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2))
         ),
-        ck_bind_local(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f))
-        )
+        ck_bind_function(c1, env, f, scheme)
       ),
       ck_signature(c, f),
       tracked_run_read(
@@ -4574,35 +4567,20 @@ pub theorem inference_statement_frame_tracked(
         (bound: Unit, c2: Checker, env2: Scope) => pattern_bind_one(
           <A: Unit, B: Ty>,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2))
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2))
         ),
-        ck_bind_local(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f))
-        ),
-        ck_bind_local_scope_frame_tracked(
-          c1,
-          env,
-          inference_fn_name(f),
-          scheme_local_type(scheme),
-          false,
-          handle_body_start(inference_fn_body(f)),
-          o_c1
-        ),
+        ck_bind_function(c1, env, f, scheme),
+        AndIntro(o_c1, AndIntro(item => member => member, AndIntro(Refl, obligation_state_refl(c1)))),
         bound => c2 => env2 => o_c2 => pattern_bind_one_frame_tracked(
           <A: Unit, B: Ty>,
           c2,
           (checked: Unit, c3: Checker) => mut2(TyUnit, c3, env2),
-          ck_check_fn_in(j, c2, f, scheme, inference_scope_items(env2)),
+          ck_check_fn_in(j, c2, f, local_body_scheme(f, scheme), inference_scope_items(env2)),
           inference_use_ck_check_fn_in_tracked(
             j,
             c2,
             f,
-            scheme,
+            local_body_scheme(f, scheme),
             inference_scope_items(env2),
             o_c2,
             ih

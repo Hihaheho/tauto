@@ -56,7 +56,7 @@ noncomputable def Sig.upTo (sg : Sig) (d : Nat) : Sig :=
     defs := fun d' =>
       if d' < d then sg.defs d' else
         match sg.defs d' with
-        | some (.fn ps r ρ, b) => if divEff ∈ ρ then some (.fn ps r ρ, b) else none
+        | some (.fn κ ps r ρ, b) => if divEff ∈ ρ then some (.fn κ ps r ρ, b) else none
         | _ => none }
 
 /-- Each definition is a value of its declared type, seeing the other
@@ -69,7 +69,7 @@ def DefsOrdered (sg : Sig) : Prop :=
 /-- `A` holds a function, first-class or local, of parameters `qs`, result
 `B` and row `ρ`. -/
 def FnReach (sg : Sig) (A : Ty) (qs : List Ty) (B : Ty) (ρ : Row) : Prop :=
-  Reach sg A (.fn qs B ρ) ∨ Reach sg A (.lfn qs B ρ)
+  (∃ κ, Reach sg A (.fn κ qs B ρ)) ∨ Reach sg A (.lfn qs B ρ)
 
 /-- The operations are in a well-founded order `r`: a function in the
 parameters or the result of `e` performs only operations before `e`, or has
@@ -106,7 +106,7 @@ def DivOk (sg : Sig) : Prop := DefsOrdered sg ∧ EffOk sg ∧ DataOk sg
 mutual
   /-- The size of a type: the number of its constructors. -/
   def Ty.size : Ty → Nat
-    | .fn ps r ρ => 1 + Tys.size ps + r.size + Effs.size ρ
+    | .fn κ ps r ρ => 1 + Tys.size ps + r.size + Effs.size ρ
     | .union ts => 1 + Tys.size ts
     | .place A => 1 + A.size
     | .lfn ps r ρ => 1 + Tys.size ps + r.size + Effs.size ρ
@@ -142,7 +142,7 @@ theorem Effs.size_le {e : Eff} : ∀ {es : List Eff}, e ∈ es → e.size ≤ Ef
   | _ :: _, .tail _ h => by simp only [Effs.size]; have := Effs.size_le h; omega
 
 /-- An effect of a function's row is smaller than the function type. -/
-theorem Ty.size_fn_eff {qs B ρ e} (he : e ∈ ρ) : e.size < (Ty.fn qs B ρ).size := by
+theorem Ty.size_fn_eff {qs B ρ e} (he : e ∈ ρ) : e.size < (Ty.fn κ qs B ρ).size := by
   have := Effs.size_le he
   simp only [Ty.size]; omega
 

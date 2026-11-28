@@ -136,7 +136,7 @@ pub fn bsc_r_SurfaceArm(r: Reader): Option(SurfaceArm × Reader) ! {div} {
 
 pub fn bsc_w_SurfaceData(x: SurfaceData, acc: List(Text)): List(Text) ! {div} {
   match x {
-    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows) => bsc_w_SurfaceVis(f8, bsc_w_Nat(
+    SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, slot_unused_generics, slot_rows, slot_bounds) => bsc_w_SurfaceVis(f8, bsc_w_Nat(
       f7,
       bsc_w_Option_Text(
         f6,
@@ -190,7 +190,7 @@ pub fn bsc_r_SurfaceData(r: Reader): Option(SurfaceData × Reader) ! {div} {
                                         #(f7, r8) => match bsc_r_SurfaceVis(r8) {
  None => None
  Some(p9) => match p9 {
- #(f8, r9) => Some(#(SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, Nil, Nil), r9))
+ #(f8, r9) => Some(#(SurfaceDataMk(f0, f1, f2, f3, f4, f5, f6, f7, f8, Nil, Nil, Nil), r9))
  }
  }
                                       }

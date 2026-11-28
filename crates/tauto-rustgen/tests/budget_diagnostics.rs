@@ -114,7 +114,7 @@ fn run(): i64 ! {budget, stop} { handle { perform budget(5, () => { perform stop
             "abort-not-locally-total",
         ),
         (
-            r#"pub fn run(n: i64): i64 ! {budget} { handle { perform budget(0, () => { 42 }) } with { exceeded(info), k => n + 1 } }"#,
+            r#"pub fn run(n: i64): i64 ! {budget, overflow} { handle { perform budget(0, () => { 42 }) } with { exceeded(info), k => n + 1 } }"#,
             "handler-may-panic",
         ),
     ] {
@@ -133,7 +133,7 @@ fn run(): i64 ! {budget, stop} { handle { perform budget(5, () => { perform stop
 #[test]
 fn a_known_callback_does_not_bless_a_later_unknown_call_context() {
     tauto_messages::install();
-    let source = r#"fn value(index: u64): u64 { index + 1 }
+    let source = r#"fn value(index: u64): u64 ! {overflow} { index + 1 }
 fn sum(read: &((u64) -> u64 ! {overflow}), size: u64): u64 ! {div, overflow} {
   var index: u64 := 0
   var total: u64 := 0
@@ -141,7 +141,7 @@ fn sum(read: &((u64) -> u64 ! {overflow}), size: u64): u64 ! {div, overflow} {
     index := index + 1 }
   total
 }
-fn run(unknown: &((u64) -> u64 ! {overflow})): u64 ! {budget} {
+fn run(unknown: &((u64) -> u64 ! {overflow})): u64 ! {budget, overflow} {
   handle { perform budget(100, () => { sum(&value, 4) + sum(unknown, 4) }) } with { exceeded(info), k => 0 }
 }
 "#;

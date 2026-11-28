@@ -1381,8 +1381,8 @@ mutual {
       erase_path,
       false
     ) = surface_index_surfacedata(value, erase_path, false) from match value {
-      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows) => Eq::congr(
-        (replacement: List(SurfaceDataCtor)) => SurfaceDataMk(slot_kind, slot_name, slot_generics, replacement, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows),
+      SurfaceDataMk(slot_kind, slot_name, slot_generics, slot_constructors, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds) => Eq::congr(
+        (replacement: List(SurfaceDataCtor)) => SurfaceDataMk(slot_kind, slot_name, slot_generics, replacement, slot_start, slot_end, slot_coerce, slot_coerce_field, slot_visibility, slot_unused_generics, slot_rows, slot_bounds),
         surface_index_list_surfacedatactor_erase_from(
           slot_constructors,
           surface_index_child(path, 3),

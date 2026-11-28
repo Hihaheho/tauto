@@ -2,7 +2,7 @@
 llvm.unimplemented = "generate: the LLVM backend does not write a function that may stop (`<top>`) yet"
 source = ```tauto
 import std::indexed_map { IndexedMap }
-import std::builtin::par
+import std::builtin::host
 
 let table: Mutex(IndexedMap(u64, u64)) := perform mutex_new(IndexedMap::new())
 {
@@ -18,7 +18,7 @@ let table: Mutex(IndexedMap(u64, u64)) := perform mutex_new(IndexedMap::new())
   }
   show(&result)
 }
-fn with_table<A, R>(m: Mutex(A), body: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
+fn with_table<A: NoBorrow, R>(m: Mutex(A), body: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
   var guard := Mutex::lock(m)
   body(MutexGuard::get_mut(&mut guard))
 }
@@ -78,9 +78,9 @@ stdout = "42\n"
 llvm.unimplemented = "generate: the LLVM backend does not write the standard effect `mutex_new` yet"
 source = ```tauto
 import std::hashmap { HashMap }
-import std::builtin::par
+import std::builtin::host
 
-fn with_table<A, R>(m: Mutex(A), body: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
+fn with_table<A: NoBorrow, R>(m: Mutex(A), body: &((x: &mut A) -> R)): R ! {wait, mutex_claim} {
   var guard := Mutex::lock(m)
   body(MutexGuard::get_mut(&mut guard))
 }

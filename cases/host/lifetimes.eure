@@ -14,7 +14,7 @@ probe_drops = ["unused", "shadowed", "shadowing", "abort"]
 
 files."p/Tauto.eure" = 'package { name = "p" }'
 files."p/src/main.taut" = ```tauto
-import std::builtin::os { stdout, stdout_flush }
+import std::builtin::host { stdout, stdout_flush }
 struct(affine) Probe {}
 extern {
   fn Probe::new(name: &Text): Probe

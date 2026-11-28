@@ -1,6 +1,7 @@
 use proc_macro2::Ident;
 use quote::quote;
 use tauto_nir::*;
+use std::collections::HashSet;
 
 use crate::Gen;
 use crate::tok::{
@@ -157,6 +158,88 @@ pub(crate) fn op_const(operation: &tauto_nir::OpDef) -> Ident {
     }
 }
 
+/// The owned locals a closure captures and only lends: its body takes `&x`
+/// or reads a field of `x` in place, and never moves, copies or clones it
+/// (a copied or cloned one is in `clones`).
+fn held_captures(c: &ClosureNode) -> Vec<Local> {
+    fn binders(p: &Pat, out: &mut HashSet<u32>) {
+        match p {
+            Pat::Bind(l, _) => {
+                out.insert(l.id);
+            }
+            Pat::Ctor { fields, .. } => fields.iter().for_each(|f| binders(f, out)),
+            Pat::Variant { pat, .. } => binders(pat, out),
+            _ => {}
+        }
+    }
+    let mut declared: HashSet<u32> = c.params.iter().map(|(l, _)| l.id).collect();
+    let mut lent: Vec<Local> = Vec::new();
+    let mut taken: HashSet<u32> = HashSet::new();
+    let mut lend = |l: &Local, lent: &mut Vec<Local>| {
+        if l.repr == Repr::Plain && !lent.iter().any(|x| x.id == l.id) {
+            lent.push(l.clone());
+        }
+    };
+    c.body.walk_with_handlers(&mut |x| match &x.kind {
+        ExprKind::Read { local, how: Use::Place } => lend(local, &mut lent),
+        ExprKind::Read { local, .. } => {
+            taken.insert(local.id);
+        }
+        ExprKind::Ref(p) | ExprKind::RefMut(p) => {
+            // A place of a scalar is copied rather than held.
+            if !p.path.is_empty() || !is_scalar(&p.ty) {
+                lend(&p.local, &mut lent)
+            } else {
+                taken.insert(p.local.id);
+            }
+        }
+        ExprKind::Closure(inner) => {
+            declared.extend(inner.params.iter().map(|(l, _)| l.id));
+            taken.extend(inner.clones.iter().map(|l| l.id));
+            taken.extend(inner.owned_refs.iter().map(|l| l.id));
+            taken.extend(inner.refs.iter().map(|r| r.outer.id));
+        }
+        ExprKind::Handle(h) => {
+            taken.extend(h.captures.iter().chain(&h.clones).map(|l| l.id));
+            for arm in h.ret.iter().map(|r| &r.pat) {
+                binders(arm, &mut declared);
+            }
+            for arm in h.direct.iter().chain(&h.aborts).chain(&h.susp) {
+                arm.pats.iter().for_each(|p| binders(p, &mut declared));
+                declared.extend(arm.k.iter().map(|k| k.id));
+            }
+        }
+        ExprKind::Match(m) => {
+            for a in &m.arms {
+                binders(&a.pat, &mut declared);
+            }
+        }
+        ExprKind::Block(b) => {
+            for s in &b.stmts {
+                if let Stmt::Let { local, .. } | Stmt::Var { local, .. } = s {
+                    declared.insert(local.id);
+                }
+                if let Stmt::Assign { target, .. } = s {
+                    taken.insert(target.local.id);
+                }
+            }
+        }
+        ExprKind::Call(call) => {
+            if let Callee::Local(l) | Callee::Cont(l) = &call.callee {
+                taken.insert(l.id);
+            }
+        }
+        _ => {}
+    });
+    let clones: HashSet<u32> = c.clones.iter().chain(&c.owned_refs).map(|l| l.id).collect();
+    lent.retain(|l| !declared.contains(&l.id) && !taken.contains(&l.id) && !clones.contains(&l.id));
+    lent
+}
+
+fn is_scalar(t: &Ty) -> bool {
+    matches!(t, Ty::Int(_) | Ty::Bool | Ty::Unit | Ty::Float | Ty::Float32)
+}
+
 pub(crate) fn clone_each(names: impl IntoIterator<Item = Ident>) -> Rs {
     concat(names.into_iter().map(|n| quote!(let #n = #n.clone();)))
 }
@@ -274,6 +357,9 @@ impl Gen<'_> {
                 local, ty, init, ..
             } => {
                 let x = lid(local);
+                if matches!(ty, Ty::Ref(_)) {
+                    self.borrow_vars.insert(local.id);
+                }
                 let init_s = self.expr(init, fx);
                 let annot = if ty.has_arm_generic() {
                     Rs::new()
@@ -288,7 +374,24 @@ impl Gen<'_> {
                 }
             }
             Stmt::Assign { target, value, .. } => {
-                let v = self.expr(value, fx);
+                // A `var` that holds a borrow takes the borrow: copying the
+                // reference, not cloning what it points at.
+                let v = match &value.kind {
+                    ExprKind::Read {
+                        local,
+                        how: Use::Clone | Use::Copy,
+                    } if self.borrow_vars.contains(&target.local.id)
+                        && target.path.is_empty()
+                        && local.repr == Repr::Ref
+                        && !self.lazy.contains(&local.id)
+                        && !self.owned_refs.contains(&local.id)
+                        && !self.conts.contains(&local.id) =>
+                    {
+                        let y = lid(local);
+                        quote!(#y)
+                    }
+                    _ => self.expr(value, fx),
+                };
                 let x = lid(&target.local);
                 match target.local.repr {
                     Repr::SharedVar(true) if target.path.is_empty() => quote!(#x.set(#v);),
@@ -536,6 +639,18 @@ impl Gen<'_> {
                 let x = lid(local);
                 quote!(#x.clone())
             }
+            // A plain local that holds a shared borrow copies the borrow: a
+            // `.clone()` on it would clone what it points at.
+            ExprKind::Read {
+                local,
+                how: Use::Clone | Use::Copy,
+            } if local.repr == Repr::Plain
+                && matches!(e.ty, Ty::Ref(_))
+                && !self.lazy.contains(&local.id) =>
+            {
+                let x = lid(local);
+                quote!(#x)
+            }
             ExprKind::Read { local, how } => self.read(local, *how),
             ExprKind::FnValue { inst, targs } => self.fn_value(*inst, targs, &e.ty),
             ExprKind::Call(c) => self.call(c, e, fx),
@@ -682,6 +797,9 @@ impl Gen<'_> {
                     (Indirect::Shared, Use::Place) => quote!((*#access)),
                     (Indirect::Shared, _) => quote!((*#access).clone()),
                     (Indirect::Unique, _) => quote!(tauto_rt::unbox(#access)),
+                    // A shared borrow held in a field is copied: `.clone()`
+                    // on it would clone what it points at.
+                    (_, Use::Clone) if matches!(e.ty, Ty::Ref(_)) => access,
                     (_, Use::Clone) => quote!(#access.clone()),
                     _ => access,
                 }
@@ -766,8 +884,27 @@ impl Gen<'_> {
                 let x = lid(&p.local);
                 quote!(#x.clone())
             }
+            // `&g` of a function value of the M tier in code of the M tier:
+            // the shared handle it is, which continuations can hold.
+            ExprKind::Ref(p) | ExprKind::RefMut(p)
+                if fx.m && matches!(&p.ty, Ty::Fn(f) if f.tier == Tier::M) =>
+            {
+                let place = self.place(p);
+                quote!((#place).clone())
+            }
             ExprKind::Ref(p) => match &p.ty {
                 Ty::Fn(f) => self.fn_borrow(p, f),
+                // A shared borrow of `Slots`: a borrowed one is the borrow it
+                // is, with its range; another lends every slot.
+                Ty::Std(tauto_nir::StdType::Slots, _) => {
+                    if p.path.is_empty() && matches!(p.local.repr, Repr::Ref) && !self.owned_refs.contains(&p.local.id) {
+                        let x = lid(&p.local);
+                        quote!(#x)
+                    } else {
+                        let place = self.place(p);
+                        quote!(tauto_rt::stdlib::SlotsRef::of(&#place))
+                    }
+                }
                 _ => {
                     let place = self.place(p);
                     quote!(&#place)
@@ -800,8 +937,17 @@ impl Gen<'_> {
                 if fx.m && matches!(&inner.ty, Ty::Fn(f) if f.tier == Tier::O) {
                     return quote!(tauto_rt::cps::OCb::new(#s));
                 }
+                // One of the M tier is the shared handle the temporary is.
+                if fx.m && matches!(&inner.ty, Ty::Fn(f) if f.tier == Tier::M) {
+                    return s;
+                }
                 match &e.ty {
                     Ty::RefMut(_) => quote!(&mut (#s)),
+                    // A borrow of a view of `Slots` is the view.
+                    _ if matches!(&inner.ty, Ty::Ref(t) if matches!(&**t, Ty::Std(tauto_nir::StdType::Slots, _))) => s,
+                    Ty::Ref(t) if matches!(&**t, Ty::Std(tauto_nir::StdType::Slots, _)) => {
+                        quote!(tauto_rt::stdlib::SlotsRef::of(&(#s)))
+                    }
                     _ => quote!(&(#s)),
                 }
             }
@@ -1335,6 +1481,21 @@ impl Gen<'_> {
     }
 
     fn closure_o_as_inner(&mut self, c: &ClosureNode, ty: Rs) -> Rs {
+        // A shared closure is called any number of times, so its futures
+        // cannot own what it holds: a value it captured and only lends is
+        // held behind one shared pointer, which each call clones for its
+        // future (`lazy` reads a local so held).
+        let held = if c.fn_ty.kind.dup() { held_captures(c) } else { Vec::new() };
+        let wrapped: Vec<Local> = held.iter().filter(|l| !self.lazy.contains(&l.id)).cloned().collect();
+        self.lazy.extend(wrapped.iter().map(|l| l.id));
+        let made = self.closure_o_held(c, ty, &held, &wrapped);
+        for l in &wrapped {
+            self.lazy.remove(&l.id);
+        }
+        made
+    }
+
+    fn closure_o_held(&mut self, c: &ClosureNode, ty: Rs, held: &[Local], wrapped: &[Local]) -> Rs {
         let mut fx = Fx::in_future();
         let mut params = vec![quote!(ev)];
         for (l, t) in &c.params {
@@ -1351,7 +1512,7 @@ impl Gen<'_> {
         };
         // A captured reference to a copyable value is held as its own copy,
         // which each call clones and its body borrows again.
-        let per_call = clone_each(c.clones.iter().chain(&c.owned_refs).map(lid));
+        let per_call = clone_each(c.clones.iter().chain(&c.owned_refs).chain(held).map(lid));
         let mut reborrow = Rs::new();
         for l in &c.owned_refs {
             let x = lid(l);
@@ -1369,6 +1530,10 @@ impl Gen<'_> {
         for l in &c.owned_refs {
             let x = lid(l);
             outer.extend(quote!(let #x = (*#x).clone();));
+        }
+        for l in wrapped {
+            let x = lid(l);
+            outer.extend(quote!(let #x = Rc::new(#x);));
         }
         if outer.is_empty() {
             make
@@ -1554,6 +1719,16 @@ impl Gen<'_> {
                 F.with(Rc::clone)
             });
         }
+        // The function is built at its own type. Left as the bare closure
+        // inside a `Box`, a list's tail or a field that is converted with
+        // `.into()`, it keeps the closure's type, and the conversion to the
+        // `Rc<dyn Fn…>` the type names has nothing to coerce.
+        let make = if c.ret.has_arm_generic() {
+            make
+        } else {
+            let ty = self.fn_value_ty(&c.fn_ty);
+            quote!({ let callback: #ty = #make; callback })
+        };
         if clones.is_empty() {
             make
         } else {
@@ -2507,6 +2682,12 @@ impl Gen<'_> {
                             let x = lid(l);
                             out.prologue.push(match (l.repr, indirect) {
                                 (Repr::Ref, _) => quote!(let #x = &**#b;),
+                                // A shared field is copied first when another
+                                // value still holds it: the write through `x`
+                                // is seen by this value alone.
+                                (Repr::RefMut, Indirect::Shared) => {
+                                    quote!(let #x = tauto_rt::unshare(#b);)
+                                }
                                 (Repr::RefMut, _) => quote!(let #x = &mut **#b;),
                                 (Repr::Plain, Indirect::Shared) if !by_ref => {
                                     self.lazy.insert(l.id);
@@ -3184,12 +3365,13 @@ pub(crate) fn collect_binds(p: &Pat, out: &mut Vec<Local>) {
 /// `tauto_rt::cps::OCb`.
 /// A borrowed function that code of the M tier holds as a shared handle,
 /// which continuations can hold: `OCb` for one of the O tier, `Rc<dyn Fn…>`
-/// for one of the S or A tier.
+/// for one of the S, A or M tier (one of the M tier is called again by the
+/// continuations it resumes).
 pub(crate) fn m_callback(l: &Local, ty: &Ty) -> bool {
     matches!(l.repr, Repr::FnRef | Repr::BorrowClosure)
         && match ty {
-            Ty::Ref(t) | Ty::RefMut(t) => matches!(&**t, Ty::Fn(f) if f.tier != Tier::M),
-            Ty::Fn(f) => f.tier != Tier::M,
+            Ty::Ref(t) | Ty::RefMut(t) => matches!(&**t, Ty::Fn(_)),
+            Ty::Fn(_) => true,
             _ => false,
         }
 }

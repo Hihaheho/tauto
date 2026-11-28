@@ -39,7 +39,7 @@ pub fn tb_has_field(fs: List(Text × Node), key: Text): Bool {
   }
 }
 
-pub fn tb_user_names(fs: List(Text × Node), key: Text): Result(List(Text) × List(Text × Node), Text) {
+pub fn tb_user_names(fs: List(Text × Node), key: Text): Result(List(Text) × List(Text × Node), Text) ! {div, overflow} {
   if tb_has_field(fs, key) {
     match tb_aliases(fs, key) {
       Ok(p) => Ok(p)
@@ -51,7 +51,7 @@ pub fn tb_user_names(fs: List(Text × Node), key: Text): Result(List(Text) × Li
 }
 
 // A wait or limit that may be left out: whether it is there, and its value.
-pub fn tb_user_seconds(fs: List(Text × Node), key: Text): Result((Bool × u64) × List(Text × Node), Text) {
+pub fn tb_user_seconds(fs: List(Text × Node), key: Text): Result((Bool × u64) × List(Text × Node), Text) ! {div} {
   if tb_has_field(fs, key) {
     match tb_field_seconds(fs, key) {
       Ok(p) => Ok(#(#(true, p.fst), p.snd))
@@ -62,7 +62,7 @@ pub fn tb_user_seconds(fs: List(Text × Node), key: Text): Result((Bool × u64) 
   }
 }
 
-pub fn tb_parse_user(bytes: Bytes): Result(TbUserPolicy, Text) {
+pub fn tb_parse_user(bytes: Bytes): Result(TbUserPolicy, Text) ! {div, overflow} {
   let f0 := match tb_doc_fields_policy(bytes) {
     Ok(f) => f
     Err(e) => {
@@ -237,7 +237,7 @@ pub fn tb_has_witness(l: List(TbWitness), w: TbWitness): Bool {
 pub fn tb_min(a: u64, b: u64): u64 { if a < b { a } else { b } }
 pub fn tb_max(a: u64, b: u64): u64 { if a < b { b } else { a } }
 
-pub fn tb_strengthen_rule(u: TbUserPolicy, indexes: List(TbTrusted), rule: TbRule): Result(TbRule, Text) {
+pub fn tb_strengthen_rule(u: TbUserPolicy, indexes: List(TbTrusted), rule: TbRule): Result(TbRule, Text) ! {div} {
   var observers := rule.observers
   var rest := u.observers
   var going := true
@@ -287,7 +287,7 @@ pub fn tb_strengthen_rule(u: TbUserPolicy, indexes: List(TbTrusted), rule: TbRul
 }
 
 // The project's policy with the user's added to every rule.
-pub fn tb_strengthen(u: TbUserPolicy, project: TbPolicy): Result(TbPolicy, Text) {
+pub fn tb_strengthen(u: TbUserPolicy, project: TbPolicy): Result(TbPolicy, Text) ! {div} {
   var indexes := project.indexes
   var rest := u.indexes
   var going := true

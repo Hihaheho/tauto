@@ -31,7 +31,7 @@ fn program(name: &str, extra_plain: &str, manifest_types: &str) -> std::path::Pa
     write(
         &root,
         "src/main.taut",
-        "import std::builtin::os\nimport \"native.taut\"\nimport \"plain.taut\"\nperform main(() => {\n  let d := acquire()\n  if number() == 1 { perform stdout(\"ok\\n\") } else { () }\n})\n",
+        "import std::builtin::host\nimport \"native.taut\"\nimport \"plain.taut\"\nperform main(() => {\n  let d := acquire()\n  if number() == 1 { perform stdout(\"ok\\n\") } else { () }\n})\n",
     );
     write(
         &root,

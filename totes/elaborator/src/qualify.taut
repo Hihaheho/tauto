@@ -10,7 +10,7 @@ import "../../text/src/text.taut"
 import std::list
 import std::text
 import std::base
-import std::builtin::os
+import std::builtin::host
 
 // A declaration of a file that another declaration of the program or the
 // prelude already names is told apart by its full name, `the module of the

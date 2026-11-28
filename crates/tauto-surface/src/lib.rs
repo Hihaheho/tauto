@@ -3,6 +3,7 @@ pub mod generated;
 pub mod identity;
 pub mod inductive_data;
 pub mod kinds;
+pub mod lend;
 pub mod macros;
 pub mod nibstd;
 pub mod records;
