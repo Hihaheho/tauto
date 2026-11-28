@@ -23,6 +23,19 @@ use tauto_rustgen::{Bindings, Sources};
 /// `_`. Cargo is told to rerun the build script when a source, the manifest
 /// or a bindings file changes.
 pub fn compile(manifest: impl AsRef<Path>) -> Result<(), String> {
+    // Reading and checking a tote recurses deeply. A build script runs on the
+    // process's main thread, whose stack is only 1 MiB on Windows, so the work
+    // runs on a thread with a stack as large as the compiler's own threads.
+    let manifest = manifest.as_ref().to_path_buf();
+    std::thread::Builder::new()
+        .stack_size(256 << 20)
+        .spawn(move || compile_on_this_thread(&manifest))
+        .map_err(|e| e.to_string())?
+        .join()
+        .unwrap_or_else(|p| std::panic::resume_unwind(p))
+}
+
+fn compile_on_this_thread(manifest: &Path) -> Result<(), String> {
     #[cfg(feature = "messages")]
     tauto_messages::install();
     let out_dir = std::env::var_os("OUT_DIR")
@@ -34,9 +47,9 @@ pub fn compile(manifest: impl AsRef<Path>) -> Result<(), String> {
         .and_then(|d| std::fs::read_to_string(d.join("Cargo.toml")).ok());
     println!("cargo:rerun-if-env-changed=TAUTO_BACKEND");
     let backend = Backend::from_env(cargo_toml.as_deref())?;
-    let (file, text, warnings) = generate_for(manifest.as_ref(), cargo_toml.as_deref(), backend)?;
-    let m = tauto::manifest::load(manifest.as_ref().parent().unwrap_or(Path::new(".")))?;
-    for path in watched(&m, manifest.as_ref())? {
+    let (file, text, warnings) = generate_for(manifest, cargo_toml.as_deref(), backend)?;
+    let m = tauto::manifest::load(manifest.parent().unwrap_or(Path::new(".")))?;
+    for path in watched(&m, manifest)? {
         println!("cargo:rerun-if-changed={}", path.display());
     }
     for w in warnings {
