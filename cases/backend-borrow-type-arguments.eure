@@ -207,3 +207,18 @@ let view := View { root: &owner }
 show(&handle { next(&view, read) } with { stop_here() => 0 })
 ```
 stdout = "8\n"
+
+// A `NoBorrow` type variable that only the effect row of a closure argument
+// fixes is the row's type: `R` is `bool` here, which holds no borrow.
+@ cases.no-borrow-type-variable-from-closure-effect-row
+source = ```tauto
+
+effect wait<R>(): R
+fn take<R: Shared + NoBorrow>(body: affine () -> i64 ! {wait(R)}): i64 { 1 }
+fn run(): i64 {
+  let body: affine () -> i64 ! {wait(bool)} := () => 2
+  take(body)
+}
+show(&run())
+```
+stdout = "1\n"

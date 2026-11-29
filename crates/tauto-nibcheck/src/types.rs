@@ -3615,10 +3615,13 @@ impl Checker {
             }
         }
         for (t, bound, span, plain) in std::mem::take(&mut self.bounds) {
+            // A variable left open is one only an effect row fixes: no value of
+            // it passes the call here, and each value an effect carries is
+            // checked where it is performed.
+            let resolved = self.resolve(&t);
             if plain
-                && self
-                    .datas
-                    .may_hold_borrow(&self.resolve(&t), &self.no_borrow)
+                && !matches!(resolved, Ty::Var(_))
+                && self.datas.may_hold_borrow(&resolved, &self.no_borrow)
             {
                 self.error(msg!("nibcheck-view-type-argument"), span);
                 continue;

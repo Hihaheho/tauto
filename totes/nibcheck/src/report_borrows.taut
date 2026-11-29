@@ -21,7 +21,9 @@ import "../../identity/src/identity.taut"
 // finishes.
 
 // The uses that give a generic bounded by `NoBorrow` a type that holds a
-// borrow.
+// borrow. A generic left as a type variable is one only an effect row fixes:
+// no value of it passes the use, and each value an effect carries is checked
+// where it is performed.
 pub fn use_borrow_errors(
   d: Datas,
   plain: List(Text),
@@ -34,7 +36,7 @@ pub fn use_borrow_errors(
     Cons(g, rest) => if list_has_text(
       plain,
       g.fst
-    ) && type_may_hold_borrow(d, u.borrow_bounds, g.snd) {
+    ) && not(ty_is_var(g.snd)) && type_may_hold_borrow(d, u.borrow_bounds, g.snd) {
       use_borrow_errors(
         d,
         plain,
