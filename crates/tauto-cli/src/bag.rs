@@ -109,6 +109,14 @@ fn manifest_of(tote: &Path) -> Result<(PathBuf, String), String> {
     Ok((file, text))
 }
 
+/// Whether `a` and `b` are one directory, after their links are followed.
+fn same_directory(a: &Path, b: &Path) -> bool {
+    match (a.canonicalize(), b.canonicalize()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => a == b,
+    }
+}
+
 fn short_url(url: &str) -> &str {
     url.strip_prefix("https://").unwrap_or(url)
 }
@@ -1051,6 +1059,12 @@ impl Resolver<'_> {
                     (Dependency::Git(a), Dependency::Git(b)) => a == b,
                     (Dependency::Path(_), Dependency::Path(_)) => first_target == target,
                     (Dependency::Workspace, Dependency::Workspace) => first_target == target,
+                    // A path inside a fetched tree names the tote that a Git
+                    // dependency on the same tree names: one directory.
+                    (Dependency::Git(_), Dependency::Path(_))
+                    | (Dependency::Path(_), Dependency::Git(_)) => {
+                        same_directory(first_target, target)
+                    }
                     _ => false,
                 };
                 if same {

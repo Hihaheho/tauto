@@ -308,6 +308,17 @@ fn a_project_has_one_tote_of_each_name() {
 }
 
 #[test]
+fn a_path_inside_a_fetched_tree_is_the_git_tote_of_that_tree() {
+    let w = World::new();
+    w.ok(&["add", "--git", &w.url(), "greet"]);
+    // greet asks for `../word` inside the fetched tree; the app asks for the
+    // same word by Git: one tote.
+    let out = w.ok(&["add", "--git", &w.url(), "--dir", "word"]);
+    assert!(out.contains("Locked    word"), "{out}");
+    assert_eq!(w.ok(&["run", "--offline", "--tote", "app"]), "42\n");
+}
+
+#[test]
 fn a_fetched_tote_may_not_name_a_local_repository() {
     let w = World::new();
     write(
