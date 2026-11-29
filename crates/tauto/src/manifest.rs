@@ -266,6 +266,16 @@ pub enum Dependency {
 /// `Tauto::lock` of the project being read ([`crate::project`]), in the
 /// fetched totes; the network is never used.
 pub fn dependency_dir(dir: &Path, name: &str, dependency: &Dependency) -> Result<PathBuf, Message> {
+    let target = dependency_dir_of(dir, name, dependency)?;
+    crate::project::inherit(&target, dir);
+    Ok(target)
+}
+
+fn dependency_dir_of(
+    dir: &Path,
+    name: &str,
+    dependency: &Dependency,
+) -> Result<PathBuf, Message> {
     match dependency {
         Dependency::Path(path) => {
             let target = dir.join(path);

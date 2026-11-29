@@ -91,8 +91,12 @@ impl World {
     }
 
     fn tauto(&self, args: &[&str]) -> Output {
+        self.tauto_in(&self.app(), args)
+    }
+
+    fn tauto_in(&self, dir: &Path, args: &[&str]) -> Output {
         Command::new(env!("CARGO_BIN_EXE_tauto"))
-            .current_dir(self.app())
+            .current_dir(dir)
             .env("TAUTO_TOTES", self.temp.0.join("cache"))
             // The messages below are the English ones, whatever the language here.
             .env("TAUTO_LANG", "en")
@@ -305,6 +309,31 @@ fn a_project_has_one_tote_of_each_name() {
     );
     // The manifest is as it was when the dependency cannot be locked.
     assert!(!w.read("Tauto.eure").contains("../word"));
+}
+
+#[test]
+fn a_workspace_root_locks_what_its_members_ask_for() {
+    let w = World::new();
+    let root = w.temp.0.join("ws");
+    write(&root.join("Tauto.eure"), "workspace {\n  members = [\"app\"]\n}\n");
+    write(
+        &root.join("app/Tauto.eure"),
+        &format!(
+            "package {{\n  name = \"app\"\n  version = \"0.1.0\"\n}}\n\nworkspace = \"..\"\n\ndependencies {{\n  greet {{\n    git = \"{}\"\n    ref = \"refs/heads/main\"\n    dir = \"greet\"\n  }}\n}}\n",
+            w.url()
+        ),
+    );
+    write(
+        &root.join("app/src/main.taut"),
+        "import greet::greet\n\nperform main(() => show(&greet()))\n",
+    );
+    // From the root and from the member alike, the lock is the root's.
+    let out = w.tauto_in(&root, &["lock"]);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("Locked    greet"), "{out:?}");
+    assert!(root.join("Tauto.lock").exists());
+    let out = w.tauto_in(&root.join("app"), &["lock"]);
+    assert!(out.status.success(), "{out:?}");
+    assert!(!root.join("app/Tauto.lock").exists());
 }
 
 #[test]

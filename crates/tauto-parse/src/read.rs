@@ -1396,11 +1396,14 @@ impl<'a> Reader<'a> {
         out
     }
 
+    /// Walks with a stack of its own: the tails are a chain as deep as the statements are
+    /// many, deeper than the call stack of a browser's worker.
     fn push_stmts(&self, node: NodeId, out: &mut Vec<NodeId>) {
-        for c in self.cst.children(node) {
+        let mut stack: Vec<NodeId> = self.cst.children(node).into_iter().rev().collect();
+        while let Some(c) = stack.pop() {
             match self.nt(c) {
                 Some(Nt::Stmt) => out.push(c),
-                Some(Nt::StmtsTail) => self.push_stmts(c, out),
+                Some(Nt::StmtsTail) => stack.extend(self.cst.children(c).into_iter().rev()),
                 _ => {}
             }
         }

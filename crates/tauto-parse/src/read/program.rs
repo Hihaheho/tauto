@@ -197,37 +197,45 @@ impl Reader<'_> {
     /// [`Reader::descend`] for several kinds in one walk: `out[i]` gets the nodes of
     /// `kinds[i]`, the outermost of each kind, in order.
     fn descend_kinds<const N: usize>(&self, id: NodeId, kinds: [Nt; N]) -> [Vec<NodeId>; N] {
-        fn walk<const N: usize>(
-            r: &Reader<'_>,
-            id: NodeId,
-            kinds: &[Nt; N],
-            below: [bool; N],
-            out: &mut [Vec<NodeId>; N],
-        ) {
-            for c in r.cst.children_iter(id) {
-                let Some(k) = r.nt(c) else { continue };
-                let mut inner = below;
-                for (i, kind) in kinds.iter().enumerate() {
-                    if *kind == k && !below[i] {
-                        out[i].push(c);
-                        inner[i] = true;
-                    }
-                }
-                if inner.iter().any(|b| !b) {
-                    walk(r, c, kinds, inner, out);
+        let mut out = std::array::from_fn(|_| Vec::new());
+        // A stack of its own, as in `descend`: the nodes still to look at, the first on top.
+        let mut stack: Vec<(NodeId, [bool; N])> = Vec::new();
+        let push = |stack: &mut Vec<(NodeId, [bool; N])>, id: NodeId, below: [bool; N]| {
+            let from = stack.len();
+            stack.extend(self.cst.children_iter(id).map(|c| (c, below)));
+            stack[from..].reverse();
+        };
+        push(&mut stack, id, [false; N]);
+        while let Some((c, below)) = stack.pop() {
+            let Some(k) = self.nt(c) else { continue };
+            let mut inner = below;
+            for (i, kind) in kinds.iter().enumerate() {
+                if *kind == k && !below[i] {
+                    out[i].push(c);
+                    inner[i] = true;
                 }
             }
+            if inner.iter().any(|b| !b) {
+                push(&mut stack, c, inner);
+            }
         }
-        let mut out = std::array::from_fn(|_| Vec::new());
-        walk(self, id, &kinds, [false; N], &mut out);
         out
     }
 
+    /// Walks with a stack of its own: a list is a chain as deep as it is long, deeper than the
+    /// call stack of a browser's worker.
     fn descend(&self, id: NodeId, kind: Nt, out: &mut Vec<NodeId>) {
-        for c in self.cst.children_iter(id) {
+        let mut stack: Vec<NodeId> = Vec::new();
+        let push = |stack: &mut Vec<NodeId>, id: NodeId| {
+            let from = stack.len();
+            stack.extend(self.cst.children_iter(id));
+            stack[from..].reverse();
+        };
+        push(&mut stack, id);
+        while let Some(c) = stack.pop() {
             match self.nt(c) {
                 Some(k) if k == kind => out.push(c),
-                Some(_) => self.descend(c, kind, out),
+                Some(_) => push(&mut stack, c),
                 None => {}
             }
         }
@@ -1548,19 +1556,26 @@ impl Reader<'_> {
     /// Where a kind is written as a lowercase word, as in `<A: shared>`: it is
     /// written `Shared`.
     fn bare_kind(&self, id: NodeId) -> Option<(u32, u32)> {
-        if matches!(self.nt(id), Some(Nt::Generic | Nt::TypeParam))
-            && let Some(kind) = self.first(id, Nt::GenericKind)
-        {
-            let mut names = Vec::new();
-            self.descend(kind, Nt::Ident, &mut names);
-            for n in names {
-                if matches!(self.text(n).trim(), "copy" | "shared" | "affine" | "linear") {
-                    let at = self.cst.span(n);
-                    return Some((at.start, at.end));
+        // A stack of its own, as in `descend`: the nodes still to look at, the first on top.
+        let mut stack = vec![id];
+        while let Some(id) = stack.pop() {
+            if matches!(self.nt(id), Some(Nt::Generic | Nt::TypeParam))
+                && let Some(kind) = self.first(id, Nt::GenericKind)
+            {
+                let mut names = Vec::new();
+                self.descend(kind, Nt::Ident, &mut names);
+                for n in names {
+                    if matches!(self.text(n).trim(), "copy" | "shared" | "affine" | "linear") {
+                        let at = self.cst.span(n);
+                        return Some((at.start, at.end));
+                    }
                 }
             }
+            let from = stack.len();
+            stack.extend(self.cst.children_iter(id));
+            stack[from..].reverse();
         }
-        self.cst.children_iter(id).find_map(|c| self.bare_kind(c))
+        None
     }
 
     fn generic_items(&self, generics: NodeId) -> Vec<NodeId> {

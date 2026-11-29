@@ -126,13 +126,15 @@ impl Cst {
         out
     }
 
+    /// Walks with a stack of its own: a list is a chain as deep as it is long, deeper than the
+    /// call stack of a browser's worker.
     fn collect_terminals(&self, id: NodeId, out: &mut Vec<(TerminalKind, Span)>) {
-        match self.nodes[id].kind {
-            NodeKind::Terminal(kind) => out.push((kind, self.nodes[id].span)),
-            NodeKind::NonTerminal(_) => {
-                for &child in &self.nodes[id].children {
-                    self.collect_terminals(child, out);
-                }
+        let mut stack = vec![id];
+        while let Some(id) = stack.pop() {
+            let node = &self.nodes[id];
+            match node.kind {
+                NodeKind::Terminal(kind) => out.push((kind, node.span)),
+                NodeKind::NonTerminal(_) => stack.extend(node.children.iter().rev()),
             }
         }
     }

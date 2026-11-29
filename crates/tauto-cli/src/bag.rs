@@ -439,6 +439,9 @@ fn lock(tote: &Path, mut args: Vec<String>) -> Result<ExitCode, Problem> {
         .then_some(())
         .ok_or_else(|| Problem::Usage(i18n::t!("bag-lock-no-name")))?;
     manifest_of(tote)?;
+    // The lock of a member is the one beside its workspace root.
+    let root = tauto::workspace::lock_root(tote).map_err(|e| e.to_string())?;
+    let tote = root.as_path();
     if check {
         let r = resolve(tote, &Update::Offline, None)?;
         if r.changes.is_empty() {
@@ -910,6 +913,15 @@ fn resolve(project: &Path, update: &Update, seed: Option<Locked>) -> Result<Reso
         .canonicalize()
         .map_err(|e| format!("{}: {e}", project.display()))?;
     r.visit(&root)?;
+    // A workspace root locks what each of its members asks for.
+    if tauto::manifest::read(&root).is_ok_and(|m| tauto::workspace::is_workspace_root(&m)) {
+        for member in tauto::workspace::member_dirs(&root).map_err(|e| e.to_string())? {
+            let member = member
+                .canonicalize()
+                .map_err(|e| format!("{}: {e}", member.display()))?;
+            r.visit(&member)?;
+        }
+    }
     let before = old.clone().unwrap_or_default();
     let unlocked: Vec<String> = r.unlocked.iter().map(|(n, _)| n.clone()).collect();
     let mut changes: Vec<Change> = totebag::lock::changes(&before, &r.new, &unlocked)

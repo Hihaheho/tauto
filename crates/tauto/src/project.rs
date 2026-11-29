@@ -24,6 +24,19 @@ pub(crate) fn note(tote: &Path, project: &Path) {
         .insert(tote.to_path_buf(), project.to_path_buf());
 }
 
+/// Notes `tote` as part of the project of `from`, the tote that depends on
+/// it, unless it already has one: a tote reached only through an import (a
+/// file run alone) reads its Git dependencies in the same lock.
+pub(crate) fn inherit(tote: &Path, from: &Path) {
+    let project = project_of(from);
+    let tote = crate::program::canonical_path(tote);
+    PROJECTS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .entry(tote)
+        .or_insert(project);
+}
+
 /// The project the tote in `dir` was last read as part of, or `dir` itself.
 pub fn project_of(dir: &Path) -> PathBuf {
     let dir = crate::program::canonical_path(dir);
